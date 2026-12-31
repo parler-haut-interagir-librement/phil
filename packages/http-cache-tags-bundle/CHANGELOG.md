@@ -6,6 +6,31 @@ All notable changes to `phil/http-cache-tags-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `ResponseTags::lifetimes()`, `neverStore()`, and the two shortest lifetimes.
+- `PurgeCursor`, where the scheduled purge keeps its last successful run, in `cache.app` by default.
+
+### Changed
+
+- The documentation says that a soft purge may still show withdrawn content for a while.
+
+### Fixed
+
+- `phil:http-cache-tags:purge-scheduled` starts again from its last successful run: a withdrawal that fell while it was
+  stopped is purged, up to a day back. It warns when no `ScheduledChanges` service is found.
+
+### Security
+
+- A fragment marked `no-store`, or `private` without a lifetime, no longer leaves the page in a shared cache. The page
+  becomes `no-store, private`, or `private`. Clear the HTTP cache once when upgrading.
+- The lifetimes of a fragment are read apart for browsers and shared caches, a private fragment's included, less its
+  `Age`. A page may be kept for a shorter time than before.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Fixed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4551fb9ba640e4bf060b33971c43b48825998aa338d2ed3a4f3fcb674a3396b7 -->
+<!-- phil-dev source-sha256=410017d6d5c457a4a98cd16ddf2541ccf63faf697eb8626ec4cfe64199e962a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.10-alpha.
 
 - Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
   ainsi que 0.8.
+
+### Sécurité
+
+- Refuse `phil/http-cache-tags-bundle` avant la 0.3 quand il est installé : les versions antérieures pouvaient laisser
+  dans un cache partagé une page qui montre un fragment à ne pas garder.
 
 ## 0.1.9-alpha - 2026-12-26
 

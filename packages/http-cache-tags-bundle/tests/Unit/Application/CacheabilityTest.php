@@ -39,6 +39,40 @@ final class CacheabilityTest extends TestCase
         self::assertNull($tags->shortestMaxAge());
     }
 
+    public function testTheLifetimesOfBrowsersAndSharedCachesAreKeptApart(): void
+    {
+        $tags = new ResponseTags();
+        self::assertSame([null, null], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge()]);
+
+        $tags->lifetimes(10, 120);
+        self::assertSame([10, 120, 10], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge(), $tags->shortestMaxAge()]);
+        $tags->lifetimes(300, 60);
+        $tags->lifetimes(null, null);
+        self::assertSame([10, 60], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge()]);
+        $tags->maxAge(30);
+        self::assertSame([10, 30], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge()]);
+        $tags->lifetimes(-1, null);
+        self::assertSame([0, 30], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge()]);
+
+        $tags->reset();
+        self::assertSame([null, null], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge()]);
+
+        $tags->lifetimes(null, 5);
+        self::assertSame([null, 5, 5], [$tags->shortestBrowserMaxAge(), $tags->shortestSharedMaxAge(), $tags->shortestMaxAge()]);
+    }
+
+    public function testAFragmentNeverStoredIsRememberedUntilReset(): void
+    {
+        $tags = new ResponseTags();
+        self::assertFalse($tags->isNeverStored());
+
+        $tags->neverStore();
+        self::assertTrue($tags->isNeverStored());
+
+        $tags->reset();
+        self::assertFalse($tags->isNeverStored());
+    }
+
     public function testAPrivateFragmentIsKeptUntilReset(): void
     {
         $tags = new ResponseTags();

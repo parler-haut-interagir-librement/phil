@@ -7,6 +7,16 @@ declare(strict_types=1);
  */
 return [
     'docs' => ['public' => true, 'words' => ['Fastly', 'nginx', 'xkey']],
+    'infection' => [
+        'mutators' => [
+            'DecrementInteger' => [
+                'ignore' => [
+                    // ResponseTags::lifetimes() ramène une durée négative à 0.
+                    'Phil\\HttpCacheTagsBundle\\Infrastructure\\Http\\ResponseTagsListener::gatherFragment',
+                ],
+            ],
+        ],
+    ],
     'paths' => ['src', 'tests'],
     'phpstan' => [
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.

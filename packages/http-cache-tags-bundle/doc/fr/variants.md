@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d571772dd23adfd1f7a04b5374796dae452f0bfea04822160653af225b3b8520 -->
+<!-- phil-dev source-sha256=9849136fab9f73d0bc99f041c655fd1420aec38828e1a43eb6805bd3436d64cf -->
 # Durée et variantes
 
 Une page est rendue à partir de fragments : son propre gabarit, les blocs qu'il inclut, les contrôleurs qu'il rend en
@@ -17,8 +17,10 @@ elle part.
 
 La réponse principale garde la durée la plus courte de ses fragments et du temps qui reste avant le prochain
 changement de son contenu, compté depuis sa `Date`. Un moment déjà passé quand la réponse part a eu lieu, et ne
-raccourcit rien. Le bundle ne fait que baisser : chacun des `s-maxage` et `max-age` que déclare la réponse est ramené à
-cette durée, et une réponse fraîche par son seul `Expires` reçoit un `max-age`, qui a priorité sur lui. Une réponse qui
+raccourcit rien. Les navigateurs et les caches partagés sont comptés à part : le bundle ramène le `max-age` que déclare
+la réponse à la durée la plus courte dans un navigateur, et son `s-maxage` à la plus courte dans un cache partagé. Il ne
+fait que baisser. Une réponse publique qui n'a qu'un `max-age`, qu'un cache partagé lit aussi, prend la plus courte des
+deux ; de même une réponse fraîche par son seul `Expires`, qui reçoit un `max-age`, prioritaire sur lui. Une réponse qui
 ne déclare aucune durée n'est pas mise en cache, et le reste : l'application dit toujours si une page est mise en
 cache, et pour combien de temps au plus.
 
@@ -28,12 +30,20 @@ cache, et pour combien de temps au plus.
 {{ cache_changes_at(page.unpublishAt) }}
 ```
 
-Un fragment rendu en ligne par `render(controller(…))` donne son propre `Cache-Control`. Un fragment qui a une durée
-et qui est marqué `private` est propre au visiteur : la page dont il fait partie est rendue `private`, sans
-`s-maxage`. Symfony marque une réponse `private` quand elle pose un `max-age` sans `public` : donnez à un fragment
-partagé `public` ou un `s-maxage`. Un fragment qui ne déclare aucune durée ne raccourcit rien, même si Symfony le
-marque `private` lui aussi. Un fragment que le cache placé devant inclut par ESI est une
-requête à part, que ce cache garde selon ses propres règles.
+Un fragment rendu en ligne par `render(controller(…))` donne son propre `Cache-Control` :
+
+| Le fragment | La page |
+|---|---|
+| `max-age`, `s-maxage` ou `Expires` | Ramenée à ces durées, moins l'`Age` du fragment |
+| `private` | `private`, sans `s-maxage` ; un `max-age` est abaissé comme ci-dessus |
+| `no-cache` | Ses durées tombent à 0 : redemandée à chaque fois |
+| `no-store` | `no-store, private` |
+| Rien, ou `public` seul | Laissée telle quelle |
+
+Un fragment marqué `no-store` rend toute la page `no-store, private`. La valeur d'office de Symfony, `no-cache,
+private`, ne dit rien : écrivez `no-store` quand un fragment ne doit jamais être gardé. Symfony marque aussi une réponse
+`private` quand elle pose un `max-age` sans `public` : donnez à un fragment partagé `public` ou un `s-maxage`. Un
+fragment que le cache placé devant inclut par ESI est une requête à part, que ce cache garde selon ses propres règles.
 
 ## Les en-têtes selon lesquels une page varie
 

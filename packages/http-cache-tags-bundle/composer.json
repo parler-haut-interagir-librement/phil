@@ -33,8 +33,10 @@
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
+        "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
+        "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -52,7 +54,9 @@
     },
     "suggest": {
         "doctrine/orm": "To invalidate the tags of the entities a flush changes",
+        "psr/cache": "For the scheduled purge to start again from its last successful run",
         "psr/log": "To log a purge the cache refused rather than throw it",
+        "symfony/cache": "For cache.app, where the last successful run of the scheduled purge is kept",
         "symfony/console": "To purge the tags of the entities published or withdrawn by schedule, with a PSR-20 clock",
         "symfony/http-client": "To purge Varnish or Cloudflare",
         "symfony/messenger": "To purge the tags a worker's message gathers once it is handled",
@@ -72,7 +76,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

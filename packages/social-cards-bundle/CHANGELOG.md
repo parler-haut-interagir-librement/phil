@@ -14,6 +14,11 @@ The next version is 0.1.10-alpha.
 
 - The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
+### Security
+
+- Refuses `phil/http-cache-tags-bundle` before 0.3 when installed: earlier versions could leave in a shared cache a page
+  that shows a fragment not to be kept.
+
 ## 0.1.9-alpha - 2026-12-26
 
 ### Changed

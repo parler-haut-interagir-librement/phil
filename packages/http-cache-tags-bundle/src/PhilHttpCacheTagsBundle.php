@@ -9,9 +9,11 @@ use Phil\HttpCacheTagsBundle\Application\CacheContext;
 use Phil\HttpCacheTagsBundle\Application\CacheTagPurger;
 use Phil\HttpCacheTagsBundle\Application\CacheTagResolver;
 use Phil\HttpCacheTagsBundle\Application\ContextFingerprint;
+use Phil\HttpCacheTagsBundle\Application\Contract\PurgeCursor;
 use Phil\HttpCacheTagsBundle\Application\Invalidator;
 use Phil\HttpCacheTagsBundle\Application\ResponseTags;
 use Phil\HttpCacheTagsBundle\Application\ScheduledChanges;
+use Phil\HttpCacheTagsBundle\Infrastructure\Cache\CachePurgeCursor;
 use Phil\HttpCacheTagsBundle\Infrastructure\Console\PurgeScheduledCommand;
 use Phil\HttpCacheTagsBundle\Infrastructure\Doctrine\InvalidateOnFlushListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Http\ContextCookieListener;
@@ -20,6 +22,7 @@ use Phil\HttpCacheTagsBundle\Infrastructure\Http\ResponseTagsListener;
 use Phil\HttpCacheTagsBundle\Infrastructure\Purger\CloudflarePurger;
 use Phil\HttpCacheTagsBundle\Infrastructure\Purger\VarnishPurger;
 use Phil\HttpCacheTagsBundle\Infrastructure\Twig\CacheTagExtension;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
@@ -203,9 +206,14 @@ final class PhilHttpCacheTagsBundle extends AbstractBundle
                 ->tag('doctrine.event_listener', ['event' => 'onFlush']);
         }
 
+        if (interface_exists(CacheItemPoolInterface::class)) {
+            $services->set(CachePurgeCursor::class)->args([new Reference('cache.app')]);
+            $services->alias(PurgeCursor::class, CachePurgeCursor::class);
+        }
+
         if (class_exists(Command::class)) {
             $services->set(PurgeScheduledCommand::class)
-                ->args([new Reference(Invalidator::class), new TaggedIteratorArgument(self::SCHEDULE_TAG), new Reference(ClockInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->args([new Reference(Invalidator::class), new TaggedIteratorArgument(self::SCHEDULE_TAG), new Reference(ClockInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(PurgeCursor::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->tag('console.command', ['command' => PurgeScheduledCommand::NAME, 'description' => PurgeScheduledCommand::DESCRIPTION]);
         }
 
