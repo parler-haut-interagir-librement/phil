@@ -1,0 +1,7 @@
+{# What was just done, `saved`, or the summary of the `errors`, each a link to its field. #}
+{% trans_default_domain 'phil_availability' %}
+{% if errors is not empty %}
+    {{ component(phil_ux_kit('ErrorSummary'), {title: 'error.title'|trans, errors: errors}) }}
+{% elseif saved is not null %}
+    <p role="status">{{ ('saved.' ~ saved)|trans }}</p>
+{% endif %}

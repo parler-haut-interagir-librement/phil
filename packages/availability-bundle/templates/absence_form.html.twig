@@ -1,0 +1,27 @@
+{#
+ # The form of an absence.
+ #
+ #   form         its view
+ #   absence      the StoredAbsence to change, or null for a new one
+ #   sees_reason  whether the form holds the reason
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ errors is not empty ? 'error.prefix'|trans ~ ' ' }}{{ (absence is null ? 'absence.new' : 'absence.edit')|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ (absence is null ? 'absence.new' : 'absence.edit')|trans }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: absence is null ? 'phil_availability_absence_new' : null}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    {% if not sees_reason %}
+        <p>{{ 'reason.hidden_help'|trans }}</p>
+    {% endif %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button type="submit">{{ 'form.submit'|trans }}</button>
+    {{ form_end(form, {render_rest: false}) }}
+{% endblock %}

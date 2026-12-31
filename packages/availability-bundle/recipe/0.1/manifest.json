@@ -1,0 +1,8 @@
+{
+    "bundles": {
+        "Phil\\AvailabilityBundle\\PhilAvailabilityBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    }
+}

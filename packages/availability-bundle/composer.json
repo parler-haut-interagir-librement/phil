@@ -1,0 +1,130 @@
+{
+    "name": "phil/availability-bundle",
+    "description": "Absences, special hours and holidays of what people book in Symfony: new bookings refused with a public message, those already made listed.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "absence",
+        "availability",
+        "holidays",
+        "out-of-office",
+        "reservation",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/availability": "^0.1@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/opening-hours": "^0.1@dev",
+        "phil/reservation": "^0.1@dev",
+        "phil/reservation-bundle": "^0.3@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/form": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/options-resolver": "^8.2",
+        "symfony/polyfill-php86": "^1.43",
+        "symfony/routing": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/validator": "^8.2.2",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/almanac": "^0.2@dev",
+        "phil/almanac-bundle": "^0.2.2@dev",
+        "phil/booking-bundle": "^0.2.1@dev",
+        "phil/calendar-bundle": "^0.5@dev",
+        "phil/calendar-import": "^0.3@dev",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/container": "^2.0",
+        "symfony/asset": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/error-handler": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/process": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "phil/almanac-bundle": "<0.2.2",
+        "phil/booking-bundle": "<0.2.1-alpha",
+        "phil/calendar-bundle": "<0.5",
+        "phil/calendar-import": "<0.3",
+        "phil/privacy-bundle": "<0.7",
+        "symfony/security-core": "<8.2.2"
+    },
+    "suggest": {
+        "phil/almanac-bundle": "For the holidays computed by the almanac of the site",
+        "phil/booking-bundle": "To tell on its pages why a time is refused",
+        "phil/calendar-bundle": "To show the absences in its views",
+        "phil/calendar-import": "To read the holidays of an iCalendar feed",
+        "phil/privacy-bundle": "For the absences in the export and the erasure of a person's data",
+        "symfony/console": "For the commands that purge and read the holidays again",
+        "symfony/messenger": "For the scheduled tasks",
+        "symfony/scheduler": "For the holidays and the purge without a cron job",
+        "symfony/security-bundle": "For the pages and their rights",
+        "symfony/security-csrf": "For the CSRF token of the forms",
+        "symfony/twig-bundle": "For the pages and the function availability_notice()",
+        "symfony/ux-twig-component": "For the recipes of the kit the pages draw with"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\AvailabilityBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\AvailabilityBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "error-summary",
+                "skip-link",
+                "table"
+            ]
+        }
+    }
+}

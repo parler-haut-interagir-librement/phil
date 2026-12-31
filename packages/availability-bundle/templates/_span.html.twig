@@ -1,0 +1,7 @@
+{# A span as text: `interval`, an Interval, and `zone`, the clock of its resource. #}
+{%- set span = interval|availability_span(zone) -%}
+{%- if span.first is same as(span.last) -%}
+    {{ 'span.day'|trans({first: span.first}, 'phil_availability') }}
+{%- else -%}
+    {{ (span.whole ? 'span.days' : 'span.times')|trans({first: span.first, last: span.last}, 'phil_availability') }}
+{%- endif -%}

@@ -1,0 +1,65 @@
+{#
+ # The absences still to end, or those over.
+ #
+ #   lines      `absence`, a StoredAbsence, `overlapped`, how many reservations it overlaps, and `sees_reason`
+ #   total      how many there are, over every page; `page` and `pages`
+ #   past       whether they are over
+ #   resources  the resources of the reader, for the links to their special dates
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ (past ? 'absences.title_past' : 'absences.title')|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ (past ? 'absences.title_past' : 'absences.title')|trans }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: past ? null : 'phil_availability_absences'}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    <p><a href="{{ path('phil_availability_absences', past ? {} : {show: 'past'}) }}">{{ (past ? 'absences.show_upcoming' : 'absences.show_past')|trans }}</a></p>
+    {% if lines is empty %}
+        <p>{{ (past ? 'absences.empty_past' : 'absences.empty')|trans }}</p>
+    {% else %}
+        {% component (phil_ux_kit('Table')) %}
+            {%- block content %}
+                <caption>{{ 'absences.caption'|trans({count: total}, 'phil_availability') }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'form.resource'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'absence.when'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'form.reason'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'form.forward_to'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'absence.overlapped'|trans({}, 'phil_availability') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        {% set zone = line.absence.resource.timezone %}
+                        <tr>
+                            <th scope="row"><bdi>{{ line.absence.resource.name }}</bdi></th>
+                            <td><a href="{{ path('phil_availability_absence', {id: line.absence.id}) }}">{{ include('@PhilAvailability/_span.html.twig', {interval: line.absence.interval, zone: zone}, with_context: false) }}</a> ({{ zone.name }})</td>
+                            <td>{{ (line.sees_reason ? 'reason.' ~ line.absence.reason.value : 'reason.hidden')|trans({}, 'phil_availability') }}</td>
+                            <td>{% if line.absence.forwardTo is null %}{{ 'form.nobody'|trans({}, 'phil_availability') }}{% else %}<bdi>{{ line.absence.forwardTo.name }}</bdi>{% endif %}</td>
+                            <td>{{ 'absence.reservations'|trans({count: line.overlapped}, 'phil_availability') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            {%- endblock %}
+        {% endcomponent %}
+        {{ include('@PhilAvailability/_pages.html.twig', {page: page, pages: pages, route: 'phil_availability_absences', parameters: past ? {show: 'past'} : {}}, with_context: false) }}
+    {% endif %}
+    {% if resources is not empty %}
+        <section aria-labelledby="phil-availability-resources">
+            <h2 id="phil-availability-resources">{{ 'resources.title'|trans }}</h2>
+            <ul>
+                {% for resource in resources %}
+                    <li>
+                        <a href="{{ path('phil_availability_dates', {resource: resource.id}) }}">{{ 'resources.dates'|trans({name: resource.name}) }}</a>
+                        {% if manages %}<br><a href="{{ path('phil_availability_resource', {resource: resource.id}) }}">{{ 'resources.settings'|trans({name: resource.name}) }}</a>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

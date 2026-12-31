@@ -1,0 +1,13 @@
+phil_availability:
+    # The role that manages every resource; a person linked to one records their own absences.
+    #manager_role: ROLE_AVAILABILITY_MANAGER
+    # How long an absence that is over is kept, in days.
+    #retention_days: 90
+
+    # Calendars of holidays, with phil/calendar-import. Keep each address in an environment variable: that of a private
+    # calendar is a secret.
+    #holidays:
+    #    # The clock of the daily reading, UTC by default.
+    #    refresh: { timezone: America/Toronto }
+    #    feeds:
+    #        quebec: { label: 'Québec', address: '%env(HOLIDAYS_QUEBEC)%' }

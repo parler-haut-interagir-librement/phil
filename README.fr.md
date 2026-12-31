@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=106b3a5bd8a4f87c417039c450d32a4a75ac70265a22ac0949f7d7c1d721e51f -->
+<!-- phil-dev source-sha256=d2247f2934e3554121310dfff2fcf432661265ce94bf16f4b7a0b8db827d875b -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -228,6 +228,7 @@ règles que suit un changement.
 | [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Des petites annonces entre membres : vendre, donner ou échanger, avec des catégories, des photos, des réponses que l'auteur accepte, une modération, et aucun paiement pris par le site. |
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | La programmation d'une convention sur le bundle de calendrier : salles et tables, séances avec places par table, inscriptions et listes d'attente, places payantes, imports, export frab. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
+| [`phil/availability-bundle`](https://github.com/parler-haut-interagir-librement/availability-bundle) | Absences, heures spéciales et jours fériés de ce qui se réserve dans Symfony : les nouvelles réservations refusées avec un message public, celles déjà faites listées. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |
 | [`phil/checkin`](https://github.com/parler-haut-interagir-librement/checkin) | L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une fois, en ligne ou hors ligne. |
 | [`phil/wallet-passes`](https://github.com/parler-haut-interagir-librement/wallet-passes) | Fabriquer, signer et mettre à jour des passes pour Apple Wallet et Google Wallet : billets, coupons, cartes, leurs liens d'ajout et le service de mise à jour. |

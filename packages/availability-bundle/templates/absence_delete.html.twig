@@ -1,0 +1,24 @@
+{#
+ # The confirmation before an absence is removed.
+ #
+ #   absence  the StoredAbsence
+ #   zone     the time zone of its resource
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ 'absence.delete'|trans }}{% endblock %}
+
+{% block content %}
+    {% set when = include('@PhilAvailability/_span.html.twig', {interval: absence.interval, zone: zone}, with_context: false)|striptags|trim %}
+    <h1>{{ 'absence.delete'|trans }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: null}, with_context: false) }}
+    <p>{{ 'absence.delete_help'|trans }}</p>
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('phil_availability') }}">
+        <button type="submit">{{ 'absence.delete_submit'|trans({name: absence.resource.name, when: when}) }}</button>
+    </form>
+    <p><a href="{{ path('phil_availability_absence', {id: absence.id}) }}">{{ 'absence.keep'|trans }}</a></p>
+{% endblock %}
