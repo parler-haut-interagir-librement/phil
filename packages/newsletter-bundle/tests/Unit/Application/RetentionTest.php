@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
+use Doctrine\DBAL\Connection;
 use Phil\NewsletterBundle\Application\Consents;
 use Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler;
 use Phil\NewsletterBundle\Application\Message\PurgeExpired;
@@ -75,7 +76,7 @@ final class RetentionTest extends TestCase
     public function testMoreThanABatchIsDeletedUpToTheLimit(): void
     {
         $membership = ['list_id' => 'l1', 'status' => 'pending', 'changed_at' => 0];
-        $this->newsletter->connection->transactional(static function ($connection) use ($membership): void {
+        $this->newsletter->connection->transactional(static function (Connection $connection) use ($membership): void {
             foreach (range(1, 2 * Retention::BATCH + 2) as $i) {
                 $connection->insert('phil_newsletter_membership', ['subscriber_id' => 's'.$i] + $membership);
             }
