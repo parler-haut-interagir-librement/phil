@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Tests\Integration;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
@@ -14,6 +16,7 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\MediaBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,6 +50,23 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         }
     }
 
+    public function testTheDeletionsLeftAreCountedWithTheOldest(): void
+    {
+        $this->createTables($this->schema(true));
+        $deletions = new DoctrineDerivedFilesDeletionRepository($this->entityManager(true));
+        $before = new DateTimeImmutable('2026-12-17 09:00:00', new DateTimeZone('America/Toronto'));
+        self::assertSame([0, null], $deletions->left($before));
+
+        foreach ([1 => '2026-12-17 13:59:59', 2 => '2026-12-17 14:00:00', 3 => '2026-12-17 14:30:00', 4 => '2026-12-17 13:00:00'] as $i => $asked) {
+            $deletions->request(\sprintf('00000000-0000-7000-8000-%012d', $i), new DateTimeImmutable($asked.' UTC'));
+        }
+
+        self::assertEquals([2, new DateTimeImmutable('2026-12-17 13:00:00 UTC')], $deletions->left($before));
+
+        $deletions->failed('00000000-0000-7000-8000-000000000003', new DateTimeImmutable('2026-12-17 15:00:00 UTC'), 'Not now.');
+        self::assertEquals([3, new DateTimeImmutable('2026-12-17 13:00:00 UTC')], $deletions->left($before));
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -74,14 +94,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
      */
     protected function schema(bool $listening): Schema
     {
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
-        $config->enableNativeLazyObjects(true);
-
-        $entityManager = new EntityManager($this->connection(), $config);
-
-        if ($listening) {
-            $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
-        }
+        $entityManager = $this->entityManager($listening);
 
         return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), array_keys(BinaryKeysListener::FIELDS)));
     }
@@ -101,5 +114,19 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         foreach ($schema->getTables() as $table) {
             $manager->createTable($table);
         }
+    }
+
+    private function entityManager(bool $listening): EntityManager
+    {
+        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
+        $config->enableNativeLazyObjects(true);
+
+        $entityManager = new EntityManager($this->connection(), $config);
+
+        if ($listening) {
+            $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
+        }
+
+        return $entityManager;
     }
 }

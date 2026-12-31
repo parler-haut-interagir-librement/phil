@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab7a6bdb963729488e3ef3a37677355a211d42cf3b4a9a83ccdf7d9d9814e1ee -->
+<!-- phil-dev source-sha256=cceb5151b19736acd88e5b372ae6da3a67012af563890ba525334fcd22e2c5eb -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -111,6 +111,7 @@ dues, par média. `DoctrineDerivedFilesDeletionRepository` les garde dans la tab
 | `failed(string $mediaId, DateTimeImmutable $at, string $failure): void` | Un essai manqué, sa cause coupée à 255 caractères ; une suppression non notée ne fait rien |
 | `done(string $mediaId): void` | Retirée ; une suppression non notée ne fait rien |
 | `due(DateTimeImmutable $before, int $limit): list<DerivedFilesDeletion>` | Au plus `$limit` suppressions essayées pour la dernière fois avant `$before`, la moins récemment essayée d'abord |
+| `left(DateTimeImmutable $before): array{int, ?DateTimeImmutable}` | Combien restent à faire, celles qui ont échoué au moins une fois ou dont le dernier essai précède `$before`, et quand la plus ancienne a été demandée, ou `null` |
 
 ### `ListingMediaStorage`
 

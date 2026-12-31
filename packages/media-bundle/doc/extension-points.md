@@ -107,6 +107,7 @@ medium. `DoctrineDerivedFilesDeletionRepository` keeps them in the table `phil_m
 | `failed(string $mediaId, DateTimeImmutable $at, string $failure): void` | A failed attempt, its cause cut to 255 characters; one not noted does nothing |
 | `done(string $mediaId): void` | Dropped; one not noted does nothing |
 | `due(DateTimeImmutable $before, int $limit): list<DerivedFilesDeletion>` | At most `$limit` last tried before `$before`, the least recently tried first |
+| `left(DateTimeImmutable $before): array{int, ?DateTimeImmutable}` | How many are still to do, those that failed at least once or were last tried before `$before`, and when the oldest was asked, or `null` |
 
 ### `ListingMediaStorage`
 

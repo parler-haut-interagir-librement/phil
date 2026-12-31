@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Tests\Integration;
 
 use Override;
 use Phil\MediaBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * columns keep it and still tell the keys apart.
  */
 #[CoversClass(BinaryKeysListener::class)]
+#[CoversClass(DoctrineDerivedFilesDeletionRepository::class)]
 final class PostgreSqlBinaryKeysTest extends ServerBinaryKeysTestCase
 {
     #[Override]
