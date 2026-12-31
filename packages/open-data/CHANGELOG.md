@@ -6,6 +6,24 @@ All notable changes to `phil/open-data` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `OpenData::publish()` compares an aggregate with its versions still published: a count shown in one file and
+  suppressed in the other no longer gives a small count away. The same table suppresses the same counts whatever the
+  order of its rows. When nothing else can hide a small count, the version is refused with `PublicationRefused`, until
+  the earlier one is withdrawn. See
+  [Aggregates of personal information](doc/usage.md#aggregates-of-personal-information). Versions published before are
+  not checked again: compare them, and withdraw those that differ only by their empty cells.
+
+### Added
+
+- `EarlierCounts` and the third argument of `SmallCellSuppression::apply()`, the versions to compare with; `Csv::read()`
+  reads back a file of the package.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Security

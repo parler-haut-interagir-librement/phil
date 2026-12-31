@@ -8,6 +8,7 @@ use ArrayIterator;
 use DateTimeImmutable;
 use Phil\OpenData\AnonymizationStatus;
 use Phil\OpenData\Dataset;
+use Phil\OpenData\EarlierCounts;
 use Phil\OpenData\Exception\InvalidOpenData;
 use Phil\OpenData\Exception\PublicationRefused;
 use Phil\OpenData\Field;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InMemoryVersionStore::class)]
 #[CoversClass(InMemoryAnonymizationStatuses::class)]
 #[CoversClass(PublicationRefused::class)]
+#[CoversClass(EarlierCounts::class)]
 final class OpenDataTest extends TestCase
 {
     private InMemoryVersionStore $store;
@@ -454,6 +456,40 @@ final class OpenDataTest extends TestCase
         $openData->publish('budget', '2026-12-16', [], $this->now);
 
         self::assertSame(['budget', 'members'], array_map(static fn (PublishedDataset $entry): string => $entry->dataset->id, $openData->published()));
+    }
+
+    public function testAVersionIsComparedWithThoseStillPublished(): void
+    {
+        $openData = $this->openData();
+        $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
+        $rows = static fn (int $formula, int $east, int $west): array => [['region' => '=A', 'members' => $formula], ['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => $west]];
+
+        self::assertSame("region,members\r\n'=A,30\r\nEast,\r\nWest,\r\n", $openData->publish('members', '2026-12-14', $rows(30, 2, 20), $this->now)->csv);
+        self::assertSame("region,members\r\n'=A,19\r\nEast,\r\nWest,\r\n", $openData->publish('members', '2026-12-15', $rows(19, 2, 20), $this->now)->csv);
+
+        $this->store = new InMemoryVersionStore();
+        $openData = $this->openData();
+        $openData->publish('members', '2026-12-14', $rows(30, 12, 20), $this->now);
+
+        try {
+            $openData->publish('members', '2026-12-15', $rows(30, 2, 20), $this->now);
+            self::fail('A count the earlier file gives away was published.');
+        } catch (PublicationRefused $publicationRefused) {
+            self::assertStringContainsString('the one of 2026-12-14, still published', $publicationRefused->getMessage());
+        }
+
+        self::assertCount(1, $openData->history('members'));
+        $openData->withdraw('members', $this->now, 'Compared with the next one, it gives a count away.');
+        self::assertSame("region,members\r\n'=A,30\r\nEast,\r\nWest,\r\n", $openData->publish('members', '2026-12-15', $rows(30, 2, 20), $this->now)->csv);
+    }
+
+    public function testAVersionOfOtherColumnsIsNotCompared(): void
+    {
+        $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
+        $this->openData()->publish('members', '2026-12-14', [['region' => 'East', 'members' => 12], ['region' => 'West', 'members' => 20]], $this->now);
+        $renamed = Dataset::aggregate('members', 'Members', 'Members by city.', Licence::Cc0, 'The club', [new Field('city', FieldType::String, 'City')], new Field('members', FieldType::Integer, 'Members'), 'anon-7', 10);
+
+        self::assertSame("city,members\r\nEast,\r\nWest,\r\n", new OpenData([$renamed], $this->store, $this->statuses)->publish('members', '2026-12-15', [['city' => 'East', 'members' => 2], ['city' => 'West', 'members' => 20]], $this->now)->csv);
     }
 
     private function openData(): OpenData

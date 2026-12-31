@@ -65,7 +65,8 @@ final readonly class OpenData
      * @param iterable<array<string, mixed>> $rows each row keyed by field name, every field given
      *
      * @throws PublicationRefused when the dataset is unknown, the day comes too early or too late, or the anonymization
-     *                            of an aggregate is not established
+     *                            of an aggregate is not established, or a version still published gives one of its
+     *                            suppressed counts away
      * @throws InvalidOpenData    when the day is not a date, a row misses a field, adds one, holds a cell its field
      *                            refuses, or repeats the dimensions of another row of an aggregate
      */
@@ -264,11 +265,11 @@ final readonly class OpenData
             }
 
             $seen[$encoded] = $index;
-            $dimensions[] = $key;
+            $dimensions[] = array_map(Csv::written(...), $dataset->dimensions(), $key);
             $counts[] = (int) $count;
         }
 
-        $result = new SmallCellSuppression($dataset->threshold)->apply($dimensions, $counts);
+        $result = new SmallCellSuppression($dataset->threshold)->apply($dimensions, $counts, $this->earlier($dataset));
 
         $cells = array_map(
             static fn (array $row, ?int $count): array => [...\array_slice($row, 0, $countColumn), null === $count ? '' : (string) $count],
@@ -277,5 +278,16 @@ final readonly class OpenData
         );
 
         return [$cells, $result['primary'] + $result['complementary']];
+    }
+
+    /**
+     * @return list<EarlierCounts> what the versions still published show
+     */
+    private function earlier(Dataset $dataset): array
+    {
+        return array_values(array_filter(array_map(
+            static fn (Version $version): ?EarlierCounts => EarlierCounts::of($version, $dataset),
+            $this->versions->versions($dataset->id),
+        )));
     }
 }

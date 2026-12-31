@@ -85,9 +85,24 @@ written:
    or a former version, works out a count suppressed alone in its line. So while a line holds exactly one suppressed
    count, its smallest other count is suppressed too, the smallest above zero first, until no line holds a single one.
 
+Of two equal counts, the first by its dimensions is taken, whatever the order of the rows.
+
+A reader also puts a new version beside those still published, so `publish()` does too:
+
+- of the counts it may take, it takes first one that an earlier version suppresses: a correction then keeps the same
+  empty cells, instead of showing in one file what the other hides;
+- a count that an earlier version shows with the same value hides nothing, and another is suppressed with the small one;
+- while no count shown in both versions differs, the counts suppressed before stay so, even above the threshold;
+- when every other count of the line is already public, unchanged, nothing can hide the small one: `publish()` throws
+  `PublicationRefused`, which names the day of the earlier version. Withdraw that one, or publish fewer dimensions.
+  The same goes for a small count shown before the threshold rose.
+
+A version withdrawn, or of other columns, is not compared. A zero suppressed for want of another count is accepted, as
+in a single table: a reader may guess it.
+
 Zeros are kept: they single out no one. `Version::$suppressed` gives the number of counts suppressed by both steps.
 
-Suppression protects one table. Two aggregates cut from the same population by different dimensions may still give a
+Suppression protects one dataset and its versions. Two aggregates cut from the same population by different dimensions may still give a
 count away by difference: the analysis of the risks looks at every table published, and at what is public elsewhere.
 
 ## Reviewing and withdrawing
