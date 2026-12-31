@@ -12,6 +12,7 @@ use Phil\PodcastBundle\Domain\Enum\Audience;
 use Phil\PodcastBundle\Domain\Model\Episode;
 use Phil\PodcastBundle\Domain\Model\Podcast;
 use Phil\PodcastBundle\Domain\ValueObject\AudioFile;
+use Phil\PodcastBundle\Domain\ValueObject\EpisodeDetails;
 use Phil\PodcastBundle\Domain\ValueObject\Person;
 use Phil\PodcastBundle\Domain\ValueObject\ShowDetails;
 use Phil\TimedText\ChapterFormat;
@@ -24,7 +25,8 @@ use XMLWriter;
  *
  * The public feed holds the episodes for everyone, and says nothing of the others. A private feed holds them all, with
  * its token in the addresses of its files; it asks the directories not to list it and leaves out `podcast:guid`, which
- * is the public feed's. No address of an owner is written: `itunes:owner` and the `owner` of `podcast:locked` would
+ * is the public feed's. The notes in HTML go in `content:encoded`, whose namespace is declared only when an episode has
+ * some. No address of an owner is written: `itunes:owner` and the `owner` of `podcast:locked` would
  * publish an e-mail address.
  */
 final readonly class PodcastFeed
@@ -36,6 +38,8 @@ final readonly class PodcastFeed
     public const string ITUNES = 'http://www.itunes.com/dtds/podcast-1.0.dtd';
 
     public const string PODCAST = 'https://podcastindex.org/namespace/1.0';
+
+    public const string CONTENT = 'http://purl.org/rss/1.0/modules/content/';
 
     /** The formats a transcript is offered in, the preferred one first. */
     public const array TRANSCRIPT_FORMATS = [TranscriptFormat::WebVtt, TranscriptFormat::Srt, TranscriptFormat::Json];
@@ -60,7 +64,9 @@ final readonly class PodcastFeed
     {
         $episodes = $this->gate->episodes($podcast, null !== $token, $this->items);
         $ids = array_map(static fn (Episode $episode): string => $episode->id, $episodes);
-        $languages = $this->episodes->transcriptLanguages($ids);
+        $captions = $this->episodes->captionsByLanguage($ids);
+        $details = array_map(static fn (Episode $episode): EpisodeDetails => $episode->details(), $episodes);
+        $rich = array_any($details, static fn (EpisodeDetails $one): bool => null !== $one->richNotes);
         $withChapters = array_fill_keys($this->episodes->withChapters($ids), true);
 
         $xml = new XMLWriter();
@@ -69,14 +75,14 @@ final readonly class PodcastFeed
         $xml->setIndentString('  ');
         $xml->startDocument('1.0', 'UTF-8');
         $xml->startElement('rss');
-        $this->attributes($xml, ['version' => '2.0', 'xmlns:atom' => self::ATOM, 'xmlns:itunes' => self::ITUNES, 'xmlns:podcast' => self::PODCAST]);
+        $this->attributes($xml, ['version' => '2.0', 'xmlns:atom' => self::ATOM, 'xmlns:itunes' => self::ITUNES, 'xmlns:podcast' => self::PODCAST, 'xmlns:content' => $rich ? self::CONTENT : null]);
         $xml->startElement('channel');
         $this->channel($xml, $podcast, $episodes, $token);
 
         $explicit = $podcast->details()->explicit;
 
-        foreach ($episodes as $episode) {
-            $this->item($xml, $podcast, $explicit, $episode, $languages[$episode->id] ?? [], isset($withChapters[$episode->id]), $token);
+        foreach ($episodes as $index => $episode) {
+            $this->item($xml, $podcast, $explicit, $episode, $details[$index], $captions[$episode->id] ?? [], isset($withChapters[$episode->id]), $token);
         }
 
         $xml->endDocument();
@@ -128,10 +134,10 @@ final readonly class PodcastFeed
     }
 
     /**
-     * @param bool         $explicit  what the podcast says, for an episode that does not
-     * @param list<string> $languages of its transcripts
+     * @param bool                $explicit what the podcast says, for an episode that does not
+     * @param array<string, bool> $captions whether each of its transcripts is captions, by language
      */
-    private function item(XMLWriter $xml, Podcast $podcast, bool $explicit, Episode $episode, array $languages, bool $hasChapters, ?string $token): void
+    private function item(XMLWriter $xml, Podcast $podcast, bool $explicit, Episode $episode, EpisodeDetails $details, array $captions, bool $hasChapters, ?string $token): void
     {
         $audio = $episode->audio();
 
@@ -139,14 +145,19 @@ final readonly class PodcastFeed
             return;
         }
 
-        $details = $episode->details();
         $xml->startElement('item');
         $this->element($xml, 'title', $details->title);
         // The page of an episode for the subscribers opens only to who signed in, which a podcast application is not.
         $this->element($xml, 'link', Audience::Everyone === $details->audience ? $this->urls->episode($podcast, $episode) : $this->urls->show($podcast->slug));
         $this->element($xml, 'guid', $episode->guid(), ['isPermaLink' => 'false']);
         $this->element($xml, 'pubDate', $this->date($episode->publishedAt() ?? $episode->updatedAt()));
-        $this->element($xml, 'description', $this->html($details->notes ?? $details->title));
+        // Without plain notes, the HTML ones: not every application reads `content:encoded`.
+        $this->element($xml, 'description', null === $details->notes && null !== $details->richNotes ? $details->richNotes : $this->html($details->notes ?? $details->title));
+
+        if (null !== $details->richNotes) {
+            $this->element($xml, 'content:encoded', $details->richNotes);
+        }
+
         $this->element($xml, 'enclosure', null, ['url' => $this->urls->audio($podcast, $episode, $token), 'length' => (string) $audio->bytes, 'type' => $this->audioType($audio->format->mediaType())]);
         $this->element($xml, 'itunes:duration', (string) max(1, (int) round($audio->duration / 1000)));
         $this->element($xml, 'itunes:episodeType', $details->type->value);
@@ -164,9 +175,9 @@ final readonly class PodcastFeed
             $this->element($xml, 'itunes:image', null, ['href' => $details->image]);
         }
 
-        foreach ($languages as $language) {
+        foreach ($captions as $language => $areCaptions) {
             foreach (self::TRANSCRIPT_FORMATS as $format) {
-                $this->element($xml, 'podcast:transcript', null, ['url' => $this->urls->transcript($podcast, $episode, $language, $format, $token), 'type' => self::transcriptType($format), 'language' => $language]);
+                $this->element($xml, 'podcast:transcript', null, ['url' => $this->urls->transcript($podcast, $episode, $language, $format, $token), 'type' => self::transcriptType($format), 'language' => $language, 'rel' => $areCaptions ? 'captions' : null]);
             }
         }
 

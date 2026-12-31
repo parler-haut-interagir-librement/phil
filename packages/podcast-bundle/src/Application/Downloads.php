@@ -10,6 +10,8 @@ use Phil\IpAnonymizer\Contract\IpAnonymizer;
 use Phil\IpAnonymizer\IpAddress;
 use Phil\PodcastBundle\Application\Contract\CrawlerDetector;
 use Phil\PodcastBundle\Domain\Contract\DownloadLog;
+use Phil\PodcastBundle\Domain\Enum\Refusal;
+use Phil\PodcastBundle\Domain\Exception\InputRefused;
 use Phil\PodcastBundle\Domain\Model\Episode;
 use Phil\PodcastBundle\Domain\ValueObject\AudioFile;
 use Psr\Clock\ClockInterface;
@@ -24,6 +26,9 @@ use Throwable;
  */
 final readonly class Downloads
 {
+    /** The most another host may have counted in a day. */
+    public const int MAX_CARRIED_OVER = 1_000_000_000;
+
     private const int MINUTE = 60_000;
 
     private const int MAX_USER_AGENT = 512;
@@ -64,6 +69,24 @@ final readonly class Downloads
 
             return false;
         }
+    }
+
+    /**
+     * Takes over what the former host of the podcast counted: day by day, or its whole total on one day, such as that of
+     * the publication. Given again for the same day, a number replaces the one before; two days add up. The downloads
+     * counted here are never changed.
+     *
+     * @param DateTimeImmutable $day its UTC day counts
+     *
+     * @throws InputRefused when the number is negative or past `MAX_CARRIED_OVER`
+     */
+    public function carryOver(Episode $episode, DateTimeImmutable $day, int $total): void
+    {
+        if ($total < 0 || $total > self::MAX_CARRIED_OVER) {
+            throw InputRefused::because(Refusal::DownloadCount, ['%max%' => self::MAX_CARRIED_OVER]);
+        }
+
+        $this->log->carryOver($episode->id, $this->day($day), $total);
     }
 
     /**

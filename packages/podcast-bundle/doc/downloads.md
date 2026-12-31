@@ -17,6 +17,19 @@ every point:
 - A robot that says it is one does not count, nor does a request without a user agent.
 - People behind one address with the same application count as one.
 
+## What another host counted
+
+A podcast that comes from another host brings its count along, day by day or as one total on one day, such as that of the
+publication:
+
+```php
+$downloads->carryOver($episode, new DateTimeImmutable('2021-04-10'), 1204);
+```
+
+The number is kept beside what is counted here, and `totals()` and `daily()` add both. Given again for the same day, a
+number replaces the one before, so that a migration run twice doubles nothing; `0` takes it away. Two different days add
+up.
+
 ## What is kept
 
 No address is kept. A digest of the address and the user agent stands for the listener until the end of the day, made by

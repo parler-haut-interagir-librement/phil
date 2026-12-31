@@ -10,6 +10,7 @@ use DOMNodeList;
 use DOMXPath;
 use Phil\Audio\AudioFormat;
 use Phil\PodcastBundle\Application\PodcastFeed;
+use Phil\PodcastBundle\Domain\Enum\Audience;
 use Phil\PodcastBundle\Domain\Enum\EpisodeType;
 use Phil\PodcastBundle\Domain\Enum\ShowType;
 use Phil\PodcastBundle\Domain\Model\Podcast;
@@ -158,6 +159,55 @@ final class PodcastFeedTest extends WorldTestCase
         self::assertSame(["x\ty"], $this->texts($xml, '//item/description'));
     }
 
+    public function testTheRichNotesAreInTheirOwnTag(): void
+    {
+        $this->world->published('plain', new EpisodeDetails('Plain', 'Text'), '2027-03-01');
+        $show = $this->world->podcast();
+        $token = $this->world->token();
+        self::assertStringNotContainsString('content', $this->world->feed->write($show), 'without rich notes, nothing says so');
+
+        $html = '<p>See <a href="https://ada.example/">]]&gt; Ada</a> 🎲</p>';
+        $this->world->published('rich', new EpisodeDetails('Rich', 'See Ada', richNotes: $html.'<script>x</script>'), '2027-03-03');
+        $this->world->published('only', new EpisodeDetails('Only', richNotes: $html), '2027-03-02');
+
+        foreach ([null, $token] as $feed) {
+            $xml = $this->world->feed->write($show, $feed);
+            self::assertStringContainsString(' xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">', $xml);
+            self::assertSame([$html, $html], $this->texts($xml, '//item/content:encoded'));
+            self::assertSame(['See Ada', $html, 'Text'], $this->texts($xml, '//item/description'));
+            self::assertSame([$html], $this->texts($xml, '//item[1]/description/following-sibling::*[1]'));
+        }
+    }
+
+    /**
+     * Among the episodes for the subscribers only, they change nothing of the public feed.
+     */
+    public function testTheRichNotesOfTheSubscribersStayInTheirFeed(): void
+    {
+        $this->world->published('secret', new EpisodeDetails('Secret', audience: Audience::Subscribers, richNotes: '<p>Hidden</p>'));
+        $this->world->published();
+
+        $show = $this->world->podcast();
+        self::assertStringNotContainsString('content', $this->world->feed->write($show));
+        self::assertSame(['<p>Hidden</p>'], $this->texts($this->world->feed->write($show, $this->world->token()), '//content:encoded'));
+    }
+
+    public function testOnlyCaptionsSayTheyAre(): void
+    {
+        $id = $this->world->published()->id;
+        $said = "WEBVTT\n\n00:00.000 --> 00:01.000\n[a bell] Hello\n";
+        $this->world->texts->saveTranscript($id, 'en', $said, TranscriptFormat::WebVtt, true);
+        $this->world->texts->saveTranscript($id, 'fr', $said, TranscriptFormat::WebVtt);
+
+        $captions = fn (): array => $this->texts($this->world->feed->write($this->world->podcast()), '//podcast:transcript[@rel="captions"]/@url');
+        $base = 'https://site.example/podcasts/show/episodes/one/transcript.';
+        self::assertSame([$base.'en.vtt', $base.'en.srt', $base.'en.json'], $captions());
+        self::assertSame([$id => ['en' => true, 'fr' => false]], $this->world->episodeRows->captionsByLanguage([$id]));
+        $this->world->texts->saveTranscript($id, 'en', $said, TranscriptFormat::WebVtt);
+        $this->world->texts->saveTranscript($id, 'fr', $said, TranscriptFormat::WebVtt, true);
+        self::assertSame([$base.'fr.vtt', $base.'fr.srt', $base.'fr.json'], $captions(), 'the one kept in its place says it anew');
+    }
+
     /**
      * @return iterable<string, array{int, string}>
      */
@@ -226,7 +276,7 @@ final class PodcastFeedTest extends WorldTestCase
         self::assertTrue($document->loadXML($xml));
         $query = new DOMXPath($document);
 
-        foreach (['atom' => PodcastFeed::ATOM, 'itunes' => PodcastFeed::ITUNES, 'podcast' => PodcastFeed::PODCAST] as $prefix => $uri) {
+        foreach (['atom' => PodcastFeed::ATOM, 'itunes' => PodcastFeed::ITUNES, 'podcast' => PodcastFeed::PODCAST, 'content' => PodcastFeed::CONTENT] as $prefix => $uri) {
             $query->registerNamespace($prefix, $uri);
         }
 

@@ -59,6 +59,7 @@ final class EpisodeTextsTest extends WorldTestCase
         $this->world->entityManager->clear();
         self::assertSame([$id => ['en', 'fr-ca']], $this->world->episodeRows->transcriptLanguages([$id]));
         self::assertSame([], $this->world->episodeRows->transcriptLanguages([]));
+        self::assertSame([$id => ['en' => false, 'fr-ca' => false]], $this->world->episodeRows->captionsByLanguage([$id]));
         self::assertStringContainsString('Deux', (string) $this->world->episodeRows->transcript($id, 'fr-ca')?->webVtt());
         self::assertTrue($this->world->texts->removeTranscript(strtoupper($id), 'FR-ca'));
         self::assertFalse($this->world->texts->removeTranscript($id, 'fr-ca'));

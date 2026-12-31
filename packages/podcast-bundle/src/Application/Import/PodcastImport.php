@@ -201,45 +201,30 @@ final readonly class PodcastImport
     }
 
     /**
-     * One transcript per language, in the first of its formats that can be read.
+     * One transcript per language, the first that can be read. One whose language is written but cannot be read stays
+     * there: under the language of the podcast, it would take the place of another.
      *
      * @return list<Refusal>
      */
     private function copyTranscripts(Episode $episode, RemoteItem $item, string $language): array
     {
         $offered = [];
-
-        foreach ($item->transcripts as $text) {
-            $format = TranscriptFormat::fromMediaType($text->mediaType);
-
-            if ($format instanceof TranscriptFormat) {
-                $offered[strtolower($text->language ?? $language)][$format->value] ??= $text->address;
-            }
-        }
-
         $missing = [];
 
-        foreach ($offered as $one => $addresses) {
-            if ($this->episodes->transcript($episode->id, $one) instanceof Transcript) {
+        foreach ($item->transcripts as $text) {
+            if (!TranscriptFormat::fromMediaType($text->mediaType) instanceof TranscriptFormat) {
                 continue;
             }
 
-            $refusal = null;
-
-            foreach (self::TRANSCRIPTS as $format) {
-                if (!isset($addresses[$format->value])) {
-                    continue;
-                }
-
-                try {
-                    $this->texts->saveTranscript($episode->id, $one, $this->files->read($addresses[$format->value], EpisodeTexts::MAX_TRANSCRIPT_BYTES), $format);
-                    $refusal = null;
-
-                    break;
-                } catch (InputRefused $refused) {
-                    $refusal = $refused->refusal;
-                }
+            try {
+                $offered[strtolower(Text::language($text->language ?? $language))][] = $text;
+            } catch (InputRefused $refused) {
+                $missing[] = $refused->refusal;
             }
+        }
+
+        foreach ($offered as $one => $texts) {
+            $refusal = $this->episodes->transcript($episode->id, $one) instanceof Transcript ? null : $this->copyTranscript($episode, $one, $texts);
 
             if ($refusal instanceof Refusal) {
                 $missing[] = $refusal;
@@ -247,6 +232,33 @@ final readonly class PodcastImport
         }
 
         return $missing;
+    }
+
+    /**
+     * The format that keeps the most first; in one format, those whose language is written first, then as in the feed.
+     *
+     * @param non-empty-list<RemoteText> $texts
+     *
+     * @return Refusal|null why the last one was not read; null when one was
+     */
+    private function copyTranscript(Episode $episode, string $language, array $texts): ?Refusal
+    {
+        $refusal = null;
+        usort($texts, static fn (RemoteText $one, RemoteText $other): int => (null === $one->language) <=> (null === $other->language));
+
+        foreach (self::TRANSCRIPTS as $format) {
+            foreach (array_filter($texts, static fn (RemoteText $text): bool => TranscriptFormat::fromMediaType($text->mediaType) === $format) as $text) {
+                try {
+                    $this->texts->saveTranscript($episode->id, $language, $this->files->read($text->address, EpisodeTexts::MAX_TRANSCRIPT_BYTES), $format, $text->captions);
+
+                    return null;
+                } catch (InputRefused $refused) {
+                    $refusal = $refused->refusal;
+                }
+            }
+        }
+
+        return $refusal;
     }
 
     /**

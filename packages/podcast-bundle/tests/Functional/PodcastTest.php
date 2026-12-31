@@ -185,6 +185,19 @@ final class PodcastTest extends WebTestCase
         }
     }
 
+    public function testTheRichNotesAreHtmlMadeSafe(): void
+    {
+        $this->publish('one', new EpisodeDetails('One', 'Plain', richNotes: '<h3>More</h3><p>See <a href="https://ada.example/" onclick="x()">Ada</a> <img src="https://ada.example/a.png" alt="Her dice" style="width:9999px"></p>'.self::HOSTILE));
+        $page = $this->page('/podcasts/show/episodes/one');
+        $notes = $page->filter('section[aria-labelledby=phil-podcast-notes] .phil-podcast__notes');
+        self::assertSame(['en', 'More'], [$notes->attr('lang'), $notes->filter('h3')->text()]);
+        self::assertSame([['https://ada.example/', 'Ada']], $notes->filter('a')->extract(['href', '_text']));
+        self::assertSame([['https://ada.example/a.png', 'Her dice']], $notes->filter('img')->extract(['src', 'alt']));
+        self::assertCount(0, $page->filter('script, [onclick], [style]'));
+        self::assertStringNotContainsString('Plain', $page->filter('article')->text());
+        self::assertStringContainsString('<content:encoded>&lt;h3&gt;More', $this->body('/podcasts/show/feed.xml'));
+    }
+
     public function testWhatIsWrittenIsNeverMarkup(): void
     {
         $person = new Person(self::HOSTILE);
@@ -362,14 +375,17 @@ final class PodcastTest extends WebTestCase
         }
     }
 
-    public function testTheTemplatesEscapeEverything(): void
+    /**
+     * Except the rich notes, which are safe HTML.
+     */
+    public function testTheTemplatesEscapeEverythingElse(): void
     {
         $templates = glob(\dirname(__DIR__, 2).'/templates/*.twig');
         self::assertIsArray($templates);
         self::assertNotSame([], $templates);
 
         foreach ($templates as $template) {
-            self::assertDoesNotMatchRegularExpression('/\|\s*raw|autoescape/', (string) file_get_contents($template), $template);
+            self::assertDoesNotMatchRegularExpression('/\|\s*raw|autoescape/', str_replace('{{ episode.details.richNotes|raw }}', '', (string) file_get_contents($template)), $template);
         }
     }
 

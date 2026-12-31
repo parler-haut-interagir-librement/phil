@@ -10,3 +10,13 @@
 .phil-podcast audio {
     max-inline-size: 100%;
 }
+
+/* What an author puts in rich notes keeps to the width of the page. */
+.phil-podcast__notes img {
+    max-inline-size: 100%;
+    block-size: auto;
+}
+
+.phil-podcast__notes pre {
+    white-space: pre-wrap;
+}

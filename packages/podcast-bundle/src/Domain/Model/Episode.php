@@ -48,6 +48,9 @@ final class Episode
     #[ORM\Column(name: 'notes', type: 'text', length: 16_777_215, nullable: true)]
     private ?string $notes;
 
+    #[ORM\Column(name: 'rich_notes', type: 'text', length: 16_777_215, nullable: true)]
+    private ?string $richNotes;
+
     #[ORM\Column(name: 'type', length: 16, enumType: EpisodeType::class)]
     private EpisodeType $type;
 
@@ -117,6 +120,7 @@ final class Episode
         $this->checkReach($details->audience, $this->audioUrl);
         $this->title = $details->title;
         $this->notes = $details->notes;
+        $this->richNotes = $details->richNotes;
         $this->type = $details->type;
         $this->season = $details->season;
         $this->number = $details->number;
@@ -129,7 +133,7 @@ final class Episode
 
     public function details(): EpisodeDetails
     {
-        return new EpisodeDetails(
+        $details = new EpisodeDetails(
             $this->title,
             $this->notes,
             $this->type,
@@ -140,6 +144,8 @@ final class Episode
             PersonRecord::fromRows($this->persons),
             $this->audience,
         );
+
+        return null === $this->richNotes ? $details : $details->withKeptRichNotes($this->richNotes);
     }
 
     /**

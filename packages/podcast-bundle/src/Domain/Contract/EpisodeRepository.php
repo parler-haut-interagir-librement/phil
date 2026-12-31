@@ -84,6 +84,15 @@ interface EpisodeRepository
     public function transcriptLanguages(array $episodes): array;
 
     /**
+     * As `transcriptLanguages()`, with whether each transcript is captions, by language.
+     *
+     * @param list<string> $episodes
+     *
+     * @return array<string, array<string, bool>>
+     */
+    public function captionsByLanguage(array $episodes): array;
+
+    /**
      * Keeps chapters in place of those the episode has.
      *
      * @throws NotFound when the episode does not exist

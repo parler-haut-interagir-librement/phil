@@ -28,6 +28,20 @@ php bin/console doctrine:migrations:migrate
 It creates seven tables: `phil_podcast_show`, `phil_podcast_episode`, `phil_podcast_transcript`,
 `phil_podcast_chapters`, `phil_podcast_private_feed`, `phil_podcast_downloads` and `phil_podcast_listener`.
 
+### Upgrading from 0.1
+
+Run the migration before the new code, which reads three new columns. `doctrine:migrations:diff` writes it, and every
+row is kept:
+
+| Table | Column |
+|---|---|
+| `phil_podcast_episode` | `rich_notes`, a long text, nullable |
+| `phil_podcast_transcript` | `captions`, a boolean, false by default |
+| `phil_podcast_downloads` | `carried_over`, an integer, 0 by default |
+
+A copy of `episode.html.twig` in your application shows the [rich notes](episodes.md#the-rich-notes) once you take their
+part from the new one.
+
 ## The routes
 
 ```yaml

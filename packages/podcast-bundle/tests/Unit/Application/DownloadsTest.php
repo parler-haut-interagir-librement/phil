@@ -11,6 +11,7 @@ use Phil\IpAnonymizer\ForgottenSalt;
 use Phil\IpAnonymizer\KeyedHash;
 use Phil\PodcastBundle\Application\Downloads;
 use Phil\PodcastBundle\Domain\Contract\DownloadLog;
+use Phil\PodcastBundle\Domain\Enum\Refusal;
 use Phil\PodcastBundle\Domain\Model\CountedListener;
 use Phil\PodcastBundle\Domain\Model\DailyDownloads;
 use Phil\PodcastBundle\Domain\Model\Episode;
@@ -144,6 +145,38 @@ final class DownloadsTest extends WorldTestCase
         $this->world->log->forget($episode->id);
         self::assertSame([1, 1], [$this->world->rows(CountedListener::TABLE), $this->world->rows(DailyDownloads::TABLE)]);
         self::assertSame([$other->id => 1], $this->world->log->totals([$episode->id, $other->id]));
+    }
+
+    public function testWhatTheFormerHostCountedIsTakenOverOnce(): void
+    {
+        $downloads = $this->downloads();
+        $episode = $this->episode();
+        $other = $this->episode();
+        $day = new DateTimeImmutable('2027-03-19 22:00 -04:00');
+        $downloads->record($episode, 1000, '203.0.113.7', self::PLAYER);
+
+        foreach ([1200, 1200, 1204] as $total) {
+            $downloads->carryOver($episode, $day, $total);
+            self::assertSame([$episode->id => $total + 1, $other->id => 0], $downloads->totals([$episode->id, $other->id]));
+        }
+
+        self::assertTrue($downloads->record($episode, 1000, '203.0.113.8', self::PLAYER), 'the count goes on');
+        self::assertSame(['2027-03-20' => 1206], $downloads->daily($episode->id, $day, $day));
+        $downloads->carryOver($episode, $day->modify('-1 day'), 10);
+        self::assertSame(['2027-03-19' => 10, '2027-03-20' => 1206], $downloads->daily($episode->id, $day->modify('-1 day'), $day));
+        $downloads->carryOver($episode, $day->modify('-1 day'), 0);
+        $downloads->carryOver($episode, $day, 0);
+        self::assertSame([['2027-03-20' => 2], [$episode->id => 2]], [$downloads->daily($episode->id, $day->modify('-1 day'), $day), $downloads->totals([$episode->id])]);
+        $downloads->carryOver($episode, $day, 1_000_000_000);
+
+        foreach ([-1, 1_000_000_001] as $refused) {
+            self::assertRefused(Refusal::DownloadCount, static fn () => $downloads->carryOver($episode, $day, $refused), ['%max%' => 1_000_000_000]);
+        }
+
+        $downloads->carryOver($other, $day, 3);
+        self::assertSame([$episode->id => 1_000_000_002, $other->id => 3], $downloads->totals([$episode->id, $other->id]));
+        $this->world->log->forget($episode->id);
+        self::assertSame([$episode->id => 0], $downloads->totals([$episode->id]));
     }
 
     /**

@@ -21,6 +21,7 @@ enum Refusal: string
     case TooMany = 'too_many';
     case Role = 'role';
     case Number = 'number';
+    case DownloadCount = 'download_count';
     case Subscriber = 'subscriber';
     case AudioType = 'audio_type';
     case AudioSize = 'audio_size';

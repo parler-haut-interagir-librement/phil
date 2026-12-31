@@ -23,6 +23,7 @@ use Phil\PodcastBundle\Tests\Unit\Fixture\Audio;
 use Phil\PodcastBundle\Tests\Unit\Fixture\World;
 use Phil\PodcastBundle\Tests\Unit\Fixture\WorldTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -230,6 +231,57 @@ final class PodcastImportTest extends WorldTestCase
         $this->world->files->contents = $audio;
         self::assertSame([Refusal::Remote], $this->world->import->copy($id, $item));
         self::assertSame(0, $this->world->rows(Transcript::TABLE));
+    }
+
+    /**
+     * @return iterable<string, array{list<RemoteText>, array<string, string>, list<Refusal>}>
+     */
+    public static function offered(): iterable
+    {
+        $text = static fn (string $name, ?string $language, string $type = 'text/vtt'): RemoteText => new RemoteText('https://old.example/'.$name, $type, $language);
+        yield 'a private language, then the one of the podcast' => [[$text('a', 'fr-CA-x-local'), $text('b', 'en')], ['en' => 'text b', 'fr-ca-x-local' => 'text a'], []];
+        yield 'a language that is not one, first' => [[$text('a', 'fr_CA'), $text('b', 'en')], ['en' => 'text b'], [Refusal::Language]];
+        yield 'a language that is not one, last' => [[$text('b', 'en'), $text('a', 'fr_CA')], ['en' => 'text b'], [Refusal::Language]];
+        yield 'no language, then the one of the podcast' => [[$text('a', null), $text('b', 'en')], ['en' => 'text b'], []];
+        yield 'no language alone' => [[$text('a', null)], ['en' => 'text a'], []];
+        yield 'a richer format without a language' => [[$text('srt', 'en', 'application/x-subrip'), $text('a', null)], ['en' => 'text a'], []];
+        yield 'a second WebVTT when the first is missing' => [[$text('none', 'en'), $text('b', 'en'), $text('srt', 'en', 'application/x-subrip')], ['en' => 'text b'], []];
+        yield 'SRT when every WebVTT is missing' => [[$text('none', 'en'), $text('gone', 'en'), $text('srt', 'en', 'application/x-subrip')], ['en' => 'text srt'], []];
+        yield 'a format that is not read, first' => [[$text('a', 'en', 'application/pdf'), $text('b', 'en')], ['en' => 'text b'], []];
+        yield 'none that can be read' => [[$text('none', 'en'), $text('gone', 'en')], [], [Refusal::Remote]];
+    }
+
+    /**
+     * @param list<RemoteText>      $offered
+     * @param array<string, string> $expected what is kept, by language
+     * @param list<Refusal>         $missing
+     */
+    #[DataProvider('offered')]
+    public function testNoTranscriptTakesThePlaceOfAnother(array $offered, array $expected, array $missing): void
+    {
+        $show = $this->world->import->create('show', $this->remote());
+        $id = $this->world->import->add($show->id, $this->remoteItem('1'))->episode->id;
+        $this->world->files->contents = ['https://cdn.example/a.mp3' => Audio::mp3(), 'https://old.example/srt' => "1\n00:00:00,000 --> 00:00:01,000\ntext srt\n"];
+
+        foreach (['a', 'b'] as $name) {
+            $this->world->files->contents['https://old.example/'.$name] = "WEBVTT\n\n00:00.000 --> 00:01.000\ntext ".$name."\n";
+        }
+
+        self::assertSame($missing, $this->world->import->copy($id, $this->remoteItem('1', transcripts: $offered)));
+        self::assertSame(array_keys($expected), $this->world->episodeRows->transcriptLanguages([$id])[$id] ?? []);
+
+        foreach ($expected as $language => $said) {
+            self::assertStringContainsString($said, (string) $this->world->episodeRows->transcript($id, $language)?->webVtt());
+        }
+    }
+
+    public function testCaptionsStayCaptions(): void
+    {
+        $show = $this->world->import->create('show', $this->remote());
+        $id = $this->world->import->add($show->id, $this->remoteItem('1'))->episode->id;
+        $this->world->files->contents = ['https://cdn.example/a.mp3' => Audio::mp3(), 'https://old.example/en' => self::VTT, 'https://old.example/fr' => self::VTT];
+        $this->world->import->copy($id, $this->remoteItem('1', transcripts: [new RemoteText('https://old.example/none', 'text/vtt', 'en', true), new RemoteText('https://old.example/en', 'text/vtt', 'en'), new RemoteText('https://old.example/fr', 'text/vtt', 'fr', true)]));
+        self::assertSame([$id => ['en' => false, 'fr' => true]], $this->world->episodeRows->captionsByLanguage([$id]), 'as the file read says, not the one that is missing');
     }
 
     public function testTheChaptersThatCannotBeReadAreTold(): void

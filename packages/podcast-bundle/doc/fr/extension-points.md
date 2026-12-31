@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa4e28b84b0cde494d5f3377e1bf8c8fa07024268586aa6c7ec4c0b1ae9063a0 -->
+<!-- phil-dev source-sha256=4d1e801fd37a26b8c303f1626877ac48cc5f372c851ec6e28e797abc3243c014 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -42,6 +42,7 @@ Les pages étendent le gabarit nommé par `layout`, qui définit les blocs `titl
 aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu stricte ; le vôtre peut charger la
 même feuille, `bundles/philpodcast/podcast.css`, qui donne aux pages leur largeur et leurs marges. Pour changer une page,
 copiez son gabarit dans `templates/bundles/PhilPodcastBundle/` : chacun commence par la liste de ses variables. Tout ce
-qu'écrit une personne est échappé : n'y ajoutez jamais `|raw`.
+qu'écrit une personne est échappé, sauf les notes riches, qu'`EpisodeDetails` a assainies : n'ajoutez `|raw` à rien
+d'autre.
 
 Les phrases sont dans le domaine `phil_podcast`. Le rôle d'une personne qui n'y a pas de traduction est montré tel quel.

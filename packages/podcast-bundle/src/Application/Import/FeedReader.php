@@ -16,6 +16,7 @@ use Phil\PodcastBundle\Domain\Enum\EpisodeType;
 use Phil\PodcastBundle\Domain\Enum\Refusal;
 use Phil\PodcastBundle\Domain\Enum\ShowType;
 use Phil\PodcastBundle\Domain\Exception\InputRefused;
+use Phil\PodcastBundle\Domain\Html;
 use Phil\PodcastBundle\Domain\Text;
 use Phil\PodcastBundle\Domain\ValueObject\AudioFile;
 use Phil\PodcastBundle\Domain\ValueObject\Category;
@@ -33,6 +34,8 @@ final readonly class FeedReader
 {
     private const string ATOM = 'atom';
 
+    private const string CONTENT = 'content';
+
     private const string ITUNES = 'itunes';
 
     private const string PODCAST = 'podcast';
@@ -40,6 +43,7 @@ final readonly class FeedReader
     /** The namespaces, in lowercase: the feeds write that of iTunes in several cases. */
     private const array NAMESPACES = [
         'http://www.w3.org/2005/atom' => self::ATOM,
+        'http://purl.org/rss/1.0/modules/content/' => self::CONTENT,
         'http://www.itunes.com/dtds/podcast-1.0.dtd' => self::ITUNES,
         'https://podcastindex.org/namespace/1.0' => self::PODCAST,
         'https://github.com/podcastindex-org/podcast-namespace/blob/main/docs/1.0.md' => self::PODCAST,
@@ -146,13 +150,14 @@ final readonly class FeedReader
             Text::guid('' === $guid ? $written : $guid),
             new EpisodeDetails(
                 self::cut(self::first($tags, 'title', 'itunes:title'), EpisodeDetails::MAX_TITLE),
-                self::plain(self::first($tags, 'description', 'itunes:summary'), EpisodeDetails::MAX_NOTES),
+                self::plain(self::first($tags, 'description', 'itunes:summary', 'content:encoded'), EpisodeDetails::MAX_NOTES),
                 EpisodeType::tryFrom(strtolower(self::text($tags, 'itunes:episodeType'))) ?? EpisodeType::Full,
                 $this->number(self::first($tags, 'itunes:season', 'podcast:season')),
                 $this->number(self::first($tags, 'itunes:episode', 'podcast:episode')),
                 self::explicit($tags),
                 self::image($tags),
                 self::persons($tags['podcast:person'] ?? [], EpisodeDetails::MAX_PERSONS),
+                richNotes: self::tolerated(static fn (): ?string => Html::optional(self::text($tags, 'content:encoded'), EpisodeDetails::MAX_RICH_NOTES)),
             ),
             $this->date(self::text($tags, 'pubDate')),
             $audio,
@@ -259,10 +264,10 @@ final readonly class FeedReader
 
         foreach ($elements as $element) {
             $address = self::address($element->getAttribute('url'));
-            $language = self::tolerated(static fn (): string => Text::language(trim($element->getAttribute('language'))));
+            $language = trim($element->getAttribute('language'));
 
             if (null !== $address) {
-                $texts[] = new RemoteText($address, trim($element->getAttribute('type')), $language);
+                $texts[] = new RemoteText($address, trim($element->getAttribute('type')), '' === $language ? null : $language, 'captions' === strtolower(trim($element->getAttribute('rel'))));
             }
         }
 

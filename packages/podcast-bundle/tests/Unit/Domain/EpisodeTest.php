@@ -180,6 +180,7 @@ final class EpisodeTest extends TestCase
         $day = new DailyDownloads('episode', '2027-04-10', 3);
         self::assertSame(['episode', '2027-04-10', 'digest'], [$listener->episode, $listener->day, $listener->digest]);
         self::assertSame(['episode', '2027-04-10', 3], [$day->episode, $day->day, $day->total]);
+        self::assertSame([0, 7], [$day->carriedOver, new DailyDownloads('episode', '2027-04-10', 3, 7)->carriedOver]);
     }
 
     private function episode(): Episode
@@ -202,6 +203,26 @@ final class EpisodeTest extends TestCase
             $column = new ReflectionProperty($class, $property)->getAttributes(Column::class)[0]->newInstance();
             self::assertSame([$length, $fixed], [$column->length, $column->options['fixed'] ?? false], $class.' '.$property);
         }
+    }
+
+    /**
+     * The rows written before these columns were there take the default.
+     */
+    public function testTheNewColumnsHaveADefault(): void
+    {
+        foreach ([[DailyDownloads::class, 'carriedOver', 0], [Transcript::class, 'captions', false]] as [$class, $property, $default]) {
+            self::assertSame(['default' => $default], new ReflectionProperty($class, $property)->getAttributes(Column::class)[0]->newInstance()->options);
+        }
+    }
+
+    public function testATranscriptIsCaptionsWhenItIsSaid(): void
+    {
+        $transcript = new Transcript(self::ID, 'fr', 'a');
+        self::assertFalse($transcript->isCaptions());
+        $transcript->rewrite('b', true);
+        self::assertTrue($transcript->isCaptions());
+        $transcript->rewrite('c');
+        self::assertFalse($transcript->isCaptions());
     }
 
     private static function at(string $time): DateTimeImmutable

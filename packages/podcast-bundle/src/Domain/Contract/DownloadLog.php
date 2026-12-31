@@ -17,6 +17,12 @@ interface DownloadLog
     public function count(string $episode, string $day, string $digest): bool;
 
     /**
+     * Keeps what another host counted that day, in place of what was kept so for that day; the downloads counted here
+     * are left as they are, and both are added in the totals.
+     */
+    public function carryOver(string $episode, string $day, int $total): void;
+
+    /**
      * @param list<string> $episodes
      *
      * @return array<string, int> by episode; one never downloaded is left out

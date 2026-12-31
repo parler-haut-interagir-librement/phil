@@ -15,12 +15,13 @@ directories.
 
 | Of an episode | From |
 |---|---|
-| `title`, `description` | Its title and its notes |
+| `title`, `description` | Its title and its notes, else its rich notes, else its title |
+| `content:encoded` | Its [rich notes](episodes.md#the-rich-notes), when it has some |
 | `guid` | Its identifier, or the `guid` it was imported with; it never changes |
 | `pubDate` | Its publication date |
 | `enclosure`, `itunes:duration` | Its audio |
 | `itunes:episodeType`, `itunes:season`, `itunes:episode`, `itunes:image`, `itunes:explicit` | `EpisodeDetails` |
-| `podcast:transcript` | One per language and format: WebVTT, SRT, JSON |
+| `podcast:transcript` | One per language and format: WebVTT, SRT, JSON; with `rel="captions"` when it also writes the sounds |
 | `podcast:chapters` | Its chapters, as `application/json+chapters` |
 | `podcast:person` | Its people; without any, the applications take those of the podcast |
 
@@ -28,6 +29,8 @@ directories.
   others exist.
 - No e-mail address is published: `itunes:owner` is left out, and so is the `owner` of `podcast:locked`. A directory
   that proves the ownership of a feed by an address asks for another way.
+- `itunes:summary` is not written: [the tags Apple reads](https://help.apple.com/itc/podcasts_connect/en.lproj/itcb54353390.html)
+  no longer have it, on December 30, 2026; `description` takes its place.
 - The feed has an `ETag`: an application that already holds it gets a `304`.
 - The feed, the chapters and the transcripts of an episode for everyone may be read by a player on another site.
 

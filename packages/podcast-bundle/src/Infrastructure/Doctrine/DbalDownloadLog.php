@@ -48,6 +48,13 @@ final readonly class DbalDownloadLog implements DownloadLog
     }
 
     #[Override]
+    public function carryOver(string $episode, string $day, int $total): void
+    {
+        $this->openDay($episode, $day);
+        $this->connection->update(DailyDownloads::TABLE, ['carried_over' => $total], ['episode_id' => $episode, 'counted_on' => $day]);
+    }
+
+    #[Override]
     public function totals(array $episodes): array
     {
         if ([] === $episodes) {
@@ -56,7 +63,7 @@ final readonly class DbalDownloadLog implements DownloadLog
 
         /** @var array<string, int|string> $totals */
         $totals = $this->connection->executeQuery(
-            'SELECT episode_id, SUM(total) FROM '.DailyDownloads::TABLE.' WHERE episode_id IN (?) GROUP BY episode_id',
+            'SELECT episode_id, SUM(total + carried_over) FROM '.DailyDownloads::TABLE.' WHERE episode_id IN (?) GROUP BY episode_id',
             [$episodes],
             [ArrayParameterType::STRING],
         )->fetchAllKeyValue();
@@ -69,7 +76,7 @@ final readonly class DbalDownloadLog implements DownloadLog
     {
         /** @var array<string, int|string> $days */
         $days = $this->connection->executeQuery(
-            'SELECT counted_on, total FROM '.DailyDownloads::TABLE.' WHERE episode_id = ? AND counted_on BETWEEN ? AND ? AND total > 0 ORDER BY counted_on',
+            'SELECT counted_on, total + carried_over FROM '.DailyDownloads::TABLE.' WHERE episode_id = ? AND counted_on BETWEEN ? AND ? AND total + carried_over > 0 ORDER BY counted_on',
             [$episode, $from, $to],
         )->fetchAllKeyValue();
 

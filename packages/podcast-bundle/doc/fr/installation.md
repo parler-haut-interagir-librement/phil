@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07836f54ea5bb478d430b5090424e126344a47715635cd97822e15b9281261fb -->
+<!-- phil-dev source-sha256=2e1d0ea0c495150b54a8bca3343385e91e183b802b32c1705dd325a47764687c -->
 # Installation
 
 ```sh
@@ -28,6 +28,20 @@ php bin/console doctrine:migrations:migrate
 
 Elle crée sept tables : `phil_podcast_show`, `phil_podcast_episode`, `phil_podcast_transcript`,
 `phil_podcast_chapters`, `phil_podcast_private_feed`, `phil_podcast_downloads` et `phil_podcast_listener`.
+
+### Mettre à niveau depuis la 0.1
+
+Exécutez la migration avant le nouveau code, qui lit trois nouvelles colonnes. `doctrine:migrations:diff` l'écrit, et
+chaque ligne est gardée :
+
+| Table | Colonne |
+|---|---|
+| `phil_podcast_episode` | `rich_notes`, un long texte, facultatif |
+| `phil_podcast_transcript` | `captions`, un booléen, faux par défaut |
+| `phil_podcast_downloads` | `carried_over`, un entier, 0 par défaut |
+
+Une copie de `episode.html.twig` dans votre application montre les [notes riches](episodes.md#les-notes-riches) une fois
+que vous y reprenez leur partie du nouveau gabarit.
 
 ## Les routes
 

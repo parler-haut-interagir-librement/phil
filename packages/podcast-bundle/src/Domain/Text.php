@@ -107,13 +107,13 @@ final class Text
     }
 
     /**
-     * A BCP 47 language tag, `fr-CA`.
+     * A BCP 47 language tag, `fr-CA`, its extensions and its private part included, `fr-CA-x-local`.
      *
      * @throws InputRefused
      */
     public static function language(string $value): string
     {
-        return \strlen($value) <= self::MAX_LANGUAGE && 1 === preg_match('/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/D', $value) ? $value : throw InputRefused::because(Refusal::Language);
+        return \strlen($value) <= self::MAX_LANGUAGE && 1 === preg_match('/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*(?:-[A-WYZa-wyz0-9](?:-[A-Za-z0-9]{2,8})+)*(?:-[Xx](?:-[A-Za-z0-9]{1,8})+)?$/D', $value) ? $value : throw InputRefused::because(Refusal::Language);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4310980f349e307fade2638190737922a5fe732173e85af57709aaf7bb6b2505 -->
+<!-- phil-dev source-sha256=5f57d9ef6d534523ce9d0ed08f0021c1840ace24b9e9e797928f21937687cdfd -->
 # Balados et épisodes
 
 Les services ne vérifient aucun droit : appelez-les d'un contrôleur ou d'une commande qui le fait.
@@ -55,7 +55,7 @@ Un épisode est un brouillon jusqu'à sa publication. `publish()` accepte une da
 de lui-même quand elle arrive ; rien ne s'exécute à ce moment et aucun événement n'est émis. `unpublish()` en refait un
 brouillon.
 
-Les notes sont du texte simple.
+Les notes sont du texte simple ; elles peuvent aussi venir [en HTML](#les-notes-riches).
 
 La saison et le numéro sont à vous d'écrire. Quand un épisode va être publié pour la première fois, `proposedNumber()`
 donne le numéro suivant de sa saison, que l'auteur confirme ou change :
@@ -68,6 +68,31 @@ $episodes->publish($episode->id, number: $number);   // what the author sent
 Il compte les épisodes complets publiés, même ceux retirés depuis : un brouillon abandonné ne laisse pas de trou. Il est
 nul pour une bande-annonce ou un supplément. `publish()` sans numéro n'en écrit aucun, et `update()` le change plus
 tard. Apple Podcasts demande un numéro à chaque épisode d'un balado en série.
+
+### Les notes riches
+
+`richNotes` accepte les notes en HTML, 100 000 caractères au plus, à côté des notes simples :
+
+```php
+new EpisodeDetails(
+    title: 'The first campaign',
+    notes: 'How a table is born. The rules: https://example.org/rules',
+    richNotes: '<p>How a table is born.</p><ul><li><a href="https://example.org/rules">The rules</a></li></ul>',
+);
+```
+
+Le fil les porte dans `content:encoded`, et la page de l'épisode les montre à la place des notes simples. Remplissez les
+deux : les notes simples sont la `description` du fil, que toute application lit ; sans elles, c'est le HTML.
+
+`symfony/html-sanitizer` assainit le HTML quand `EpisodeDetails` est construit. Il garde le texte, les titres de `h2` à
+`h6`, les listes, les tableaux, les liens et les images ; il enlève les scripts, les styles, les classes, les formulaires
+et les cadres. Un lien garde son adresse si elle est absolue, en `http`, `https` ou `mailto`, et une image si la sienne
+est en `http` ou `https` : un fil se lit hors de votre site, là où `/rules` ne mène nulle part.
+
+- Une image est demandée à son propre hôte par la personne qui lit les notes, et votre politique de sécurité du contenu
+  doit permettre cet hôte.
+- Ce qui est dans la table est montré tel quel. Une migration qui écrit elle-même la colonne prend le HTML assaini de
+  `new EpisodeDetails($title, richNotes: $html)->richNotes`.
 
 ## L'audio
 
@@ -100,8 +125,9 @@ $texts->saveChapters($episode->id, $json, ChapterFormat::Json);
 
 Une transcription entre en WebVTT, en SRT, en JSON de Podcasting 2.0 ou en HTML, une par langue, 4 Mio au plus ; elle
 est offerte en WebVTT, en SRT et en JSON ; les noms des voix, quand elle en a, sont dans le WebVTT et le JSON. Les
-styles et les commentaires d'un fichier WebVTT sont laissés de côté. Les chapitres entrent en JSON de Podcasting 2.0 ou
-en WebVTT, 1000 au plus.
+styles et les commentaires d'un fichier WebVTT sont laissés de côté. Donnez `captions: true` pour une transcription qui
+écrit aussi les sons, `[une cloche sonne]`, pour qui ne les entend pas : le fil dit alors `rel="captions"`. Les
+chapitres entrent en JSON de Podcasting 2.0 ou en WebVTT, 1000 au plus.
 
 Les deux suivent leur épisode : ce que contient un brouillon, un épisode à venir ou un épisode réservé aux abonnés n'est
 jamais servi à qui ne peut pas l'écouter.
@@ -110,7 +136,8 @@ jamais servi à qui ne peut pas l'écouter.
 
 La page d'un balado énumère ses épisodes, du plus récent au plus ancien, ou dans l'ordre de parution s'il est
 `ShowType::Serial`. La page d'un épisode a le lecteur du navigateur, les notes, les personnes, les chapitres en liens
-vers le moment de l'audio, et le texte de la transcription dans la langue du balado. Elles fonctionnent sans JavaScript.
+vers le moment de l'audio, et le texte de la transcription dans la langue du balado, avec le nom de la voix là où la
+transcription le dit. Elles fonctionnent sans JavaScript.
 
 ## Un refus
 
