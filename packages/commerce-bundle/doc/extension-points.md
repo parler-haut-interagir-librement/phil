@@ -92,8 +92,11 @@ Invariants:
 |---|---|
 | `smallestOf(SellableReference $reference, PricingContext $context): ?int` | The smallest quantity a line may hold of the sellable, or `null` when this service has no rule for it |
 
-A `UnitPriceResolver` may refuse a quantity with an exception, as wholesale's quantity rules do. A page that shows a
-price before anything is in a cart asks these services first, then prices the quantity they give.
+A `UnitPriceResolver` may refuse a quantity, as wholesale's quantity rules do, with an exception that implements
+`Domain\Exception\QuantityRefusal`: its `messages`, already translated, are shown to the buyer, and a module that
+changes quantities catches it without knowing which rule refused. An exception of another kind is a failure, and is not
+caught. A page that shows a price before anything is in a cart asks these services first, then prices the quantity they
+give.
 
 Invariants:
 

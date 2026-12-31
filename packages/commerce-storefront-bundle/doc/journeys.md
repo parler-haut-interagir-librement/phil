@@ -59,7 +59,9 @@ once its order is placed, the next product opens a new one.
   in another tab and a line shown is gone, nothing is changed and the page says so.
 
 A line holds 1 to `max_quantity` units. A product the channel does not let order or reserved to others, an unknown SKU or
-a quantity out of bounds answers 422 with a page that says so.
+a quantity out of bounds answers 422 with a page that says so. A quantity a rule refuses — the minimum of
+`phil/commerce-wholesale-bundle`, say — answers with the rule's own message, and the cart's component keeps the quantities
+typed.
 
 ## Checkout — `/checkout`, `/checkout/delivery`, `/checkout/review`, `POST /checkout/place`
 

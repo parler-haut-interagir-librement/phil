@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Infrastructure\Http;
 
+use Phil\CommerceBundle\Domain\Exception\QuantityRefusal;
 use Phil\CommerceStorefrontBundle\Application\Carts;
 use Phil\Ddd\Exception\DomainError;
 use Psr\Clock\ClockInterface;
@@ -54,6 +55,8 @@ final readonly class CartController
                 $request->request->getInt('quantity', 1),
                 $this->context->shopper(),
             );
+        } catch (QuantityRefusal $quantityRefusal) {
+            return $this->quantityRefused($quantityRefusal, 'storefront.refused.add');
         } catch (DomainError) {
             return $this->pages->refused($this->trans('storefront.refused.add'), self::SHOW, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
@@ -92,11 +95,21 @@ final readonly class CartController
                     }
                 }
             }
+        } catch (QuantityRefusal $quantityRefusal) {
+            return $this->quantityRefused($quantityRefusal, 'storefront.refused.update');
         } catch (DomainError) {
             return $this->pages->refused($this->trans('storefront.refused.update'), self::SHOW, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->pages->redirect(self::SHOW);
+    }
+
+    /**
+     * The rule's own words, which name the quantity allowed; `$otherwise` when it gives none.
+     */
+    private function quantityRefused(QuantityRefusal $refusal, string $otherwise): Response
+    {
+        return $this->pages->refused([] === $refusal->messages ? $this->trans($otherwise) : implode(' ', $refusal->messages), self::SHOW, Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     private function trans(string $key): string

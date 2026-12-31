@@ -16,8 +16,8 @@ Every public type of the package, with its role.
 | `Domain\ThrottledAction` | What the throttle counts: a paste or a scan. |
 | `Domain\LineOutcome` | What applying a line did: added, changed, unchanged, refused. |
 | `Domain\QuickOrderPreview` | The lines of a preview, with `resolved()` and `problems()`. |
-| `Domain\QuickOrderLine` | One line of a preview: number, code, quantity, status, candidates, description, units held and to hold. |
-| `Domain\AppliedLine` | One line applied: number, code, outcome, status, sellable, units held now. |
+| `Domain\QuickOrderLine` | One line of a preview: number, code, quantity, status, candidates, description, units held and to hold, minimum. |
+| `Domain\AppliedLine` | One line applied: number, code, outcome, status, sellable, units held now, units asked for, minimum, the rule's messages. |
 | `Domain\Paste\PastedText` | Reads a paste into lines, within its limits. |
 | `Domain\Paste\PastedLine` | One line of a paste as read: number, code, quantity, or why not. |
 | `Domain\Quantity` | The units a line holds: 1 to 9 999. |

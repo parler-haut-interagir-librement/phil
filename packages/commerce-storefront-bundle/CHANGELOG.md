@@ -15,6 +15,8 @@ The next version is 0.4.1-alpha.
 - The review of a cart that holds more units of a sellable than an order may says so, and links to the cart.
 - A product or a variant sold from a minimum quantity says it on its page, with the price of that quantity; the form
   starts at it, and the schema gives it as `eligibleQuantity`.
+- A quantity a rule refuses, when a product is added or the cart changed, is explained in the rule's words, with the
+  minimum; the cart's component keeps the quantities typed.
 
 ### Changed
 

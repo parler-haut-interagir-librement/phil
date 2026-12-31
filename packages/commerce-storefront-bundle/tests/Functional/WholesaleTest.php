@@ -9,20 +9,27 @@ use Phil\CommerceCatalogBundle\Domain\Model\PriceBook;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\PriceTier;
 use Phil\CommerceStorefrontBundle\Application\DisplayPrices;
 use Phil\CommerceStorefrontBundle\Application\ProductDetails;
+use Phil\CommerceStorefrontBundle\Infrastructure\Http\CartController;
+use Phil\CommerceStorefrontBundle\Infrastructure\Twig\Components\CartComponent;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestKernel;
 use Phil\CommerceWholesaleBundle\Application\QuantityRules;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 /**
  * The products' pages of a store whose quantity rules, of phil/commerce-wholesale-bundle, refuse a single unit.
  */
 #[CoversClass(ProductDetails::class)]
 #[CoversClass(DisplayPrices::class)]
+#[CoversClass(CartController::class)]
+#[CoversClass(CartComponent::class)]
 final class WholesaleTest extends StorefrontTestCase
 {
+    use InteractsWithLiveComponents;
+
     /**
      * @return array<string, mixed>
      */
@@ -83,6 +90,37 @@ final class WholesaleTest extends StorefrontTestCase
         $this->client->request('GET', '/shop/');
 
         self::assertResponseIsSuccessful();
+    }
+
+    public function testAQuantityUnderTheMinimumIsRefusedInTheWordsOfItsRule(): void
+    {
+        $this->rule('MAP', 6);
+        $page = $this->client->request('GET', '/shop/products/MAP');
+
+        $this->client->request('POST', '/shop/cart/add', ['_token' => $this->token($page), 'sku' => 'MAP', 'quantity' => '2']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('MAP is sold by 6 units or more.', (string) $this->client->getResponse()->getContent());
+
+        $this->addToCart('MAP', 6);
+        $cart = $this->client->request('GET', '/shop/cart');
+        $this->client->request('POST', '/shop/cart/update', ['_token' => $this->token($cart), 'lines' => ['product:MAP'], 'quantities' => ['3']]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('MAP is sold by 6 units or more.', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheCartKeepsTheQuantityTypedWhenItsRuleRefusesIt(): void
+    {
+        $this->rule('MAP', 6);
+        $this->addToCart('MAP', 6);
+        $component = $this->createLiveComponent('PhilStorefrontCart', [], $this->client);
+
+        $component->set('quantities', ['l'.substr(hash('sha256', 'product:MAP'), 0, 32) => '3'])->call('save', ['token' => 'csrf-token']);
+
+        $page = $component->render()->crawler();
+        self::assertSame('MAP is sold by 6 units or more.', $page->filter('.phil-storefront__notice')->text());
+        self::assertSame('3', $page->filter('input[type=number]')->attr('value'));
     }
 
     private function rule(string $sku, int $minimum, int $increment = 1): void

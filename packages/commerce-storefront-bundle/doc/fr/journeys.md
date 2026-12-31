@@ -62,7 +62,9 @@ dans le même panier ; une fois sa commande passée, le produit suivant en ouvre
   quand le panier a changé dans un autre onglet et qu'une ligne affichée n'y est plus, rien ne change et la page le dit.
 
 Une ligne contient de 1 à `max_quantity` unités. Un produit que le canal ne laisse pas commander ou réservé à d'autres,
-un SKU inconnu ou une quantité hors des bornes répond 422 avec une page qui le dit.
+un SKU inconnu ou une quantité hors des bornes répond 422 avec une page qui le dit. Une quantité qu'une règle refuse — le
+minimum de `phil/commerce-wholesale-bundle`, par exemple — répond par le message de la règle, et le composant du panier
+garde les quantités saisies.
 
 ## Passage à la caisse — `/checkout`, `/checkout/delivery`, `/checkout/review`, `POST /checkout/place`
 

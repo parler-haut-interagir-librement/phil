@@ -14,6 +14,7 @@ use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\Exception\MethodNotOffered;
 use Phil\CommerceBundle\Domain\Exception\NotSoldThere;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefusal;
 use Phil\CommerceBundle\Domain\Exception\QuantityRefused;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
@@ -74,7 +75,7 @@ final readonly class OrderModifier
      * @throws UnknownSellable      when no catalogue sells it
      * @throws NotSoldThere         when the channel of the order does not sell it
      * @throws InvalidConfiguration when the options refuse the configuration
-     * @throws QuantityRefused      when the order would hold more units of the sellable than it may
+     * @throws QuantityRefusal      when the order would hold more units of the sellable than it may, or a resolver refuses the quantity
      */
     public function add(Order $order, SellableReference $reference, int $quantity, PricingContext $context, ?LineConfiguration $configuration = null): OrderLine
     {
@@ -93,7 +94,7 @@ final readonly class OrderModifier
 
     /**
      * @throws UnknownSellable when no catalogue sells it any more
-     * @throws QuantityRefused when the order would hold more units of the sellable than it may
+     * @throws QuantityRefusal when the order would hold more units of the sellable than it may, or a resolver refuses the quantity
      */
     public function changeQuantity(Order $order, SellableReference $reference, int $quantity, PricingContext $context): void
     {

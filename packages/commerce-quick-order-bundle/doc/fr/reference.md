@@ -17,8 +17,8 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\ThrottledAction` | Ce que le limiteur compte : un collage ou une lecture. |
 | `Domain\LineOutcome` | Ce qu'appliquer une ligne a fait : ajoutée, changée, inchangée, refusée. |
 | `Domain\QuickOrderPreview` | Les lignes d'un aperçu, avec `resolved()` et `problems()`. |
-| `Domain\QuickOrderLine` | Une ligne d'un aperçu : numéro, code, quantité, statut, candidats, description, unités contenues et à contenir. |
-| `Domain\AppliedLine` | Une ligne appliquée : numéro, code, résultat, statut, article, unités contenues maintenant. |
+| `Domain\QuickOrderLine` | Une ligne d'un aperçu : numéro, code, quantité, statut, candidats, description, unités contenues et à contenir, minimum. |
+| `Domain\AppliedLine` | Une ligne appliquée : numéro, code, résultat, statut, article, unités contenues maintenant, unités demandées, minimum, messages de la règle. |
 | `Domain\Paste\PastedText` | Lit un collage en lignes, dans ses limites. |
 | `Domain\Paste\PastedLine` | Une ligne d'un collage telle que lue : numéro, code, quantité, ou pourquoi non. |
 | `Domain\Quantity` | Les unités qu'une ligne contient : de 1 à 9 999. |

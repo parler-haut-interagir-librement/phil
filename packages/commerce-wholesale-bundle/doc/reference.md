@@ -12,7 +12,7 @@ Every public type of the module.
 | `Domain\Model\CreditAccount` | `final class`, Doctrine entity | A buyer's credit: limit, terms, what is owed |
 | `Domain\Model\Receivable` | `final class`, Doctrine entity | A purchase on account: due date, paid, credited, outstanding, refund owed back |
 | `Domain\Exception\WholesaleRefused` | `final class`, `DomainError` | An unknown group, account or receivable; a purchase beyond the limit |
-| `Domain\Exception\QuantityRefused` | `final class`, `DomainError` | A quantity of a SKU its rule refuses in the cart, with the validator's messages |
+| `Domain\Exception\QuantityRefused` | `final class`, the core's `QuantityRefusal` | A quantity of a SKU its rule refuses in the cart, with the validator's messages |
 | `Domain\Repository\CustomerGroupRepository` | interface | Groups and memberships |
 | `Domain\Repository\CreditRepository` | interface | Accounts and receivables |
 | `Domain\Repository\QuantityRuleRepository` | interface | Quantity rules |

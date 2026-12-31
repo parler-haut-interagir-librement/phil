@@ -14,12 +14,15 @@ La prochaine version est la 0.3.1-alpha.
 ### Modifié
 
 - Exige `phil/commerce-bundle` 0.8.1, dont il implémente le port `SmallestQuantity`.
+- `QuantityRefused` implémente `QuantityRefusal` du noyau, à quoi les autres modules la reconnaissent.
 
 ### Corrigé
 
 - La page d'un produit qui a une quantité minimale répondait par une erreur dans `phil/commerce-storefront-bundle`, qui
   demandait le prix d'une seule unité : `SmallestAllowedQuantity` dit aux pages la plus petite quantité permise. Mettez
   aussi la boutique à jour, en 0.4.1.
+- Une commande rapide de `phil/commerce-quick-order-bundle` s'arrêtait sur une quantité qu'une règle refuse : mettez-le
+  aussi à jour, en 0.2.1.
 - Le nom d'un groupe de clients de plus de 255 caractères est refusé : il atteignait la colonne, que la base refusait
   par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
 - Le nom d'un acheteur dans un groupe est compté en caractères, comme la colonne le compte : 200 lettres accentuées

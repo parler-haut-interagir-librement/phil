@@ -35,13 +35,17 @@ Chaque `QuickOrderLine` garde le numéro de la ligne dans le texte, son code, la
 | `Ambiguous` | Plusieurs articles répondent : `candidates` les énumère, pour que l'acheteur en choisisse un. |
 | `Unknown` | Rien ne répond au code, le catalogue ne le vend plus, ou sa vente est réservée à d'autres. |
 | `Unavailable` | L'article existe mais le canal du panier ne le vend pas maintenant. |
-| `QuantityRefused` | La quantité n'est pas de 1 à 9 999 unités, ou le panier en contiendrait plus de 9 999, ou plus qu'une commande ne peut en contenir de cet article. |
+| `QuantityRefused` | La quantité n'est pas de 1 à 9 999 unités, ou le panier en contiendrait plus de 9 999, ou plus qu'une commande ne peut en contenir de cet article, ou une quantité qu'une règle de la boutique refuse. |
 | `Unreadable` | La ligne n'est ni `code` ni `code quantité` ; son texte n'est pas gardé, seulement son numéro. |
 | `NeedsOptions` | L'article prend des valeurs d'options : l'acheteur l'ajoute depuis sa page. |
 
 Une ligne résolue donne aussi la `description` de l'article, les unités que le panier contient (`inCart`) et celles
 qu'il contiendrait (`resulting`). **Les lignes d'un même article comptent ensemble** : un code et le code-barres d'un
 même produit sur deux lignes montrent le total que le panier contiendrait.
+
+Un article vendu à partir d'une quantité minimale, par une règle de `phil/commerce-wholesale-bundle` ou de l'application,
+la donne dans `minimum`, que la ligne soit résolue ou refusée : celle qui laisserait moins d'unités dans le panier est
+`QuantityRefused` dès l'aperçu.
 
 `PasteMode` dit ce qu'une quantité fait à la ligne du panier :
 
@@ -63,6 +67,10 @@ Chaque `AppliedLine` donne le résultat de la ligne — `Added`, `Changed`, `Unc
 l'article et les unités que le panier en contient maintenant. Les prix sont ceux que donnent les résolveurs du noyau :
 un collage nomme quoi acheter et combien, jamais ce que ça coûte. Un article retiré ou plus vendu entre l'aperçu et
 l'application, ou qui demande des valeurs d'options, est refusé avec son statut, et les autres lignes passent.
+
+Un maximum et un pas sont vérifiés à l'application de la ligne : son statut est alors `QuantityRefused` aussi, et
+`messages` contient ce que dit la règle, traduit. Une ligne refusée garde les unités demandées dans `asked`, pour remplir
+de nouveau le formulaire avec ce que l'acheteur a saisi.
 
 ## Lire un code
 

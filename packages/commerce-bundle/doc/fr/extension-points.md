@@ -93,9 +93,11 @@ Invariants :
 |---|---|
 | `smallestOf(SellableReference $reference, PricingContext $context): ?int` | La plus petite quantité qu'une ligne peut contenir de l'article, ou `null` quand ce service n'a pas de règle pour lui |
 
-Un `UnitPriceResolver` peut refuser une quantité par une exception, comme le font les règles de quantité de la vente en
-gros. Une page qui montre un prix avant qu'un panier contienne l'article interroge d'abord ces services, puis demande
-le prix de la quantité qu'ils donnent.
+Un `UnitPriceResolver` peut refuser une quantité, comme le font les règles de quantité de la vente en gros, par une
+exception qui implémente `Domain\Exception\QuantityRefusal` : ses `messages`, déjà traduits, sont montrés à l'acheteur,
+et un module qui change des quantités l'attrape sans savoir quelle règle a refusé. Une exception d'une autre sorte est
+une panne, et n'est pas attrapée. Une page qui montre un prix avant qu'un panier contienne l'article interroge d'abord
+ces services, puis demande le prix de la quantité qu'ils donnent.
 
 Invariants :
 

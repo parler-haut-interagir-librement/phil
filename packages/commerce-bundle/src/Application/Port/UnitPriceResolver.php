@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Application\Port;
 
+use Phil\CommerceBundle\Domain\Exception\QuantityRefusal;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\Money\Money;
@@ -20,6 +21,8 @@ interface UnitPriceResolver
 {
     /**
      * The unit price in the sellable's currency, or `null` when this resolver has no price for it in this context.
+     *
+     * @throws QuantityRefusal when a rule refuses the context's quantity: every module that changes a quantity catches it
      */
     public function priceFor(Sellable $sellable, PricingContext $context): ?Money;
 }

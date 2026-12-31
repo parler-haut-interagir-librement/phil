@@ -6,14 +6,16 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\Ddd\Exception\DomainError;
 
 /**
  * More units of a sellable than one order may hold.
  */
-final class QuantityRefused extends DomainException implements DomainError
+final class QuantityRefused extends DomainException implements QuantityRefusal
 {
-    public function __construct(string $message, public readonly SellableReference $reference, public readonly int $maximum)
+    /**
+     * @param list<string> $messages
+     */
+    public function __construct(string $message, public readonly SellableReference $reference, public readonly int $maximum, public readonly array $messages = [])
     {
         parent::__construct($message);
     }

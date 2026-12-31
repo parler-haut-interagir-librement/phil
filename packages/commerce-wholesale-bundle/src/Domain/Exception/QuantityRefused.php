@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Phil\CommerceWholesaleBundle\Domain\Exception;
 
 use DomainException;
-use Phil\Ddd\Exception\DomainError;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefusal;
 
 /**
  * A quantity of a SKU its rule refuses, raised while a line is added or changed. It carries the messages of the
  * violations, translated as the validator translated them, to show the buyer.
  */
-final class QuantityRefused extends DomainException implements DomainError
+final class QuantityRefused extends DomainException implements QuantityRefusal
 {
     /**
      * @param list<string> $messages

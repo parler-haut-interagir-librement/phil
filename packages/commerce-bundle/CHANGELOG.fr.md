@@ -19,6 +19,8 @@ La prochaine version est la 0.8.1-alpha.
 - `Application\Contract\SmallestQuantity`, étiqueté `phil_commerce.smallest_quantity` : la plus petite quantité qu'une
   ligne peut contenir d'un article, pour une page qui montre un prix avant qu'un panier le contienne. Une application
   dont le `UnitPriceResolver` refuse des quantités l'implémente.
+- `Domain\Exception\QuantityRefusal`, une interface avec les `messages` à montrer à l'acheteur : `QuantityRefused`
+  l'implémente, de même que l'exception d'un `UnitPriceResolver` qui refuse une quantité.
 
 ### Corrigé
 

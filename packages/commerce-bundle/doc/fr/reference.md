@@ -66,7 +66,8 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `ValueObject\Adjustment` | `final readonly class` | Le type, le libellé, le montant signé, la ligne, neutre, l'origine | Implémenté et testé |
 | `Adjustment\AdjustmentType` | énumération adossée à une chaîne | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` | Implémenté et testé |
 | `Exception\LineNotInOrder` | `final class`, `DomainError` | Un changement ou un ajustement nomme une ligne absente de la commande | Implémenté et testé |
-| `Exception\QuantityRefused` | `final class`, `DomainError` | Plus d'unités d'un article qu'une commande ne peut en contenir ; porte la référence et la limite | Implémenté et testé |
+| `Exception\QuantityRefusal` | interface, `DomainError` | Une quantité qu'une règle refuse, celle du noyau ou d'un résolveur de prix ; ses `messages` sont pour l'acheteur | Implémenté et testé |
+| `Exception\QuantityRefused` | `final class`, `QuantityRefusal` | Plus d'unités d'un article qu'une commande ne peut en contenir ; porte la référence et la limite | Implémenté et testé |
 | `Exception\UnknownSellable` | `final class`, `DomainError` | Aucun article vendable n'est connu sous une référence | Implémenté et testé |
 | `ValueObject\PaymentAttemptPolicy` | `final readonly class` | Le budget, le pas de pénalité, la fenêtre | Implémenté et testé |
 | `ValueObject\PaymentAttemptKey` | `final readonly class` | La clé de commande, ou la clé de réseau du client | Implémenté et testé |

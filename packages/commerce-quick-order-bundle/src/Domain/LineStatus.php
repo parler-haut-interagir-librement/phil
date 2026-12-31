@@ -21,7 +21,7 @@ enum LineStatus: string
     /** The sellable exists but the cart's channel does not sell it now. */
     case Unavailable = 'unavailable';
 
-    /** The quantity is not a whole number of units from 1 to 9 999, or the cart would hold more than that or than the sellable allows. */
+    /** The quantity is not a whole number of units from 1 to 9 999, or the cart would hold more than that or than the sellable allows, or a quantity a rule of the store refuses. */
     case QuantityRefused = 'quantity_refused';
 
     /** The line is neither "code" nor "code quantity". */
