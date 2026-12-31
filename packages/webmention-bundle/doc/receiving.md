@@ -30,6 +30,9 @@ bounded, and only HTML, XHTML and plain text are read. Then:
 | `2xx`, without a link to the target | Rejected, or gone when it was verified before |
 | `2xx`, with a link to the target | Approved or held, as the approval policy says, unless a moderator decided already |
 
+A mention a moderator refused stays refused, whatever its source answers. A decision or an erasure made while the source
+is read stands.
+
 An HTML page links to the target when an `a` or `area` element names it by `href`, or an `img`, `video`, `audio`,
 `source` or `iframe` element by `src`, once resolved against the address that answered; fragments are left out of
 the comparison. A plain text page links to it when it holds its address as written. A page longer than `max_bytes` is
@@ -53,7 +56,7 @@ The facts come from the first `h-entry` of the page, and only from it:
 | Parent | The first `u-in-reply-to` that is neither the target nor the page itself: the reply this one answers, such as a comment of a thread that Bridgy relays |
 | Author | Its `p-author`: an `h-card`'s `p-name` and `u-url`, or the property's own text and link; never another `h-card` of the page, which may be another person's |
 | Excerpt | Its `e-content` or `p-content`, else its `p-summary`, else its `p-name`, as text, 500 characters at most |
-| Date | Its `dt-published`, its `datetime` or its text, when it is an ISO 8601 date |
+| Date | Its `dt-published`, its `datetime` or its text, when it is an ISO 8601 date of the years 1 to 9999; kept in UTC |
 
 Every text is kept as text: invalid UTF-8 replaced, control and format characters dropped, white space collapsed. The
 author's name is 100 characters at most, their address kept only when it is public. Their photo is not kept.
@@ -116,7 +119,7 @@ address of its source. Likes, reposts, bookmarks and plain mentions stay mention
 
 - A reply to a reply already copied answers it in the same thread; otherwise it opens a thread on the page.
 - When a parent arrives after its replies, their comments move into its thread: each reply appears once.
-- A withdrawn reply has its comment deleted.
+- A withdrawn reply has its comment deleted, even on a page that takes no more comments.
 
 The application's `CommentPolicy` must let the `webmention` authors comment on these resources; a refusal is logged
 as a warning and the reply stays a mention. `MentionAuthors::name()` gives the name its `AuthorDirectory` shows for

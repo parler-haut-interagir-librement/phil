@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=045636594e32bb701e2e2f8fde41d3ef7141d0c96983c28a05a887aaae58b3d6 -->
+<!-- phil-dev source-sha256=b3092b294b697f071800ccc909e96649cf0f8d7c7d73ffe415ed4fcf8f066771 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,9 +25,20 @@ et le numéro du texte aux fils et aux réponses, ainsi que la table `phil_recor
 - `Post::editedBy()` et `Thread::editedBy()` nomment qui a changé le texte la dernière fois.
 - `ForumMaintenance::exportMember()` donne ce qu'un membre a écrit, anciens textes compris, et `privacy: true`
   enregistre `ForumPrivacy`, qui répond aux demandes d'effacement et d'accès de `phil/privacy-bundle`.
+- `ForumMaintenance::emptyMerged()`, et `phil:forum:maintain --merged`, vident les fils fusionnés avant cette version.
+
+### Sécurité
+
+- Un fil fusionné dans un autre ne garde ni son titre, ni son lien, ni son texte : une copie restait en base, que son
+  auteur ne pouvait ni corriger ni supprimer, même après avoir supprimé la réponse qui en était faite.
+  `phil:forum:maintain` vide les fils fusionnés avant ; sans elle, appelez `ForumMaintenance::emptyMerged()` jusqu'à ce
+  qu'elle rende 0.
 
 ### Modifié
 
+- **Rupture** : un `ForumRepositoryInterface` de l'application ajoute `mergedWithText()`, et `ForumThreadTarget` prend le
+  `ForumPostTarget` : un signalement sur un fil fusionné depuis montre, masque ou supprime la réponse faite de son
+  ouverture.
 - **Rupture** : `Post::revise()` et `Thread::revise()` prennent qui révise et quand, et disent si le texte a changé. Un
   `ForumRepositoryInterface` de l'application ajoute `revise()`, `isAnswered()`, `formerTexts()`, `moveFormerTexts()` et
   `writtenBy()`, et supprime les anciens textes dans `reassign()`, `remove()` et `removePost()`.

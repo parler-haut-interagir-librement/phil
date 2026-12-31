@@ -24,6 +24,16 @@ interface MentionStore
     public function save(Mention $mention): void;
 
     /**
+     * Reads the mention again, locked, applies the change to it and keeps the result, in one operation: what another
+     * process decided or erased meanwhile stands. Never adds a mention.
+     *
+     * @param callable(Mention): Mention $change makes no request and waits for nothing: the row is locked meanwhile
+     *
+     * @return ?Mention the mention as kept, or null when the store no longer has it
+     */
+    public function change(string $id, callable $change): ?Mention;
+
+    /**
      * The mentions due for verification, the oldest first: by their last attempt, or their reception before any.
      *
      * @param positive-int $limit
@@ -48,8 +58,9 @@ interface MentionStore
     public function attempt(string $id, DateTimeImmutable $now, DateTimeImmutable $expired): int;
 
     /**
-     * Saves the mention, due, only while the mentions due are fewer than `$maxDue`, in one operation that concurrent
-     * admissions cannot both pass; says whether it was saved.
+     * Makes the mention due, only while the mentions due are fewer than `$maxDue`, in one operation that concurrent
+     * admissions cannot both pass; says whether it is due. Of a mention the store has, what it holds is kept, not the
+     * one given; one it does not have is added as just received, so that nothing erased meanwhile comes back.
      *
      * @param positive-int $maxDue
      */
@@ -73,7 +84,22 @@ interface MentionStore
      */
     public function withStatus(MentionStatus $status, int $limit): array;
 
-    public function remove(string $id): void;
+    /**
+     * Every mention, by identifier, a page at a time.
+     *
+     * @param ?string      $id    the last one of the page before, null for the first page
+     * @param positive-int $limit
+     *
+     * @return list<Mention>
+     */
+    public function after(?string $id, int $limit): array;
+
+    /**
+     * Erases the mention, even one that cannot be read back.
+     *
+     * @return ?Mention the mention as it was when erased, null when there was none or it could not be read
+     */
+    public function remove(string $id): ?Mention;
 
     /**
      * Erases the discarded mentions — rejected, or gone — that settled before this moment and are not due again.

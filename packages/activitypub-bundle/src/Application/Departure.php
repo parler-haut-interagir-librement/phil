@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ActivitypubBundle\Application;
 
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Domain\ActivityType;
 use Phil\ActivitypubBundle\Domain\Contract\ActorKeyStore;
 use Phil\ActivitypubBundle\Domain\Contract\FollowerStore;
@@ -26,11 +27,13 @@ final readonly class Departure
         private ObjectStore $objects,
         private ActorKeyStore $keys,
         private Outbox $outbox,
+        private ?CurrentTexts $texts = null,
     ) {
     }
 
     /**
      * Tells the servers of the followers, and of the actors followed, to erase the actor and everything it wrote.
+     * What it wrote and still waits in a queue no longer leaves, a group's relay of it included, until erase().
      *
      * @return int how many deliveries were queued
      */
@@ -38,6 +41,8 @@ final readonly class Departure
     {
         $id = $actor->actor->id;
 
+        // Before the deliveries leave, so that no text waiting since follows them.
+        $this->texts?->departed($id);
         $delete = Activity::of(Address::of($id->value.'#delete'), ActivityType::Delete, $id, $id->value, [Activity::PUBLIC]);
         $deliveries = $this->outbox->publish($actor, $delete);
 

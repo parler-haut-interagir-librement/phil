@@ -15,9 +15,13 @@ The next version is 0.1.1-alpha.
 - With `delivery: messenger`, a text deleted or corrected while its delivery waited is no longer sent as it was: the
   delivery takes the text as it is now, and is dropped when the text was deleted or its readers changed. Before it, a
   server that did not answer could receive the former text up to four days later, after its deletion.
-- `GroupRelay` marks the texts of other servers it relays as corrected or deleted, so that an earlier `Announce` of one no
-  longer brings the former text back. The mark keeps the address and a digest in `phil_activitypub_objects`, never the
+- `GroupRelay` marks the texts of other servers it relays as corrected or deleted, so that an earlier `Announce` of one
+  no longer brings the former text back. The mark keeps the address and a digest in `phil_activitypub_objects`, never the
   text. The tables do not change.
+- As soon as `Departure::announce()` tells that a member leaves, none of their texts still waiting is sent any more, nor
+  relayed by a group: they left for up to four days, until `Departure::erase()`. The announcement itself leaves. A group
+  no longer relays either a text of an actor `LocalActors` does not return any more. A `Departure` you build yourself
+  takes `CurrentTexts` as its last argument, and `CurrentTexts` takes `LocalActors`; without them, nothing changes.
 
 ### Added
 

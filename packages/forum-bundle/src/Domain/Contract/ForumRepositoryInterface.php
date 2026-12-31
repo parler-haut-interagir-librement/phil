@@ -84,6 +84,13 @@ interface ForumRepositoryInterface
     /** The threads a member started at or after the instant. */
     public function countThreadsSince(string $author, DateTimeImmutable $since): int;
 
+    /**
+     * The merged threads that still hold a title, a link or a text, as merges left them before 0.4; by identifier.
+     *
+     * @return list<Thread>
+     */
+    public function mergedWithText(int $limit): array;
+
     /** Points the threads merged into one thread to another, and returns how many. */
     public function retarget(string $fromThreadId, string $toThreadId): int;
 

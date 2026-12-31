@@ -51,6 +51,19 @@ final class InMemoryMentionStore implements MentionStore
     }
 
     #[Override]
+    public function change(string $id, callable $change): ?Mention
+    {
+        if (!isset($this->mentions[$id])) {
+            return null;
+        }
+
+        $changed = $change($this->mentions[$id]);
+        $this->save($changed);
+
+        return $changed;
+    }
+
+    #[Override]
     public function due(int $limit): array
     {
         $due = $this->sorted(static fn (Mention $mention): bool => $mention->due);
@@ -87,11 +100,17 @@ final class InMemoryMentionStore implements MentionStore
     #[Override]
     public function admit(Mention $mention, int $maxDue): bool
     {
+        $kept = $this->mentions[$mention->id] ?? null;
+
+        if (true === $kept?->due) {
+            return true;
+        }
+
         if ($this->countDue() >= $maxDue) {
             return false;
         }
 
-        $this->save($mention);
+        $this->save($kept?->resent() ?? Mention::received($mention->id, $mention->source, $mention->target, $mention->receivedAt));
 
         return true;
     }
@@ -109,9 +128,21 @@ final class InMemoryMentionStore implements MentionStore
     }
 
     #[Override]
-    public function remove(string $id): void
+    public function after(?string $id, int $limit): array
     {
+        $mentions = array_filter($this->mentions, static fn (Mention $mention): bool => strcmp($mention->id, $id ?? '') > 0);
+        usort($mentions, static fn (Mention $a, Mention $b): int => strcmp($a->id, $b->id));
+
+        return \array_slice($mentions, 0, $limit);
+    }
+
+    #[Override]
+    public function remove(string $id): ?Mention
+    {
+        $removed = $this->mentions[$id] ?? null;
         unset($this->mentions[$id], $this->attempts[$id]);
+
+        return $removed;
     }
 
     #[Override]

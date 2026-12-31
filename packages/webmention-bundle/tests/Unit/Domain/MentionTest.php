@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Tests\Unit\Domain;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Domain\Exception\InvalidStoredMention;
@@ -15,6 +17,7 @@ use Phil\WebmentionBundle\Domain\ValueObject\CommentLink;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Mention::class)]
@@ -199,6 +202,53 @@ final class MentionTest extends TestCase
         $shown = Web::mention()->verified(MentionKind::Mention, null, '', null, true, Web::at())->resent()->unreachable();
         self::assertSame(MentionStatus::Approved, $shown->status);
         self::assertFalse($shown->due);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testARefusedMentionStaysRefusedWithoutWhatItsPageSaid(bool $deleted): void
+    {
+        $refused = Web::mention()->verified(MentionKind::Reply, Author::of('Ada', null), 'Hello', Web::at(), true, Web::at(), Web::url('https://other.example/9'))
+            ->linkedTo(CommentLink::of('t', 'c'))->decided(false)->resent();
+
+        $unlinked = $refused->unlinked($deleted, Web::at('2026-12-05 11:00:00'));
+
+        self::assertEquals(
+            ['status' => 'refused', 'due' => false, 'verified_at' => '2026-12-05T11:00:00+00:00', 'comment' => ['thread' => 't', 'comment' => 'c']] + Web::mention()->toArray(),
+            $unlinked->toArray(),
+        );
+        self::assertSame(MentionStatus::Refused, $unlinked->resent()->verified(MentionKind::Reply, null, '', null, true, Web::at())->status);
+    }
+
+    public function testAMentionRefusedBeforeItsVerificationStaysRefusedWithoutAnswer(): void
+    {
+        $refused = Web::mention()->decided(false)->unreachable();
+
+        self::assertSame(MentionStatus::Refused, $refused->status);
+        self::assertFalse($refused->due);
+    }
+
+    #[TestWith(['0000-00-00', null])]
+    #[TestWith(['0001-01-01T00:00+05:00', null])]
+    #[TestWith(['0001-01-01T00:00', '0001-01-01T00:00:00+00:00'])]
+    #[TestWith(['9999-12-31T23:59-05:00', null])]
+    #[TestWith(['9999-12-31T23:59', '9999-12-31T23:59:00+00:00'])]
+    #[TestWith(['2026-12-05T10:00-05:00', '2026-12-05T15:00:00+00:00'])]
+    public function testOnlyADateThatIsReadBackIsKept(string $published, ?string $kept): void
+    {
+        $mention = Web::mention()->verified(MentionKind::Mention, null, '', new DateTimeImmutable($published, new DateTimeZone('UTC')), true, Web::at());
+
+        self::assertSame($kept, $mention->toArray()['published']);
+        self::assertEquals($mention, Mention::fromArray($mention->toArray()));
+    }
+
+    #[TestWith(['-0001-11-30T00:00:00+00:00'])]
+    #[TestWith(['10000-01-01T04:59:00+00:00'])]
+    public function testAnUnreadableDateOfAFormerVersionIsLeftOut(string $published): void
+    {
+        $mention = Mention::fromArray(['published' => $published] + Web::mention()->toArray());
+
+        self::assertEquals(Web::mention(), $mention);
     }
 
     public function testAMentionIsWrittenAndReadBack(): void

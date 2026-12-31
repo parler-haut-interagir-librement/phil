@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94d7076f139c825c7deb8bd19f21e4c3c8aeac9c0458613a093497a9561eeb02 -->
+<!-- phil-dev source-sha256=2eee08f8f532df6f48add47c082a8efa09dd2c04b9661bfcf35a49fa11673f68 -->
 # Réception
 
 ## Le point de réception
@@ -32,6 +32,9 @@ redirections sont bornés, et seuls le HTML, le XHTML et le texte brut sont lus.
 | `2xx`, sans lien vers la cible | Rejetée, ou disparue quand elle a déjà été vérifiée |
 | `2xx`, avec un lien vers la cible | Approuvée ou retenue, selon la politique d'approbation, sauf si un modérateur a déjà décidé |
 
+Une mention qu'un modérateur a refusée reste refusée, quoi que réponde sa source. Une décision ou un effacement fait
+pendant la lecture de la source tient.
+
 Une page HTML lie la cible quand un élément `a` ou `area` la nomme par `href`, ou un élément `img`, `video`, `audio`,
 `source` ou `iframe` par `src`, une fois résolu par rapport à l'adresse qui a répondu ; les fragments sont laissés hors
 de la comparaison. Une page de texte brut la lie quand elle contient son adresse telle qu'écrite. Une page plus longue
@@ -55,7 +58,7 @@ Les faits viennent du premier `h-entry` de la page, et de lui seul :
 | Parent | Le premier `u-in-reply-to` qui n'est ni la cible ni la page elle-même : la réponse à laquelle celle-ci répond, comme un commentaire d'un fil que Bridgy relaie |
 | Auteur | Son `p-author` : le `p-name` et l'`u-url` d'un `h-card`, ou le texte et le lien de la propriété elle-même ; jamais un autre `h-card` de la page, qui peut être celui d'une autre personne |
 | Extrait | Son `e-content` ou `p-content`, sinon son `p-summary`, sinon son `p-name`, en texte, 500 caractères au plus |
-| Date | Son `dt-published`, son `datetime` ou son texte, quand c'est une date ISO 8601 |
+| Date | Son `dt-published`, son `datetime` ou son texte, quand c'est une date ISO 8601 des années 1 à 9999 ; gardée en UTC |
 
 Chaque texte est gardé comme texte : l'UTF-8 invalide remplacé, les caractères de contrôle et de format retirés, les
 blancs réduits. Le nom de l'auteur fait 100 caractères au plus, son adresse n'est gardée que si elle est publique. Sa
@@ -123,7 +126,7 @@ mentions.
 
 - Une réponse à une réponse déjà copiée lui répond dans le même fil ; sinon, elle ouvre un fil sur la page.
 - Quand un parent arrive après ses réponses, leurs commentaires passent dans son fil : chaque réponse paraît une fois.
-- Une réponse retirée voit son commentaire supprimé.
+- Une réponse retirée voit son commentaire supprimé, même sur une page qui ne prend plus de commentaires.
 
 La `CommentPolicy` de l'application doit laisser les auteurs `webmention` commenter ces ressources ; un refus est
 journalisé en avertissement et la réponse reste une mention. `MentionAuthors::name()` donne le nom que son

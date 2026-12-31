@@ -284,11 +284,15 @@ final class Thread implements AttributedVersion
     }
 
     /**
-     * Leaves a pointer to the thread this one was merged into, and nothing else to list.
+     * Leaves a pointer to the thread this one was merged into, and nothing else to list. The title, the link and the
+     * text go: their author could neither revise nor delete them here, and the reply made of the opening is theirs.
      */
     public function mergeInto(string $threadId): void
     {
         $this->mergedInto = Identifier::id($threadId, 'thread');
+        $this->title = '';
+        $this->link = null;
+        $this->body = null;
         $this->replyCount = 0;
         $this->upvotes = 0;
         $this->pinned = false;

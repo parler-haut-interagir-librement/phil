@@ -201,6 +201,17 @@ final class DetachedRepository implements ForumRepositoryInterface
      * @return list<Thread>
      */
     #[Override]
+    public function mergedWithText(int $limit): array
+    {
+        $this->record('mergedWithText', \func_get_args());
+
+        return $this->many($this->inner->mergedWithText($limit));
+    }
+
+    /**
+     * @return list<Thread>
+     */
+    #[Override]
     public function inactive(string $forum, DateTimeImmutable $before, int $limit): array
     {
         $this->record('inactive', \func_get_args());

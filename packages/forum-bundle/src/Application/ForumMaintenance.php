@@ -131,6 +131,23 @@ final readonly class ForumMaintenance
     }
 
     /**
+     * Empties the merged threads that still hold a title, a link or a text, as merges left them before 0.4, and returns
+     * how many. The reply made of each opening keeps the text, unless its author deleted it since.
+     */
+    public function emptyMerged(int $limit = 500): int
+    {
+        $this->bound($limit);
+        $threads = $this->board->repository->mergedWithText($limit);
+
+        foreach ($threads as $thread) {
+            $thread->mergeInto((string) $thread->mergedInto());
+            $this->board->repository->save($thread);
+        }
+
+        return \count($threads);
+    }
+
+    /**
      * Forgets an erased member: their votes go, with the counts they gave, their read marks go, the former texts of
      * their threads and replies go, and those posts are given to the stand-in, as what they revised as a moderator.
      * Returns how many posts changed hands.
@@ -177,6 +194,11 @@ final readonly class ForumMaintenance
         $export = ['threads' => [], 'replies' => []];
 
         foreach ($this->board->repository->writtenBy($member) as [$post, $formerTexts]) {
+            // What is left of a merged thread; its opening is among the replies.
+            if ($post instanceof Thread && null !== $post->mergedInto() && '' === $post->title()) {
+                continue;
+            }
+
             $text = $post instanceof Thread
                 ? ['title' => $post->title(), 'link' => $post->link(), 'body' => $post->body()]
                 : ['body' => $post->body()];

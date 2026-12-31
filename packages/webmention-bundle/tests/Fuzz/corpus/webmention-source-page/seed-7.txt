@@ -1,0 +1,2 @@
+h
+<div class="h-entry"><a href="https://example.com/post">post</a><time class="dt-published" datetime="0000-00-00"></time></div>

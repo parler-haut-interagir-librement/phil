@@ -10,7 +10,9 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
+use JsonException;
 use Override;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Domain\Contract\MentionStore;
@@ -65,14 +67,51 @@ final readonly class DbalMentionStore implements MentionStore
     #[Override]
     public function save(Mention $mention): void
     {
-        $row = $this->row($mention);
-        $types = ['received_at' => Types::DATETIME_IMMUTABLE];
-
-        $this->connection->transactional(function () use ($mention, $row, $types): void {
-            if (0 === $this->connection->update(MentionTables::MENTIONS, $row, ['id' => $mention->id], $types)) {
-                $this->connection->insert(MentionTables::MENTIONS, ['id' => $mention->id, ...$row], $types);
+        $this->connection->transactional(function () use ($mention): void {
+            // Not the count update() answers: MySQL counts the rows changed, 0 for a mention saved as it was.
+            if (false === $this->locked($mention->id)) {
+                $this->connection->insert(MentionTables::MENTIONS, ['id' => $mention->id, ...$this->row($mention)], ['received_at' => Types::DATETIME_IMMUTABLE]);
+            } else {
+                $this->update($mention);
             }
         });
+    }
+
+    #[Override]
+    public function change(string $id, callable $change): ?Mention
+    {
+        return $this->connection->transactional(function () use ($id, $change): ?Mention {
+            $json = $this->locked($id);
+
+            if (false === $json) {
+                return null;
+            }
+
+            $changed = $change($this->mention($json));
+            $this->update($changed);
+
+            return $changed;
+        });
+    }
+
+    private function update(Mention $mention): void
+    {
+        $this->connection->update(MentionTables::MENTIONS, $this->row($mention), ['id' => $mention->id], ['received_at' => Types::DATETIME_IMMUTABLE]);
+    }
+
+    /**
+     * The mention as stored now, its row locked until the end of the transaction; false when there is none. SQLite has no
+     * FOR UPDATE: a write that reaches no row takes its lock on the database before the row is read.
+     */
+    private function locked(string $id): mixed
+    {
+        $sqlite = $this->connection->getDatabasePlatform() instanceof SQLitePlatform;
+
+        if ($sqlite) {
+            $this->connection->executeStatement('UPDATE '.MentionTables::MENTIONS.' SET id = id WHERE 0 = 1');
+        }
+
+        return $this->connection->fetchOne('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE id = ?'.($sqlite ? '' : ' FOR UPDATE'), [$id]);
     }
 
     /**
@@ -131,16 +170,14 @@ final readonly class DbalMentionStore implements MentionStore
     {
         $platform = $this->connection->getDatabasePlatform();
 
-        if ($platform instanceof PostgreSQLPlatform) {
-            return $this->connection->transactional(function () use ($mention, $maxDue): bool {
-                $this->connection->executeStatement('SELECT pg_advisory_xact_lock('.self::QUEUE_LOCK.')');
+        if (!$platform instanceof AbstractMySQLPlatform) {
+            return $this->connection->transactional(function () use ($platform, $mention, $maxDue): bool {
+                if ($platform instanceof PostgreSQLPlatform) {
+                    $this->connection->executeStatement('SELECT pg_advisory_xact_lock('.self::QUEUE_LOCK.')');
+                }
 
                 return $this->admitWhileThereIsRoom($mention, $maxDue);
             });
-        }
-
-        if (!$platform instanceof AbstractMySQLPlatform) {
-            return $this->admitWhileThereIsRoom($mention, $maxDue);
         }
 
         // A driver gives the number as an integer or as text.
@@ -149,31 +186,38 @@ final readonly class DbalMentionStore implements MentionStore
         }
 
         try {
-            return $this->admitWhileThereIsRoom($mention, $maxDue);
+            return $this->connection->transactional(fn (): bool => $this->admitWhileThereIsRoom($mention, $maxDue));
         } finally {
             $this->connection->fetchOne('SELECT RELEASE_LOCK('.self::QUEUE_LOCK_NAME.')');
         }
     }
 
     /**
-     * One statement checks the queue and writes the mention: the count is a derived table, which MySQL and MariaDB
+     * The row is read again, locked, so that a decision or an erasure made since the mention was found stands. One
+     * statement then checks the queue and writes: the count is a derived table, which MySQL and MariaDB
      * materialize before writing the same table.
      */
     private function admitWhileThereIsRoom(Mention $mention, int $maxDue): bool
     {
+        $json = $this->locked($mention->id);
+        $kept = false === $json ? null : $this->mention($json);
+
+        if (true === $kept?->due) {
+            return true;
+        }
+
+        $mention = $kept?->resent() ?? Mention::received($mention->id, $mention->source, $mention->target, $mention->receivedAt);
         $columns = $this->row($mention);
         $row = ['id' => $mention->id, ...$columns];
         $types = ['received_at' => Types::DATETIME_IMMUTABLE];
         $room = 'SELECT due_count FROM (SELECT COUNT(*) AS due_count FROM '.MentionTables::MENTIONS.' WHERE due = 1) queue';
 
-        $updated = $this->connection->executeStatement(
-            'UPDATE '.MentionTables::MENTIONS.' SET '.implode(', ', array_map(static fn (string $column): string => $column.' = :'.$column, array_keys($columns))).' WHERE id = :id AND ('.$room.') < :max_due',
-            [...$row, 'max_due' => $maxDue],
-            [...$types, 'max_due' => ParameterType::INTEGER],
-        );
-
-        if (0 < $updated) {
-            return true;
+        if ($kept instanceof Mention) {
+            return 0 < $this->connection->executeStatement(
+                'UPDATE '.MentionTables::MENTIONS.' SET '.implode(', ', array_map(static fn (string $column): string => $column.' = :'.$column, array_keys($columns))).' WHERE id = :id AND ('.$room.') < :max_due',
+                [...$row, 'max_due' => $maxDue],
+                [...$types, 'max_due' => ParameterType::INTEGER],
+            );
         }
 
         return 0 < $this->connection->executeStatement(
@@ -202,9 +246,27 @@ final readonly class DbalMentionStore implements MentionStore
     }
 
     #[Override]
-    public function remove(string $id): void
+    public function after(?string $id, int $limit): array
     {
-        $this->connection->delete(MentionTables::MENTIONS, ['id' => $id]);
+        return array_map($this->mention(...), $this->connection->fetchFirstColumn(
+            'SELECT mention FROM '.MentionTables::MENTIONS.' WHERE id > ? ORDER BY id LIMIT '.$limit,
+            [$id ?? ''],
+        ));
+    }
+
+    #[Override]
+    public function remove(string $id): ?Mention
+    {
+        return $this->connection->transactional(function () use ($id): ?Mention {
+            $json = $this->locked($id);
+            $this->connection->delete(MentionTables::MENTIONS, ['id' => $id]);
+
+            try {
+                return false === $json ? null : $this->mention($json);
+            } catch (InvalidStoredMention|JsonException) {
+                return null;
+            }
+        });
     }
 
     #[Override]

@@ -11,12 +11,14 @@ use Phil\ActivitypubBundle\Application\Follows;
 use Phil\ActivitypubBundle\Application\InboxOutcome;
 use Phil\ActivitypubBundle\Application\Outbox;
 use Phil\ActivitypubBundle\Domain\ActivityType;
+use Phil\ActivitypubBundle\Domain\NoteType;
 use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
 use Phil\ActivitypubBundle\Domain\ValueObject\ActorKey;
 use Phil\ActivitypubBundle\Domain\ValueObject\Address;
 use Phil\ActivitypubBundle\Domain\ValueObject\Follower;
 use Phil\ActivitypubBundle\Domain\ValueObject\Following;
 use Phil\ActivitypubBundle\Domain\ValueObject\FollowRequest;
+use Phil\ActivitypubBundle\Domain\ValueObject\Note;
 use Phil\ActivitypubBundle\Domain\ValueObject\PublishedObject;
 use Phil\ActivitypubBundle\Tests\Fixtures\Federation;
 use Phil\ActivitypubBundle\Tests\Fixtures\Site;
@@ -258,6 +260,31 @@ final class FollowingTest extends TestCase
             'object' => Federation::LOCAL,
             'to' => [Activity::PUBLIC],
         ], $this->site->lastActivity());
+    }
+
+    public function testADepartureKeepsTheTextsThatWaitFromLeavingAndLeavesItself(): void
+    {
+        $alice = Site::actor();
+        $this->site->followedBy(Federation::REMOTE);
+        $this->site->publisher->create($alice, new Note($this->site->publisher->address($alice, '1'), $alice->actor->id, NoteType::Note, 'Text', Federation::at()));
+        $this->site->departure->announce($alice);
+        [$text, $departure] = $this->site->queue->deliveries;
+
+        self::assertNull($this->site->texts->refresh($text));
+        self::assertSame($departure, $this->site->texts->refresh($departure));
+
+        $this->site->departure->erase($alice->actor->id);
+
+        self::assertNull($this->site->stores->objects->find($alice->actor->id));
+        self::assertNull($this->site->texts->refresh($text));
+    }
+
+    public function testADepartureBuiltWithoutTheTextsIsAnnounced(): void
+    {
+        $stores = $this->site->stores;
+        $alice = Site::actor();
+
+        self::assertSame(0, new Departure($stores->followers, $stores->requests, $stores->following, $stores->objects, $stores->keys, $this->site->outbox)->announce($alice));
     }
 
     public function testAnErasureLeavesNothingOfTheActor(): void

@@ -187,10 +187,10 @@ $new = $splits->split($threadId, [$replyId1, $replyId2], 'Exercise 4, separately
 ```
 
 A merge moves the replies and votes of a thread into another; its opening becomes a reply there, under the same
-identifier, and the merged thread stays as a pointer that `ForumPages::page()` follows. A split moves 1 to 100 replies
-into a new thread opened by the earliest of them, which keeps its identifier; the others follow, with their votes.
-Every post keeps its identifier, its votes and the post it answers, so that every address and every vote still leads
-to it. A moderator of each forum involved.
+identifier, and the merged thread stays as a pointer that `ForumPages::page()` follows, without title, link or text. A
+split moves 1 to 100 replies into a new thread opened by the earliest of them, which keeps its identifier; the others
+follow, with their votes. Every post keeps its identifier, its votes and the post it answers, so that every address and
+every vote still leads to it. A moderator of each forum involved.
 
 ## New accounts
 
@@ -202,13 +202,14 @@ from the application's `NewcomersInterface`.
 ## Maintenance
 
 `ForumMaintenance` works in bounded batches of 1 to 1,000 threads; the command `phil:forum:maintain` runs its first
-three parts, or one with `--timers`, `--archive` or `--keys`.
+four parts, or one with `--timers`, `--archive`, `--keys` or `--merged`.
 
 | Method | What it does |
 |---|---|
 | `runTimers()` | Applies the timers fallen due, the earliest first |
 | `archiveInactive()` | Archives the threads without activity for the days their forum sets, forum after forum |
 | `refreshKeys()` | Computes again the Hot keys stored while they still decay, the oldest first |
+| `emptyMerged()` | Takes the title, the link and the text out of the threads merged before 0.4, by identifier |
 | `forgetMember()` | Forgets an erased member: their votes go with the counts they gave, their read marks go, and their threads and replies pass to `stand_in`, without their former texts |
 | `exportMember()` | Gives what a member wrote, hidden posts included, with their former texts: the answer to an access request |
 
@@ -216,8 +217,8 @@ The application calls `forgetMember()` from its own erasure of an account, then 
 rules ask for it.
 
 With `privacy: true`, `ForumPrivacy` answers the erasure and access requests of `phil/privacy-bundle` with these two
-methods, as the module `forum`. A former text that a moderator wrote is said not to be the member's; the moderator is not
-named.
+methods, as the module `forum`. A former text that a moderator wrote is said not to be the member's; the moderator is
+not named.
 
 ## Events
 

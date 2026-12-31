@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ActivitypubBundle\Application\Delivery;
 
+use Phil\ActivitypubBundle\Application\Contract\LocalActors;
+use Phil\ActivitypubBundle\Application\LocalActor;
 use Phil\ActivitypubBundle\Application\Publisher;
 use Phil\ActivitypubBundle\Domain\ActivityType;
 use Phil\ActivitypubBundle\Domain\Contract\ObjectStore;
@@ -15,8 +17,8 @@ use Phil\ActivitypubBundle\Domain\ValueObject\PublishedObject;
 use Psr\Clock\ClockInterface;
 
 /**
- * Keeps a delivery that waited from sending a text its author deleted or corrected since. A queue that delivers later, or
- * tries again, asks it before each try.
+ * Keeps a delivery that waited from sending a text its author deleted or corrected since, or left behind. A queue that
+ * delivers later, or tries again, asks it before each try.
  */
 final readonly class CurrentTexts
 {
@@ -26,12 +28,13 @@ final readonly class CurrentTexts
     public function __construct(
         private ObjectStore $objects,
         private ClockInterface $clock,
+        private ?LocalActors $actors = null,
     ) {
     }
 
     /**
-     * The delivery with the text as it is now; null when there is nothing left to send: the text was deleted, its readers
-     * changed, or a correction the group relayed follows in a delivery of its own.
+     * The delivery with the text as it is now; null when there is nothing left to send: the text was deleted, its author
+     * left, its readers changed, or a correction the group relayed follows in a delivery of its own.
      */
     public function refresh(Delivery $delivery): ?Delivery
     {
@@ -48,6 +51,16 @@ final readonly class CurrentTexts
         }
 
         return null === $current ? null : new Delivery($delivery->inbox, $delivery->actor, $this->encode($current), $delivery->servers);
+    }
+
+    /**
+     * Marks an actor of the site as gone: none of its texts leaves any more, whoever sends them. The mark lies under the
+     * address of the actor, so that Departure::erase() takes it away with the texts.
+     */
+    public function departed(Address $actor): void
+    {
+        $now = $this->clock->now();
+        $this->objects->save(new PublishedObject($actor, $actor, [], false, $now, $now));
     }
 
     /**
@@ -83,22 +96,23 @@ final readonly class CurrentTexts
         $type = $activity['type'] ?? null;
         $object = $activity['object'] ?? null;
 
+        if (!\in_array($type, [ActivityType::Announce->value, ActivityType::Create->value, ActivityType::Update->value], true)) {
+            return $activity;
+        }
+
+        $author = $this->address($activity['actor'] ?? null);
+
+        if ($author instanceof Address && $this->isGone($author, $site)) {
+            return null;
+        }
+
         if (ActivityType::Announce->value === $type && \is_array($object)) {
             $object = $this->current($object, $site);
 
             return null === $object ? null : array_replace($activity, ['object' => $object]);
         }
 
-        if (!\in_array($type, [ActivityType::Announce->value, ActivityType::Create->value, ActivityType::Update->value], true)) {
-            return $activity;
-        }
-
-        $author = $this->address($activity['actor'] ?? null);
         $id = $this->address(\is_array($object) ? $object['id'] ?? null : $object);
-
-        if ($author instanceof Address && true === $this->objects->find($author)?->isDeleted()) {
-            return null;
-        }
 
         if (!$id instanceof Address) {
             return $activity;
@@ -113,7 +127,7 @@ final readonly class CurrentTexts
             return $erased ? null : $activity;
         }
 
-        if ($known->isDeleted()) {
+        if ($known->isDeleted() || $this->isGone($known->actor, $site)) {
             return null;
         }
 
@@ -133,6 +147,16 @@ final readonly class CurrentTexts
         }
 
         return array_replace($activity, ['object' => $known->document]);
+    }
+
+    private function isGone(Address $author, string $site): bool
+    {
+        if (true === $this->objects->find($author)?->isDeleted()) {
+            return true;
+        }
+
+        // Its mark went with its data, and the site no longer returns it.
+        return $author->host === $site && $this->actors instanceof LocalActors && !$this->actors->byId($author) instanceof LocalActor;
     }
 
     private function address(mixed $value): ?Address

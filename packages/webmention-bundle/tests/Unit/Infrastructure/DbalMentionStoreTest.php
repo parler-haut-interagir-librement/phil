@@ -7,6 +7,7 @@ namespace Phil\WebmentionBundle\Tests\Unit\Infrastructure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -17,6 +18,7 @@ use Doctrine\DBAL\Schema\Index\IndexedColumn;
 use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
+use PDO;
 use Phil\WebmentionBundle\Domain\Contract\MentionStore;
 use Phil\WebmentionBundle\Domain\Exception\InvalidStoredMention;
 use Phil\WebmentionBundle\Domain\Mention;
@@ -136,6 +138,17 @@ final class DbalMentionStoreTest extends MentionStoreContract
         $this->store()->find(Web::ID);
     }
 
+    #[TestWith(['{"id": 1}'])]
+    #[TestWith(['{'])]
+    public function testABrokenRowIsErasedAllTheSame(string $json): void
+    {
+        $this->store()->save(Web::mention());
+        $this->connection->executeStatement('UPDATE '.MentionTables::MENTIONS.' SET mention = ?', [$json]);
+
+        self::assertNull($this->store()->remove(Web::ID));
+        self::assertEquals(0, $this->connection->fetchOne('SELECT COUNT(*) FROM '.MentionTables::MENTIONS));
+    }
+
     public function testARowThatIsNotTextIsRefused(): void
     {
         $this->connection->executeStatement('DROP TABLE '.MentionTables::MENTIONS);
@@ -145,6 +158,49 @@ final class DbalMentionStoreTest extends MentionStoreContract
         $this->expectExceptionObject(InvalidStoredMention::because('the row is not text.'));
 
         $this->store()->due(1);
+    }
+
+    public function testAChangeLocksTheRowItReads(): void
+    {
+        $server = $this->server(new PostgreSQLPlatform());
+        $store = new DbalMentionStore($server->connection);
+        $store->save(Web::mention());
+
+        $server->rowLocks = [];
+
+        $store->change(Web::ID, static fn (Mention $kept): Mention => $kept->decided(true));
+
+        self::assertSame(['SELECT mention FROM phil_webmention_mentions WHERE id = ? FOR UPDATE'], $server->rowLocks);
+    }
+
+    public function testAChangeKeepsTheOtherWritersOfSqliteOut(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'webmention');
+        self::assertIsString($file);
+
+        try {
+            [$one, $other] = array_map(static fn (): Connection => DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $file, 'driverOptions' => [PDO::ATTR_TIMEOUT => 0]]), [1, 2]);
+
+            foreach (MentionTables::configure(Schema::editor()->create(), new SQLitePlatform())->toSql(new SQLitePlatform()) as $sql) {
+                $one->executeStatement($sql);
+            }
+
+            $store = new DbalMentionStore($one);
+            $store->save(Web::mention());
+            $kept = $store->change(Web::ID, static function (Mention $kept) use ($other): Mention {
+                try {
+                    $other->executeStatement('BEGIN IMMEDIATE');
+                } catch (LockWaitTimeoutException) {
+                    return $kept->decided(true);
+                }
+
+                return $kept;
+            });
+
+            self::assertSame(MentionStatus::Approved, $kept?->status);
+        } finally {
+            unlink($file);
+        }
     }
 
     public function testPostgreSqlAdmitsUnderALockOfTheTransaction(): void

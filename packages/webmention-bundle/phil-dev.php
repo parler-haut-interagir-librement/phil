@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Phil\WebmentionBundle\Application\AuthorMentions;
 use Phil\WebmentionBundle\Application\Mentions;
 use Phil\WebmentionBundle\Application\Sending\Sender;
 use Phil\WebmentionBundle\Application\Source\SourcePage;
@@ -57,6 +58,10 @@ return [
             // same values.
             'PregMatchRemoveFlags' => [
                 'ignore' => [SourcePage::class.'::published'],
+            ],
+            // A generator that yields without keys numbers them from 0: kept or not, they are the keys of a list.
+            'FalseValue' => [
+                'ignore' => [AuthorMentions::class.'::of'],
             ],
             // SQLite gives the attempts as an integer: the cast is for a driver that gives numbers as strings.
             'CastInt' => [

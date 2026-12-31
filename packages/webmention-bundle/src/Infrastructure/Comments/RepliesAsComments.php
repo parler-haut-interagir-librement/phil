@@ -31,7 +31,8 @@ use Psr\Log\LoggerInterface;
  * deleted.
  *
  * The application's CommentPolicy must let the `webmention` authors comment on these resources; a refusal is logged
- * and the reply stays a mention.
+ * and the reply stays a mention. The comment of a withdrawn reply is deleted through `$withdrawals`, whose policy allows
+ * it: a page that no longer takes comments must not keep it.
  */
 final readonly class RepliesAsComments
 {
@@ -42,6 +43,7 @@ final readonly class RepliesAsComments
         private Comments $comments,
         private CommentSubjects $subjects,
         private ?LoggerInterface $logger = null,
+        private ?Comments $withdrawals = null,
     ) {
     }
 
@@ -87,15 +89,26 @@ final readonly class RepliesAsComments
         }
 
         try {
-            $this->comments->delete($link->comment, self::author($event->mention));
-        } catch (CommentsException) {
-            // Deleted already, by a moderator of the comments: nothing left to remove.
+            $this->delete($event->mention, $link);
+        } catch (CommentsException $commentsException) {
+            $this->logger?->warning('The comment of a withdrawn Webmention reply could not be deleted.', ['mention' => $event->mention->id, 'comment' => $link->comment, 'thread' => $link->thread, 'reason' => $commentsException->getMessage()]);
+
+            return;
         }
 
-        $current = $this->store->find($event->mention->id);
+        // The reply may have been shown again since, with another comment.
+        $this->store->change($event->mention->id, static fn (Mention $kept): Mention => $kept->comment?->comment === $link->comment ? $kept->linkedTo(null) : $kept);
+    }
 
-        if ($current instanceof Mention) {
-            $this->store->save($current->linkedTo(null));
+    /**
+     * @throws CommentsException when the policy refuses it
+     */
+    private function delete(Mention $mention, CommentLink $link): void
+    {
+        try {
+            ($this->withdrawals ?? $this->comments)->delete($link->comment, self::author($mention));
+        } catch (NotFound) {
+            // Deleted already, by a moderator of the comments: nothing left to remove.
         }
     }
 
@@ -127,8 +140,13 @@ final readonly class RepliesAsComments
 
             try {
                 $this->comments->delete($reply->comment->comment, self::author($reply));
-            } catch (CommentsException) {
+            } catch (NotFound) {
                 // Deleted already: written again in its new thread all the same.
+            } catch (CommentsException $commentsException) {
+                // Written again, it would appear twice.
+                $this->logger?->warning('A Webmention reply could not follow its parent: its comment stays where it is.', ['mention' => $reply->id, 'comment' => $reply->comment->comment, 'reason' => $commentsException->getMessage()]);
+
+                continue;
             }
 
             $this->write($reply, $subject, $to);
@@ -154,7 +172,14 @@ final readonly class RepliesAsComments
         $written = array_last(array_filter($discussion->comments, static fn (Comment $comment): bool => $comment->isBy($author)))
             ?? throw new LogicException('phil/comments-bundle answered without the comment it wrote.');
         $link = CommentLink::of($discussion->thread->id, $written->id);
-        $this->store->save($mention->linkedTo($link));
+        $kept = $this->store->change($mention->id, static fn (Mention $kept): Mention => $kept->status->isShown() ? $kept->linkedTo($link) : $kept);
+
+        if ($kept?->comment?->comment !== $link->comment) {
+            // Refused or erased while the comment was written.
+            $this->delete($mention, $link);
+
+            return null;
+        }
 
         return $link;
     }

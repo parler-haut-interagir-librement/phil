@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9eb09b52115de5a5dbc331ca0465bb1670bf4cea51741cb33c848110c0d9ef80 -->
+<!-- phil-dev source-sha256=ecf8ac7f0a8c59c450ba9c3e8c8457b60154d8fcb1a88cb6d36c4c84c64310b3 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -46,7 +46,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Signature\Digest` | Le `Digest` SHA-256 d'un corps. |
 | `Application\Delivery\Delivery` | Une activité à livrer à une boîte de réception. |
 | `Application\Delivery\Deliverer` | Signe et poste une livraison. |
-| `Application\Delivery\CurrentTexts` | Empêche une livraison qui a attendu d'envoyer un texte supprimé ou corrigé depuis. |
+| `Application\Delivery\CurrentTexts` | Empêche une livraison qui a attendu d'envoyer un texte supprimé ou corrigé depuis, ou dont l'auteur est parti. |
 | `Application\Delivery\DeliveryOutcome` | `Delivered`, `Retry`, `Abandoned`, `SignerGone`. |
 | `Infrastructure\Http\WebFingerController` | `GET /.well-known/webfinger`. |
 | `Infrastructure\Http\ActorController` | `GET /actors/{username}`. |

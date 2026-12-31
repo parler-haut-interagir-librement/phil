@@ -58,13 +58,13 @@ final readonly class Receiver
             return $known;
         }
 
-        $mention = $known?->resent() ?? Mention::received(sodium_bin2hex(random_bytes(16)), $sourceUrl, $targetUrl, $this->clock->now());
+        $mention = $known ?? Mention::received(sodium_bin2hex(random_bytes(16)), $sourceUrl, $targetUrl, $this->clock->now());
 
         if (!$this->store->admit($mention, $this->maxDue)) {
             throw MentionRefused::queueFull();
         }
 
-        return $mention;
+        return $mention->resent();
     }
 
     private function url(?string $text, string $parameter, bool $allowLocalhost): Url

@@ -65,14 +65,15 @@ final readonly class Mention
 
     /**
      * The source links to the target: the facts of its h-entry, and the status the approval policy gives when no
-     * moderator has decided yet. A parent that is the source itself is dropped: a page never answers itself.
+     * moderator has decided yet. A parent that is the source itself is dropped: a page never answers itself. So is a date
+     * outside the years 1 to 9999 in UTC, which the format of a stored date cannot read back.
      */
     public function verified(MentionKind $kind, ?Author $author, string $content, ?DateTimeImmutable $published, bool $approved, DateTimeImmutable $now, ?Url $replyTo = null): self
     {
         $status = $this->status->isDecided() ? $this->status : ($approved ? MentionStatus::Approved : MentionStatus::Held);
         $parent = $replyTo instanceof Url && !$replyTo->equals($this->source) ? $replyTo : null;
 
-        return new self($this->id, $this->source, $this->target, $status, false, $this->receivedAt, $now, $kind, $author, Text::line($content, self::MAX_CONTENT), $published, $parent, $this->comment);
+        return new self($this->id, $this->source, $this->target, $status, false, $this->receivedAt, $now, $kind, $author, Text::line($content, self::MAX_CONTENT), $this->storable($published), $parent, $this->comment);
     }
 
     /**
@@ -93,20 +94,26 @@ final readonly class Mention
 
     /**
      * The source does not link to the target, or answers 410: gone when it was verified before, rejected otherwise.
+     * A refused mention stays refused, without what its page said: the purge never erases it.
      */
     public function unlinked(bool $deleted, DateTimeImmutable $now): self
     {
+        if (MentionStatus::Refused === $this->status) {
+            return new self($this->id, $this->source, $this->target, $this->status, false, $this->receivedAt, $now, comment: $this->comment);
+        }
+
         $status = $deleted || $this->verifiedAt instanceof DateTimeImmutable ? MentionStatus::Gone : MentionStatus::Rejected;
 
         return $this->with(status: $status, due: false, verifiedAt: $now);
     }
 
     /**
-     * The source could not be read: a mention never verified is rejected, one verified before keeps what it had.
+     * The source could not be read: a mention never verified is rejected, one verified before or refused by a
+     * moderator keeps what it had.
      */
     public function unreachable(): self
     {
-        return $this->with(status: $this->verifiedAt instanceof DateTimeImmutable ? $this->status : MentionStatus::Rejected, due: false);
+        return $this->with(status: $this->verifiedAt instanceof DateTimeImmutable || MentionStatus::Refused === $this->status ? $this->status : MentionStatus::Rejected, due: false);
     }
 
     /**
@@ -179,7 +186,7 @@ final readonly class Mention
             MentionKind::tryFrom(self::string($values, 'kind')) ?? throw InvalidStoredMention::because('the kind is unknown.'),
             null === $author ? null : Author::of(self::string($author, 'name'), null === ($author['url'] ?? null) ? null : self::string($author, 'url')),
             Text::line(self::string($values, 'content'), self::MAX_CONTENT),
-            null === ($values['published'] ?? null) ? null : self::date(self::string($values, 'published')),
+            null === ($values['published'] ?? null) ? null : self::published(self::string($values, 'published')),
             null === ($values['reply_to'] ?? null) ? null : self::url(self::string($values, 'reply_to')),
             null === $comment ? null : CommentLink::of(self::string($comment, 'thread'), self::string($comment, 'comment')),
         );
@@ -212,6 +219,23 @@ final readonly class Mention
         } catch (UrlException $urlException) {
             throw InvalidStoredMention::because('an address is not valid: '.$urlException->getMessage());
         }
+    }
+
+    private function storable(?DateTimeImmutable $published): ?DateTimeImmutable
+    {
+        $published = $published?->setTimezone(new DateTimeZone('UTC'));
+
+        return 1 === preg_match('/^(?!0000)\d{4}$/', (string) $published?->format('Y')) ? $published : null;
+    }
+
+    /**
+     * None for a date that cannot be read: a page chose it, and versions before 0.3 kept any.
+     */
+    private static function published(string $date): ?DateTimeImmutable
+    {
+        $read = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $date, new DateTimeZone('UTC'));
+
+        return false === $read ? null : $read;
     }
 
     private static function date(string $date): DateTimeImmutable

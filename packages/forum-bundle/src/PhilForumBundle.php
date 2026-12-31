@@ -283,7 +283,7 @@ final class PhilForumBundle extends AbstractBundle
                 throw new LogicException('phil_forum.moderation needs phil/moderation-bundle: composer require phil/moderation-bundle.');
             }
 
-            $services->set(ForumThreadTarget::class)->args([$repository, new Reference(Threads::class)])->autoconfigure();
+            $services->set(ForumThreadTarget::class)->args([$repository, new Reference(Threads::class), new Reference(ForumPostTarget::class)])->autoconfigure();
             $services->set(ForumPostTarget::class)->args([$repository, new Reference(Replies::class)])->autoconfigure();
         }
 

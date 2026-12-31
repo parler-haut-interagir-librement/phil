@@ -21,7 +21,7 @@ final readonly class MaintainCommand
 {
     public const string NAME = 'phil:forum:maintain';
 
-    public const string DESCRIPTION = 'Runs the timers fallen due, archives the inactive threads and refreshes the Hot keys';
+    public const string DESCRIPTION = 'Runs the timers fallen due, archives the inactive threads, refreshes the Hot keys and empties the merged threads';
 
     public function __construct(
         private ForumMaintenance $maintenance,
@@ -36,22 +36,25 @@ final readonly class MaintainCommand
         bool $archive = false,
         #[Option(description: 'Refreshes the Hot keys only')]
         bool $keys = false,
+        #[Option(description: 'Empties the threads merged before 0.4 only')]
+        bool $merged = false,
         #[Option(description: 'The most threads each part handles, 1 to 1000')]
         int $limit = 500,
     ): int {
-        $all = !$timers && !$archive && !$keys;
+        $all = !$timers && !$archive && !$keys && !$merged;
 
         try {
             $ran = $all || $timers ? $this->maintenance->runTimers($limit) : 0;
             $archived = $all || $archive ? $this->maintenance->archiveInactive($limit) : 0;
             $refreshed = $all || $keys ? $this->maintenance->refreshKeys($limit) : 0;
+            $emptied = $all || $merged ? $this->maintenance->emptyMerged($limit) : 0;
         } catch (InvalidForum $invalidForum) {
             $io->error($invalidForum->getMessage());
 
             return Command::INVALID;
         }
 
-        $io->success(\sprintf('%d timers run, %d threads archived, %d Hot keys refreshed.', $ran, $archived, $refreshed));
+        $io->success(\sprintf('%d timers run, %d threads archived, %d Hot keys refreshed, %d merged threads emptied.', $ran, $archived, $refreshed, $emptied));
 
         return Command::SUCCESS;
     }

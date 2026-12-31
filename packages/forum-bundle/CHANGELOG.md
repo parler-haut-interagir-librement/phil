@@ -24,9 +24,18 @@ number of the text to the threads and the replies, and the table `phil_record_ve
 - `Post::editedBy()` and `Thread::editedBy()` name who last changed the text.
 - `ForumMaintenance::exportMember()` gives what a member wrote, former texts included, and `privacy: true` registers
   `ForumPrivacy`, which answers the erasure and access requests of `phil/privacy-bundle`.
+- `ForumMaintenance::emptyMerged()`, and `phil:forum:maintain --merged`, empty the threads merged before this version.
+
+### Security
+
+- A thread merged into another keeps neither its title, nor its link, nor its text: a copy stayed in the database, which
+  its author could neither correct nor delete, even once they had deleted the reply made of it. `phil:forum:maintain`
+  empties the threads merged before; without it, call `ForumMaintenance::emptyMerged()` until it returns 0.
 
 ### Changed
 
+- **Break**: a `ForumRepositoryInterface` of the application adds `mergedWithText()`, and `ForumThreadTarget` takes the
+  `ForumPostTarget`: a report on a thread merged since shows, hides or deletes the reply made of its opening.
 - **Break**: `Post::revise()` and `Thread::revise()` take who revises and when, and tell whether the text changed. A
   `ForumRepositoryInterface` of the application adds `revise()`, `isAnswered()`, `formerTexts()`, `moveFormerTexts()`
   and `writtenBy()`, and deletes the former texts in `reassign()`, `remove()` and `removePost()`.

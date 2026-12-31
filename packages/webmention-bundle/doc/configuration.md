@@ -20,6 +20,8 @@ phil_webmention:
     connection: default
     comments:
         subjects: null
+    privacy:
+        subjects: null
 ```
 
 | Option | Default | What it does |
@@ -38,5 +40,6 @@ phil_webmention:
 | `store` | `doctrine` | Where the mentions are kept: `doctrine`, or `memory` for tests. |
 | `connection` | `default` | The Doctrine DBAL connection of the table. |
 | `comments.subjects` | `null` | The service, a `Infrastructure\Comments\CommentSubjects`, that names the resource of a page: its shown replies become comments of `phil/comments-bundle`, whose bundle must be registered. `null` keeps them mentions. |
+| `privacy.subjects` | `null` | The service, an `Application\Contract\MentionSubjects`, that gives the addresses of the person a request of `phil/privacy-bundle` is about. `null` reads the identifier of the request as their address. |
 
 With `phil/moderation-bundle` registered, nothing more is configured: a held mention waits in its queue.

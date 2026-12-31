@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68bb12426257ed5b5b835abb6a893c34793fabef75187cad8b6c15e7ee45f833 -->
+<!-- phil-dev source-sha256=5bfd29525e20feb57538957211b286cf1fffc647e61df8880fed1a6f38fc06c7 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -16,10 +16,12 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Changer les réponses d'une page en commentaires | Implémenter `Infrastructure\Comments\CommentSubjects` et le nommer dans `comments.subjects` |
 | Nommer les auteurs de ces commentaires | Appeler `MentionAuthors::name()` depuis l'`AuthorDirectory` de `phil/comments-bundle` |
 | Effacer les mentions écartées depuis une file | Appeler `Retention::purge()` |
+| Trouver les mentions d'un membre dans les demandes de `phil/privacy-bundle` | Implémenter `Application\Contract\MentionSubjects` et le nommer dans `privacy.subjects` |
 | Envoyer | Appeler `Sender::send()`, `sendFor()` ou `targets()` |
 
-Un magasin garde une mention par paire de source et de cible, donne celles d'une cible ou d'un statut, la plus ancienne
-reçue d'abord, et celles qui sont dues selon leur dernière tentative ou leur réception, écrit chaque tentative avant que
-sa source soit lue, compte celles qui sont dues, et purge les rejetées et les disparues fixées avant
-un moment, jamais une redevenue due. Une politique d'approbation n'est consultée que tant qu'aucun modérateur n'a décidé.
-Un `CommentSubjects` répond `null` pour une page dont les réponses restent des mentions.
+Un magasin garde une mention par paire de source et de cible, les donne toutes par identifiant, page par page, donne
+celles d'une cible ou d'un statut, la plus ancienne reçue d'abord, et celles qui sont dues selon leur dernière tentative
+ou leur réception, écrit chaque tentative avant que sa source soit lue, compte celles qui sont dues, et purge les
+rejetées et les disparues fixées avant un moment, jamais une redevenue due. Une politique d'approbation n'est consultée
+que tant qu'aucun modérateur n'a décidé. Un `CommentSubjects` répond `null` pour une page dont les réponses restent des
+mentions.

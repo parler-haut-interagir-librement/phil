@@ -195,7 +195,7 @@ final class PhilForumBundleTest extends TestCase
 
         $threads = $container->getDefinition(ForumThreadTarget::class);
         self::assertTrue($threads->isAutoconfigured());
-        self::assertSame([ForumRepositoryInterface::class, Threads::class], array_map($this->reference(...), $threads->getArguments()));
+        self::assertSame([ForumRepositoryInterface::class, Threads::class, ForumPostTarget::class], array_map($this->reference(...), $threads->getArguments()));
         $posts = $container->getDefinition(ForumPostTarget::class);
         self::assertTrue($posts->isAutoconfigured());
         self::assertSame([ForumRepositoryInterface::class, Replies::class], array_map($this->reference(...), $posts->getArguments()));

@@ -7,6 +7,7 @@ namespace Phil\ActivitypubBundle\Tests\Fixtures;
 use Phil\ActivitypubBundle\Application\Contract\LocalActors;
 use Phil\ActivitypubBundle\Application\Contract\RemoteActors;
 use Phil\ActivitypubBundle\Application\Delivery\Delivery;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Departure;
 use Phil\ActivitypubBundle\Application\Followers;
 use Phil\ActivitypubBundle\Application\Follows;
@@ -49,6 +50,8 @@ final class Site
 
     public readonly KeyRing $keys;
 
+    public readonly CurrentTexts $texts;
+
     public readonly Departure $departure;
 
     public function __construct()
@@ -63,7 +66,8 @@ final class Site
         $this->follows = new Follows($this->stores->following, $this->outbox);
         $this->publisher = new Publisher($this->stores->objects, $this->outbox, $this->clock);
         $this->keys = new KeyRing($this->stores->keys);
-        $this->departure = new Departure($this->stores->followers, $this->stores->requests, $this->stores->following, $this->stores->objects, $this->stores->keys, $this->outbox);
+        $this->texts = new CurrentTexts($this->stores->objects, $this->clock);
+        $this->departure = new Departure($this->stores->followers, $this->stores->requests, $this->stores->following, $this->stores->objects, $this->stores->keys, $this->outbox, $this->texts);
     }
 
     public function inbox(RemoteActors $remotes, ?LocalActors $actors = null): Inbox

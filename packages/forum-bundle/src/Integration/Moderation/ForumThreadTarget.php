@@ -16,7 +16,8 @@ use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 
 /**
  * The threads in the queue of phil/moderation-bundle, under the type `forum.thread`: a report names the thread, and
- * the decision hides, shows or deletes it.
+ * the decision hides, shows or deletes it. Of a thread merged into another, the target is the
+ * reply made of its opening, under the same identifier.
  */
 final readonly class ForumThreadTarget implements ModerationTarget
 {
@@ -28,6 +29,7 @@ final readonly class ForumThreadTarget implements ModerationTarget
     public function __construct(
         private ForumRepositoryInterface $repository,
         private Threads $threads,
+        private ForumPostTarget $posts,
     ) {
     }
 
@@ -42,6 +44,10 @@ final readonly class ForumThreadTarget implements ModerationTarget
     {
         $thread = $this->repository->find($id);
 
+        if (null !== $thread?->mergedInto()) {
+            return $this->posts->describe($id);
+        }
+
         return $thread instanceof Thread ? new TargetView($thread->title(), $thread->body() ?? $thread->link(), null, MemberId::of($thread->author())) : null;
     }
 
@@ -51,6 +57,12 @@ final readonly class ForumThreadTarget implements ModerationTarget
         $thread = $this->repository->find($id);
 
         if (!$thread instanceof Thread) {
+            return;
+        }
+
+        if (null !== $thread->mergedInto()) {
+            $this->posts->apply($id, $action);
+
             return;
         }
 

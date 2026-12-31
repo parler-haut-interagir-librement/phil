@@ -78,6 +78,18 @@ final class SplitsTest extends TestCase
         self::assertSame(0, $into->replyCount());
     }
 
+    public function testAMergedThreadKeepsNeitherTitleNorLinkNorText(): void
+    {
+        $from = $this->world->threads->start('ana', 'general', 'Private title', 'https://example.org/', 'Private text.');
+        $into = $this->world->thread('bob');
+        $this->world->splits->merge($from->id(), $into->id(), 'mod');
+        $this->world->replies->delete($from->id(), 'ana');
+
+        $merged = $this->world->fresh($from);
+        self::assertSame(['', null, null], [$merged->title(), $merged->link(), $merged->body()]);
+        self::assertSame($into->id(), $this->world->pages->page($from->id())->thread->id());
+    }
+
     public function testMergingNeedsTwoThreadsAndAModeratorOfBoth(): void
     {
         $general = $this->world->thread();

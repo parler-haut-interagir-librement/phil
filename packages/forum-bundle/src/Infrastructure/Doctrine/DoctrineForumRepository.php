@@ -171,6 +171,19 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     }
 
     #[Override]
+    public function mergedWithText(int $limit): array
+    {
+        /** @var list<Thread> */
+        return $this->threads()
+            ->where('t.mergedInto IS NOT NULL')
+            ->andWhere("t.title <> '' OR t.link IS NOT NULL OR t.body IS NOT NULL")
+            ->orderBy('t.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function inactive(string $forum, DateTimeImmutable $before, int $limit): array
     {
         /** @var list<Thread> */

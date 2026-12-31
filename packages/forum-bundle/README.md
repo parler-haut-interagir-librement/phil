@@ -41,7 +41,7 @@ worker.
 | Replies refused between members who block each other, through phil/user-blocks | Implemented and tested |
 | The targets `forum.thread` and `forum.post` of phil/moderation-bundle | Implemented and tested |
 | The Doctrine ORM store, and a memory store for tests | Implemented and tested |
-| The command `phil:forum:maintain`: timers, archiving, Hot keys | Implemented and tested |
+| The command `phil:forum:maintain`: timers, archiving, Hot keys, merged threads | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
 | Threads mirrored to a chat channel | Not written |
 | Drafts kept on the server through phil/forms-autosave-bundle | Not written |

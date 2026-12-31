@@ -32,8 +32,8 @@ final class ModerationTargetsTest extends TestCase
     protected function setUp(): void
     {
         $this->world = new World();
-        $this->threads = new ForumThreadTarget($this->world->repository, $this->world->threads);
         $this->posts = new ForumPostTarget($this->world->repository, $this->world->replies);
+        $this->threads = new ForumThreadTarget($this->world->repository, $this->world->threads, $this->posts);
     }
 
     public function testTheTypes(): void
@@ -107,6 +107,24 @@ final class ModerationTargetsTest extends TestCase
         self::assertSame('moderation', $events[0]->by);
         $this->threads->apply($thread->id(), DecisionAction::Hide);
         self::assertCount(1, $this->world->events->all());
+    }
+
+    public function testAReportOnAThreadMergedSinceConcernsTheReplyMadeOfItsOpening(): void
+    {
+        $from = $this->world->thread('ana', 'general', 'The duplicate');
+        $into = $this->world->thread('bob', 'general', 'The original');
+        $this->world->splits->merge($from->id(), $into->id(), 'mod');
+
+        $view = $this->threads->describe($from->id());
+        self::assertSame(['The original', 'Its text.', 'ana'], [$view?->title, $view?->excerpt, $view?->author?->value]);
+
+        $this->threads->apply($from->id(), DecisionAction::Hide);
+        self::assertTrue($this->world->repository->findPost($from->id())?->isHidden());
+
+        $this->threads->apply($from->id(), DecisionAction::Remove);
+        self::assertNull($this->world->repository->findPost($from->id()));
+        self::assertNull($this->threads->describe($from->id()));
+        self::assertSame($into->id(), $this->world->fresh($from)->mergedInto());
     }
 
     public function testTheDecisionsHideShowAndDeleteAReply(): void

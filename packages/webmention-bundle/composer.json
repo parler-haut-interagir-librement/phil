@@ -45,6 +45,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "phil/comments-bundle": "^0.4@dev || ^0.5@dev",
         "phil/moderation-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",
@@ -54,11 +55,13 @@
         "symfony/http-client": "^8.2.2"
     },
     "conflict": {
-        "phil/moderation-bundle": "<0.6"
+        "phil/moderation-bundle": "<0.6",
+        "phil/privacy-bundle": "<0.6.4"
     },
     "suggest": {
         "phil/comments-bundle": "To turn the shown replies into comments of the resource of their page",
-        "phil/moderation-bundle": "To wait the held mentions in the one queue of the moderation"
+        "phil/moderation-bundle": "To wait the held mentions in the one queue of the moderation",
+        "phil/privacy-bundle": "For the mentions of a person in the export and the erasure of their data"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -74,7 +77,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }
