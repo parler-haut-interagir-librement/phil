@@ -1,0 +1,24 @@
+{#
+ # A canned reply as it would be sent for a request, and the form that sends that text.
+ #
+ # ticket, preview, changed: what AgentController gives; changed says that the text is no longer the one the agent read.
+ # routes: the routes of the pages.
+ #}
+{% extends layout %}
+
+{% block title %}{{ 'canned.title'|trans({}, 'phil_helpdesk') }}{% endblock %}
+
+{% block main %}
+{%- set url = {id: ticket.conversation.value} -%}
+<p><a href="{{ path(routes.ticket, url) }}">{{ 'canned.back'|trans({}, 'phil_helpdesk') }}</a></p>
+{%- if changed %}
+<p class="phil-helpdesk__error" role="alert">{{ 'canned.changed'|trans({}, 'phil_helpdesk') }}</p>
+{%- endif %}
+<blockquote class="phil-helpdesk__canned">{{ preview.text|nl2br }}</blockquote>
+<form method="post" action="{{ path(routes.reply, url) }}" class="phil-helpdesk__send-canned">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="canned_reply" value="{{ preview.id }}">
+    <input type="hidden" name="canned_reply_read" value="{{ preview.fingerprint }}">
+    {% component (phil_helpdesk_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'canned.send'|trans({}, 'phil_helpdesk') }}{% endblock %}{% endcomponent %}
+</form>
+{% endblock %}

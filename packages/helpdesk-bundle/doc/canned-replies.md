@@ -26,6 +26,20 @@ posted in the conversation as the agent's message. A reply is offered in the que
 names none; the desk lists those offered for the request shown. What an agent picks is an identifier, never a template:
 the templates are the application's own, written by its developers.
 
+## Read before it is sent
+
+The agent who picks a canned reply reads it first, as it is written for that request, then sends that text. When the
+template or the request changed meanwhile and gives another text, nothing is sent: the page says so and shows the new
+text. In code, `previewReply()` gives the text and its fingerprint, which `replyWith()` compares:
+
+```php
+$preview = $helpdesk->previewReply($id, 'refund', 'fr');
+$helpdesk->replyWith($id, $agent, 'refund', 'fr', $preview->fingerprint()); // CannedReplyChanged if the text differs
+```
+
+A template that writes the time, or anything else that differs each time, never gives the text the agent read, and
+cannot be sent from the page.
+
 ## Another source
 
 The port `CannedReplies` lists the replies offered for a request and writes one; `canned_reply_source` names a service

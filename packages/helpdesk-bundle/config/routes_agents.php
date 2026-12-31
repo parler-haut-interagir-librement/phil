@@ -27,6 +27,10 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([AgentController::class, 'reply'])
         ->requirements($uuid)
         ->methods(['POST']);
+    $routes->add(AgentController::CANNED_REPLY_ROUTE, '/{id}/canned-reply')
+        ->controller([AgentController::class, 'cannedReply'])
+        ->requirements($uuid)
+        ->methods(['GET']);
     $routes->add(AgentController::ASSIGN_ROUTE, '/{id}/assign')
         ->controller([AgentController::class, 'assign'])
         ->requirements($uuid)

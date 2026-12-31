@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ca0433999a45425b9c4e1ffa4d103c574b37e667dbe0b0439971a025f2e4f9f -->
+<!-- phil-dev source-sha256=70d964212596f58a749eea27770a34e09cf75ede09d6c4a0d22a5fa34619e858 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.5.1-alpha. Voir
+[Mettre à niveau depuis la 0.5.0](doc/fr/installation.md#mettre-à-niveau-depuis-la-050).
 
 ### Modifié
 
+- Un agent lit une réponse type telle qu'elle est écrite pour la demande, puis envoie ce texte. Si elle a changé
+  entre-temps, elle n'est pas envoyée et la page la montre de nouveau : l'agent pouvait envoyer des mots qu'il n'avait
+  pas lus. `Helpdesk::previewReply()` donne le texte, et `replyWith()` prend son empreinte.
 - Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.9.
 

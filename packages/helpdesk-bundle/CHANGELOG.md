@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha.
+The next version is 0.5.1-alpha. See [Upgrading from 0.5.0](doc/installation.md#upgrading-from-050).
+
+### Changed
+
+- An agent reads a canned reply as it is written for the request, then sends that text. When it changed meanwhile, it is
+  not sent and the page shows it again: the agent could send words they had not read. `Helpdesk::previewReply()` gives
+  the text, and `replyWith()` takes its fingerprint.
 
 ### Changed
 

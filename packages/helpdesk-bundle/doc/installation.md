@@ -77,6 +77,13 @@ one without the other.
 | `conversation_id` | The request; with `agent`, the primary key |
 | `agent` | The identifier of the agent |
 
+## Upgrading from 0.5.0
+
+A canned reply is read before it is sent, on a page of its own, `phil_helpdesk_canned_reply`. An application that imports
+`config/routes_agents.php` has nothing to do; one that declares the agents' routes by hand adds it. A form or a script
+that posts `canned_reply` alone is sent to that page, and sends nothing until `canned_reply_read` gives the fingerprint
+of the text.
+
 ## Upgrading from 0.4
 
 On MySQL and MariaDB, `requester` and `assignee` take the `utf8mb4_bin` collation. `doctrine:migrations:diff` writes the

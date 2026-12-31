@@ -199,6 +199,7 @@ The agents' routes, from `config/routes_agents.php`, and grafted on the dashboar
 |---|---|---|
 | `phil_helpdesk_desk` | `/` | The desk: the requests of the agent's queues, filtered by queue, status and "assigned to me" |
 | `phil_helpdesk_ticket` | `/{id}` | A request: its requester, queue, status, assignee and conversation, the forms that answer, assign, apply a transition and move it |
+| `phil_helpdesk_canned_reply` | `/{id}/canned-reply?reply=` | A canned reply as written for the request, and the form that sends it |
 | `phil_helpdesk_reply`, `phil_helpdesk_assign`, `phil_helpdesk_transition`, `phil_helpdesk_move` | `/{id}/reply`, `/{id}/assign`, `/{id}/transition/{transition}`, `/{id}/move` | Posted by those forms |
 
 Showing a request changes nothing: the Stimulus controller of phil/conversation-bundle, when the application has the

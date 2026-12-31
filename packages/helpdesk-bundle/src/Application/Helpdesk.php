@@ -16,6 +16,7 @@ use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Event\TicketAssigned;
 use Phil\HelpdeskBundle\Application\Event\TicketOpened;
+use Phil\HelpdeskBundle\Domain\Exception\CannedReplyChanged;
 use Phil\HelpdeskBundle\Domain\Exception\CannedReplyNotFound;
 use Phil\HelpdeskBundle\Domain\Exception\InvalidQueue;
 use Phil\HelpdeskBundle\Domain\Exception\TicketNotFound;
@@ -385,13 +386,32 @@ final readonly class Helpdesk
     }
 
     /**
-     * An agent answers with a canned reply, written for the request.
+     * A canned reply as it is written for the request now, sent to nobody.
      *
      * @throws CannedReplyNotFound when the reply is not offered in the queue of the request
      */
-    public function replyWith(ConversationId $id, ParticipantId $agent, string $cannedReply, ?string $locale = null): Message
+    public function previewReply(ConversationId $id, string $cannedReply, ?string $locale = null): CannedReplyPreview
     {
-        return $this->reply($id, $agent, $this->cannedReplies->render($cannedReply, $this->forAgent($id), $locale));
+        return new CannedReplyPreview($cannedReply, $this->cannedReplies->render($cannedReply, $this->forAgent($id), $locale));
+    }
+
+    /**
+     * An agent answers with a canned reply, written for the request.
+     *
+     * @param string|null $read the fingerprint of the preview the agent read; null sends the text as it is now
+     *
+     * @throws CannedReplyNotFound when the reply is not offered in the queue of the request
+     * @throws CannedReplyChanged  when its text is no longer the one the agent read
+     */
+    public function replyWith(ConversationId $id, ParticipantId $agent, string $cannedReply, ?string $locale = null, ?string $read = null): Message
+    {
+        $preview = $this->previewReply($id, $cannedReply, $locale);
+
+        if (null !== $read && !hash_equals($preview->fingerprint(), $read)) {
+            throw CannedReplyChanged::of($cannedReply);
+        }
+
+        return $this->reply($id, $agent, $preview->text);
     }
 
     /**

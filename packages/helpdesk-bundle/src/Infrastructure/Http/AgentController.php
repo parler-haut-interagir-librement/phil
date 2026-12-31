@@ -14,6 +14,7 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\Queues;
 use Phil\HelpdeskBundle\Application\TicketWorkflow;
+use Phil\HelpdeskBundle\Domain\Exception\CannedReplyChanged;
 use Phil\HelpdeskBundle\Domain\Exception\CannedReplyNotFound;
 use Phil\HelpdeskBundle\Domain\Exception\HelpdeskException;
 use Phil\HelpdeskBundle\Domain\Exception\InvalidQueue;
@@ -37,7 +38,8 @@ use Twig\Environment;
 /**
  * The pages of the agents: the desk, the requests of the queues they work, filtered by queue, status and assignee; and
  * a request with its conversation, the forms that answer — in their own words or with a canned reply —, assign it,
- * apply a transition and move it to another queue. Every change is posted with a CSRF token; a request of a queue the
+ * apply a transition and move it to another queue. A canned reply is shown as written for the request before it is sent,
+ * and shown again, not sent, when its text changed meanwhile. Every change is posted with a CSRF token; a request of a queue the
  * agent does not work is not found, and someone who works no queue meets the firewall.
  *
  * The pages answer on the bundle's routes, which the application imports, and, when EasyAdminBundle is registered, on
@@ -52,6 +54,8 @@ final readonly class AgentController
     public const string TICKET_ROUTE = 'phil_helpdesk_ticket';
 
     public const string REPLY_ROUTE = 'phil_helpdesk_reply';
+
+    public const string CANNED_REPLY_ROUTE = 'phil_helpdesk_canned_reply';
 
     public const string ASSIGN_ROUTE = 'phil_helpdesk_assign';
 
@@ -109,16 +113,38 @@ final readonly class AgentController
         $ticket = $this->ticket($id);
         $this->trust($request);
         $canned = $request->request->getString('canned_reply');
+        $read = $request->request->getString('canned_reply_read');
 
         try {
-            '' === $canned
-                ? $this->helpdesk->reply($ticket->conversation, $agent, $request->request->getString('body'))
-                : $this->helpdesk->replyWith($ticket->conversation, $agent, $canned, $request->getLocale());
+            if ('' === $canned) {
+                $this->helpdesk->reply($ticket->conversation, $agent, $request->request->getString('body'));
+            } elseif ('' === $read) {
+                $this->helpdesk->previewReply($ticket->conversation, $canned, $request->getLocale());
+
+                return new RedirectResponse($this->urls->generate($this->routes($request)['canned_reply'], ['id' => $ticket->conversation->value, 'reply' => $canned]), Response::HTTP_SEE_OTHER);
+            } else {
+                $this->helpdesk->replyWith($ticket->conversation, $agent, $canned, $request->getLocale(), $read);
+            }
+        } catch (CannedReplyChanged) {
+            return $this->preview($request, $ticket, $canned, true, Response::HTTP_CONFLICT);
         } catch (InvalidConversation|CannedReplyNotFound|TransitionRefused $exception) {
             return $this->page($request, $ticket, $agent, $exception->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->back($request, $ticket);
+    }
+
+    #[AdminRoute(path: '/{id}/canned-reply', name: 'canned_reply', options: ['requirements' => ['id' => self::UUID], 'methods' => ['GET']])]
+    public function cannedReply(Request $request, string $id): Response
+    {
+        $agent = $this->agent();
+        $ticket = $this->ticket($id);
+
+        try {
+            return $this->preview($request, $ticket, $request->query->getString('reply'), false);
+        } catch (CannedReplyNotFound $cannedReplyNotFound) {
+            return $this->page($request, $ticket, $agent, $cannedReplyNotFound->getMessage(), Response::HTTP_NOT_FOUND);
+        }
     }
 
     #[AdminRoute(path: '/{id}/assign', name: 'assign', options: ['requirements' => ['id' => self::UUID], 'methods' => ['POST']])]
@@ -181,6 +207,15 @@ final readonly class AgentController
         ], $status);
     }
 
+    private function preview(Request $request, Ticket $ticket, string $cannedReply, bool $changed, int $status = Response::HTTP_OK): Response
+    {
+        return $this->render($request, '@PhilHelpdesk/canned_reply.html.twig', [
+            'ticket' => $ticket,
+            'preview' => $this->helpdesk->previewReply($ticket->conversation, $cannedReply, $request->getLocale()),
+            'changed' => $changed,
+        ], $status);
+    }
+
     private function ticket(string $id): Ticket
     {
         $this->agent();
@@ -230,7 +265,7 @@ final readonly class AgentController
     /**
      * The routes of the pages, by their part: the bundle's, or those of the dashboard the request came through.
      *
-     * @return array{desk: string, ticket: string, reply: string, assign: string, transition: string, move: string}
+     * @return array{desk: string, ticket: string, reply: string, canned_reply: string, assign: string, transition: string, move: string}
      */
     private function routes(Request $request): array
     {
@@ -239,6 +274,7 @@ final readonly class AgentController
             'desk' => self::DESK_ROUTE,
             'ticket' => self::TICKET_ROUTE,
             'reply' => self::REPLY_ROUTE,
+            'canned_reply' => self::CANNED_REPLY_ROUTE,
             'assign' => self::ASSIGN_ROUTE,
             'transition' => self::TRANSITION_ROUTE,
             'move' => self::MOVE_ROUTE,

@@ -25,6 +25,7 @@
 | `Domain\Exception\TicketNotFound` | A request that does not exist or is not for the person asking |
 | `Domain\Exception\TransitionRefused` | A change of status the workflow does not allow |
 | `Domain\Exception\CannedReplyNotFound` | A canned reply not offered for the request |
+| `Domain\Exception\CannedReplyChanged` | A canned reply whose text is no longer the one the agent read |
 
 ## Application
 
@@ -34,6 +35,7 @@
 | `Application\TicketWorkflow` | The state machine `phil_helpdesk_ticket` and its marking store |
 | `Application\Queues`, `Queue` | The queues of the configuration |
 | `Application\CannedReply` | A canned reply offered: its identifier and label |
+| `Application\CannedReplyPreview` | A canned reply as written for a request, and the fingerprint of its text |
 | `Application\NoCannedReplies` | No canned reply |
 | `Application\Contract\QueueAccess` | Whether the person signed in works a queue |
 | `Application\Contract\CannedReplies` | The canned replies of a request, and their text |
