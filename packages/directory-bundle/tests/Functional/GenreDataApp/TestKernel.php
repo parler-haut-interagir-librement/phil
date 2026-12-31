@@ -6,8 +6,11 @@ namespace Phil\DirectoryBundle\Tests\Functional\GenreDataApp;
 
 use Override;
 use Phil\ContentBundle\Application\ContentManager;
+use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
+use Phil\DirectoryBundle\Infrastructure\Search\VisibleListings;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
+use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bridge\Twig\Extension\SecurityExtension;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -22,11 +25,23 @@ use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 
 /**
  * The application of `App`, in French and English, with the three bundles a genre takes its data from: museums have
- * fields of their own, categories and opening hours, and their list leaves out the closed ones; clubs have nothing more.
+ * fields of their own, categories and opening hours, their list leaves out the closed ones and their pages show how to
+ * reach them; clubs have nothing more.
+ * The environment `scheduled` adds the scheduled transitions and the search, on the database it is given.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
+
+    public const string SCHEDULED = 'scheduled';
+
+    public function __construct(
+        string $environment,
+        bool $debug,
+        private readonly string $databaseUrl = 'sqlite:///%kernel.cache_dir%/directory.sqlite',
+    ) {
+        parent::__construct($environment, $debug);
+    }
 
     #[Override]
     public function getProjectDir(): string
@@ -37,13 +52,13 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-directory-bundle-genre-data-test/'.hash('xxh128', __DIR__).'/cache';
+        return sys_get_temp_dir().'/phil-directory-bundle-genre-data-test/'.hash('xxh128', __DIR__.$this->databaseUrl).'/cache/'.$this->environment;
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-directory-bundle-genre-data-test/'.hash('xxh128', __DIR__).'/log';
+        return sys_get_temp_dir().'/phil-directory-bundle-genre-data-test/'.hash('xxh128', __DIR__.$this->databaseUrl).'/log';
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -63,9 +78,18 @@ final class TestKernel extends Kernel
         ]);
         $container->services()->set('logger', NullLogger::class);
         $container->extension('doctrine', [
-            'dbal' => ['url' => 'sqlite:///%kernel.cache_dir%/directory.sqlite'],
+            'dbal' => ['url' => $this->databaseUrl],
             'orm' => [],
         ]);
+
+        if (self::SCHEDULED === $this->environment) {
+            $container->services()->alias('test.visible_listings', VisibleListings::class)->public();
+            // The registry the workflow handler of the scheduled transitions finds the publication workflow in.
+            $container->extension('framework', ['workflows' => true]);
+            $container->services()->alias('test.schedule', PublicationSchedule::class)->public();
+            $container->services()->alias('test.sitemap', DirectoryUrlProvider::class)->public();
+        }
+
         $container->extension('twig', ['strict_variables' => true]);
 
         // Symfony Security without its bundle: the token the tests sign in with, and the voters that decide.
@@ -88,7 +112,7 @@ final class TestKernel extends Kernel
         $container->extension('phil_directory', [
             'allow_localhost' => true,
             'genres' => [
-                'museum' => ['path' => 'musees', 'title' => 'Musées', 'fields' => 'museum', 'categories' => 'musees', 'opening_hours' => true, 'list_closed' => false],
+                'museum' => ['path' => 'musees', 'title' => 'Musées', 'fields' => 'museum', 'categories' => 'musees', 'opening_hours' => true, 'list_closed' => false, 'contact_details' => true],
                 'club' => ['path' => 'clubs', 'title' => 'Clubs'],
             ],
             'relations' => ['meets_at' => ['from' => 'club', 'to' => 'museum', 'title' => 'Se réunit à', 'inverse_title' => 'Clubs']],

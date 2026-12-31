@@ -19,6 +19,7 @@ use Phil\ContentBundle\Domain\Content\PublishedOrder;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\DimensionLocales;
 use Phil\ContentBundle\Domain\Dimension\Stage;
+use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
@@ -293,7 +294,7 @@ final readonly class Directory
 
     /**
      * The listing of a genre at a slug, along the fallback chain of the locale: what readers are served, or the slug
-     * an old one moved to; null when the genre has none there.
+     * an old one moved to; null when the genre has none there, or when it was taken offline.
      */
     public function find(string $genre, string $slug, string $locale): ?ListingPage
     {
@@ -308,7 +309,12 @@ final readonly class Directory
             return new ListingPage($match->route->content(), $listing, movedTo: $match->route->slug()->value);
         }
 
-        return new ListingPage($match->route->content(), $listing, $this->contents->live($match->route->content(), $locale));
+        try {
+            return new ListingPage($match->route->content(), $listing, $this->contents->live($match->route->content(), $locale));
+        } catch (ContentNotFound) {
+            // Taking a listing offline keeps its address, for when it goes online again.
+            return null;
+        }
     }
 
     /**

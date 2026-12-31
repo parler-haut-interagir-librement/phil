@@ -37,6 +37,7 @@ final class PhilDirectoryBundle extends AbstractBundle
                             ->scalarNode('categories')->info('The key of the category of phil/taxonomy-bundle under which are those of the genre: museums.')->defaultNull()->end()
                             ->booleanNode('opening_hours')->info('Whether a listing has opening hours, with phil/opening-hours-bundle.')->defaultFalse()->end()
                             ->booleanNode('list_closed')->info('Whether the list of the genre shows the listings that are closed; their pages stay either way.')->defaultTrue()->end()
+                            ->booleanNode('contact_details')->info('Whether the page of a listing shows its address and how to reach it, to everyone. The listings already published may hold details no page showed.')->defaultFalse()->end()
                         ->end()
                     ->end()
                 ->end()
@@ -121,7 +122,7 @@ final class PhilDirectoryBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}} $config */
+        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}} $config */
         DirectoryServices::register($builder, $config);
     }
 }

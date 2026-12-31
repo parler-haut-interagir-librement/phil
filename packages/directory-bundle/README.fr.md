@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4706d9a54ce41790bb443491075d23851de50d7f76de1ff97f1b522219e163e3 -->
+<!-- phil-dev source-sha256=9a560642c68c820a0001d39f5ddaa3e61b5f0064f731da6f5a7f3d7304a573e9 -->
 # phil/directory-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
@@ -39,6 +39,8 @@ phil/contact-bundle, phil/address-bundle et phil/geo-bundle.
 | Le plan du site : une section par genre | Implémenté et testé |
 | L'exportation et l'effacement de `phil/privacy-bundle`, s'il est installé | Implémenté et testé |
 | Champs, catégories et heures d'ouverture par genre, chacun avec son propre bundle facultatif | Implémenté et testé |
+| Les fiches publiées et retirées à un moment choisi, avec `phil/scheduled-transitions-bundle` | Implémenté et testé |
+| L'adresse et la fiche de contact sur la page, selon le genre | Implémenté et testé |
 | Les fiches fermées, depuis un jour quand il est connu | Implémenté et testé |
 | `ListingImporter` : des fiches créées par lot, avec leurs adresses et leurs dates | Implémenté et testé |
 | Qui trouve une fiche : listée, gardée hors des moteurs de recherche, non listée (phil/indexing-consent) | Implémenté et testé |

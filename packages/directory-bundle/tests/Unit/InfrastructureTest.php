@@ -56,6 +56,7 @@ use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
+use Phil\DirectoryBundle\Infrastructure\Search\VisibleListings;
 use Phil\DirectoryBundle\Infrastructure\Security\Actors;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
@@ -87,6 +88,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
 use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Symfony\Component\Security\Core\Role\RoleHierarchy;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -111,7 +113,7 @@ final class InfrastructureTest extends TestCase
         $genres = $container->getDefinition(Genres::class)->getArgument(0);
         self::assertIsArray($genres);
         self::assertInstanceOf(Definition::class, $genres[0]);
-        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
+        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true, false]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
         self::assertTrue($container->getDefinition(Directory::class)->isAutowired());
         self::assertTrue($container->getDefinition(Directory::class)->isPublic());
         self::assertFalse($container->getDefinition(Directory::class)->getArgument('$publishEveryChange'));
@@ -181,6 +183,13 @@ final class InfrastructureTest extends TestCase
         }
     }
 
+    public function testTheSearchLeavesListingsOutOnlyWhenItIsInstalled(): void
+    {
+        self::assertFalse($this->load([])->has(VisibleListings::class));
+        self::assertFalse($this->load([], ['TwigBundle' => 'TwigBundle'])->has(VisibleListings::class));
+        self::assertTrue($this->load([], ['PhilSearchBundle' => 'PhilSearchBundle'])->getDefinition(VisibleListings::class)->hasTag('phil_search.provider'));
+    }
+
     public function testWhatAGenreAddsIsRegisteredOnlyWhenOneAsksForIt(): void
     {
         $podcast = ['path' => 'balados', 'title' => 'Balados'];
@@ -233,7 +242,7 @@ final class InfrastructureTest extends TestCase
     #[TestWith([['opening_hours' => true], 'The option "opening_hours" of a genre needs phil/opening-hours-bundle: run "composer require phil/opening-hours-bundle".'])]
     public function testAGenreThatNeedsABundleThatIsNotInstalledSaysWhich(array $option, string $message): void
     {
-        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true];
+        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false];
 
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageIsOrContains($message);
@@ -371,6 +380,16 @@ final class InfrastructureTest extends TestCase
         ], $votes);
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token('ada', 'ROLE_USER'), $listing, ['other']));
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(new NullToken(), new stdClass(), [ListingVoter::EDIT]));
+        $reasons = static function (string $user, string $attribute) use ($voter, $token, $listing): array {
+            $vote = new Vote();
+            $voter->vote($token($user, 'ROLE_USER'), $listing, [$attribute], $vote);
+
+            return $vote->reasons;
+        };
+        self::assertSame(['Only the author of a listing, its editors and the administrators change it.'], $reasons('bob', ListingVoter::EDIT));
+        self::assertSame(['Only the author of a listing and the administrators name its editors.'], $reasons('grace', ListingVoter::EDITORS));
+        self::assertSame(['Only the administrators publish a listing.'], $reasons('ada', ListingVoter::PUBLISH));
+        self::assertSame([], $reasons('ada', ListingVoter::EDIT));
         self::assertSame(['phil_directory.edit', 'phil_directory.editors', 'phil_directory.publish'], [ListingVoter::EDIT, ListingVoter::EDITORS, ListingVoter::PUBLISH]);
     }
 
@@ -422,11 +441,17 @@ final class InfrastructureTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * @param array<string, mixed>  $config
+     * @param array<string, string> $bundles
      */
-    private function load(array $config): ContainerBuilder
+    private function load(array $config, ?array $bundles = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $bundles);
+        }
+
         $this->extension()->load([$config], $container);
 
         return $container;

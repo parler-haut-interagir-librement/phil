@@ -36,6 +36,8 @@ phil/address-bundle and phil/geo-bundle.
 | The sitemap: one section per genre | Implemented and tested |
 | The export and the erasure of `phil/privacy-bundle`, when installed | Implemented and tested |
 | Fields, categories and opening hours by genre, each with its own optional bundle | Implemented and tested |
+| Listings published and withdrawn at a set moment, with `phil/scheduled-transitions-bundle` | Implemented and tested |
+| The address and the contact card on the page, by genre | Implemented and tested |
 | Closed listings, since a day when it is known | Implemented and tested |
 | `ListingImporter`: listings created in a batch, with their addresses and dates | Implemented and tested |
 | Who finds a listing: listed, kept out of search engines, unlisted (phil/indexing-consent) | Implemented and tested |

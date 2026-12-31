@@ -8,8 +8,11 @@ use Phil\ContactBundle\PhilContactBundle;
 use Phil\ContentBundle\PhilContentBundle;
 use Phil\CustomFieldsBundle\PhilCustomFieldsBundle;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
+use Phil\DirectoryBundle\Tests\Functional\GenreDataApp\TestKernel;
 use Phil\GeoBundle\PhilGeoBundle;
 use Phil\OpeningHoursBundle\PhilOpeningHoursBundle;
+use Phil\ScheduledTransitionsBundle\PhilScheduledTransitionsBundle;
+use Phil\SearchBundle\PhilSearchBundle;
 use Phil\TaxonomyBundle\PhilTaxonomyBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -25,5 +28,7 @@ return [
     PhilCustomFieldsBundle::class => ['all' => true],
     PhilTaxonomyBundle::class => ['all' => true],
     PhilOpeningHoursBundle::class => ['all' => true],
+    PhilScheduledTransitionsBundle::class => [TestKernel::SCHEDULED => true],
+    PhilSearchBundle::class => [TestKernel::SCHEDULED => true],
     PhilDirectoryBundle::class => ['all' => true],
 ];

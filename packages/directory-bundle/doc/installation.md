@@ -14,6 +14,8 @@
 | `symfony/security-core` | ^8.2 | Who is signed in, and the voter |
 | `symfony/workflow`, `psr/clock` | ^8.2.2, ^1.0 | The publication the categories follow; the date of a new listing |
 | `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | optional: ^0.2, ^0.2.2, ^0.2.2 | What a genre adds: fields, categories, opening hours ([Configuration](configuration.md#what-a-genre-adds)) |
+| `phil/scheduled-transitions-bundle` | optional: ^0.3 | Listings published and withdrawn at a set moment ([Listings](listings.md#publishing-and-withdrawing-at-a-set-moment)) |
+| `phil/search-bundle` | optional: ^0.6 | The search of the site, which leaves the unlisted listings out |
 | `twig/twig` | ^3.21 | The pages |
 
 ```sh
@@ -103,7 +105,16 @@ spelling of the user identifier with an `UPDATE` before the migration.
 #### Upgrading from 0.4
 
 Version 0.5 adds four columns to the table of the listings and three to the table of their rows.
-`doctrine:migrations:diff` writes the migration; run it with `doctrine:migrations:migrate`. By hand, per platform:
+No row is rewritten. After `composer update`, with a backup of the database:
+
+```sh
+bin/console doctrine:migrations:diff      # writes the migration: read it
+bin/console doctrine:migrations:migrate
+bin/console cache:clear
+```
+
+Migrate before the new code answers visitors: it reads the new columns. The migration also holds what the new version of
+`phil/content-bundle` changes. By hand, per platform:
 
 ```sql
 -- MySQL and MariaDB
@@ -143,6 +154,10 @@ ALTER TABLE phil_directory_listing_dimension ADD COLUMN opening_hours CLOB DEFAU
 
 Existing listings are open, and what the site shows does not change. Their `created_at` stays empty: nothing says when
 they were written.
+
+The page of a listing still shows neither its address nor how to reach it: a genre shows them with
+[`contact_details`](configuration.md#what-a-genre-adds). An application that overrides `show.html.twig` or
+`form.html.twig` compares its own with the new ones.
 
 ## Security
 

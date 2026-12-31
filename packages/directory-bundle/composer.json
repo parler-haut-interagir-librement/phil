@@ -60,11 +60,14 @@
         "phil/opening-hours-bundle": "^0.2.2@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/resource": "^0.1@dev",
+        "phil/scheduled-transitions-bundle": "^0.3@dev",
+        "phil/search-bundle": "^0.6@dev",
         "phil/taxonomy-bundle": "^0.2.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
         "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
@@ -76,12 +79,16 @@
     "conflict": {
         "phil/custom-fields-bundle": "<0.2",
         "phil/opening-hours-bundle": "<0.2.2",
+        "phil/scheduled-transitions-bundle": "<0.3",
+        "phil/search-bundle": "<0.6",
         "phil/taxonomy-bundle": "<0.2.2"
     },
     "suggest": {
         "phil/custom-fields-bundle": "For the fields a genre adds to its listings, defined by a schema",
         "phil/opening-hours-bundle": "For the opening hours of the listings of a genre",
         "phil/privacy-bundle": "For the listings and the versions a user wrote in the export and the erasure of their data",
+        "phil/scheduled-transitions-bundle": "To publish a listing and take it offline at a set moment",
+        "phil/search-bundle": "For the search of the site, which leaves the unlisted listings out",
         "phil/taxonomy-bundle": "For the categories of a genre, a branch of the site's tree"
     },
     "minimum-stability": "dev",

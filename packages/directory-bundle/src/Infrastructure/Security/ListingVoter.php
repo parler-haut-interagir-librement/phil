@@ -48,10 +48,17 @@ final class ListingVoter extends Voter
         $roles = $token->getRoleNames();
         $actor = new Actor($token->getUserIdentifier(), \in_array($this->adminRole, $this->roles?->getReachableRoleNames($roles) ?? $roles, true));
 
-        return match ($attribute) {
-            self::EDIT => $this->directory->mayEdit($subject, $actor),
-            self::EDITORS => $this->directory->mayManageEditors($subject, $actor),
-            default => $actor->admin,
+        [$granted, $reason] = match ($attribute) {
+            self::EDIT => [$this->directory->mayEdit($subject, $actor), 'Only the author of a listing, its editors and the administrators change it.'],
+            self::EDITORS => [$this->directory->mayManageEditors($subject, $actor), 'Only the author of a listing and the administrators name its editors.'],
+            default => [$actor->admin, 'Only the administrators publish a listing.'],
         };
+
+        if (!$granted) {
+            // It names no one: an error page may show it.
+            $vote?->addReason($reason);
+        }
+
+        return $granted;
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Infrastructure\Http;
 
 use DateTimeImmutable;
+use Phil\Address\AddressArray;
+use Phil\Contact\ContactCardArray;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Actor;
@@ -104,6 +106,8 @@ final readonly class DirectoryController
             'fields' => $this->genreData->fields($declared, $page->data),
             'categories' => $this->genreData->categories($declared, $page->reference, $page->data, $request->getLocale()),
             'hours' => $this->genreData->hours($declared, $page->data),
+            'address' => $declared->contactDetails && isset($page->data['address']) ? AddressArray::to($page->data['address']) : null,
+            'contact' => $declared->contactDetails && isset($page->data['contact']) ? ContactCardArray::to($page->data['contact']) : null,
             'robots' => $indexing->robots(),
         ]);
 

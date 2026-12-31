@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=520e98dc4d5dfb7f68a9c49a50f0e048b01660aebea54075b245a57c58c26e37 -->
+<!-- phil-dev source-sha256=c4e115a2c2b226a079c77ad196178498e35fcf18b5f7d62a4220970ae73b1308 -->
 # Configuration
 
 ```yaml
@@ -24,7 +24,7 @@ phil_directory:
 
 | Clé | Valeur par défaut | Signification |
 |---|---|---|
-| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`, et peut avoir `fields`, `categories`, `opening_hours` et `list_closed` : voir [Ce qu'un genre ajoute](#ce-quun-genre-ajoute). |
+| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`, et peut avoir `fields`, `categories`, `opening_hours`, `list_closed` et `contact_details` : voir [Ce qu'un genre ajoute](#ce-quun-genre-ajoute). |
 | `relations` | aucune | Les relations entre genres, par clé — de la même forme que celle d'un genre. Chacune a un genre `from` et un genre `to`, tous deux déclarés, un `title` et un `inverse_title`, et `multiple`, `true` par défaut. Voir plus bas. |
 | `admin_role` | `ROLE_ADMIN` | Le rôle qui administre le répertoire : il publie, modifie toutes les fiches et nomme des rédacteurs sur n'importe laquelle. |
 | `publish_every_change` | `false` | Publie sur-le-champ la modification d'un auteur ou d'un rédacteur au lieu de la conserver comme brouillon pour un administrateur. |
@@ -54,6 +54,7 @@ phil_directory:
             categories: museums
             opening_hours: true
             list_closed: false
+            contact_details: true
 ```
 
 | Option | Valeur par défaut | Ce qu'elle ajoute | Exige |
@@ -62,8 +63,9 @@ phil_directory:
 | `categories` | aucune | Les catégories sous la catégorie de cette clé, dans le formulaire, sur la page et comme filtre de la liste, `?category=` | `phil/taxonomy-bundle` |
 | `opening_hours` | `false` | Les heures d'ouverture, dans le formulaire et sur la page | `phil/opening-hours-bundle` |
 | `list_closed` | `true` | Si la liste du genre montre les fiches fermées | — |
+| `contact_details` | `false` | Si la page montre à tout le monde l'adresse postale et les moyens de joindre la fiche ([Fiches](listings.md#ladresse-et-la-fiche-de-contact)) | — |
 
-- Les trois appartiennent à la version, comme tous les champs : la modification d'un auteur attend comme brouillon, sauf
+- Les trois premières appartiennent à la version, comme tous les champs : la modification d'un auteur attend comme brouillon, sauf
   si `publish_every_change` est actif. Toutes les langues les partagent.
 - Le formulaire offre les champs publics du schéma, et la page montre ceux que le visiteur peut voir et qui ont une
   valeur : un champ vide n'est pas montré. Un schéma qui a un champ secret est refusé, car les versions gardent les

@@ -8,7 +8,7 @@ addresses, contact cards and positions come through `phil/address-bundle`, `phil
 
 | Option | What it extends |
 |---|---|
-| `genres` | The kinds of listing, each with its path and title, and its own fields, categories and opening hours |
+| `genres` | The kinds of listing, each with its path and title, its own fields, categories and opening hours, and whether its pages show how to reach a listing |
 | `relations` | How listings of one genre point at another's, one or many, with a title each way |
 | `admin_role` | The role that publishes, changes every listing and names editors |
 | `publish_every_change` | Whether a change is published at once or kept as a draft |
@@ -50,4 +50,5 @@ the application's replaces them.
 | `Directory` | Creates, edits, names editors, says a listing is closed, publishes and erases users in code |
 | `ListingImporter` | Creates listings in a batch from the application's own tables ([import.md](import.md)) |
 | The sitemap | `DirectoryUrlProvider` is tagged `phil_sitemap.url_provider`: one section per genre |
+| Publishing at a set moment | `PublicationSchedule` of `phil/content-bundle`, with `phil/scheduled-transitions-bundle` ([Listings](listings.md#publishing-and-withdrawing-at-a-set-moment)) |
 | The capabilities of a listing | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable`, `GenreDataCapable` and `EditedByCapable`, mapped for `phil/content-bundle` through `phil_content.capability_mapping` |

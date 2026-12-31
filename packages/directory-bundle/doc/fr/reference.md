@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fe4c7c0bbef23713267271fb8199b02b26fd66b50528895399fc61b074e6a8e -->
+<!-- phil-dev source-sha256=73f8aae77683fda48d3bd73d0e14dc72718be9e7c989568455285f0c68ff97e8 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -34,6 +34,7 @@
 | `Infrastructure\Taxonomy\AssignPublishedCategories` | écouteur | Met une fiche dans les catégories de la version publiée |
 | `Infrastructure\OpeningHours\LibraryGenreHours` | `final readonly class` | `GenreHours` sur `phil/opening-hours` |
 | `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | L'exportation et l'effacement de `phil/privacy-bundle`, module `directory` |
+| `Infrastructure\Search\VisibleListings` | `final readonly class` | Retire les fiches non listées des résultats de `phil/search-bundle` |
 | `Infrastructure\Security\Actors` | `final readonly class` | L'acteur de la requête courante |
 | `Infrastructure\Security\ListingVoter` | *voter* | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | types de formulaire | Une fiche ; ses rédacteurs, qui la trouve et si elle est fermée |

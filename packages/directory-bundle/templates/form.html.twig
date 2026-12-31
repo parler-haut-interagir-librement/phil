@@ -11,8 +11,9 @@
     {% endif %}
     {{ form_start(form) }}
         {{ form_errors(form) }}
-        <fieldset><legend>{{ 'phil_directory.contact'|trans }}</legend>{{ form_widget(form.contact) }}</fieldset>
-        <fieldset><legend>{{ 'phil_directory.address'|trans }}</legend>{{ form_widget(form.address) }}</fieldset>
+        <p id="phil-directory-contact-notice">{{ (genre.contactDetails ? 'phil_directory.contact_shown' : 'phil_directory.contact_kept')|trans }}</p>
+        <fieldset aria-describedby="phil-directory-contact-notice"><legend>{{ 'phil_directory.contact'|trans }}</legend>{{ form_widget(form.contact) }}</fieldset>
+        <fieldset aria-describedby="phil-directory-contact-notice"><legend>{{ 'phil_directory.address'|trans }}</legend>{{ form_widget(form.address) }}</fieldset>
         {{ form_rest(form) }}
         <button type="submit">{{ 'phil_directory.save'|trans }}</button>
     {{ form_end(form) }}

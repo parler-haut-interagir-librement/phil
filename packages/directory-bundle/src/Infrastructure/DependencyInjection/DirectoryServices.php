@@ -8,6 +8,7 @@ use Closure;
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
+use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
 use Phil\CustomFieldsBundle\Application\FieldValues;
 use Phil\CustomFieldsBundle\Application\Schemas;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
@@ -49,6 +50,7 @@ use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
+use Phil\DirectoryBundle\Infrastructure\Search\VisibleListings;
 use Phil\DirectoryBundle\Infrastructure\Security\Actors;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
@@ -67,10 +69,10 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * The services of the directory: the genres and their relations, `Directory`, the six capabilities in the pipeline and the mapping of
  * content-bundle, the listener that gives the genre and the author the binary collation, the actor and the voter of
- * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and the
- * directory's module of `phil/privacy-bundle` when it is installed.
+ * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and,
+ * when they are installed, the directory's module of `phil/privacy-bundle` and what `phil/search-bundle` leaves out.
  *
- * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}}
+ * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}}
  */
 final class DirectoryServices
 {
@@ -90,7 +92,7 @@ final class DirectoryServices
         $genres = [];
 
         foreach ($config['genres'] as $key => $genre) {
-            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed']]);
+            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed'], $genre['contact_details']]);
         }
 
         $container->register(Genres::class, Genres::class)->setArguments([$genres]);
@@ -158,6 +160,14 @@ final class DirectoryServices
             ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), $config['sitemap_locale'], $config['allow_localhost']])
             ->addTag('phil_sitemap.url_provider');
 
+        $bundles = $container->getParameterBag()->all()['kernel.bundles'] ?? [];
+
+        if (\is_array($bundles) && isset($bundles['PhilSearchBundle'])) {
+            $container->register(VisibleListings::class, VisibleListings::class)
+                ->setArguments([new Reference(ContentDocumentProvider::class), new Reference('doctrine.orm.entity_manager')])
+                ->addTag('phil_search.provider');
+        }
+
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(DirectoryPrivacy::class, DirectoryPrivacy::class)
                 ->setArguments([new Reference('doctrine.orm.entity_manager'), new Reference(UserErasure::class), new Reference(ContentNormalizer::class)])
@@ -172,8 +182,8 @@ final class DirectoryServices
      *
      * @internal
      *
-     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool}> $genres
-     * @param Closure(class-string): bool                                                                                                             $installed whether a class of these bundles exists
+     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}> $genres
+     * @param Closure(class-string): bool                                                                                                                                    $installed whether a class of these bundles exists
      *
      * @throws InvalidConfigurationException when a genre asks for a bundle that is not installed
      */

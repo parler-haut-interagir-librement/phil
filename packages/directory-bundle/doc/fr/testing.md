@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb423e95564ad0a6cf110d7b5e251cc179dc1f3cee0ca6bb74ab96ce607e6f59 -->
+<!-- phil-dev source-sha256=c605dd9bf6615d229acde81113efa0c296d4d25bc098fe829afd82c64a6b1cec -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -9,6 +9,8 @@
 | `BinaryKeysListener` | `genre`, `author`, `import_key` et `edited_by` en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB avec l'écouteur de mappage de content-bundle, la collation par défaut sur SQLite, où des valeurs qui ne diffèrent que par la casse ou l'accent sont quatre lignes, les options qu'un champ a déjà conservées, `editedBy` laissé tel quel lorsqu'il n'est pas mappé, une autre entité laissée telle quelle, et l'écouteur exécuté après l'écouteur de mappage dans le noyau de test |
 | Ce qu'un genre ajoute | `GenreData` avec et sans chaque bundle ; dans une application, le formulaire, la page, les refus, la liste coupée par catégorie, les catégories qui suivent ce qui est publié et une fusion |
 | Les fiches fermées | Qui le dit, le jour refusé lorsqu'il est à venir, la page, les listes, un genre qui les laisse de côté |
+| Un moment choisi | Une fiche publiée puis retirée par la commande de `phil/scheduled-transitions-bundle` : la liste, la catégorie, la page, les fiches liées, le plan du site et la recherche, avant et après ; un brouillon modifié depuis reste hors ligne ; la recherche ne trouve pas une fiche non listée |
+| L'adresse et la fiche de contact | Montrées pour un genre qui le demande, pas pour un autre ; aucune section quand il n'y a rien |
 | L'importation | Les adresses, les personnes et les dates gardées en deux langues, chaque refus, la même importation relancée, les relations, la mémoire bornée |
 | La configuration et les services | L'arbre, les valeurs par défaut, les services, ce qui est ajouté au préalable et quand |
 | `DirectoryRoutes` | Les routes de chaque genre, leurs noms, leurs méthodes et leurs contraintes |
@@ -28,7 +30,10 @@ vendor/bin/phpunit packages/directory-bundle/tests
 La suite `tests/Integration` exécute `BinaryKeysListener` sur un vrai MySQL 8.4 et un vrai PostgreSQL 17 : les fiches des
 auteurs `ann`, `Ann`, `ANN` et `ánn`, dans des genres de mêmes noms, et les versions qu'ils ont écrites, sont chacune
 trouvées par leur seul auteur, genre et rédacteur, et sur MySQL les quatre colonnes sont en `utf8mb4_bin` et les tables
-de la version précédente l'atteignent par le diff du schéma. Le test de chaque serveur lit son URL dans
+de la version précédente l'atteignent par le diff du schéma. `MySqlScheduledListingTest` et
+`PostgreSqlScheduledListingTest` y publient une fiche à un moment choisi ; `MySqlUpgradeTest` et `PostgreSqlUpgradeTest`
+amènent à cette version des tables et des fiches écrites par la 0.4.2, avec les instructions
+d'[Installation](installation.md#mise-à-niveau-depuis-04), dans une base à eux. Le test de chaque serveur lit son URL dans
 `PHIL_TEST_MYSQL_URL` ou `PHIL_TEST_POSTGRESQL_URL` et est ignoré sans elle :
 
 ```sh

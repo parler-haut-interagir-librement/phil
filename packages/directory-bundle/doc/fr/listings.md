@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303fb37be9cf0efb94cb26b901f54dd67655735a62e28cb1f166308b51c58009 -->
+<!-- phil-dev source-sha256=5943bcc3758d9efe76beb66ababcac2e6a94fce09cd93f97eaafb432e4d0bf5f -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
@@ -25,6 +25,8 @@ travail, référencement — et six capacités du répertoire :
 | Dire qu'elle est fermée | son auteur, les administrateurs | `phil_directory.editors` |
 | La publier | les administrateurs | `phil_directory.publish` |
 | La lire | tout le monde, une fois publiée | — |
+
+Un refus du *voter* porte sa raison, qui ne nomme personne.
 
 Un rédacteur est un identifiant d'utilisateur de 1 à 255 octets ; une fiche en a jusqu'à 50. Nommer l'auteur ou un
 rédacteur deux fois ne change rien.
@@ -104,6 +106,15 @@ $directory->create('museum', 'en', [
 Une catégorie fusionnée dans une autre reste juste : une version qui en nomme une disparue montre les catégories
 actuelles de la fiche.
 
+## L'adresse et la fiche de contact
+
+La page d'une fiche montre son adresse postale, ses courriels, ses numéros de téléphone, ses adresses web et ses
+messageries quand son genre a `contact_details: true`. Ni le nom ni le titre de la fiche de contact ne sont montrés. Le
+formulaire dit si ces coordonnées seront publiques.
+
+C'est `false` par défaut : les fiches déjà publiées peuvent contenir des coordonnées qu'aucune page ne montrait.
+Ouvrez-le pour les commerces et les lieux ; prévenez d'abord les auteurs.
+
 ## Les fiches fermées
 
 Ce qu'une fiche présente peut fermer pour de bon. Son auteur ou un administrateur le dit sur la page de ses rédacteurs,
@@ -125,11 +136,15 @@ L'auteur d'une fiche décide qui la trouve, avec l'`Indexing` de phil/indexing-c
 `HasIndexingConsent`. Le choix se fait sur la page de ses rédacteurs, et prend effet tout de suite, sans attendre une
 publication : il appartient à la fiche, pas à une version.
 
-| Choix | La liste de son genre, les fiches liées | Le plan du site | Sa page |
-|---|---|---|---|
-| `Listed`, par défaut | montrée | listée | indexée |
-| `NotIndexed` | montrée | laissée de côté | `noindex, noarchive` |
-| `Unlisted` | laissée de côté | laissée de côté | `noindex, noarchive` |
+| Choix | La liste de son genre, les fiches liées | La recherche du site | Le plan du site | Sa page |
+|---|---|---|---|---|
+| `Listed`, par défaut | montrée | trouvée | listée | indexée |
+| `NotIndexed` | montrée | trouvée | laissée de côté | `noindex, noarchive` |
+| `Unlisted` | laissée de côté | laissée de côté | laissée de côté | `noindex, noarchive` |
+
+La recherche du site est `phil/search-bundle`, que `phil/content-bundle` alimente. `VisibleListings` retire les fiches non
+listées de ses résultats à chaque recherche : le choix ne demande pas de refaire l'index. Une application qui lit l'index
+sans passer par `Search` les retire elle-même.
 
 La page d'une fiche qui n'est pas listée dit `noindex, noarchive` aux robots, dans son en-tête `X-Robots-Tag` et sa
 `<meta name="robots">` ; elle reste joignable à son adresse, pour que les robots lisent la directive. La page porte le
@@ -161,7 +176,59 @@ sur-le-champ. Avec `publish_every_change`, chaque modification est publiée sur-
 `Directory::history()` énumère les versions d'une fiche dans une locale, de la plus récente à la plus ancienne, chacune
 avec son numéro, son titre, la personne qui l'a modifiée et le moment de sa publication, lues en une seule requête.
 `Directory::find()` lit la fiche publiée d'un *slug* ; un ancien *slug* donne la page avec `movedTo`, à laquelle le
-contrôleur répond par une 301.
+contrôleur répond par une 301. Une fiche retirée n'a pas de page, et garde son adresse pour le jour où elle revient en
+ligne.
+
+## Publier et retirer à un moment choisi
+
+Avec `phil/scheduled-transitions-bundle`, une fiche est mise en ligne, puis retirée, au moment fixé. Avant son heure,
+elle n'est ni dans la liste de son genre, ni parmi les fiches liées, ni dans le plan du site, ni dans la recherche du
+site, et sa page est introuvable. L'horaire est celui de `phil/content-bundle`, pour une fiche comme pour tout contenu :
+
+```sh
+composer require phil/scheduled-transitions-bundle
+```
+
+```yaml
+# config/packages/framework.yaml
+framework:
+    workflows: true
+```
+
+Le bundle s'enregistre dans `config/bundles.php`, et `doctrine:migrations:diff` écrit la migration de sa table. Le
+registre des flux de travail, `framework.workflows`, sert à une transition échue à trouver le flux des contenus : sans
+lui, la transition échoue.
+
+```php
+use Phil\ContentBundle\Application\Contract\PublicationSchedule;
+use Phil\ContentBundle\Application\Publication\Publication;
+
+$reference = $directory->create('museum', 'en', ['excerptTitle' => 'Museum of clocks', 'slug' => 'clocks'], new Actor('ada'));
+
+$listing = Publication::of($reference, 'en');
+$zone = new DateTimeZone('America/Toronto');
+$schedule->schedule($listing, 'publish', new DateTimeImmutable('2027-01-04 09:00', $zone));   // PublicationSchedule $schedule
+$schedule->schedule($listing, 'unpublish', new DateTimeImmutable('2027-02-01 17:30', $zone));
+$schedule->cancel($listing, 'unpublish');
+```
+
+**Une tâche de fond applique ce qui est échu** : sans l'une de ces deux, rien n'est mis en ligne.
+
+- Un processus de fond, avec `symfony/scheduler` et `symfony/messenger` :
+  `bin/console messenger:consume scheduler_phil_transitions`, gardé en marche par systemd ou Supervisor.
+- Ou une ligne de cron, chaque minute :
+
+```bash
+* * * * * bin/console phil:scheduled-transitions:run --limit=100
+```
+
+- **L'application vérifie qui peut planifier** : `PublicationSchedule` ne demande rien à personne. Demandez d'abord au
+  *voter* `phil_directory.publish` sur la fiche.
+- **Ce qui est mis en ligne est le brouillon approuvé en le planifiant.** Quand son auteur ou un rédacteur le modifie avant
+  l'heure, la fiche reste hors ligne, et l'exécution le dit et échoue ; planifiez-la de nouveau après l'avoir relue.
+- Ce qu'un administrateur écrit est publié sur-le-champ, comme toute modification avec `publish_every_change`. Une fiche
+  rédigée pour plus tard s'écrit avec `new Actor($user)`, sans `admin: true`.
+- Qui trouve une fiche et si elle est fermée n'attendent pas l'heure : cela appartient à la fiche, pas à une version.
 
 ## Les identifiants d'utilisateur et leur effacement
 

@@ -5,6 +5,8 @@ phil_directory:
     description: Description
     contact: How to reach
     address: Postal address
+    contact_shown: "The page of the listing shows how to reach it and its postal address to everyone."
+    contact_kept: "The page of the listing does not show how to reach it, nor its postal address."
     location: Position
     editor_to_add: Editor to add (identifier)
     editors_to_remove: Editors to remove

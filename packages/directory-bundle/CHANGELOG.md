@@ -20,10 +20,17 @@ The next version is 0.5.0-alpha. The two tables gain columns: see
 - A genre has fields of its own (`fields`, with `phil/custom-fields-bundle`), categories its list is filtered by
   (`categories`, with `phil/taxonomy-bundle`) and opening hours (`opening_hours`, with `phil/opening-hours-bundle`).
   Without these options, nothing changes and none of these bundles is needed.
+- `contact_details` of a genre: the page of a listing shows its postal address and how to reach it. It is `false` by
+  default: the listings already published may hold details no page showed. The form says which it is.
+- A listing goes online and offline at a set moment with `phil/scheduled-transitions-bundle`, proven on MySQL and
+  PostgreSQL and documented, with the background task it needs.
 - `Listing::createdAt()`: when a listing was first written, kept from this version on.
 
 ### Fixed
 
+- The page of a listing taken offline is not found: it answered with an error 500.
+- A listing its author made reachable only by its address is no longer found by the search of `phil/search-bundle`.
+- `ListingVoter` says why it refuses, in the profiler and in the message of an access denied.
 - A name or an address of more than 255 characters, and an editor's identifier of more than 255 bytes, are refused on
   their own field of the form, in the reader's language. The page showed the English message of the model at its top.
 - Whoever writes a version under an identifier of more than 255 characters is refused with a message, before the

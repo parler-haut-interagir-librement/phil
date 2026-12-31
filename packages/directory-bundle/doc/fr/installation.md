@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=923505748c92dccad8d344a65900d20c6e4fdd0d2d4cfcbce488499b24b707d2 -->
+<!-- phil-dev source-sha256=cf62a6fd43fe80732bc27a99a6110deb25e0c2a7779b37f50936ceb4601dd2bf -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -15,6 +15,8 @@
 | `symfony/security-core` | ^8.2 | La personne connectée, et le *voter* |
 | `symfony/workflow`, `psr/clock` | ^8.2.2, ^1.0 | La publication que suivent les catégories ; la date d'une nouvelle fiche |
 | `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | facultatifs : ^0.2, ^0.2.2, ^0.2.2 | Ce qu'un genre ajoute : champs, catégories, heures d'ouverture ([Configuration](configuration.md#ce-quun-genre-ajoute)) |
+| `phil/scheduled-transitions-bundle` | facultatif : ^0.3 | Les fiches publiées et retirées à un moment choisi ([Fiches](listings.md#publier-et-retirer-à-un-moment-choisi)) |
+| `phil/search-bundle` | facultatif : ^0.6 | La recherche du site, qui laisse de côté les fiches non listées |
 | `twig/twig` | ^3.21 | Les pages |
 
 ```sh
@@ -105,8 +107,16 @@ ramenez les lignes à l'orthographe de l'identifiant d'utilisateur par un `UPDAT
 #### Mise à niveau depuis 0.4
 
 La version 0.5 ajoute quatre colonnes à la table des fiches et trois à la table de leurs lignes.
-`doctrine:migrations:diff` écrit la migration ; exécutez-la avec `doctrine:migrations:migrate`. À la main, selon la
-plateforme :
+Aucune ligne n'est réécrite. Après `composer update`, avec une copie de sûreté de la base :
+
+```sh
+bin/console doctrine:migrations:diff      # writes the migration: read it
+bin/console doctrine:migrations:migrate
+bin/console cache:clear
+```
+
+Migrez avant que le nouveau code réponde aux visiteurs : il lit les nouvelles colonnes. La migration contient aussi ce que
+change la nouvelle version de `phil/content-bundle`. À la main, selon la plateforme :
 
 ```sql
 -- MySQL and MariaDB
@@ -146,6 +156,10 @@ ALTER TABLE phil_directory_listing_dimension ADD COLUMN opening_hours CLOB DEFAU
 
 Les fiches existantes sont ouvertes, et ce que le site montre ne change pas. Leur `created_at` reste vide : rien ne dit
 quand elles ont été rédigées.
+
+La page d'une fiche ne montre toujours ni son adresse ni les moyens de la joindre : un genre les montre avec
+[`contact_details`](configuration.md#ce-quun-genre-ajoute). Une application qui remplace `show.html.twig` ou
+`form.html.twig` compare les siens aux nouveaux.
 
 ## Sécurité
 

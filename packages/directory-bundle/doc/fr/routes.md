@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47f38ef44c29ffd5a0468775110284dc2e2475d4e91f34743b64b4e313d7964b -->
+<!-- phil-dev source-sha256=9ee280703c81a49137b174858afc06eaddaeec2044a141e21bf7dcec204c9dee -->
 # Routes et pages
 
 ```yaml
@@ -42,7 +42,7 @@ n'est pas listée. Une application les remplace dans `templates/bundles/PhilDire
 | Gabarit | Variables |
 |---|---|
 | `index` | `genre`, `listings` (la page), `page` (son numéro), `next` (si une page suit), `categories` (celles du genre, `ListingCategory`), `category` (celle qui est demandée, ou `null`) |
-| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`) |
+| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`), et avec `contact_details`, `address` et `contact` quand la fiche les a |
 | `form` | `genre`, `form`, `listing`, `id` |
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions` |

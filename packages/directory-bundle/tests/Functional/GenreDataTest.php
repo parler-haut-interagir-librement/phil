@@ -17,8 +17,10 @@ use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
+use Phil\InstantMessenger\KnownMessenger;
 use Phil\Resource\ResourceReference;
 use Phil\TaxonomyBundle\Domain\Model\Category;
+use Phil\Url\KnownUrlType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -265,6 +267,59 @@ final class GenreDataTest extends GenreDataTestCase
         $this->client->submit($form);
         self::assertFalse($this->directory->listing($museum)->isClosed());
         self::assertNull($this->directory->listing($museum)->closedOn());
+    }
+
+    public function testThePageShowsHowToReachAListingWhenItsGenreSaysSo(): void
+    {
+        $address = ['country' => 'CA', 'addressLine1' => '1, rue <du> Cadran', 'locality' => 'Montréal', 'administrativeArea' => 'QC', 'postalCode' => 'H2X 1Y4'];
+        $contact = [
+            'organization' => 'Horlogium',
+            'emails' => ['info@example.com'],
+            'phones' => [['role' => 'voice', 'number' => '+15145550123']],
+            'urls' => [['type' => KnownUrlType::class.'::Website', 'url' => 'https://www.example.com/horloges/']],
+            'handles' => [['type' => KnownMessenger::class.'::Telegram', 'handle' => 'horlogium'], ['type' => KnownMessenger::class.'::Discord', 'handle' => 'horlogium']],
+        ];
+        $museum = $this->museum('a', []);
+        $this->directory->edit($museum, 'fr', ['address' => $address, 'contact' => $contact], self::admin());
+        $club = $this->directory->create('club', 'fr', ['excerptTitle' => 'Club', 'slug' => 'club', 'address' => $address, 'contact' => $contact], self::admin());
+
+        $this->client->request('GET', '/musees/a');
+        self::assertSame(['Pour joindre'], $this->texts('.phil-directory-contact h2'));
+        self::assertSame(['1, rue <du> Cadran', 'Montréal QC H2X 1Y4'], array_map(trim(...), explode("\n", html_entity_decode(strip_tags(str_replace('<br>', "\n", $this->client->getCrawler()->filter('address')->html()))))));
+        self::assertSame(['info@example.com', 'Téléphone +1 514-555-0123', 'example.com/horloges', 'Telegram @horlogium', 'Discord @horlogium'], $this->texts('.phil-directory-contact li'));
+        self::assertSame([
+            ['mailto:info@example.com', ''],
+            ['tel:+1-514-555-0123', ''],
+            ['https://www.example.com/horloges/', 'ugc nofollow noopener noreferrer'],
+            ['https://t.me/horlogium', 'ugc nofollow noopener noreferrer'],
+        ], $this->client->getCrawler()->filter('.phil-directory-contact a')->each(static fn (Crawler $link): array => [$link->attr('href'), $link->attr('rel', '')]));
+
+        $this->client->request('GET', '/clubs/club');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.phil-directory-contact');
+        self::assertStringNotContainsString('514', (string) $this->client->getResponse()->getContent());
+
+        $this->signIn('admin', 'ROLE_ADMIN');
+        $this->client->request('GET', '/musees/'.$museum->resourceId.'/modifier');
+        self::assertSelectorTextContains('#phil-directory-contact-notice', 'montre à tout le monde');
+        $this->client->request('GET', '/clubs/'.$club->resourceId.'/modifier');
+        self::assertSelectorTextContains('#phil-directory-contact-notice', 'ne montre ni');
+    }
+
+    public function testAListingWithoutMeansToReachItHasNoSectionForThem(): void
+    {
+        $museum = $this->museum('a', []);
+        $this->client->request('GET', '/musees/a');
+        self::assertSelectorNotExists('.phil-directory-contact');
+
+        $this->directory->edit($museum, 'fr', ['contact' => ['organization' => 'Horlogium']], self::admin());
+        $this->client->request('GET', '/musees/a');
+        self::assertSelectorNotExists('.phil-directory-contact');
+
+        $this->directory->edit($museum, 'fr', ['address' => ['country' => 'CA', 'locality' => 'Montréal']], self::admin());
+        $this->client->request('GET', '/musees/a');
+        self::assertSelectorExists('.phil-directory-contact address');
+        self::assertSelectorNotExists('.phil-directory-contact ul');
     }
 
     public function testWhoSaysAListingIsClosed(): void

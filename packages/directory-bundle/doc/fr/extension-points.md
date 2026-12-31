@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99c83f8bc0c1095b412dde59819c5fa1e65f2ed93438a50cba1b1f9af7802118 -->
+<!-- phil-dev source-sha256=ccf00ad886dc3e5057ae09defbafd1fd117ff3739177ee9cb94fe952fbe21482 -->
 # Points d'extension
 
 Ce qu'une application configure, remplace, décide ou utilise. Les fiches sont des contenus de `phil/content-bundle`, et
@@ -9,7 +9,7 @@ les adresses, les fiches de contact et les positions passent par `phil/address-b
 
 | Option | Ce qu'elle étend |
 |---|---|
-| `genres` | Les sortes de fiches, chacune avec son chemin et son titre, et ses propres champs, catégories et heures d'ouverture |
+| `genres` | Les sortes de fiches, chacune avec son chemin et son titre, ses propres champs, catégories et heures d'ouverture, et si ses pages montrent les moyens de joindre la fiche |
 | `relations` | La façon dont les fiches d'un genre pointent vers celles d'un autre, une ou plusieurs, avec un titre dans chaque sens |
 | `admin_role` | Le rôle qui publie, modifie toutes les fiches et nomme des rédacteurs |
 | `publish_every_change` | Si une modification est publiée sur-le-champ ou conservée comme brouillon |
@@ -51,4 +51,5 @@ alias de l'application les remplace.
 | `Directory` | Crée, modifie, nomme des rédacteurs, dit qu'une fiche est fermée, publie et efface des utilisateurs dans le code |
 | `ListingImporter` | Crée des fiches par lot à partir des tables de l'application ([import.md](import.md)) |
 | Le plan du site | `DirectoryUrlProvider` porte l'étiquette `phil_sitemap.url_provider` : une section par genre |
+| Publier à un moment choisi | `PublicationSchedule` de `phil/content-bundle`, avec `phil/scheduled-transitions-bundle` ([Fiches](listings.md#publier-et-retirer-à-un-moment-choisi)) |
 | Les capacités d'une fiche | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable`, `GenreDataCapable` et `EditedByCapable`, associées pour `phil/content-bundle` par `phil_content.capability_mapping` |

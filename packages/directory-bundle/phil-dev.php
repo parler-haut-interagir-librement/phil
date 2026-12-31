@@ -98,6 +98,8 @@ return [
                 'PhilPrivacyBundleDomain',
                 'PhilPrivacyBundleApplication',
                 'PhilResource',
+                'PhilSearchBundleDomain',
+                'PhilSearchBundleApplication',
                 'PhilSitemap',
                 'PhilTaxonomyBundleDomain',
                 'PhilTaxonomyBundleApplication',

@@ -23,7 +23,7 @@ phil_directory:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours` and `list_closed`: see [What a genre adds](#what-a-genre-adds). |
+| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed` and `contact_details`: see [What a genre adds](#what-a-genre-adds). |
 | `relations` | none | The relations between genres, by key — the same form as a genre's. Each has a `from` and a `to` genre, both declared, a `title` and an `inverse_title`, and `multiple`, `true` by default. See below. |
 | `admin_role` | `ROLE_ADMIN` | The role that administers the directory: it publishes, changes every listing and names editors on any of them. |
 | `publish_every_change` | `false` | Publish the change of an author or an editor at once instead of keeping it as a draft for an administrator. |
@@ -53,6 +53,7 @@ phil_directory:
             categories: museums
             opening_hours: true
             list_closed: false
+            contact_details: true
 ```
 
 | Option | Default | What it adds | Needs |
@@ -61,8 +62,9 @@ phil_directory:
 | `categories` | none | The categories under the category of this key, in the form, on the page and as a filter of the list, `?category=` | `phil/taxonomy-bundle` |
 | `opening_hours` | `false` | The opening hours, in the form and on the page | `phil/opening-hours-bundle` |
 | `list_closed` | `true` | Whether the list of the genre shows the listings that are closed | — |
+| `contact_details` | `false` | Whether the page shows the postal address and how to reach the listing, to everyone ([Listings](listings.md#address-and-contact-card)) | — |
 
-- All three belong to the version, as every field does: an author's change waits as a draft unless
+- The first three belong to the version, as every field does: an author's change waits as a draft unless
   `publish_every_change` is on. They are shared by every locale.
 - The form offers the public fields of the schema, and the page shows those the visitor may see that have a value: an
   empty field is not shown. A schema with a secret field is refused, since versions keep the values in clear.

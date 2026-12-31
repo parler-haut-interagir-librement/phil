@@ -33,6 +33,7 @@
 | `Infrastructure\Taxonomy\AssignPublishedCategories` | listener | Puts a listing in the categories of the version published |
 | `Infrastructure\OpeningHours\LibraryGenreHours` | `final readonly class` | `GenreHours` on `phil/opening-hours` |
 | `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | The export and the erasure of `phil/privacy-bundle`, module `directory` |
+| `Infrastructure\Search\VisibleListings` | `final readonly class` | Leaves the unlisted listings out of the results of `phil/search-bundle` |
 | `Infrastructure\Security\Actors` | `final readonly class` | The actor of the current request |
 | `Infrastructure\Security\ListingVoter` | voter | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | form types | A listing; its editors, who finds it and whether it is closed |

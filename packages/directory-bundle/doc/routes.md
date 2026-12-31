@@ -39,7 +39,7 @@ not listed. An application overrides them in `templates/bundles/PhilDirectoryBun
 | Template | Variables |
 |---|---|
 | `index` | `genre`, `listings` (the page), `page` (its number), `next` (whether a page follows), `categories` (those of the genre, `ListingCategory`), `category` (the one asked for, or `null`) |
-| `show` | `genre`, `page`, `listing`, `data`, `related` (a list of `RelatedListings`), `robots` (the directives for robots, or `null`), `fields` (the values shown), `categories`, `hours` (`OpeningHours`, or `null`) |
+| `show` | `genre`, `page`, `listing`, `data`, `related` (a list of `RelatedListings`), `robots` (the directives for robots, or `null`), `fields` (the values shown), `categories`, `hours` (`OpeningHours`, or `null`), and with `contact_details`, `address` and `contact` when the listing has them |
 | `form` | `genre`, `form`, `listing`, `id` |
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions` |
