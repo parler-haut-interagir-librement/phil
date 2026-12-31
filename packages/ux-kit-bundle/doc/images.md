@@ -98,6 +98,9 @@ whole; a value holding a `{% … %}` block or both kinds of quotes; a `picture` 
 one image; a value of a source printed with a string in double quotes. An image on another host is proposed with a note:
 its host goes under `phil_ux_kit.image.hosts`, or the recipe refuses it. Comments, of Twig and of HTML, are skipped.
 
+With `--write`, each template is replaced whole. One that cannot be written, read-only or on a full disk, stays as it
+was and is named; the others are rewritten, and the command fails.
+
 `--write` rewrites the proposals only, in place, and leaves every other element as it is. Read the proposals first,
 then commit before writing, so that the change is one diff to review. The command comes with the bundle of the kit,
 in an application that has the Console component.

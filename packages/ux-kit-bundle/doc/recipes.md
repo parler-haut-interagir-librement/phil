@@ -281,7 +281,7 @@ creation. Without a source left, nothing is drawn.
 | `src` | `null` | A single source |
 | `sources` | `[]` | Each `{src, type}`, after `src`; a `data:` source, a type other than `video/*` or a refused host leaves it out |
 | `poster` | `null` | The image shown until it plays: an address the `image` recipe would show, or a `data:image/` one |
-| `tracks` | `[]` | Each `{src, srclang, label, kind, default}`, a WebVTT file: `kind` `captions`, the default, `subtitles`, `descriptions` or `chapters` |
+| `tracks` | `[]` | Each `{src, srclang, label, kind, default}`, a WebVTT file: `kind` `captions`, the default, `subtitles`, `descriptions` or `chapters`; `srclang` a tag of BCP 47, private ones included; one given twice is written once |
 | `preload` | `'none'` | `none` or `metadata`; any other value is `none` |
 | `muted`, `loop` | `false` | For a short silent clip |
 | `label` | `null` | The name of the video, `aria-label`, when no caption names it |
@@ -1170,8 +1170,8 @@ of `errors`. It has no role: a page that writes one later gives it `role="alert"
 
 The errors of a form gathered above it, each a link to its control, written only when there is one; its block is a
 text between the title and the list. It takes the focus once shown, and its alert is announced. A link focuses its
-control and scrolls the legend of its set, or else its label, into view. The summary carries the `isErrorSummary` class
-of phil-ux, its title `isErrorSummaryTitle`.
+control and scrolls the legend of its set, or else its label, into view, or the control when both do not fit. The summary
+carries the `isErrorSummary` class of phil-ux, its title `isErrorSummaryTitle`.
 
 Component: `<twig:ErrorSummary>`. Controller: `error-summary`.
 
@@ -1569,7 +1569,8 @@ over `clearLabel`. Read-only, the stars are drawn to the nearest half, and the e
 ## NumberInput
 
 `<twig:NumberInput>`: a `div` of `data-slot` `number-input`. Controller `number-input`: the actions `decrement`,
-`increment` and `refresh`.
+`increment` and `refresh`. A button without a step left to give is `aria-disabled` and keeps the focus; both are
+`disabled` with the field. With `step` `any`, each adds or takes one, up to the limit.
 
 | Prop | Default | |
 |---|---|---|

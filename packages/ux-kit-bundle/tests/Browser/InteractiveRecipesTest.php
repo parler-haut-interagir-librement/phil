@@ -1037,6 +1037,30 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitForFocus('#errors-fruit');
     }
 
+    /**
+     * The legend of a set taller than the screen, on a page that scrolls smoothly and under a sticky header.
+     */
+    #[DataProvider('modes')]
+    public function testAnErrorSummaryNeverFocusesAControlOutOfTheScreen(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.documentElement.style.scrollPaddingTop = "60px"; document.querySelector("#errors-plan-monthly").closest("fieldset").querySelector("legend").style.marginBottom = "150vh";');
+
+        foreach (['#errors-plan-monthly', '#errors-email'] as $control) {
+            // The page scrolls smoothly once the link is in view, so that no earlier scroll is still under way.
+            $this->perform('document.documentElement.style.scrollBehavior = "auto"');
+            $this->focus(\sprintf('#errors-summary a[href="%s"]', $control));
+            $this->perform('document.documentElement.style.scrollBehavior = "smooth"');
+            $this->press(WebDriverKeys::ENTER);
+            $this->waitForFocus($control);
+
+            // Within a pixel: the page scrolls by whole ones.
+            self::assertTrue($this->read('(({top, bottom}) => top >= -1 && bottom <= innerHeight + 1)(document.activeElement.getBoundingClientRect())'), $control);
+        }
+
+        self::assertEqualsWithDelta(60, $this->read('document.activeElement.labels[0].getBoundingClientRect().top'), 1, 'a caption beside its control stays at the top');
+    }
+
     #[DataProvider('modes')]
     public function testANumberInputStopsAtItsLimits(string $page): void
     {
@@ -1045,7 +1069,55 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->click('[aria-label="Increase"]');
         $this->waitUntil('document.querySelector("#guests").value === "3"');
 
-        self::assertTrue($this->read('document.querySelector("[aria-label=Increase]").disabled'));
+        self::assertSame('true', $this->read('document.querySelector("[aria-label=Increase]").getAttribute("aria-disabled")'));
+        self::assertTrue($this->read('document.activeElement === document.querySelector("[aria-label=Increase]")'), 'the button that reaches the limit keeps the focus');
+        self::assertTrue($this->disabledInTheAccessibilityTree('[aria-label="Increase"]'));
+        self::assertFalse($this->disabledInTheAccessibilityTree('[aria-label="Decrease"]'));
+    }
+
+    #[DataProvider('modes')]
+    public function testTheButtonsOfANumberInputStepAsItsArrowsDo(string $page): void
+    {
+        $this->open($page);
+        $this->waitUntil('!document.querySelector("[data-slot=number-input-step]").hidden');
+
+        // The step, the limits and the value of the field, whose steps the browser counts from its lowest value.
+        foreach ([
+            ['any', '', '', '1.1'],
+            ['any', '', '', ''],
+            ['any', '0.5', '30', '30'],
+            ['any', '0.5', '30', '1.7'],
+            ['12', '12', '30', '12'],
+            ['12', '12', '30', '24'],
+            ['0.1', '0', '1', '0.7'],
+            ['5', '0', '', '7'],
+            ['1', '1', '3', '9'],
+            ['1', '1', '3', ''],
+        ] as [$step, $min, $max, $value]) {
+            foreach (['Increase' => WebDriverKeys::ARROW_UP, 'Decrease' => WebDriverKeys::ARROW_DOWN] as $name => $key) {
+                $case = \sprintf('%s from "%s", step %s, from "%s" to "%s"', $name, $value, $step, $min, $max);
+                $field = \sprintf('const field = document.querySelector("#guests"); Object.assign(field, %s); field.dispatchEvent(new Event("input", {bubbles: true}));', json_encode(['step' => $step, 'min' => $min, 'max' => $max, 'value' => $value], \JSON_THROW_ON_ERROR));
+                $this->perform($field);
+                $this->focus('#guests');
+                $this->press($key);
+                $expected = $this->read('document.querySelector("#guests").value');
+
+                $this->perform($field);
+                self::assertSame($expected === $value ? 'true' : 'false', $this->read(\sprintf('document.querySelector("[aria-label=%s]").getAttribute("aria-disabled")', $name)), $case);
+                $this->perform('window.told = 0; document.querySelector("#guests").addEventListener("change", () => ++window.told, {once: true})');
+                $this->click(\sprintf('[aria-label="%s"]', $name));
+                self::assertSame($expected, $this->read('document.querySelector("#guests").value'), $case);
+                self::assertSame($expected === $value ? 0 : 1, $this->read('window.told'), $case);
+            }
+        }
+
+        // Without a step, a limit nearer than one is reached, where the arrows stop short of it.
+        foreach (['Increase' => ['29.7', '30'], 'Decrease' => ['1.2', '0.5']] as $name => [$value, $limit]) {
+            $this->perform(\sprintf('const field = document.querySelector("#guests"); Object.assign(field, {step: "any", min: "0.5", max: "30", value: "%s"}); field.dispatchEvent(new Event("input", {bubbles: true}));', $value));
+            $this->click(\sprintf('[aria-label="%s"]', $name));
+            self::assertSame($limit, $this->read('document.querySelector("#guests").value'));
+            self::assertSame('true', $this->read(\sprintf('document.querySelector("[aria-label=%s]").getAttribute("aria-disabled")', $name)));
+        }
     }
 
     #[DataProvider('modes')]
@@ -2059,6 +2131,18 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertIsArray($violations);
 
         return array_values(array_filter($violations, is_string(...)));
+    }
+
+    private function disabledInTheAccessibilityTree(string $selector): bool
+    {
+        $element = $this->command('Runtime.evaluate', ['expression' => \sprintf('document.querySelector(%s)', json_encode($selector, \JSON_THROW_ON_ERROR))])['result'] ?? null;
+        self::assertIsArray($element);
+        $nodes = $this->command('Accessibility.getPartialAXTree', ['objectId' => $element['objectId'] ?? null, 'fetchRelatives' => false])['nodes'] ?? null;
+        self::assertIsArray($nodes);
+        self::assertIsArray($nodes[0] ?? null);
+        self::assertIsArray($nodes[0]['properties'] ?? null);
+
+        return array_any($nodes[0]['properties'], static fn (mixed $property): bool => \is_array($property) && 'disabled' === ($property['name'] ?? null) && ['type' => 'boolean', 'value' => true] === ($property['value'] ?? null));
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\UxKitBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Error\RuntimeError;
 
 /**
@@ -63,6 +64,45 @@ final class VideoTest extends KitTestCase
             'an inline image is a poster',
         );
         self::assertStringNotContainsString('poster', $this->render('<twig:Video src="/clip.webm" :width="8" :height="6" poster="https://tracker.example.com/p.jpg" />'));
+    }
+
+    public function testATrackGivenTwiceIsWrittenOnceAndOneTrackIsTheDefault(): void
+    {
+        self::assertStringContainsString(
+            '<track kind="captions" src="/en.vtt" srclang="en" label="English" default="">'
+            .'<track kind="subtitles" src="/en.vtt" srclang="en" label="English">'
+            .'<track kind="captions" src="/en-gb.vtt" srclang="en" label="English">'
+            .'<track kind="captions" src="/en.vtt" srclang="en" label="English (all)">'
+            .'<a ',
+            $this->render('<twig:Video src="/a.webm" :width="8" :height="6" :tracks="[
+                {src: \'/en.vtt\', srclang: \'en\', label: \'English\'},
+                {src: \'/en.vtt\', srclang: \'en\', label: \'English\', kind: \'captions\', default: true},
+                {src: \'/en.vtt\', srclang: \'EN\', label: \'English\', default: true},
+                {src: \'/en.vtt\', srclang: \'en\', label: \'English\', kind: \'subtitles\', default: true},
+                {src: \'/en-gb.vtt\', srclang: \'en\', label: \'English\'},
+                {src: \'/en.vtt\', srclang: \'en\', label: \'English (all)\'},
+            ]" />'),
+        );
+    }
+
+    #[DataProvider('languages')]
+    public function testTheLanguageOfATrackIsATagOfBcp47(string $tag, bool $kept): void
+    {
+        self::assertSame($kept, str_contains($this->render('<twig:Video src="/a.webm" :width="8" :height="6" :tracks="[{src: \'/a.vtt\', srclang: tag, label: \'Words\'}]" />', ['tag' => $tag]), ' srclang="'.$tag.'"'), $tag);
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function languages(): iterable
+    {
+        foreach (['fr', 'fr-CA', 'moh', 'zh-Hant-TW', 'de-CH-1996', 'x-elvish', 'X-a-1', 'fr-x-joual', 'en-u-ca-gregory-x-old', 'qaa', 'i-klingon'] as $tag) {
+            yield $tag => [$tag, true];
+        }
+
+        foreach (['x', 'x-', 'x-toolongtag', 'fr-x', 'fr-u', 'fr-', 'fr_CA', 'english', 'i-', '-fr', 'fr--CA', '1a'] as $tag) {
+            yield $tag => [$tag, false];
+        }
     }
 
     public function testWithoutASourceLeftNothingIsDrawn(): void

@@ -87,6 +87,81 @@ final class MigrateImagesCommandTest extends TestCase
         self::assertSame(self::PROPOSED, file_get_contents($this->project.'/templates/old.twig.bak'), 'nor a copy of one');
     }
 
+    public function testATemplateThatCannotBeWrittenStaysWholeAndTheOthersAreRewritten(): void
+    {
+        $refused = $this->project.'/templates/page/show.html.twig';
+        $before = (string) file_get_contents($refused);
+
+        // No file may be created beside the template, as on a full disk; then the template itself is read-only.
+        foreach ([\dirname($refused) => 0o555, $refused => 0o444] as $path => $mode) {
+            // One template before the one refused, with an element left as it is, and one after.
+            file_put_contents($this->project.'/templates/about.html.twig', '<img src="/unsized.png">');
+            file_put_contents($this->project.'/templates/zoo.html.twig', self::PROPOSED);
+            $usual = fileperms($path) & 0o777;
+            chmod($path, $mode);
+            clearstatcache();
+
+            if (is_writable($path)) {
+                chmod($path, $usual);
+                self::markTestSkipped('The superuser writes what is read-only, as in a container.');
+            }
+
+            $tester = $this->tester();
+
+            try {
+                self::assertSame(Command::FAILURE, $tester->execute(['paths' => [$this->project.'/templates'], '--write' => true]));
+            } finally {
+                chmod($path, $usual);
+            }
+
+            self::assertStringContainsString($refused.': not rewritten, the template is as it was. ', $tester->getDisplay());
+            self::assertStringNotContainsString('show.html.twig:2 rewritten', $tester->getDisplay());
+            self::assertStringContainsString('zoo.html.twig:1 rewritten', $tester->getDisplay());
+            self::assertStringEndsWith("1 element(s) rewritten, 3 left as they are.\n", $tester->getDisplay());
+            self::assertSame($before, file_get_contents($refused));
+            self::assertSame(['.', '..', 'show.html.twig'], scandir(\dirname($refused)));
+        }
+    }
+
+    public function testWriteKeepsTheModeOfATemplateAndTheLinkToIt(): void
+    {
+        $file = $this->project.'/templates/page/show.html.twig';
+        $link = $this->project.'/other/linked.html.twig';
+        chmod($file, 0o640);
+        symlink($file, $link);
+
+        self::assertSame(Command::SUCCESS, $this->tester()->execute(['paths' => [$link], '--write' => true]));
+        clearstatcache();
+        self::assertTrue(is_link($link));
+        self::assertStringContainsString('<twig:Image src="/a.png"', (string) file_get_contents($file));
+        self::assertSame(0o640, fileperms($file) & 0o777);
+    }
+
+    /**
+     * The paths of the documentation are relative to the project.
+     */
+    public function testWriteFollowsALinkFromARelativePath(): void
+    {
+        $file = $this->project.'/templates/page/show.html.twig';
+        $links = ['templates/relative.html.twig' => 'page/show.html.twig', 'templates/absolute.html.twig' => $file];
+        $before = (string) file_get_contents($file);
+        $directory = (string) getcwd();
+        chdir($this->project);
+
+        try {
+            foreach ($links as $link => $target) {
+                file_put_contents($file, $before);
+                symlink($target, $link);
+
+                self::assertSame(Command::SUCCESS, $this->tester()->execute(['paths' => [$link], '--write' => true]), $link);
+                self::assertSame($target, readlink($link));
+                self::assertStringContainsString('<twig:Image src="/a.png"', (string) file_get_contents($file), $link);
+            }
+        } finally {
+            chdir($directory);
+        }
+    }
+
     public function testAnElementIsShownWholeWhateverTheLocale(): void
     {
         file_put_contents($this->project.'/other/card.html.twig', '<img src="/d.png" alt="Ouvert à midi" width="1" height="1">');

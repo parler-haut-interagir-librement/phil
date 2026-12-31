@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18ab3a61b4064fbef2ba344cbb0fd1fed78b737bca18f42a7159223dfc76452d -->
+<!-- phil-dev source-sha256=43e08368842f60d18a1198d5bf25b06c91f021f13be7877ca9febb6707d34373 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -288,7 +288,7 @@ crédit, sa licence et sa création. Sans source restante, rien n'est dessiné.
 | `src` | `null` | Une source unique |
 | `sources` | `[]` | Chacune `{src, type}`, après `src` ; une source `data:`, un type autre que `video/*` ou un hôte refusé l'écarte |
 | `poster` | `null` | L'image montrée jusqu'à la lecture : une adresse que la recette `image` montrerait, ou une `data:image/` |
-| `tracks` | `[]` | Chacune `{src, srclang, label, kind, default}`, un fichier WebVTT : `kind` `captions`, par défaut, `subtitles`, `descriptions` ou `chapters` |
+| `tracks` | `[]` | Chacune `{src, srclang, label, kind, default}`, un fichier WebVTT : `kind` `captions`, par défaut, `subtitles`, `descriptions` ou `chapters` ; `srclang` une étiquette BCP 47, même privée ; une piste donnée deux fois est écrite une seule fois |
 | `preload` | `'none'` | `none` ou `metadata` ; toute autre valeur vaut `none` |
 | `muted`, `loop` | `false` | Pour un court extrait muet |
 | `label` | `null` | Le nom de la vidéo, `aria-label`, quand aucune légende ne la nomme |
@@ -1190,8 +1190,9 @@ bloc à la place de `errors`. Il n'a aucun rôle : une page qui en écrit un plu
 
 Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, écrites seulement quand il y en
 a une ; son bloc est un texte entre le titre et la liste. Il prend le focus une fois affiché, et son alerte est
-annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé.
-Le résumé porte la classe `isErrorSummary` de phil-ux, son titre `isErrorSummaryTitle`.
+annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé,
+ou jusqu'au contrôle quand les deux ne tiennent pas à l'écran. Le résumé porte la classe `isErrorSummary` de phil-ux,
+son titre `isErrorSummaryTitle`.
 
 Composant : `<twig:ErrorSummary>`. Contrôleur : `error-summary`.
 
@@ -1595,7 +1596,8 @@ note exacte est lue.
 ## NumberInput
 
 `<twig:NumberInput>` : un `div` de `data-slot` `number-input`. Contrôleur `number-input` : les actions `decrement`,
-`increment` et `refresh`.
+`increment` et `refresh`. Un bouton qui n'a plus de pas à donner est `aria-disabled` et garde le focus ; les deux sont
+`disabled` avec le champ. Avec `step` à `any`, chacun ajoute ou retire un, jusqu'à la limite.
 
 | Prop | Par défaut | |
 |---|---|---|

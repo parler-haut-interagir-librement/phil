@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e071f59c61bf2170ccb37e36ec8247dcf5480c31a3fef20d6502702e4aed78bb -->
+<!-- phil-dev source-sha256=d744651d4f8ddf8b4107e56e8b936982dd7ab0ed1822fd7cb84b2d7b900f48ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.11.1-alpha.
 - `BrowserTestCase` saute les essais d'une suite, avec la raison, quand aucune session de Chrome ne démarre ; avant,
   ils échouaient. Mettez `failOnSkipped="true"` dans la configuration d'une suite de navigateur, pour qu'une exécution
   qui n'a rien vérifié ne soit pas un succès.
+- Exige `symfony/filesystem` `^8.2.3`, jusqu'ici une dépendance de développement.
 
 ### Corrigé
 
@@ -30,6 +31,10 @@ La prochaine version est la 0.11.1-alpha.
 - `phil:ux-kit:migrate-images` échappait deux fois ce qu'un gabarit avait déjà échappé : `&amp;` devenait `&amp;amp;`
   dans un texte de remplacement, et une adresse perdait ses paramètres. Une valeur qui contient un bloc Twig, ou les
   deux sortes de guillemets, est maintenant laissée à réécrire à la main.
+- `phil:ux-kit:migrate-images --write` pouvait laisser la moitié d'un gabarit quand le disque était plein, après avoir
+  dit qu'il était réécrit. Un gabarit est maintenant écrit à côté de celui qu'il remplace, puis renommé par-dessus, ses
+  droits et un lien symbolique vers lui gardés. Celui qui ne peut pas être écrit reste entier et est nommé, les autres
+  sont réécrits, et la commande échoue.
 - `Rating` : une note entre deux étoiles, comme 2,5, est proposée et cochée dans un formulaire, où elle se perdait à
   l'envoi ; avec `required`, le choix « aucune étoile » n'est plus offert, car il laissait passer 0 ; en lecture
   seule, les étoiles montrent la demie la plus proche, trois pour 2,99.
@@ -44,6 +49,15 @@ La prochaine version est la 0.11.1-alpha.
 - `image_check()` signale un texte de remplacement fait seulement d'espaces.
 - `Image`, `Picture` et `Figure` gardent le `lang` reçu : il va au texte de remplacement, à la légende, au crédit, à
   la licence et à la description, mais pas aux mots des catalogues.
+- `NumberInput` : avec `step="any"`, les boutons ajoutent ou retirent un, jusqu'à la limite, alors qu'ils ne faisaient
+  rien. Un bouton qui n'a plus de pas à donner le dit, comme `+` à 24 pour 12 à 30 par 12, et n'envoie plus `input` et
+  `change` pour rien. Il est `aria-disabled` plutôt que `disabled`, et garde le focus, qu'il perdait en atteignant la
+  limite : une règle à vous sur `:disabled` prend aussi `[aria-disabled="true"]`. Une copie de la recette prend le
+  contrôleur et son noyau, où `stepped()` remplace `blocked()`.
+- `ErrorSummary` : un lien ne laisse plus le focus hors de l'écran quand le contrôle est loin sous la légende de son
+  ensemble.
+- `Video` : une piste donnée deux fois est écrite une seule fois, et une seule piste est celle par défaut ; une langue
+  privée, comme `x-elvish` ou `fr-x-joual`, est gardée.
 
 ## 0.11.0-alpha - 2026-12-26
 

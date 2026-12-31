@@ -58,11 +58,11 @@ any other address is left out, as for `Image`.
 ## Text tracks and transcript
 
 `tracks` lists WebVTT files, each `{src, srclang, label, kind, default}`: `kind` is `captions` by default, which also
-say the sounds, or `subtitles`, `descriptions` or `chapters`; the first track marked `default` shows at once. A track
-without a language tag, without a label, of another kind, inline or of a refused host is left out. `transcript` writes,
-after the video, a native disclosure of what is said and shown, which the video is described by through
-`aria-describedby`; `transcriptLabel` is the words of its summary. `caption`, `credit`,
-`license`, `licenseHref`, `creation` and `creationLabel` follow, as for `Image`.
+say the sounds, or `subtitles`, `descriptions` or `chapters`; the first track marked `default` shows at once. `srclang`
+is a language tag of BCP 47, private ones such as `x-elvish` included. A track without one, without a label, of another
+kind, inline, of a refused host or given twice is left out. `transcript` writes, after the video, a native disclosure
+of what is said and shown, which the video is described by through `aria-describedby`; `transcriptLabel` is the words
+of its summary. `caption`, `credit`, `license`, `licenseHref`, `creation` and `creationLabel` follow, as for `Image`.
 
 ## Privacy
 

@@ -15,17 +15,20 @@ const control = ({ legend = null, labels } = {}) => {
     element.calls = [];
     element.closest = (selector) => (selector === 'fieldset' && legend !== null ? { querySelector: (inner) => (inner === 'legend' ? legend : null) } : null);
     element.labels = labels;
-    element.scrollIntoView = () => element.calls.push(['scrollIntoView']);
+    element.scrollIntoView = (options) => element.calls.push(['scrollIntoView', options]);
 
     return element;
 };
 
 const scrollable = () => {
     const element = new FakeElement();
-    element.scrollIntoView = () => element.calls.push(['scrollIntoView']);
+    element.scrollIntoView = (options) => element.calls.push(['scrollIntoView', options]);
 
     return element;
 };
+
+const toTheTop = ['scrollIntoView', { behavior: 'instant' }];
+const ifHidden = ['scrollIntoView', { behavior: 'instant', block: 'nearest', inline: 'nearest' }];
 
 const click = (hash) => ({
     currentTarget: { hash },
@@ -56,7 +59,7 @@ test('error summary: the caption of a control is the legend of its set, else its
     assert.equal(caption(control()), null);
 });
 
-test('error summary: a link scrolls the legend into view and focuses the radio without scrolling again', () => {
+test('error summary: a link scrolls the legend into view, then the radio if it is still hidden, and focuses it', () => {
     const legend = scrollable();
     const radio = control({ legend, labels: [scrollable()] });
     const asked = [];
@@ -67,8 +70,8 @@ test('error summary: a link scrolls the legend into view and focuses the radio w
 
     assert.deepEqual(asked, ['plan monthly']);
     assert.equal(event.prevented, true);
-    assert.deepEqual(legend.calls, [['scrollIntoView']]);
-    assert.deepEqual(radio.calls, [['focus', { preventScroll: true }]]);
+    assert.deepEqual(legend.calls, [toTheTop]);
+    assert.deepEqual(radio.calls, [ifHidden, ['focus', { preventScroll: true }]]);
     assert.equal(FakeElement.focused, radio);
 });
 
@@ -78,7 +81,7 @@ test('error summary: a control without caption scrolls itself into view', () => 
 
     summary().follow(click('#email'));
 
-    assert.deepEqual(input.calls, [['scrollIntoView'], ['focus', { preventScroll: true }]]);
+    assert.deepEqual(input.calls, [toTheTop, ifHidden, ['focus', { preventScroll: true }]]);
 });
 
 test('error summary: a link to no control is left to the browser', () => {

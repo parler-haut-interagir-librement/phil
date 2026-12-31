@@ -17,13 +17,16 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  *     bin/console phil:ux-kit:migrate-images [templates/] [--write].
  *
  * Lists, in the Twig templates of the paths given, the `img` and `picture` elements written by hand, with the `Image`
  * or `Picture` recipe proposed in place of each, or what stands in its way. Nothing changes without `--write`, which
- * rewrites only the elements proposed and leaves every other as it is, for a person to finish.
+ * rewrites only the elements proposed and leaves every other as it is, for a person to finish. A template is written
+ * beside the one it replaces, then renamed over it: one that cannot be written stays whole, and the command fails.
  */
 #[AsCommand(name: 'phil:ux-kit:migrate-images', description: 'Proposes the Image and Picture recipes in place of the img and picture elements of Twig templates')]
 final class MigrateImagesCommand extends Command
@@ -57,6 +60,7 @@ final class MigrateImagesCommand extends Command
         $write = true === $input->getOption('write');
         $proposed = 0;
         $left = 0;
+        $status = Command::SUCCESS;
 
         $paths = [] === $paths ? [$this->projectDir.'/templates'] : $paths;
 
@@ -69,16 +73,23 @@ final class MigrateImagesCommand extends Command
         foreach ($this->templates($paths) as $file) {
             $template = (string) file_get_contents($file);
             $findings = $this->migration->find($template);
+            $migrated = $this->migration->apply($template, $findings);
+
+            if ($write && $migrated !== $template) {
+                try {
+                    $this->rewrite($file, $migrated);
+                } catch (IOException $ioException) {
+                    $output->writeln(\sprintf('%s: not rewritten, the template is as it was. %s', $file, $ioException->getMessage()), OutputInterface::OUTPUT_RAW);
+                    $left += \count($findings);
+                    $status = Command::FAILURE;
+
+                    continue;
+                }
+            }
 
             foreach ($findings as $finding) {
                 $this->report($output, $file, $finding, $write);
                 null === $finding->proposal ? ++$left : ++$proposed;
-            }
-
-            $migrated = $this->migration->apply($template, $findings);
-
-            if ($write && $migrated !== $template) {
-                file_put_contents($file, $migrated);
             }
         }
 
@@ -88,7 +99,20 @@ final class MigrateImagesCommand extends Command
             $output->writeln('Read the proposals, then run again with --write to rewrite them.');
         }
 
-        return Command::SUCCESS;
+        return $status;
+    }
+
+    /**
+     * @throws IOException when the template is read-only or its new text cannot be written whole
+     */
+    private function rewrite(string $file, string $template): void
+    {
+        // A rename replaces a file whatever its own mode: one its owner made read-only is refused here.
+        if (!is_writable($file)) {
+            throw new IOException('The file is read-only.', path: $file);
+        }
+
+        new Filesystem()->dumpFile($file, $template);
     }
 
     private function report(OutputInterface $output, string $file, ImageMigrationFinding $finding, bool $write): void

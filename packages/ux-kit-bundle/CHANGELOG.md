@@ -15,6 +15,7 @@ The next version is 0.11.1-alpha.
 - The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
 - `BrowserTestCase` skips the tests of a suite, with the reason, when no Chrome session starts, where they failed. Set
   `failOnSkipped="true"` in the configuration of a browser suite, so that a run that checked nothing is not a success.
+- Requires `symfony/filesystem` `^8.2.3`, a development requirement until now.
 
 ### Fixed
 
@@ -27,6 +28,9 @@ The next version is 0.11.1-alpha.
 - `phil:ux-kit:migrate-images` escaped twice what a template had escaped: `&amp;` became `&amp;amp;` in a text
   alternative, and an address lost its parameters. A value holding a Twig block, or both kinds of quotes, is now left
   for a person to rewrite.
+- `phil:ux-kit:migrate-images --write` could leave half of a template when the disk was full, after saying it was
+  rewritten. A template is now written beside the one it replaces, then renamed over it, its mode and a symbolic link to
+  it kept. One that cannot be written stays whole and is named, the others are rewritten, and the command fails.
 - `Rating`: a note between two stars, such as 2.5, is offered and checked in a form, where it was lost when the form
   was sent; with `required`, the choice of no star is no longer offered, which let 0 through; read-only, the stars
   show the nearest half, 2.99 as three.
@@ -40,6 +44,15 @@ The next version is 0.11.1-alpha.
 - `image_check()` reports a text alternative that holds only spaces.
 - `Image`, `Picture` and `Figure` keep the `lang` they are given: it reaches the text alternative, the caption, the
   credit, the license and the description, and not the words of the catalogs.
+- `NumberInput`: with `step="any"`, the buttons add or take one, up to the limit, where they did nothing. A button that
+  has no step left to give says so, as `+` at 24 for 12 to 30 by 12, and no longer sends `input` and `change` for
+  nothing. It is `aria-disabled` rather than `disabled`, and keeps the focus it lost when pressed up to the limit: a
+  rule of your own on `:disabled` takes `[aria-disabled="true"]` too. A copy of the recipe takes the controller and its
+  core, where `stepped()` replaces `blocked()`.
+- `ErrorSummary`: a link no longer leaves the focus out of the screen when the control is far below the legend of its
+  set.
+- `Video`: a track given twice is written once, and one track only is the default; a private language, such as
+  `x-elvish` or `fr-x-joual`, is kept.
 
 ## 0.11.0-alpha - 2026-12-26
 
