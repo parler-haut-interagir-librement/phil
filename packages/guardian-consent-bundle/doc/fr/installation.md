@@ -74,15 +74,15 @@ ceux d'`ann`. PostgreSQL et SQLite comparent déjà ces identifiants octet par o
 
 ### Mise à niveau depuis 0.2
 
-La table `phil_guardian_consent_minor` gagne `handover_tried_at`, vide : `doctrine:migrations:diff` écrit la migration, à
-exécuter avant le nouveau code. Un `Notifier` ou un `MinorStore` propre à l'application suit les contrats de
+La table `phil_guardian_consent_minor` gagne `handover_tried_at`, vide : `doctrine:migrations:diff` écrit la migration,
+à exécuter avant le nouveau code. Un `Notifier` ou un `MinorStore` propre à l'application suit les contrats de
 `phil/guardian-consent` 0.2.
 
 Si une date de naissance a été corrigée après qu'un membre a confirmé ses choix, l'inscrire de nouveau oublie la
 passation faite trop jeune. Pour réparer plutôt toutes les fiches d'un coup, exécutez ceci une fois :
 
 ```sql
--- MySQL et MariaDB
+-- MySQL and MariaDB
 UPDATE phil_guardian_consent_minor SET handover_noticed_at = NULL, handed_over_at = NULL
 WHERE DATE_FORMAT(handed_over_at, '%Y-%m-%d') < consent_age_on;
 -- PostgreSQL

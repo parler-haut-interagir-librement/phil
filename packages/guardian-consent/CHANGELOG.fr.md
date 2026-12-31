@@ -38,8 +38,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - Un refus annule les autres demandes en attente qui portent sur la fonctionnalité refusée : un oui à un ancien lien ne
   l'ouvre plus. `decide()` refuse aussi une demande envoyée avant ce refus.
-- Corriger une date de naissance oublie un passage de relais fait avant le nouvel âge du consentement : les choix faits trop
-  jeune ne reprennent plus effet sans confirmation.
+- Corriger une date de naissance oublie un passage de relais fait avant le nouvel âge du consentement : les choix faits
+  trop jeune ne reprennent plus effet sans confirmation.
 
 ## 0.1.3-alpha - 2026-12-16
 

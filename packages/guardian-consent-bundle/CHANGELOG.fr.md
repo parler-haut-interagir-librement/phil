@@ -22,7 +22,7 @@ qui ajoute `handover_tried_at` à `phil_guardian_consent_minor`. Voir [Mise à n
 ### Modifié
 
 - **Rupture :** exige `phil/guardian-consent` 0.2, dont `Notifier::sendHandoverNotice()` dit si un message est parti et
-  dont `MinorStore` gagne deux méthodes : un notificateur ou un dépôt propre à l'application les suit.
+  dont `MinorStore` gagne deux méthodes : un `Notifier` ou un dépôt propre à l'application les suit.
 - `phil:guardian-consent:sweep` compte les membres sans adresse, et finit en échec quand un avis a échoué, en nommant le
   membre et la classe de l'erreur.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
