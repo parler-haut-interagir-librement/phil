@@ -1,0 +1,50 @@
+{
+    "name": "phil/availability",
+    "description": "Absences with forwarding to another resource, date exceptions and holidays imported from an ICS URL.",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/almanac": "^0.2@dev",
+        "phil/recurrence": "^0.1@dev",
+        "phil/reservation": "^0.1@dev",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "phil/calendar-import": "^0.3@dev",
+        "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/calendar-import": "<0.3"
+    },
+    "suggest": {
+        "phil/calendar-import": "To read the holidays of an iCalendar feed by its address"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Availability\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Availability\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
