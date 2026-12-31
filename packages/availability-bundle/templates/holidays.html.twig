@@ -1,0 +1,53 @@
+{#
+ # The calendars of holidays, for a manager. The address of a feed is never here.
+ #
+ #   calendars  the FeedOverview of each
+ #   zone       the time zone the feeds are read by
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ 'holidays.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'holidays.title'|trans }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: 'phil_availability_holidays'}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    {% for calendar in calendars %}
+        {% set label = calendar.refreshes ? calendar.label : 'holidays.almanac'|trans %}
+        <section aria-labelledby="phil-availability-calendar-{{ calendar.id }}">
+            <h2 id="phil-availability-calendar-{{ calendar.id }}">{{ label }}</h2>
+            {% if calendar.damaged %}
+                <p role="alert"><strong>{{ 'holidays.damaged'|trans }}</strong></p>
+            {% elseif calendar.isEmpty %}
+                <p><strong>{{ 'holidays.never_read'|trans }}</strong></p>
+            {% endif %}
+            {% if calendar.problem is not null %}
+                <p><strong>{{ 'holidays.failed'|trans({at: calendar.checkedAt|availability_moment(zone)}) }}</strong> {{ ('problem.' ~ calendar.problem)|trans }}</p>
+            {% endif %}
+            {% if calendar.succeededAt is not null %}
+                <p>{{ 'holidays.succeeded'|trans({at: calendar.succeededAt|availability_moment(zone), timezone: zone.name}) }}</p>
+            {% endif %}
+            {% if calendar.next is empty %}
+                <p>{{ 'holidays.none'|trans }}</p>
+            {% else %}
+                <h3>{{ 'holidays.next'|trans }}</h3>
+                <ul>
+                    {% for holiday in calendar.next %}
+                        <li>{{ holiday.name }} ({{ holiday.days == 1 ? 'span.day'|trans({first: holiday.firstDay}) : 'span.days'|trans({first: holiday.firstDay, last: holiday.lastDay}) }})</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if calendar.refreshes %}
+                <form method="post" action="{{ path('phil_availability_holidays_refresh', {feed: calendar.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('phil_availability') }}">
+                    <button type="submit">{{ 'holidays.refresh'|trans({name: label}) }}</button>
+                </form>
+            {% endif %}
+        </section>
+    {% else %}
+        <p>{{ 'holidays.no_calendar'|trans }}</p>
+    {% endfor %}
+{% endblock %}

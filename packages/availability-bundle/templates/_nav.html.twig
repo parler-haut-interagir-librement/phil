@@ -1,0 +1,9 @@
+{# The links between the lists: `manages`, whether the reader is a manager, and `current`, the route shown. #}
+{% trans_default_domain 'phil_availability' %}
+<nav aria-label="{{ 'nav.label'|trans }}">
+    <ul>
+        {% for route in manages ? ['phil_availability_absences', 'phil_availability_absence_new', 'phil_availability_holidays'] : ['phil_availability_absences', 'phil_availability_absence_new'] %}
+            <li><a href="{{ path(route) }}"{% if route is same as(current) %} aria-current="page"{% endif %}>{{ ('nav.' ~ route)|trans }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>

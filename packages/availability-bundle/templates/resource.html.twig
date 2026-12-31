@@ -1,0 +1,33 @@
+{#
+ # The settings of a resource, for a manager.
+ #
+ #   resource  the BookableResource
+ #   form      the view of the form; without `calendars` when no calendar of holidays is configured
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ errors is not empty ? 'error.prefix'|trans ~ ' ' }}{{ 'resource.title'|trans({name: resource.name}) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'resource.title'|trans({name: resource.name}) }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: null}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.person) }}
+        {% if form.calendars is defined %}
+            <fieldset>
+                <legend>{{ form.calendars.vars.label|trans }}</legend>
+                {{ form_errors(form.calendars) }}
+                {{ form_widget(form.calendars) }}
+            </fieldset>
+        {% else %}
+            <p>{{ 'resource.no_calendar'|trans }}</p>
+        {% endif %}
+        {{ form_rest(form) }}
+        <button type="submit">{{ 'form.submit'|trans }}</button>
+    {{ form_end(form, {render_rest: false}) }}
+{% endblock %}

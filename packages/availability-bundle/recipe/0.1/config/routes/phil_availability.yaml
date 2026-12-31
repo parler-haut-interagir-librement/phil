@@ -1,0 +1,3 @@
+phil_availability:
+    resource: '@PhilAvailabilityBundle/config/routes.php'
+    prefix: /absences

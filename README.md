@@ -130,6 +130,7 @@ rules a change follows.
 | [`phil/contact-form-bundle`](https://github.com/parler-haut-interagir-librement/contact-form-bundle) | A "write to us" page for Symfony, protected from spam without a captcha. |
 | [`phil/passwords`](https://github.com/parler-haut-interagir-librement/passwords) | Tell people how guessable their password is, refuse the ones already leaked, and give them good ones. |
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Every uploaded file through an antivirus before anyone else can open it. |
+| [`phil/zip-reader`](https://github.com/parler-haut-interagir-librement/zip-reader) | Read a ZIP archive somebody else made: size, number and compression ratio bounded, unsafe paths refused, checksums verified, nothing extracted to disk. |
 | [`phil/forms-autosave-bundle`](https://github.com/parler-haut-interagir-librement/forms-autosave-bundle) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Lay out edit forms in tabs and quarter-width rows, with per-placement texts and show or lock conditions the server enforces on every submit. |
@@ -218,14 +219,17 @@ rules a change follows.
 |---|---|
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | A voting engine: ballots checked against the rules of their poll, and counted into standings. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | The core of bookings: a resource, its slots, its rules, its conflicts and its reminders. |
+| [`phil/availability`](https://github.com/parler-haut-interagir-librement/availability) | Absences with forwarding to another resource, date exceptions and holidays imported from an ICS URL. |
 | [`phil/booking-bundle`](https://github.com/parler-haut-interagir-librement/booking-bundle) | Appointments on phil/reservation-bundle: lengths, cancellation policies, no-show fees and room plans. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Events with recurrence, venues and hosts in Symfony: occurrences expanded within a budget, month to poster views in a Live component, iCalendar, private feeds. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Participants get to an event together: rides there and back with a ceiling on cost sharing, seats the driver gives, a waiting list, no addresses shown. |
 | [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Classified ads between members: sell, give or swap, with categories, photos, responses the author accepts, moderation, and no payment taken by the site. |
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | A convention programme on the calendar bundle: rooms and tables, sessions with seats per table, sign-ups and waiting lists, paid seats, imports, frab export. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Bookable resources in Symfony: reservations held, booked, moved and cancelled without double booking, free slots, expiring holds and reminders via Messenger. |
+| [`phil/availability-bundle`](https://github.com/parler-haut-interagir-librement/availability-bundle) | Absences, special hours and holidays of what people book in Symfony: new bookings refused with a public message, those already made listed. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | Event lodging in Symfony: rooms and beds as reservation resources, mutual roommates, room blocks released on date, a reduced rooming list, stays purged after. |
 | [`phil/checkin`](https://github.com/parler-haut-interagir-librement/checkin) | The check-in of an event or a venue: a code read at a door, decided at once, recorded once, online or offline. |
+| [`phil/wallet-passes`](https://github.com/parler-haut-interagir-librement/wallet-passes) | Make, sign and update passes for Apple Wallet and Google Wallet: tickets, coupons, cards, their save links and the update service. |
 | [`phil/listings`](https://github.com/parler-haut-interagir-librement/listings) | The core of listings: a classified ad, a job offer, a search for partners — written, moderated, answered and expired by the same rules. |
 | [`phil/open-badges`](https://github.com/parler-haut-interagir-librement/open-badges) | Open Badges 3.0 that anyone can verify: issued, signed, baked into the image, revoked, endorsed and gathered in a learner record. |
 | [`phil/directory-bundle`](https://github.com/parler-haut-interagir-librement/directory-bundle) | A directory of listings with their history, editors and relations, each found as its author decides. |

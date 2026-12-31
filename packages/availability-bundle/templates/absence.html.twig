@@ -1,0 +1,60 @@
+{#
+ # One absence.
+ #
+ #   absence      the StoredAbsence
+ #   zone         the time zone of its resource
+ #   sees_reason  whether the reader may read its reason
+ #   visitors     the PublicAbsence, all a visitor may read
+ #   taken_by     the name of the resource to ask instead over the whole absence, or null for nobody
+ #   overlapped   the Booking to move, by start
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ 'absence.title'|trans({name: absence.resource.name}) }}{% endblock %}
+
+{% block content %}
+    {% set parameters = {id: absence.id} %}
+    <h1>{{ 'absence.title'|trans({name: absence.resource.name}) }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: null}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    <dl>
+        <dt>{{ 'absence.when'|trans }}</dt>
+        <dd>{{ include('@PhilAvailability/_span.html.twig', {interval: absence.interval, zone: zone}, with_context: false) }} ({{ zone.name }})</dd>
+        <dt>{{ 'form.reason'|trans }}</dt>
+        <dd>{{ (sees_reason ? 'reason.' ~ absence.reason.value : 'reason.hidden')|trans }}</dd>
+        <dt>{{ 'form.private_note'|trans }}</dt>
+        <dd>{% if absence.privateNote is null %}{{ 'absence.no_note'|trans }}{% else %}{{ absence.privateNote|nl2br }}{% endif %}</dd>
+        <dt>{{ 'form.forward_to'|trans }}</dt>
+        <dd>{% if absence.forwardTo is null %}{{ 'form.nobody'|trans }}{% else %}<bdi>{{ absence.forwardTo.name }}</bdi>{% endif %}</dd>
+    </dl>
+    {% if absence.forwardTo is not null and taken_by is null %}
+        <p><strong>{{ 'absence.leads_nowhere'|trans({name: absence.forwardTo.name}) }}</strong></p>
+    {% endif %}
+    <ul>
+        <li><a href="{{ path('phil_availability_absence_edit', parameters) }}">{{ 'absence.edit'|trans }}</a></li>
+        <li><a href="{{ path('phil_availability_absence_delete', parameters) }}">{{ 'absence.delete'|trans }}</a></li>
+    </ul>
+
+    <section aria-labelledby="phil-availability-visitors">
+        <h2 id="phil-availability-visitors">{{ 'absence.visitors'|trans }}</h2>
+        {{ include('@PhilAvailability/_notice.html.twig', {notice: {absences: [visitors], holidays: [], takenByName: taken_by}, zone: zone}, with_context: false) }}
+        {% if taken_by is not null %}<p>{{ 'absence.taken_by_help'|trans }}</p>{% endif %}
+    </section>
+
+    <section aria-labelledby="phil-availability-overlapped">
+        <h2 id="phil-availability-overlapped">{{ 'absence.to_move'|trans }}</h2>
+        {% if overlapped is empty %}
+            <p>{{ 'absence.none_to_move'|trans }}</p>
+        {% else %}
+            <p>{{ 'absence.to_move_help'|trans({count: overlapped|length}) }}</p>
+            <ul>
+                {% for booking in overlapped %}
+                    <li>{{ include('@PhilAvailability/_span.html.twig', {interval: booking.interval, zone: zone}, with_context: false) }} — <bdi><code>{{ booking.id }}</code></bdi></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

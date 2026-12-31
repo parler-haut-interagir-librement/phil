@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f6735c02c383e489d94dd1a3b1cbe0135473158d44d516d4447822023ea66a9 -->
+<!-- phil-dev source-sha256=d2247f2934e3554121310dfff2fcf432661265ce94bf16f4b7a0b8db827d875b -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -132,6 +132,7 @@ règles que suit un changement.
 | [`phil/contact-form-bundle`](https://github.com/parler-haut-interagir-librement/contact-form-bundle) | Une page « écrivez-nous » pour Symfony, protégée du pourriel sans captcha. |
 | [`phil/passwords`](https://github.com/parler-haut-interagir-librement/passwords) | Dites aux gens à quel point leur mot de passe se devine, refusez ceux qui ont déjà fui et donnez-leur-en de bons. |
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Chaque fichier téléversé passe par un antivirus avant que quiconque puisse l'ouvrir. |
+| [`phil/zip-reader`](https://github.com/parler-haut-interagir-librement/zip-reader) | Lire une archive ZIP faite par quelqu'un d'autre : taille, nombre et taux de compression bornés, chemins dangereux refusés, sommes de contrôle vérifiées, rien d'extrait sur le disque. |
 | [`phil/forms-autosave-bundle`](https://github.com/parler-haut-interagir-librement/forms-autosave-bundle) | La saisie d'un formulaire gardée pendant qu'on le remplit, rendue après un rechargement, oubliée une fois envoyée. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Disposez les formulaires d'édition en onglets et en rangées de quarts de largeur, avec des textes par emplacement et des conditions d'affichage ou de verrouillage que le serveur impose à chaque soumission. |
@@ -220,14 +221,17 @@ règles que suit un changement.
 |---|---|
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | Un moteur de vote : des bulletins vérifiés selon les règles de leur scrutin, puis dépouillés en classement. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels. |
+| [`phil/availability`](https://github.com/parler-haut-interagir-librement/availability) | Absences avec transfert vers une autre ressource, exceptions de dates et jours fériés importés depuis une URL ICS. |
 | [`phil/booking-bundle`](https://github.com/parler-haut-interagir-librement/booking-bundle) | Rendez-vous sur phil/reservation-bundle : durées, politiques d'annulation, frais d'absence et plans de salles. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Des événements avec récurrence, lieux et hôtes dans Symfony : occurrences développées dans un budget, vues du mois à l'affiche dans un composant Live, iCalendar, flux privés. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Les participants vont ensemble à un événement : trajets aller et retour au partage des frais plafonné, places données par la personne au volant, liste d'attente, aucune adresse affichée. |
 | [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Des petites annonces entre membres : vendre, donner ou échanger, avec des catégories, des photos, des réponses que l'auteur accepte, une modération, et aucun paiement pris par le site. |
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | La programmation d'une convention sur le bundle de calendrier : salles et tables, séances avec places par table, inscriptions et listes d'attente, places payantes, imports, export frab. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
+| [`phil/availability-bundle`](https://github.com/parler-haut-interagir-librement/availability-bundle) | Absences, heures spéciales et jours fériés de ce qui se réserve dans Symfony : les nouvelles réservations refusées avec un message public, celles déjà faites listées. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |
 | [`phil/checkin`](https://github.com/parler-haut-interagir-librement/checkin) | L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une fois, en ligne ou hors ligne. |
+| [`phil/wallet-passes`](https://github.com/parler-haut-interagir-librement/wallet-passes) | Fabriquer, signer et mettre à jour des passes pour Apple Wallet et Google Wallet : billets, coupons, cartes, leurs liens d'ajout et le service de mise à jour. |
 | [`phil/listings`](https://github.com/parler-haut-interagir-librement/listings) | Le noyau des annonces : une petite annonce, une offre d'emploi, une recherche de partenaires, rédigées, modérées, reçoivent des réponses et expirent selon les mêmes règles. |
 | [`phil/open-badges`](https://github.com/parler-haut-interagir-librement/open-badges) | Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et réunis dans un relevé d'apprentissage. |
 | [`phil/directory-bundle`](https://github.com/parler-haut-interagir-librement/directory-bundle) | Un répertoire de fiches avec leur historique, leurs éditeurs et leurs liens, chacune trouvée comme son auteur le décide. |

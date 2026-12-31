@@ -1,0 +1,78 @@
+{
+    "name": "phil/wallet-passes",
+    "description": "Make, sign and update passes for Apple Wallet and Google Wallet: tickets, coupons, cards, their save links and the update service.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "wallet",
+        "apple-wallet",
+        "google-wallet",
+        "pkpass",
+        "passes",
+        "tickets"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-curl": "*",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-zip": "*",
+        "phil/safe-http": "^0.6@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/http-client": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "web-token/jwt-library": "^4.3.1"
+    },
+    "require-dev": {
+        "ext-pdo_mysql": "*",
+        "ext-pdo_pgsql": "*",
+        "doctrine/dbal": "^4.6",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/process": "^8.2",
+        "symfony/rate-limiter": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "spomky-labs/pki-framework": "<1.6.5"
+    },
+    "suggest": {
+        "phpunit/phpunit": "To run the contract tests of a registry with Phil\\WalletPasses\\Test\\PassRegistryContract"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\WalletPasses\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\": "tests/Integration/App/src/",
+            "Phil\\WalletPasses\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

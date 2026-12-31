@@ -1,0 +1,60 @@
+{#
+ # The special dates of a resource, from today, and the form that sets them.
+ #
+ #   resource  the BookableResource
+ #   dates     the StoredDate of this page, by day; `total`, `page` and `pages`
+ #   form      the view of the form
+ #   manages, saved, errors, layout
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_availability' %}
+
+{% block title %}{{ errors is not empty ? 'error.prefix'|trans ~ ' ' }}{{ 'dates.title'|trans({name: resource.name}) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'dates.title'|trans({name: resource.name}) }}</h1>
+    {{ include('@PhilAvailability/_nav.html.twig', {manages: manages, current: null}, with_context: false) }}
+    {{ include('@PhilAvailability/_messages.html.twig', {saved: saved, errors: errors}, with_context: false) }}
+    <p>{{ 'dates.help'|trans({timezone: resource.timezone.name}) }}</p>
+    {% if dates is empty %}
+        <p>{{ 'dates.empty'|trans }}</p>
+    {% else %}
+        {% component (phil_ux_kit('Table')) %}
+            {%- block content %}
+                <caption>{{ 'dates.caption'|trans({count: total}, 'phil_availability') }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'dates.day'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'form.hours'|trans({}, 'phil_availability') }}</th>
+                        <th scope="col">{{ 'dates.actions'|trans({}, 'phil_availability') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for date in dates %}
+                        {% set hours = date.toException.hours %}
+                        <tr>
+                            <th scope="row"><time datetime="{{ date.day }}">{{ date.day }}</time></th>
+                            <td>{{ hours is empty ? 'dates.closed'|trans({}, 'phil_availability') : hours|availability_hours }}</td>
+                            <td>
+                                <form method="post" action="{{ path('phil_availability_date_delete', {resource: resource.id, day: date.day}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('phil_availability') }}">
+                                    <button type="submit">{{ 'dates.delete'|trans({day: date.day}, 'phil_availability') }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            {%- endblock %}
+        {% endcomponent %}
+        {{ include('@PhilAvailability/_pages.html.twig', {page: page, pages: pages, route: 'phil_availability_dates', parameters: {resource: resource.id}}, with_context: false) }}
+    {% endif %}
+    <section aria-labelledby="phil-availability-set">
+        <h2 id="phil-availability-set">{{ 'dates.set'|trans }}</h2>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button type="submit">{{ 'dates.submit'|trans }}</button>
+        {{ form_end(form, {render_rest: false}) }}
+    </section>
+{% endblock %}

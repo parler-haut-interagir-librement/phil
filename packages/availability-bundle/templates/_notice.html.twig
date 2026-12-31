@@ -1,0 +1,20 @@
+{#
+ # Why a request was refused, for the page of an application that has its own form:
+ #
+ #     {% set notice = availability_notice(resource, from, until) %}
+ #     {% if notice is not null %}{{ include('@PhilAvailability/_notice.html.twig', {notice: notice, zone: zone}, with_context: false) }}{% endif %}
+ #
+ #   notice  an AwayNotice
+ #   zone    the time zone of the resource, a DateTimeZone
+ #}
+{% trans_default_domain 'phil_availability' %}
+{% for absence in notice.absences %}
+    <p>{{ 'notice.away'|trans }} {{ include('@PhilAvailability/_span.html.twig', {interval: absence.interval, zone: zone}, with_context: false) }}{% if absence.reason is not null and absence.reason.value != 'unspecified' %} ({{ ('reason.' ~ absence.reason.value)|trans }}){% endif %}</p>
+    {% if absence.note is not null %}<p>{{ absence.note|nl2br }}</p>{% endif %}
+{% endfor %}
+{% for holiday in notice.holidays %}
+    <p>{{ 'notice.holiday'|trans({name: holiday}) }}</p>
+{% endfor %}
+{% if notice.takenByName is not null %}
+    <p>{{ 'notice.taken_by'|trans({name: notice.takenByName}) }}</p>
+{% endif %}
