@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9eb9abf64e67960e16eb1921421ae8265afce6320b15afecc55767eb368e262 -->
+<!-- phil-dev source-sha256=3abb121433f986b3f6341cab0e459793790341c3411c970085c98fa22a9b2d3f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -229,6 +229,7 @@ règles que suit un changement.
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |
 | [`phil/checkin`](https://github.com/parler-haut-interagir-librement/checkin) | L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une fois, en ligne ou hors ligne. |
+| [`phil/wallet-passes`](https://github.com/parler-haut-interagir-librement/wallet-passes) | Fabriquer, signer et mettre à jour des passes pour Apple Wallet et Google Wallet : billets, coupons, cartes, leurs liens d'ajout et le service de mise à jour. |
 | [`phil/listings`](https://github.com/parler-haut-interagir-librement/listings) | Le noyau des annonces : une petite annonce, une offre d'emploi, une recherche de partenaires, rédigées, modérées, reçoivent des réponses et expirent selon les mêmes règles. |
 | [`phil/open-badges`](https://github.com/parler-haut-interagir-librement/open-badges) | Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et réunis dans un relevé d'apprentissage. |
 | [`phil/directory-bundle`](https://github.com/parler-haut-interagir-librement/directory-bundle) | Un répertoire de fiches avec leur historique, leurs éditeurs et leurs liens, chacune trouvée comme son auteur le décide. |

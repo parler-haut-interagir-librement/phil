@@ -1,0 +1,64 @@
+framework:
+    rate_limiter:
+        wallet:
+            policy: sliding_window
+            limit: 60
+            interval: '1 minute'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Controller\WalletController: ~
+    App\Wallet\DbalPassRegistry: ~
+    App\Wallet\TicketPasses: ~
+
+    Phil\WalletPasses\Apple\PassRegistry: '@App\Wallet\DbalPassRegistry'
+    Phil\WalletPasses\Apple\CurrentPasses: '@App\Wallet\TicketPasses'
+
+    Phil\WalletPasses\Apple\SigningIdentity:
+        factory: [~, fromPem]
+        arguments:
+            $certificate: '%env(base64:WALLET_CERTIFICATE)%'
+            $privateKey: '%env(base64:WALLET_PRIVATE_KEY)%'
+            $intermediatePath: '%env(WALLET_INTERMEDIATE_PATH)%'
+            $passTypeIdentifier: '%env(WALLET_PASS_TYPE)%'
+            $teamIdentifier: '%env(WALLET_TEAM)%'
+
+    Phil\WalletPasses\Apple\PassPackager: ~
+    Phil\WalletPasses\Apple\UpdateService: ~
+    Phil\WalletPasses\Apple\UpdateNotifier: ~
+
+    Phil\WalletPasses\Apple\AuthenticationTokens:
+        arguments:
+            # The current secret first. Its name stays with the passes: never give it to another secret.
+            $secrets:
+                k2027: '%env(WALLET_TOKEN_SECRET)%'
+
+    Phil\WalletPasses\Apple\PushSender:
+        factory: [~, withIdentity]
+
+    Phil\WalletPasses\Google\ServiceAccount:
+        factory: [~, fromJson]
+        arguments:
+            $json: '%env(base64:GOOGLE_WALLET_ACCOUNT)%'
+
+    app.wallet.google_limits:
+        class: Phil\SafeHttp\Limits
+        factory: ['Phil\WalletPasses\Google\WalletApi', limits]
+        autowire: false
+
+    app.wallet.google_client:
+        class: Phil\SafeHttp\SafeHttpClient
+        autowire: false
+        arguments:
+            $limits: '@app.wallet.google_limits'
+
+    Phil\WalletPasses\Google\WalletApi:
+        arguments:
+            $client: '@app.wallet.google_client'
+
+    Phil\WalletPasses\Google\SaveLinks:
+        arguments:
+            $origins: ['https://example.org']

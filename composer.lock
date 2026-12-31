@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "25ed47f419655442b208e73a32e35e4d",
+    "content-hash": "5d29434fff69aeed3a80018dca0240d3",
     "packages": [],
     "packages-dev": [
         {
@@ -19064,6 +19064,7 @@
     },
     "platform-dev": {
         "ext-ctype": "*",
+        "ext-curl": "*",
         "ext-dom": "*",
         "ext-fileinfo": "*",
         "ext-filter": "*",
