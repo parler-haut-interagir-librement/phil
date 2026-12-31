@@ -29,7 +29,10 @@ phil_almanac:
         solar_title: Éclipse solaire
         lunar_title: Éclipse lunaire
         tags: [eclipse]
-    places:                          # for sun_times()
+        visible_from: [montreal]     # the region of the site: names of places
+        only_visible: false          # true: only the eclipses the region sees
+        region: Québec               # its name in almanac_eclipse_mention()
+    places:                          # for sun_times() and visible_from
         montreal: { latitude: 45.5017, longitude: -73.5673 }
         paris: { latitude: 48.8566, longitude: 2.3522, timezone: Europe/Paris }
 ```
@@ -47,12 +50,25 @@ phil_almanac:
 | `eclipses.enabled` | `false` | Declare `solar-eclipse` and `lunar-eclipse`, at the instant of their greatest; `eclipses: true` is enough |
 | `eclipses.solar_title`, `lunar_title` | `Solar eclipse`, `Lunar eclipse` | Their titles |
 | `eclipses.tags` | `[eclipse]` | Their tags |
+| `eclipses.visible_from` | `[]` | The region of the site, names of `places`: an eclipse is visible when one of them sees it |
+| `eclipses.only_visible` | `false` | Leave out the eclipses the region does not see, of the declared dates and of `almanac_eclipses()`; needs `visible_from` |
+| `eclipses.region` | "here" | The region as `almanac_eclipse_mention()` names it, or a key of the `phil_almanac` domain |
 | `places.<name>.latitude` | required | Decimal degrees, −90 to 90, north positive |
 | `places.<name>.longitude` | required | Decimal degrees, −180 to 180, east positive |
 | `places.<name>.timezone` | `timezone` | The IANA time zone its sunrise and sunset are read in |
 
+A site shows the eclipses one of three ways:
+
+- **All of them**: leave `visible_from` empty.
+- **Only those of its region**: `visible_from` and `only_visible: true`.
+- **All of them, with a mention**: `visible_from` alone, and `almanac_eclipse_mention()` in the template
+  ([twig.md](twig.md#eclipses)).
+
+`visible_from` names a place that `places` does not have, or `only_visible` has no place: the build stops.
+
 A date of `dates` keyed `solar-eclipse` or `lunar-eclipse` replaces the declared one: `rule: total solar eclipse`
-keeps only the total ones. Keys are kept as written, dashes included.
+keeps only the total ones, wherever they are seen from: `only_visible` does not apply to it, and its rule says it
+instead, `total solar eclipse visible from 45.5017 -73.5673`. Keys are kept as written, dashes included.
 
 The key is the date's: a lowercase letter or digit, then up to 99 of them, `.`, `-` or `_`. **Every date is read when
 the container is built**: a rule the almanac cannot read, an `until` with `days`, a day shown at its time stop the

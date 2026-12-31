@@ -28,7 +28,7 @@ installed.
 | The service `Phil\Almanac\Almanac` | Implemented and tested |
 | `StoredDateType` and `DateDraft` | Implemented and tested |
 | Twig: `almanac_dates` | Implemented and tested |
-| Eclipses declared as dates; places; Twig: `sun_times`, `almanac_eclipses` | Implemented and tested |
+| Eclipses declared as dates, all or only those the region of the site sees; places; Twig: `sun_times`, `almanac_eclipses`, `almanac_eclipse_view`, `almanac_eclipse_mention` | Implemented and tested |
 
 ## Documentation
 
@@ -37,7 +37,7 @@ installed.
 | [Installation](doc/installation.md) | Requirements and registering. |
 | [Configuration](doc/configuration.md) | The time zone, the dates, the eclipses and the places. |
 | [Stored dates and the form](doc/stored-dates.md) | The table, the repository, the form and its validation. |
-| [Twig](doc/twig.md) | `almanac_dates`, `sun_times`, `almanac_eclipses`. |
+| [Twig](doc/twig.md) | `almanac_dates`, `sun_times`, `almanac_eclipses`, `almanac_eclipse_view`, `almanac_eclipse_mention`. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the bundle is tested. |
 | [Reference](doc/reference.md) | Every type and service of the bundle. |
@@ -60,7 +60,7 @@ phil_almanac:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/almanac` 0.1; Symfony 8.2.2's config, dependency injection, form, HTTP
+PHP 8.5 or later with `ext-mbstring`; `phil/almanac` 0.3; Symfony 8.2.2's config, dependency injection, form, HTTP
 kernel, options resolver and validator. Doctrine ORM with `symfony/uid`, for stored dates, and Twig are optional.
 
 ## Contributing

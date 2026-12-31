@@ -12,6 +12,7 @@ use Phil\Almanac\Rule\RuleParser;
 use Phil\AlmanacBundle\Application\AlmanacFactory;
 use Phil\AlmanacBundle\Application\ConfiguredDates;
 use Phil\AlmanacBundle\Application\Definitions;
+use Phil\AlmanacBundle\Application\LocalEclipses;
 use Phil\AlmanacBundle\Application\Places;
 use Phil\AlmanacBundle\Domain\Model\StoredDate;
 use Phil\AlmanacBundle\Domain\Repository\StoredDateRepository;
@@ -19,6 +20,7 @@ use Phil\AlmanacBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\AlmanacBundle\Infrastructure\Doctrine\DoctrineStoredDateRepository;
 use Phil\AlmanacBundle\Infrastructure\Form\StoredDateType;
 use Phil\AlmanacBundle\Infrastructure\Twig\AlmanacExtension;
+use Phil\AlmanacBundle\Infrastructure\Twig\EclipseExtension;
 use Phil\AlmanacBundle\Infrastructure\Twig\SkyExtension;
 use Phil\AlmanacBundle\PhilAlmanacBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,10 +40,15 @@ final class PhilAlmanacBundleTest extends TestCase
     {
         $container = $this->load([]);
 
-        self::assertSame(['service_container', Definitions::class, Places::class, AlmanacFactory::class, Almanac::class, StoredDateType::class, AlmanacExtension::class, SkyExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', Definitions::class, Places::class, LocalEclipses::class, AlmanacFactory::class, Almanac::class, StoredDateType::class, AlmanacExtension::class, SkyExtension::class, EclipseExtension::class], array_keys($container->getDefinitions()));
         self::assertSame([[]], $container->getDefinition(Places::class)->getArguments());
         self::assertTrue($container->getDefinition(Places::class)->isPublic());
-        self::assertEquals([new Reference(Places::class), new Reference(AlmanacFactory::class)], $container->getDefinition(SkyExtension::class)->getArguments());
+        self::assertEquals([new Reference(Places::class), new Reference(AlmanacFactory::class), new Reference(LocalEclipses::class)], $container->getDefinition(SkyExtension::class)->getArguments());
+        self::assertEquals([new Reference(Places::class), [], false], $container->getDefinition(LocalEclipses::class)->getArguments());
+        self::assertTrue($container->getDefinition(LocalEclipses::class)->isPublic());
+        self::assertEquals([new Reference(LocalEclipses::class), new Reference('translator'), null], $container->getDefinition(EclipseExtension::class)->getArguments());
+        self::assertTrue($container->getDefinition(EclipseExtension::class)->hasTag('twig.attribute_extension'));
+        self::assertTrue($container->getDefinition(EclipseExtension::class)->hasTag('twig.runtime'));
         self::assertTrue($container->getDefinition(SkyExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(SkyExtension::class)->hasTag('twig.runtime'));
         self::assertEquals([[], null], $container->getDefinition(Definitions::class)->getArguments());
@@ -106,6 +113,24 @@ final class PhilAlmanacBundleTest extends TestCase
     /**
      * The limits of the globe are places, and a place keeps its name as it is written, dashes included.
      */
+    /**
+     * With `only_visible`, the declared eclipses are those the region sees; without it, all of them.
+     */
+    public function testTheRegionOfTheEclipses(): void
+    {
+        $places = ['montreal' => ['latitude' => 45.5017, 'longitude' => -73.5673], 'paris' => ['latitude' => 48.8566, 'longitude' => 2.3522]];
+        $rules = static fn (ContainerBuilder $container): array => array_column((array) $container->getDefinition(Definitions::class)->getArgument(0), 'rule');
+
+        $every = $this->load(['eclipses' => ['visible_from' => ['montreal', 'paris'], 'region' => 'Québec'], 'places' => $places]);
+        self::assertSame(['solar eclipse', 'lunar eclipse'], $rules($every));
+        self::assertSame(['montreal', 'paris'], $every->getDefinition(LocalEclipses::class)->getArgument(1));
+        self::assertSame('Québec', $every->getDefinition(EclipseExtension::class)->getArgument(2));
+
+        $visible = $this->load(['eclipses' => ['visible_from' => ['montreal', 'paris'], 'only_visible' => true], 'places' => $places]);
+        self::assertSame(['solar eclipse visible from 45.5017 -73.5673, 48.8566 2.3522', 'lunar eclipse visible from 45.5017 -73.5673, 48.8566 2.3522'], $rules($visible));
+        self::assertTrue($visible->getDefinition(LocalEclipses::class)->getArgument(2));
+    }
+
     public function testThePlacesAtTheLimitsOfTheGlobe(): void
     {
         $container = $this->load(['places' => [
@@ -238,6 +263,8 @@ final class PhilAlmanacBundleTest extends TestCase
         yield 'a longitude past the antimeridian' => [['places' => ['east' => ['latitude' => 0, 'longitude' => 180.5]]], 'The value 180.5 is too big for path "phil_almanac.places.east.longitude"'];
         yield 'no latitude' => [['places' => ['here' => ['longitude' => 0]]], 'The child config "latitude" under "phil_almanac.places.here" must be configured'];
         yield "a place's time zone" => [['places' => ['here' => ['latitude' => 0, 'longitude' => 0, 'timezone' => 'Nowhere']]], 'The time zone is an IANA identifier: "Nowhere".'];
+        yield 'a region without a place' => [['eclipses' => ['only_visible' => true]], 'phil_almanac.eclipses.only_visible keeps the eclipses the places of visible_from see: name one of phil_almanac.places at least.'];
+        yield 'a region of an unknown place' => [['eclipses' => ['visible_from' => ['montreal']]], 'phil_almanac.eclipses.visible_from: phil_almanac.places has no place "montreal"; it has: none.'];
         yield 'an empty eclipse title' => [['eclipses' => ['solar_title' => '']], 'The path "phil_almanac.eclipses.solar_title" cannot contain an empty value'];
         yield 'an empty tag' => [['dates' => ['noel' => ['title' => 'Noël', 'rule' => '12-25', 'tags' => ['']]]], 'The path "phil_almanac.dates.noel.tags.0" cannot contain an empty value, but got "".'];
     }

@@ -6,6 +6,23 @@ All notable changes to `phil/almanac-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `eclipses.visible_from`, the region of the site, names of `places`; `eclipses.only_visible`, which leaves out the
+  eclipses the region does not see; `eclipses.region`, its name. By default every eclipse is shown, as before.
+- `almanac_eclipse_view()` and `almanac_eclipse_mention()` in Twig, for an eclipse or a date of the almanac: what the
+  region sees and when, and the sentence that says it, in English and in French. `Application\LocalEclipses`, their
+  service.
+
+### Changed
+
+- Requires `phil/almanac` 0.3, the minor version its main branch opens, which computes where an eclipse is seen from, and
+  `symfony/translation-contracts`.
+
 ## 0.2.2-alpha - 2026-12-22
 
 ### Security

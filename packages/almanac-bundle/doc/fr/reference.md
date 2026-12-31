@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=414267ff6bb70bf228c624f9f00ab32d1c25b5c28a48146009472c35fbc3f836 -->
+<!-- phil-dev source-sha256=acd48c6a05fcfb7a1650cb26d00f7a47326f19f4a2c6ce8a6f0dfa048dc829af -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -14,11 +14,13 @@
 | `Application\DateDraft` | `final class` | Une date telle que la remplit un formulaire : `of()`, `definition()` |
 | `Infrastructure\Form\StoredDateType`, `TagsTransformer` | type de formulaire, transformateur de données | Le formulaire d'une date stockée |
 | `Application\Places` | `final readonly class` | Les lieux configurés : `get()`, `names()` |
+| `Application\LocalEclipses` | `final readonly class` | Les éclipses telles que la région du site les voit : `hasRegion()`, `view()`, `shows()`, `eclipseOf()` |
 | `Infrastructure\Twig\AlmanacExtension` | extension Twig | `almanac_dates` |
 | `Infrastructure\Twig\SkyExtension` | extension Twig | `sun_times`, `almanac_eclipses` |
+| `Infrastructure\Twig\EclipseExtension` | extension Twig | `almanac_eclipse_view`, `almanac_eclipse_mention` |
 
 | Service | |
 |---|---|
 | `Phil\Almanac\Almanac` | Non partagé : construit à partir des définitions à chaque injection ; injectez `AlmanacFactory`, ou une fermeture de service, dans un service de longue durée |
-| `Phil\AlmanacBundle\Application\Definitions`, `AlmanacFactory`, `Places` | Publics |
+| `Phil\AlmanacBundle\Application\Definitions`, `AlmanacFactory`, `Places`, `LocalEclipses` | Publics |
 | `Phil\AlmanacBundle\Domain\Repository\StoredDateRepository` | Alias de `DoctrineStoredDateRepository`, avec `database: true` |

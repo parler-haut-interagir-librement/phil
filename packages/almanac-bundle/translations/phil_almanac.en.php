@@ -11,4 +11,10 @@ return [
     'phil_almanac.form.days' => 'Days',
     'phil_almanac.form.all_day' => 'All day',
     'phil_almanac.form.tags' => 'Tags',
+    'phil_almanac.eclipse.here' => 'here',
+    'phil_almanac.eclipse.none' => 'Not visible from %region%',
+    'phil_almanac.eclipse.total' => 'Total, visible from %region%',
+    'phil_almanac.eclipse.annular' => 'Annular, visible from %region%',
+    'phil_almanac.eclipse.partial' => 'Partial, visible from %region%',
+    'phil_almanac.eclipse.penumbral' => 'Penumbral, visible from %region%',
 ];

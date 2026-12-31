@@ -61,7 +61,7 @@ final class TestKernel extends Kernel
                 'noel' => ['title' => 'Noël', 'rule' => '12-25', 'tags' => ['fete']],
                 'thanksgiving' => ['title' => 'Action de grâce', 'rule' => '2nd monday of october', 'tags' => ['fete']],
             ],
-            'eclipses' => ['solar_title' => 'Éclipse solaire', 'lunar_title' => 'Éclipse lunaire'],
+            'eclipses' => ['solar_title' => 'Éclipse solaire', 'lunar_title' => 'Éclipse lunaire', 'visible_from' => ['montreal'], 'region' => 'le Québec'],
             'places' => [
                 'montreal' => ['latitude' => 45.5017, 'longitude' => -73.5673],
                 'paris' => ['latitude' => 48.8566, 'longitude' => 2.3522, 'timezone' => 'Europe/Paris'],
