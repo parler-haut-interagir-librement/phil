@@ -7,7 +7,6 @@ namespace Phil\ForumBundle\Domain\Model;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\DoctrineBehaviours\Contract\AttributedVersion;
@@ -40,7 +39,7 @@ final class Post implements AttributedVersion
     #[ORM\Column(name: 'author', length: Identifier::MAX_MEMBER_LENGTH)]
     private string $author;
 
-    #[ORM\Column(name: 'body', type: Types::TEXT)]
+    #[ORM\Column(name: 'body', type: 'text')]
     private string $body;
 
     #[ORM\Column(name: 'parent_id', length: 26, nullable: true, options: ['fixed' => true])]
@@ -52,7 +51,7 @@ final class Post implements AttributedVersion
     #[ORM\Column(name: 'edited_by', length: Identifier::MAX_MEMBER_LENGTH, nullable: true)]
     private ?string $editedBy = null;
 
-    #[ORM\Column(name: 'upvotes', type: Types::INTEGER)]
+    #[ORM\Column(name: 'upvotes', type: 'integer')]
     private int $upvotes = 0;
 
     #[ORM\Column(name: 'visibility', length: 16)]

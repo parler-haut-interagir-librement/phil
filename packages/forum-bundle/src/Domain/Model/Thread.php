@@ -7,7 +7,6 @@ namespace Phil\ForumBundle\Domain\Model;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\DoctrineBehaviours\Contract\AttributedVersion;
@@ -54,11 +53,11 @@ final class Thread implements AttributedVersion
     #[ORM\Column(name: 'link', length: Identifier::MAX_LINK_LENGTH, nullable: true)]
     private ?string $link;
 
-    #[ORM\Column(name: 'body', type: Types::TEXT, nullable: true)]
+    #[ORM\Column(name: 'body', type: 'text', nullable: true)]
     private ?string $body;
 
     /** @var list<string> */
-    #[ORM\Column(name: 'tags', type: Types::JSON)]
+    #[ORM\Column(name: 'tags', type: 'json')]
     private array $tags;
 
     #[ORM\Column(name: 'edited_at', type: 'datetime_utc_immutable', nullable: true)]
@@ -70,13 +69,13 @@ final class Thread implements AttributedVersion
     #[ORM\Column(name: 'last_activity_at', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $lastActivityAt;
 
-    #[ORM\Column(name: 'reply_count', type: Types::INTEGER)]
+    #[ORM\Column(name: 'reply_count', type: 'integer')]
     private int $replyCount = 0;
 
-    #[ORM\Column(name: 'upvotes', type: Types::INTEGER)]
+    #[ORM\Column(name: 'upvotes', type: 'integer')]
     private int $upvotes = 0;
 
-    #[ORM\Column(name: 'pinned', type: Types::BOOLEAN)]
+    #[ORM\Column(name: 'pinned', type: 'boolean')]
     private bool $pinned = false;
 
     #[ORM\Column(name: 'closed_at', type: 'datetime_utc_immutable', nullable: true)]
@@ -88,7 +87,7 @@ final class Thread implements AttributedVersion
     #[ORM\Column(name: 'visibility', length: 16)]
     private string $visibility = Visibility::Visible->value;
 
-    #[ORM\Column(name: 'slow_mode', type: Types::INTEGER, nullable: true)]
+    #[ORM\Column(name: 'slow_mode', type: 'integer', nullable: true)]
     private ?int $slowMode = null;
 
     #[ORM\Column(name: 'timer_action', length: 16, nullable: true)]
@@ -100,7 +99,7 @@ final class Thread implements AttributedVersion
     #[ORM\Column(name: 'merged_into', length: 26, nullable: true, options: ['fixed' => true])]
     private ?string $mergedInto = null;
 
-    #[ORM\Column(name: 'hot_key', type: Types::FLOAT)]
+    #[ORM\Column(name: 'hot_key', type: 'float')]
     private float $hotKey = 0.0;
 
     #[ORM\Column(name: 'key_refreshed_at', type: 'datetime_utc_immutable')]

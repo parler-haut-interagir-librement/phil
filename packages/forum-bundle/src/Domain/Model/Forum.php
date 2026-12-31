@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Domain\Model;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\ForumBundle\Domain\Exception\InvalidForum;
 use Phil\ForumBundle\Domain\Identifier;
@@ -41,16 +40,16 @@ final class Forum
     private ?string $description = null;
 
     /** @var list<string> */
-    #[ORM\Column(name: 'tags', type: Types::JSON)]
+    #[ORM\Column(name: 'tags', type: 'json')]
     private array $tags = [];
 
-    #[ORM\Column(name: 'require_tag', type: Types::BOOLEAN)]
+    #[ORM\Column(name: 'require_tag', type: 'boolean')]
     private bool $requireTag = false;
 
-    #[ORM\Column(name: 'slow_mode', type: Types::INTEGER)]
+    #[ORM\Column(name: 'slow_mode', type: 'integer')]
     private int $slowMode = 0;
 
-    #[ORM\Column(name: 'archive_after_days', type: Types::INTEGER, nullable: true)]
+    #[ORM\Column(name: 'archive_after_days', type: 'integer', nullable: true)]
     private ?int $archiveAfterDays = null;
 
     public function __construct(string $key, string $title, ?string $parent = null)
