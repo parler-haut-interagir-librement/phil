@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
 use Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns;
 use Phil\NewsletterBundle\Application\Message\FetchBounces;
+use Phil\NewsletterBundle\Application\Message\PurgeExpired;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Scheduler\Generator\MessageContext;
@@ -21,6 +22,7 @@ final class ScheduleTest extends TestCase
     {
         self::assertSame([['every 1 minute', DispatchDueCampaigns::class]], $this->describe(new NewsletterSchedule()));
         self::assertSame([['every 2 minutes', DispatchDueCampaigns::class], ['every 10 minutes', FetchBounces::class]], $this->describe(new NewsletterSchedule(true, '2 minutes', '10 minutes')));
+        self::assertSame([['every 1 minute', DispatchDueCampaigns::class], ['every 1 hour', PurgeExpired::class]], $this->describe(new NewsletterSchedule(purge: true)));
         self::assertSame(100, new FetchBounces()->limit);
     }
 

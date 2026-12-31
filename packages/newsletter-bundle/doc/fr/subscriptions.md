@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a643844901f16caed1bfebc6fbf6ddfdb89a1efa45ef6f4d534bbd41a98a66f -->
+<!-- phil-dev source-sha256=085b5329aae427698655b3f76d5b270402f350aae36f2b52c6f98d379c25bab5 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -44,6 +44,12 @@ pour un abonné que l'application connaît et dont elle a le consentement, comme
 L'abonnement garde le moment du départ de la confirmation : un message que Messenger livre de nouveau n'envoie rien de
 plus, et s'abonner de nouveau lance une nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un
 événement `AudienceChanged`.
+
+**Une inscription que personne ne confirme expire.** Encore en attente 30 jours après la demande, ou refusée parce que
+son domaine ne reçoit pas de courrier, elle est supprimée, avec l'adresse si la personne n'a confirmé aucune autre
+liste. La preuve garde la demande et sa fin, sous une empreinte à clé. `confirmation.expire_after` règle le délai, et
+`null` les garde toutes. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
+`phil:newsletter:purge` chaque jour.
 
 ## L'identifiant de l'application
 
@@ -146,7 +152,7 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 | Élément | Ce qui est gardé |
 |---|---|
 | Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` ou `erasure` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, ou `expiry` pour une demande que personne n'a confirmée |
 | Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
 | Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
 | Version | Le `consent.form_version` du moment |

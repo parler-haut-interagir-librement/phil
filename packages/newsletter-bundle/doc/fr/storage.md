@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48d2cb00f895bc6ca45c76caee62b7638d86b012213eab6ebfbe4d42cf77ea57 -->
+<!-- phil-dev source-sha256=54956463c349b3c01441c9d3e90894df00fa499b585201e9568cf8272f130844 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -71,6 +71,15 @@ Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et l
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.10
+
+La table `phil_newsletter_membership` gagne un index, par lequel se trouvent les inscriptions qui expirent.
+`doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. Sur une grande table de PostgreSQL,
+`CREATE INDEX` retient les écritures : choisissez un moment calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
+
+**La première purge supprime chaque inscription demandée il y a plus de 30 jours et jamais confirmée.** Pour les garder,
+réglez `confirmation.expire_after: null` avant la mise à jour.
 
 ### Mise à niveau depuis 0.9
 

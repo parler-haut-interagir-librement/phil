@@ -81,6 +81,7 @@ phil_newsletter_membership
   pending_external_id string(191) null
   primary subscriber_id,list_id
   index phil_newsletter_membership_i0 (list_id,status,subscriber_id)
+  index phil_newsletter_membership_i1 (status,changed_at)
 phil_newsletter_recipient_click
   subscriber_id string(36) not null
   campaign_id string(36) not null

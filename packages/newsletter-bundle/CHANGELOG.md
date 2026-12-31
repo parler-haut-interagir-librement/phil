@@ -15,6 +15,10 @@ The next version is 0.11.0-alpha.
 - The proof of a consent quotes the text the page showed. It was written again when the form was sent: a list renamed in
   between left the proof of a text nobody had read. The pages now send the fingerprint of their text; when it differs,
   they answer `422`, keep nothing and show the new text. The confirmation names its list, and so does its proof.
+- A subscription that nobody confirms is deleted after 30 days, `confirmation.expire_after`, and so is one refused
+  because its domain receives no mail: the address was kept for ever, and may have been typed by someone else. The
+  schedule `newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day. The table of the
+  memberships gains an index: see [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
 - `previous_secrets` lets the secret change without loss: the links and return paths signed under a former secret still
   work, the suppressed addresses stay suppressed and the proofs of consent are still found. A new secret broke every
   unsubscription link, and let the bundle write again to an erased address that had complained. With
@@ -23,6 +27,8 @@ The next version is 0.11.0-alpha.
 
 ### Changed
 
+- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()` and `removeUnconfirmed()`,
+  and the enum `ConsentSource` gains the case `Expiry`.
 - **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
   `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
 

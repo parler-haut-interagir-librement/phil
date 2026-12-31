@@ -16,10 +16,12 @@ use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
 use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
+use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
 use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
 use Phil\NewsletterBundle\Application\NewsletterKey;
+use Phil\NewsletterBundle\Application\Retention;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
@@ -40,6 +42,7 @@ use Phil\NewsletterBundle\PhilNewsletterBundle;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\DefinitionExporter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Snapshot;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
@@ -237,6 +240,24 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame([], $arguments($leaked, BounceHandler::class, 11));
         self::assertCount(2, $arguments($leaked, SuppressionRepository::class, 3));
         self::assertCount(2, $arguments($leaked, ConsentRepository::class, 2));
+    }
+
+    public function testASubscriptionNobodyConfirmsExpiresUnlessItIsKeptForEver(): void
+    {
+        $arguments = fn (?string $after): array => [$this->load(['confirmation' => ['expire_after' => $after]])->getDefinition(Retention::class)->getArgument(2), $this->load(['confirmation' => ['expire_after' => $after]])->getDefinition(NewsletterSchedule::class)->getArgument(3)];
+
+        self::assertSame(['7 days', true], $arguments('7 days'));
+        self::assertSame([null, false], $arguments(null));
+    }
+
+    #[TestWith(['6 days', '"phil_newsletter.confirmation.expire_after" is 7 days at least, not "6 days".'])]
+    #[TestWith(['later', '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
+    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(string $after, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->load(['confirmation' => ['expire_after' => $after]]);
     }
 
     public function testTheSchemaListenerNeedsTheDoctrineExtension(): void

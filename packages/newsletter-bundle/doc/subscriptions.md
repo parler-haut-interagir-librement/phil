@@ -43,6 +43,11 @@ has, as the preference center does. The subscription keeps when the confirmation
 again sends nothing more, and subscribing again starts a new confirmation. Each change is saved, then announced by an
 `AudienceChanged` event.
 
+**A subscription nobody confirms expires.** Still waiting 30 days after it was asked for, or refused because its domain
+receives no mail, it is deleted, with the address when the person confirmed no other list. The proof keeps the request
+and its end, under a keyed hash. `confirmation.expire_after` sets the delay, and `null` keeps them all. The schedule
+`newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day.
+
 ## The identifier of the application
 
 `externalId` ties a subscriber to a person of the application: their access and erasure requests, the triggers of the
@@ -139,7 +144,7 @@ in the table `phil_newsletter_consent`:
 | Element | What is kept |
 |---|---|
 | What | `requested` while a double opt-in waits, `given` or `withdrawn` |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` or `erasure` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, or `expiry` for a request nobody confirmed |
 | Text | What the page showed, in the visitor's language, with the identity of the sender |
 | Reason | Why the consent is implied, where no text was shown |
 | Version | The `consent.form_version` of the time |

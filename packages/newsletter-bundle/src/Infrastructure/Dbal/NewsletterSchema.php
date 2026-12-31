@@ -123,7 +123,7 @@ final class NewsletterSchema
             self::table(self::MEMBERSHIPS, [
                 self::key('subscriber_id', 36, $binary), self::key('list_id', 36, $binary), self::string('status', 16, false, $binary), self::column('changed_at', Types::BIGINT),
                 self::column('confirmation_sent_at', Types::BIGINT, true), self::string('pending_external_id', 191, true, $binary),
-            ], ['subscriber_id', 'list_id'], [['list_id', 'status', 'subscriber_id']]),
+            ], ['subscriber_id', 'list_id'], [['list_id', 'status', 'subscriber_id'], ['status', 'changed_at']]),
             self::table(self::CAMPAIGNS, [
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('list_id', 36, false, $binary), self::string('subject', 200, false, $binary), self::column('body', Types::TEXT),
                 self::string('preheader', 255, false, $binary), self::string('segment', 64, true, $binary), self::string('template', 64, true, $binary), self::string('sender_profile', 64, true, $binary),

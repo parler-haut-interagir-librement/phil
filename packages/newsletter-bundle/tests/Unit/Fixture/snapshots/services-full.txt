@@ -192,6 +192,16 @@ Phil\NewsletterBundle\Application\Handler\NewsletterSchedule
       ]
     ]
   argument 0: true
+  argument 1: '1 minute'
+  argument 2: '5 minutes'
+  argument 3: true
+Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler
+  class: (none)
+  public: no
+  tag messenger.message_handler: [
+      0 => []
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Retention
 Phil\NewsletterBundle\Application\Handler\SendCampaignHandler
   class: (none)
   public: no
@@ -259,6 +269,12 @@ Phil\NewsletterBundle\Application\NewsletterUrls
       'main' => 'https://example.com'
       'shop' => 'https://shop.example.com'
     ]
+Phil\NewsletterBundle\Application\Retention
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Application\Subscriptions
+  argument 1: @clock
+  argument 2: '30 days'
 Phil\NewsletterBundle\Application\SendRuns
   class: (none)
   public: no
@@ -444,6 +460,15 @@ Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand
     ]
   argument 0: @Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler
   argument 1: true
+Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand
+  class: (none)
+  public: no
+  tag console.command: [
+      0 => [
+        'command' => 'phil:newsletter:purge'
+      ]
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Retention
 Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand
   class: (none)
   public: no

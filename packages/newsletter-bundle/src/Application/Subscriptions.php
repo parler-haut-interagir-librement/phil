@@ -332,6 +332,49 @@ final readonly class Subscriptions
         $this->announce(AudienceEventType::Erased, $subscriber, null, $now);
     }
 
+    /**
+     * Deletes the subscriptions that waited for their confirmation since before a moment, or were refused then, and
+     * forgets the address of whoever confirmed nothing else: someone else may have typed it. The proof keeps the request,
+     * and its end, which lets `Consents::purge()` delete both in time.
+     *
+     * @return int how many subscriptions were deleted
+     */
+    public function expireUnconfirmed(DateTimeImmutable $before, int $limit): int
+    {
+        $expired = 0;
+
+        foreach ($this->subscribers->unconfirmed($before, $limit) as $membership) {
+            if (!$this->subscribers->removeUnconfirmed($membership, $before)) {
+                continue;
+            }
+
+            ++$expired;
+            $subscriber = $this->subscribers->get($membership->subscriberId);
+
+            if (!$subscriber instanceof Subscriber) {
+                continue;
+            }
+
+            $this->prove($subscriber, $membership->listId, ConsentAct::Withdrawn, new ConsentEvidence(ConsentSource::Expiry), $this->clock->now());
+
+            // Active or paused: they confirmed another list, or this one just now.
+            if (\in_array($subscriber->status, [SubscriberStatus::Active, SubscriberStatus::Paused], true)) {
+                continue;
+            }
+
+            $others = $this->subscribers->memberships($subscriber->id);
+
+            if ([] === $others) {
+                $this->forget($subscriber);
+            } elseif (SubscriberStatus::Pending === $subscriber->status && !array_any($others, static fn (Membership $other): bool => $other->isActive() || MembershipStatus::Pending === $other->status)) {
+                $subscriber->unsubscribe();
+                $this->subscribers->save($subscriber);
+            }
+        }
+
+        return $expired;
+    }
+
     public function list(string $listId): MailingList
     {
         return $this->lists->get($listId) ?? throw NotFound::of('list', $listId);

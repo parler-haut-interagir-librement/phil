@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a99b59f65a97f5f7bff2e7e76d34e99e739d9707e9d4aa07d4eafcb1908b1be -->
+<!-- phil-dev source-sha256=5df418739b526ab750110caec2b010179467bf066f1b77c43c43e93165eb16d8 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -39,6 +39,8 @@ phil_newsletter:
             per_ip: { limit: 10, interval: '1 hour' }
             per_address: { limit: 5, interval: '1 hour' }
             resend_delay: '5 minutes'
+    confirmation:
+        expire_after: '30 days'
     consent:
         form_version: '2026-12'
         proof_years: 3
@@ -87,6 +89,7 @@ phil_newsletter:
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation soit envoyée au même abonné. |
+| `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins les sept jours où son lien marche ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |
 | `consent.proof_years` | `3` | Combien d'années la preuve d'un consentement est gardée après son retrait, de 3 à 10. |
 | `webhooks.<name>` | aucun | Les récepteurs des événements d'audience ; un `events` vide les envoie tous. Exige `phil/standard-webhooks-bundle`. |

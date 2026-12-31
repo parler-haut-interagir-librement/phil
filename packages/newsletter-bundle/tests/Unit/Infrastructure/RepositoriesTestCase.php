@@ -671,6 +671,36 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame([], $rotated->history(Site::default(), 'ada@example.com'));
     }
 
+    public function testTheSubscriptionsNobodyConfirmedAreReadAndRemovedOnlyWhileTheyWait(): void
+    {
+        $subscribers = $this->newsletter->subscribers;
+        $before = $this->newsletter->clock->now();
+        $save = static function (string $id, MembershipStatus $status, string $changed, ?string $sent = null) use ($subscribers, $before): Membership {
+            $membership = new Membership($id, 'l1', $status, $before->modify($changed), null === $sent ? null : $before->modify($sent));
+            $subscribers->saveMembership($membership);
+
+            return $membership;
+        };
+
+        $save('newer', MembershipStatus::Refused, '-1 second');
+        $older = $save('older', MembershipStatus::Pending, '-9 days', '-1 second');
+        $save('limit', MembershipStatus::Pending, '+0 seconds');
+        $save('sent-late', MembershipStatus::Pending, '-9 days', '+0 seconds');
+        $save('active', MembershipStatus::Active, '-9 days');
+        $save('left', MembershipStatus::Unsubscribed, '-9 days');
+
+        $ids = static fn (int $limit): array => array_map(static fn (Membership $membership): string => $membership->subscriberId, $subscribers->unconfirmed($before, $limit));
+        self::assertSame(['older', 'newer'], $ids(10));
+        self::assertSame(['older'], $ids(1));
+
+        $save('older', MembershipStatus::Active, '-1 second');
+        self::assertFalse($subscribers->removeUnconfirmed($older, $before), 'Confirmed since it was read.');
+        $save('older', MembershipStatus::Pending, '-9 days');
+        self::assertTrue($subscribers->removeUnconfirmed($older, $before));
+        self::assertNull($subscribers->membership('older', 'l1'));
+        self::assertSame(['newer'], $ids(10));
+    }
+
     public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void
     {
         $consents = $this->newsletter->consents;

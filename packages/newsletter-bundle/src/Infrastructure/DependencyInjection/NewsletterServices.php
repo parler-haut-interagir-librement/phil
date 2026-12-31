@@ -45,12 +45,14 @@ use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
 use Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler;
 use Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler;
 use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
+use Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
 use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
 use Phil\NewsletterBundle\Application\ListRecipients;
 use Phil\NewsletterBundle\Application\NewsletterKey;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Retention;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
@@ -79,6 +81,7 @@ use Phil\NewsletterBundle\Infrastructure\Automations\SendAction;
 use Phil\NewsletterBundle\Infrastructure\Automations\SubscribeAction;
 use Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction;
 use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
+use Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository;
@@ -221,7 +224,7 @@ final class NewsletterServices
             $services->set(self::MAIL_DOMAINS, DnsGetRecordResolver::class);
         }
 
-        self::handlers($services, $clock, true === $imap['enabled'], true === $config['check_mail_domain'], true === $approval['required']);
+        self::handlers($services, $clock, true === $imap['enabled'], true === $config['check_mail_domain'], true === $approval['required'], self::retention($services, $clock, $config));
         self::http($services, $clock, self::string($config['preview_role']), self::string($consent['form_version']), $limiter);
 
         if (true === $imap['enabled']) {
@@ -348,7 +351,7 @@ final class NewsletterServices
         return service(SendingCheck::class);
     }
 
-    private static function handlers(ServicesConfigurator $services, mixed $clock, bool $mailbox, bool $checkMailDomain, bool $approvalRequired): void
+    private static function handlers(ServicesConfigurator $services, mixed $clock, bool $mailbox, bool $checkMailDomain, bool $approvalRequired, bool $purge): void
     {
         $bus = service('messenger.default_bus');
         $services->set(SendCampaignHandler::class)
@@ -371,7 +374,7 @@ final class NewsletterServices
             ])
             ->tag('messenger.message_handler');
         $services->set(DispatchDueCampaignsHandler::class)->args([service(Campaigns::class)])->tag('messenger.message_handler');
-        $services->set(NewsletterSchedule::class)->args([$mailbox])->tag('scheduler.schedule_provider', ['name' => NewsletterSchedule::NAME]);
+        $services->set(NewsletterSchedule::class)->args([$mailbox, '1 minute', '5 minutes', $purge])->tag('scheduler.schedule_provider', ['name' => NewsletterSchedule::NAME]);
     }
 
     private static function http(ServicesConfigurator $services, mixed $clock, string $role, string $formVersion, ?ReferenceConfigurator $limiter): void
@@ -493,7 +496,7 @@ final class NewsletterServices
     /**
      * @throws InvalidConfigurationException when the text is not a positive duration of the Rate Limiter component, such as "15 minutes"
      */
-    private static function duration(string $option, string $duration): void
+    private static function duration(string $option, string $duration, int $minimum = 1): void
     {
         try {
             $seconds = new DateTimeImmutable('@0')->modify('+'.$duration)->getTimestamp();
@@ -504,6 +507,40 @@ final class NewsletterServices
         if (null === $seconds || $seconds <= 0) {
             throw new InvalidConfigurationException(\sprintf('"%s" is a duration, such as "15 minutes", not "%s".', $option, $duration));
         }
+
+        if ($seconds < $minimum) {
+            throw new InvalidConfigurationException(\sprintf('"%s" is %d days at least, not "%s".', $option, intdiv($minimum, 86_400), $duration));
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $config
+     *
+     * @return bool whether anything expires, for the schedule to delete
+     */
+    private static function retention(ServicesConfigurator $services, mixed $clock, array $config): bool
+    {
+        $unconfirmed = self::lifetime(self::array($config['confirmation'])['expire_after']);
+        $services->set(Retention::class)->args([service(Subscriptions::class), $clock, $unconfirmed]);
+        $services->set(PurgeExpiredHandler::class)->args([service(Retention::class)])->tag('messenger.message_handler');
+        $services->set(PurgeCommand::class)->args([service(Retention::class)])->tag('console.command', ['command' => 'phil:newsletter:purge']);
+
+        return null !== $unconfirmed;
+    }
+
+    /**
+     * How long a subscription waits for its confirmation, no less than the link of the confirmation works.
+     */
+    private static function lifetime(mixed $expireAfter): ?string
+    {
+        if (null === $expireAfter) {
+            return null;
+        }
+
+        $expireAfter = self::string($expireAfter);
+        self::duration('phil_newsletter.confirmation.expire_after', $expireAfter, SendConfirmationHandler::LIFETIME);
+
+        return $expireAfter;
     }
 
     /**

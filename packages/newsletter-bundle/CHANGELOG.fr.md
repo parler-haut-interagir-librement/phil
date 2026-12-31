@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9d33cd9331834430f888826a778371a0f20fafcebd7f8a63b48bb5f3e476bf0 -->
+<!-- phil-dev source-sha256=f73390d4b38af7de93c1f3b7d8f4da1a811c64a3fa2225ba1a12e16c8e3377c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.11.0-alpha.
   renommée entre-temps laissait la preuve d'un texte que personne n'avait lu. Les pages envoient maintenant l'empreinte
   de leur texte ; si elle diffère, elles répondent `422`, ne gardent rien et montrent le nouveau texte. La confirmation
   nomme sa liste, et sa preuve aussi.
+- Une inscription que personne ne confirme est supprimée après 30 jours, `confirmation.expire_after`, comme une
+  inscription refusée parce que son domaine ne reçoit pas de courrier : l'adresse était gardée sans fin, et quelqu'un
+  d'autre a pu la saisir. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
+  `phil:newsletter:purge` chaque jour. La table des adhésions gagne un index : voir
+  [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
 - `previous_secrets` permet de changer de secret sans rien perdre : les liens et les adresses de retour signés sous un
   ancien secret marchent encore, les adresses supprimées le restent et les preuves de consentement se retrouvent. Un
   nouveau secret cassait tous les liens de désinscription, et laissait écrire de nouveau à une adresse effacée qui avait
@@ -25,6 +30,8 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Modifié
 
+- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()` et `removeUnconfirmed()`, et l'énum
+  `ConsentSource` gagne le cas `Expiry`.
 - **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
   champ caché `consent`, avec `fingerprint` pour valeur : voir
   [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
