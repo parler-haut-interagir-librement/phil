@@ -206,7 +206,7 @@ unknown medium, or asks for a format that is not declared: nobody reaches a file
 
 Since the version is in the path, a response never changes: it is sent with
 `Cache-Control: public, max-age=31536000, immutable, s-maxage=0` and an `ETag` of its path, focal point and declared
-source type, so a browser keeps it a
+source type, and for the file itself of the type it is served as, so a browser keeps it a
 year. A URL that expires is kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate`
 forbids a cache to serve it stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache
 in front of the application must honour the directives: Symfony's `HttpCache` does.
@@ -221,10 +221,16 @@ The expiry of a URL is read as the signer writes it, digits without a sign or a 
 
 The file itself is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename` for the
 browsers that ignore `filename*`, as `HeaderUtils::makeDisposition()` writes them. A browser shows it only when its type
-runs no script on the site's origin — AVIF, GIF, JPEG, PNG, WebP and PDF, listed in `MediaController::INLINE_TYPES` —;
-any other file, an HTML page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`,
+runs no script on the site's origin: AVIF, GIF, JPEG, PNG, WebP, PDF, and the audio and video of browsers, listed in
+`MediaController::INLINE_TYPES`. An alias such as `audio/x-wav` is sent under its usual name, `audio/wav`. Any other file, an HTML page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`,
 so it is downloaded. Every response carries `X-Content-Type-Options: nosniff`, and every one but a PDF
 `Content-Security-Policy: sandbox`, which a browser's PDF viewer does not open.
+
+Audio, video, PDF and other files are read as a stream, never held whole in memory, and one range of bytes asked for
+with `Range` is answered with a `206`, so that a player moves inside a track without asking for all of it. `If-Range` is
+compared with the `ETag`; a range past the end of the file is a `416`; several ranges at once get the whole file. A proxy
+or a CDN in front of the application must let `Range` through. Symfony's `HttpCache` keeps no streamed response: it asks
+for these files each time.
 
 An SVG image is served as `image/svg+xml` when the library purifies SVG images — `phil/svg-sanitizer` installed and
 `svg.purify` on, as it is by default —, so that a logo or an illustration shows in an `<img>`. It is purified again

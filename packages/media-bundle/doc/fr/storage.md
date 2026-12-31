@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24576fe667ac9ea11f7f510a37834fd0489998d279f1d80d9526f88063a3bf2d -->
+<!-- phil-dev source-sha256=a5df239f521d0d4e1d12fafd50e3d22706386163b92bfe2c665a293e2f37009f -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
@@ -76,6 +76,10 @@ lisible, ou `null` s'il n'y en a pas. `FilesystemStorage` ouvre le fichier sur l
 `readStream()` au système de fichiers : un fichier dans un seau S3 est donc lu à mesure qu'il arrive.
 `MediaLibrary::readOriginal()` et `MediaLibrary::copyOriginalTo()` lisent par ce moyen, et la mémoire qu'utilise un
 *worker* reste constante, quelle que soit la taille du fichier : voir [La médiathèque](library.md#lire-loriginal).
+
+`MediaController` sert de la même façon l'audio, la vidéo, les PDF et les autres fichiers. Un stockage qui ne sait pas se
+déplacer, comme S3, lit d'abord jusqu'au début du morceau. Un stockage sans `StreamingMediaStorage` est encore lu en
+entier.
 
 ## Lister
 

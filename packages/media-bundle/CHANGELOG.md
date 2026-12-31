@@ -18,6 +18,13 @@ The next version is 0.9.0-alpha.
 
 ### Fixed
 
+- Audio and video files play in the page: without phil/browser-security-bundle they were all sent as attachments, and
+  with it WAV, M4A and FLAC files still were, under the names PHP gives their types. A browser that already kept such a
+  response may keep it for a year; `MediaLibrary::replace()` with the same file gives new URLs.
+- A file that is not an image is served as a stream, and a part of it at a time when the browser asks (`Range`, `206`):
+  the whole file was held in memory for each request, and moving inside a track or a video failed in Safari. Symfony's
+  `HttpCache` no longer keeps these files; a CDN does. A listener that reads `getContent()` of these responses gets
+  `false`.
 - A file with a long name in Chinese or Japanese characters is kept: each may become several letters in ASCII, so
   that the name on the disk exceeded what a disk and the column accept. It is cut to 200 characters; the name shown and
   downloaded stays whole.

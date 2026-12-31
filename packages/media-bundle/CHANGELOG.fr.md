@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=486db2b72ecbcd540b7a08b74e4aa276e1f55df638e6d2edab9f5adc44e6fbde -->
+<!-- phil-dev source-sha256=f948fd9174a845fdecd36db4ef580e5e39adaf59fea77e89f3a4b95e3e3a8899 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Corrigé
 
+- Les fichiers audio et vidéo se lisent dans la page : sans phil/browser-security-bundle, ils partaient tous en pièce
+  jointe, et avec lui, les WAV, M4A et FLAC aussi, sous les noms que PHP donne à leurs types. Un navigateur qui a déjà
+  gardé une telle réponse peut la garder un an ; `MediaLibrary::replace()` avec le même fichier donne de nouvelles
+  adresses.
+- Un fichier qui n'est pas une image est servi en flux, et par morceaux quand le navigateur le demande (`Range`, `206`) :
+  le fichier entier était gardé en mémoire à chaque demande, et avancer dans une piste ou une vidéo échouait dans Safari.
+  Le `HttpCache` de Symfony ne garde plus ces fichiers ; un CDN, oui. Un écouteur qui lit `getContent()` de ces réponses
+  reçoit `false`.
 - Un fichier au long nom en caractères chinois ou japonais est gardé : chacun peut devenir plusieurs lettres
   en ASCII, si bien que le nom sur le disque dépassait ce qu'un disque et la colonne acceptent. Il est coupé à
   200 caractères ; le nom montré et téléchargé reste entier.

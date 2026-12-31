@@ -75,6 +75,9 @@ its `readStream()`, so a file in an S3 bucket is read as it arrives. `MediaLibra
 `MediaLibrary::copyOriginalTo()` read through it, and the memory a worker uses stays flat whatever the size of the
 file: see [The library](library.md#reading-the-original).
 
+`MediaController` streams audio, video, PDF and other files the same way. A storage that cannot seek, such as S3, reads
+up to the start of the range first. A storage without `StreamingMediaStorage` is still read whole.
+
 ## Listing
 
 Both adapters also implement `ListingMediaStorage`, which adds `fileNames()`: the names of the files directly in a

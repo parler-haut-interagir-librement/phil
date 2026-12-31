@@ -13,6 +13,7 @@ use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
 use Phil\MediaBundle\Domain\Model\Media;
+use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Http\MediaController;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
@@ -21,8 +22,11 @@ use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Recordings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
@@ -151,6 +155,55 @@ final class HttpTest extends TestCase
 
         $document = $this->controller()->original($this->request($extension->url($pdf)), $pdf->id, 1);
         self::assertSame(['application/pdf', 'inline; filename=rapport.pdf', 'nosniff', null], [$document->headers->get('Content-Type'), $document->headers->get('Content-Disposition'), $document->headers->get('X-Content-Type-Options'), $document->headers->get('Content-Security-Policy')]);
+    }
+
+    #[DataProviderExternal(Recordings::class, 'played')]
+    public function testARecordingPlaysInThePageUnderItsUsualType(string $extension, string $contents, string $found, string $served): void
+    {
+        $media = $this->library->upload(Images::file($contents), 'piste.'.$extension);
+        self::assertSame($found, $media->file()->mimeType);
+
+        $response = $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1);
+
+        self::assertSame([$served, 'inline; filename=piste.'.$extension, 'nosniff', 'sandbox'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy')]);
+    }
+
+    /**
+     * The names finfo gives on other systems, or gave before.
+     */
+    #[TestWith(['audio/wave', 'audio/wav'])]
+    #[TestWith(['audio/vnd.wave', 'audio/wav'])]
+    #[TestWith(['audio/m4a', 'audio/mp4'])]
+    #[TestWith(['audio/x-flac', 'audio/flac'])]
+    #[TestWith(['audio/mp3', 'audio/mpeg'])]
+    public function testAnotherNameOfATypeIsServedUnderTheUsualOne(string $kept, string $served): void
+    {
+        $media = Media::upload(FileInfo::of('piste.bin', $kept, 3), null, $this->clock->now());
+        $this->storage->write($media->storageKey(), 'abc');
+        $this->repository->save($media);
+
+        self::assertSame($served, $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1)->headers->get('Content-Type'));
+    }
+
+    public function testAPageNamedAsARecordingIsDownloaded(): void
+    {
+        $media = $this->library->upload(Images::file('<!DOCTYPE html><html><body><script>alert(1)</script></body></html>'), 'chanson.mp3');
+        $response = $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1);
+
+        self::assertSame(['application/octet-stream', 'attachment; filename=chanson.mp3'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition')]);
+    }
+
+    public function testTheTagOfAFileOnceSentAsAnAttachmentIsNoLongerItsOwn(): void
+    {
+        $media = $this->library->upload(Images::file(Recordings::MP3), 'piste.mp3');
+        $request = $this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media));
+        $before = '"'.hash('xxh128', json_encode([2, $request->getPathInfo(), [0.5, 0.5], null, 'none'], \JSON_THROW_ON_ERROR)).'"';
+        $request->headers->set('If-None-Match', $before);
+        $response = $this->controller()->original($request, $media->id, 1);
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+
+        $request->headers->set('If-None-Match', (string) $response->getEtag());
+        self::assertSame(Response::HTTP_NOT_MODIFIED, $this->controller()->original($request, $media->id, 1)->getStatusCode());
     }
 
     public static function downloadedExtensions(): Iterator
