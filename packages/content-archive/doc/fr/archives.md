@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=964fa82b5356d552ea833bf79f0db0d888f753125060a4fd1ccc2160032e5da4 -->
+<!-- phil-dev source-sha256=6fdddeeec052a91057b97e669e77e4e65089f90b555677a325faa66ec1e9bae1 -->
 # Archives
 
 ## Les fichiers
@@ -62,6 +62,25 @@ Un type sans modèle a son titre dans `title`, son document dans `body` s'il a c
 | `DateTime` | Un instant avec son décalage, `2026-12-23T09:30:00-05:00`. |
 | `TextList` | Une liste de textes. |
 | `Any` | N'importe quelle valeur. |
+
+## Avant qu'une archive quitte le site
+
+Une archive contient chaque champ donné par le site source, dans le JSON et dans l'en-tête du Markdown : une note
+interne, l'adresse d'un relecteur. `unlistedFields()` donne ceux qu'aucun modèle ne nomme, avant toute écriture :
+
+```php
+use Phil\ContentArchive\ArchiveWriter;
+
+$writer = new ArchiveWriter($models);
+
+foreach ($writer->unlistedFields($package) as $issue) {
+    // $issue->ref is the item, $issue->detail the name of the field; its value is never quoted.
+}
+```
+
+Retirez un champ dans votre `SourceSiteInterface`, jamais en modifiant le Markdown : le JSON de l'archive le
+contiendrait encore. Nommez dans le modèle, comme règle ou comme champ de service, un champ qui peut voyager. Un type
+sans modèle ne nomme que son titre et son corps.
 
 ## Lire sans confiance
 

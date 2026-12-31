@@ -8,7 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ArchiveWriter::unlistedFields()` and `IssueCode::UnlistedField`: the fields the models do not name, told before the
+  archive is written, so that an internal note does not leave the site unnoticed. `write()` keeps every field, as before.
 
 ### Changed
 

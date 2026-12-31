@@ -116,11 +116,27 @@ final class HtmlTargetTest extends TestCase
     public function testTheOpeningTagIsCut(): void
     {
         $value = str_repeat('é', 70);
-        $target = HtmlTarget::parse('<img alt="'.$value.'" src="'.$value.'" title="'.$value.'">', new Policy());
+        $target = HtmlTarget::parse('<img alt="'.$value.'" class="'.$value.'" title="'.$value.'">', new Policy());
         $snippet = $target->locate($target->elements('img')[0])->snippet;
 
-        self::assertSame('<img alt="'.str_repeat('é', 59).'…" src="'.str_repeat('é', 59).'…" title="'.str_repeat('é', 13).'…', $snippet);
+        self::assertSame('<img alt="'.str_repeat('é', 59).'…" class="'.str_repeat('é', 59).'…" title="'.str_repeat('é', 11).'…', $snippet);
         self::assertSame(160, mb_strwidth($snippet));
+    }
+
+    public function testTheOpeningTagQuotesNoAddressProperToAPerson(): void
+    {
+        $target = HtmlTarget::parse('<a class="w-1/2" href="UID1234" title="For ana@a.test" data-next="/leave/UID1234"></a><img src="UID1234" srcset="/i/UID1234 2x, /logo.png 1x"><form action="UID1234"><button formaction="UID1234"></button></form><video poster="UID1234"></video><blockquote cite="UID1234"></blockquote><object data="UID1234"></object>', new Policy());
+        $snippets = array_map(static fn (Element $element): ?string => $target->locate($element)->snippet, $target->elements('a', 'img', 'form', 'button', 'video', 'blockquote', 'object'));
+
+        self::assertSame([
+            '<a class="w-1/2" href="…" title="For …" data-next="/leave/…">',
+            '<img src="…" srcset="/i/… 2x, /logo.png 1x">',
+            '<form action="…">',
+            '<button formaction="…">',
+            '<video poster="…">',
+            '<blockquote cite="…">',
+            '<object data="…">',
+        ], $snippets);
     }
 
     public function testAFieldOfAUjoBlockIsLocatedInTheBlock(): void

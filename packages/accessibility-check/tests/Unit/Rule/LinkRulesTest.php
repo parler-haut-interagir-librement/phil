@@ -46,6 +46,16 @@ final class LinkRulesTest extends RuleTestCase
         );
     }
 
+    public function testAnAddressProperToAPersonIsNotQuoted(): void
+    {
+        $html = '<a href="https://a.test/leave/UID1234?to=ana%40a.test"><img alt="" src="x.png"></a>';
+
+        self::assertSame(['link-name.empty @ a (href=https://a.test/leave/…?…)'], self::html(new LinkName(), $html));
+        self::assertSame(['link-text.generic @ a (href=mailto:…, text=ici)'], self::html(new LinkText(), '<a href="mailto:ana@a.test">ici</a>'));
+        self::assertSame(['link-name.empty @ blocks[0].data.text (href=/leave/…)'], self::ujo(new LinkName(), [['id' => 'b', 'type' => 'button', 'data' => ['link' => '/leave/UID1234', 'text' => '']]]));
+        self::assertSame(['link-text.generic @ blocks[0].data.text (href=/leave/…, text=here)'], self::ujo(new LinkText(), [['id' => 'b', 'type' => 'button', 'data' => ['link' => '/leave/UID1234', 'text' => 'here']]]));
+    }
+
     public function testAButtonHasAName(): void
     {
         self::assertSame(

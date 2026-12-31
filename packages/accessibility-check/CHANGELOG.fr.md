@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=550f3da4c9aaefe0cfb01528a8de31effb147eec5a43c396bac48a8cd4ca6279 -->
+<!-- phil-dev source-sha256=38732ecb334f530be73a4dbb94c89fc9a00d95202c7308a5aa923f065dbb55ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,13 @@ La prochaine version est la 0.1.4-alpha.
   ancienne.
 - Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.3.
+
+### Corrigé
+
+- Les messages et l'extrait d'un constat ne citent plus ce qui peut être propre à une personne dans une adresse : la
+  requête, les informations d'utilisateur, ce qui suit `mailto:` ou un autre schéma sans hôte, et les segments du chemin
+  qui ne se lisent pas comme des mots s'écrivent `…`. Un lien de désabonnement sans texte passait en entier dans le
+  rapport, son JSON et ses messages traduits.
 
 ## 0.1.3-alpha - 2026-12-18
 

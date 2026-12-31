@@ -7,6 +7,7 @@ namespace Phil\AccessibilityCheck\Rule;
 use Dom\Element;
 use Override;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Location;
 use Phil\AccessibilityCheck\Message;
 use Phil\AccessibilityCheck\Severity;
@@ -58,7 +59,7 @@ final class ImageAlt extends FragmentRule
 
             if (null === $alt) {
                 if ('' === $target->labelOf($element) && '' === HtmlTarget::collapse($element->getAttribute('title') ?? '')) {
-                    yield new Violation($location, new Message('image-alt.missing', ['source' => $source]));
+                    yield new Violation($location, new Message('image-alt.missing', ['source' => LinkAddress::shown($source)]));
                 }
             } else {
                 yield from $this->checkAlternative($alt, $source, $location, true);
@@ -116,10 +117,10 @@ final class ImageAlt extends FragmentRule
 
         if ('' === trim($alternative)) {
             yield '' === $alternative
-                ? new Violation($location, new Message('image-alt.missing', ['source' => $source]))
-                : new Violation($location, new Message('image-alt.blank', ['source' => $source]), Severity::Warning);
+                ? new Violation($location, new Message('image-alt.missing', ['source' => LinkAddress::shown($source)]))
+                : new Violation($location, new Message('image-alt.blank', ['source' => LinkAddress::shown($source)]), Severity::Warning);
         } elseif (FileName::looksLikeOne($alternative, $source)) {
-            yield new Violation($location, new Message('image-alt.filename', ['source' => $source, 'alt' => trim($alternative)]), Severity::Warning);
+            yield new Violation($location, new Message('image-alt.filename', ['source' => LinkAddress::shown($source), 'alt' => trim($alternative)]), Severity::Warning);
         }
     }
 }

@@ -9,6 +9,7 @@ use Override;
 use Phil\AccessibilityCheck\Colour\Colour;
 use Phil\AccessibilityCheck\Colour\ColourParser;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Message;
 use Phil\AccessibilityCheck\Severity;
 use Phil\AccessibilityCheck\SuccessCriterion;
@@ -80,7 +81,7 @@ final class ColorContrast extends FragmentRule
             if (null !== $unresolved && '' !== trim($element->textContent ?? '') && !$target->isHidden($element)) {
                 yield new Violation(
                     $target->locate($element),
-                    new Message('color-contrast.unresolved', ['value' => mb_strimwidth($unresolved, 0, 60, '…')]),
+                    new Message('color-contrast.unresolved', ['value' => mb_strimwidth(LinkAddress::in($unresolved), 0, 60, '…')]),
                     Severity::Notice,
                 );
             }

@@ -9,6 +9,7 @@ use Override;
 use Phil\EmailPreview\CheckedEmail;
 use Phil\EmailPreview\Contract\Rule;
 use Phil\EmailPreview\Finding;
+use Phil\EmailPreview\Internal\LinkAddress;
 use Phil\EmailPreview\Style\InlineStyle;
 
 /**
@@ -37,17 +38,13 @@ final readonly class TrackingPixel implements Rule
             }
 
             if ($this->isTiny($image)) {
-                yield Finding::error(self::NAME, 'A remote image of one pixel tracks the opening of the email.', $source);
+                yield Finding::error(self::NAME, 'A remote image of one pixel tracks the opening of the email.', LinkAddress::shown($source));
 
                 continue;
             }
 
-            foreach ($email->sending->recipientTokens as $token) {
-                if (false !== stripos($source, $token) || false !== stripos($source, rawurlencode($token))) {
-                    yield Finding::error(self::NAME, 'The address of a remote image is proper to the recipient.', $source);
-
-                    break;
-                }
+            if ($email->sending->carriesRecipient($source)) {
+                yield Finding::error(self::NAME, 'The address of a remote image is proper to the recipient.', LinkAddress::shown($source));
             }
         }
     }

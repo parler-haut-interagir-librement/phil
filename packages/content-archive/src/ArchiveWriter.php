@@ -50,6 +50,30 @@ final readonly class ArchiveWriter
     }
 
     /**
+     * The fields the models do not name, told before anything is written: an archive that leaves the site holds them in
+     * its JSON and its Markdown, an internal note or an address of a person included. A kind without a model names its
+     * title and its body only.
+     *
+     * @return list<Issue> the name of the field in `detail`, never its value
+     */
+    public function unlistedFields(TransferPackage $package): array
+    {
+        $issues = [];
+
+        foreach ($package->items() as $item) {
+            $model = $this->models->for($item->ref->kind);
+
+            foreach (array_keys($item->fields) as $name) {
+                if (!$model->names($name)) {
+                    $issues[] = new Issue($item->ref, IssueCode::UnlistedField, \sprintf('The model of "%s" does not name the field "%s", which the archive would hold.', $model->kind, $name), $name);
+                }
+            }
+        }
+
+        return $issues;
+    }
+
+    /**
      * @throws InvalidArchive when the archive would be over its limits, or cannot be written
      */
     public function write(TransferPackage $package): ArchiveExport

@@ -70,6 +70,12 @@ body, such as `div:nth-of-type(2) > p > a`, and a `snippet` of its opening tag c
 element path inside the field when the finding is in its HTML. `describe()` writes it for a person, `toArray()` keeps
 the fields that are known.
 
+A report is often logged, or shown to people a link was not written for. The messages and the `snippet` therefore quote
+an address without what may be proper to one person: the query, the user information, all that follows a scheme such as
+`mailto:`, and each segment of the path that does not read as words become `…`. `/news/autumn-2026` is quoted whole,
+`https://a.test/leave/UID1234?to=ana` as `https://a.test/leave/…?…`. A name alone in a path, as in `/members/ana`, reads
+as a word and stays. The place of the finding tells which link it is.
+
 ## JSON
 
 ```json

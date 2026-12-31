@@ -6,6 +6,7 @@ namespace Phil\AccessibilityCheck\Rule;
 
 use Override;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Message;
 use Phil\AccessibilityCheck\Severity;
 use Phil\AccessibilityCheck\SuccessCriterion;
@@ -47,7 +48,7 @@ final class FrameTitle extends FragmentRule
             $named = '' !== $target->labelOf($frame) || '' !== HtmlTarget::collapse($frame->getAttribute('title') ?? '');
 
             if (!$named && !$target->isHidden($frame)) {
-                yield new Violation($target->locate($frame), new Message('frame-title.missing', ['source' => $frame->getAttribute('src') ?? '']));
+                yield new Violation($target->locate($frame), new Message('frame-title.missing', ['source' => LinkAddress::shown($frame->getAttribute('src') ?? '')]));
             }
         }
     }
@@ -63,7 +64,7 @@ final class FrameTitle extends FragmentRule
         if ('embed' === $block->type && '' === UjoTarget::text(UjoTarget::field($block, 'title'))) {
             $source = UjoTarget::field($block, 'source');
 
-            yield new Violation($visit->locate('title'), new Message('frame-title.missing', ['source' => \is_string($source) ? $source : '']));
+            yield new Violation($visit->locate('title'), new Message('frame-title.missing', ['source' => \is_string($source) ? LinkAddress::shown($source) : '']));
         }
     }
 }

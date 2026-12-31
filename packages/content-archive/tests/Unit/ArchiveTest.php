@@ -73,6 +73,24 @@ final class ArchiveTest extends TestCase
         self::assertSame(1.0, $archive->package->item(Samples::ref('media:plan'))?->fields['weight']);
     }
 
+    public function testTheFieldsTheModelDoesNotNameAreToldBeforeTheArchive(): void
+    {
+        $models = new ContentModels(
+            new ContentModel('page', parent: 'parent', rules: [new FieldRule('publishedAt')], bookkeeping: ['views'], closed: true),
+            new ContentModel('author', title: 'name', body: null),
+        );
+        $package = Samples::package([Samples::page(fields: ['internalNote' => 'Écrire à ana@a.example', 'reviewer' => 'Bob']), Samples::combat(), Samples::picture(), Samples::author()]);
+
+        self::assertEquals([
+            new Issue(Samples::ref('page:42'), IssueCode::UnlistedField, 'The model of "page" does not name the field "internalNote", which the archive would hold.', 'internalNote'),
+            new Issue(Samples::ref('page:42'), IssueCode::UnlistedField, 'The model of "page" does not name the field "reviewer", which the archive would hold.', 'reviewer'),
+            new Issue(Samples::ref('media:plan'), IssueCode::UnlistedField, 'The model of "media" does not name the field "weight", which the archive would hold.', 'weight'),
+            new Issue(Samples::ref('author:ana'), IssueCode::UnlistedField, 'The model of "author" does not name the field "handle", which the archive would hold.', 'handle'),
+        ], new ArchiveWriter($models)->unlistedFields($package));
+        self::assertSame([], new ArchiveWriter($models)->unlistedFields(Samples::package([Samples::page()])));
+        self::assertFalse(IssueCode::UnlistedField->blocks());
+    }
+
     public function testTheSamePackageGivesTheSameBytes(): void
     {
         $writer = new ArchiveWriter(Samples::models());

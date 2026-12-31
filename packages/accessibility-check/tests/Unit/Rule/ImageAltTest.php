@@ -29,7 +29,7 @@ final class ImageAltTest extends RuleTestCase
         self::assertSame([
             'image-alt.missing @ img:nth-of-type(1) (source=/a.png)',
             'image-alt.blank @ img:nth-of-type(4) (source=d.png) !warning',
-            'image-alt.filename @ img:nth-of-type(5) (source=/up/e.jpg?v=2, alt=e) !warning',
+            'image-alt.filename @ img:nth-of-type(5) (source=/up/e.jpg?…, alt=e) !warning',
             'image-alt.missing @ img:nth-of-type(9) (source=)',
             'image-alt.missing @ img:nth-of-type(12) (source=both.png)',
             'image-alt.missing @ map > area:nth-of-type(1) (source=/zone)',
