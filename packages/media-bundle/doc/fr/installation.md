@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72f1dc8813b15f7acd16f76495f31dcee3b668ac3edaa82ed56a747766d8cfd8 -->
+<!-- phil-dev source-sha256=ce42f931193777f0ea118b4684922842f440337adc8c2e8dece1581f8358f325 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -49,6 +49,7 @@ return [
 phil_media:
     storage_dir: '%kernel.project_dir%/var/media'   # where files are kept
     filesystem: ~                                   # or the service of a Flysystem filesystem, in place of the directory
+    read_only: { storage_dir: ~, filesystem: ~ }    # a test site: the storage of the public site, whose originals are only read
     secret: '%kernel.secret%'                       # what URLs are signed with
     url_ttl: ~                                      # seconds a URL stays valid at least; ~, forever
     max_file_bytes: ~                               # the largest file the library takes in; ~, admin.max_upload_bytes

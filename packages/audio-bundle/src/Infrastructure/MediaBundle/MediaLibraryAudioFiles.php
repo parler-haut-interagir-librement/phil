@@ -9,6 +9,7 @@ use Phil\AudioBundle\Application\Contract\AudioFiles;
 use Phil\AudioBundle\Application\Exception\AudioNotFound;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use RuntimeException;
@@ -67,6 +68,9 @@ final readonly class MediaLibraryAudioFiles implements AudioFiles
             }
 
             $copied = true;
+        } catch (MediaStorageFailed $mediaStorageFailed) {
+            // The job is tried again: a storage that fails is not a recording that is missing.
+            throw $mediaStorageFailed;
         } catch (InvalidMedia $invalidMedia) {
             throw new AudioNotFound($invalidMedia->getMessage(), 0, $invalidMedia);
         } finally {

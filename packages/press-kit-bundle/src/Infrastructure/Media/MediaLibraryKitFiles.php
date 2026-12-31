@@ -7,6 +7,7 @@ namespace Phil\PressKitBundle\Infrastructure\Media;
 use Override;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\PressKitBundle\Application\Contract\KitFiles;
@@ -36,6 +37,9 @@ final readonly class MediaLibraryKitFiles implements KitFiles
 
         try {
             $contents = $this->library->publicOriginal($media);
+        } catch (MediaStorageFailed $mediaStorageFailed) {
+            // A kit made during the failure would lack its files without a word.
+            throw $mediaStorageFailed;
         } catch (InvalidMedia) {
             return null;
         }

@@ -76,7 +76,7 @@ final class DataMiningRenderingTest extends TestCase
         $rendered = $this->library->rendered($media, 'thumb', 'png');
 
         self::assertSame([SourceTypeXmp::DATA_MINING_PROPERTY => self::PROHIBITED], Metadata::properties(Metadata::packets($rendered)[0]));
-        self::assertFileExists(\sprintf('%s/formats/%s/1/thumb-50-50-%s.png', $this->directory, $media->id, hash('xxh3', SourceTypeXmp::packet(null, self::PROHIBITED))));
+        self::assertFileExists(\sprintf('%s/formats/%s/1/thumb-50-50-%s-%s.png', $this->directory, $media->id, $this->library->format('thumb')->fingerprint(), hash('xxh3', SourceTypeXmp::packet(null, self::PROHIBITED))));
     }
 
     public function testDeclaringOrChangingTheReservationRendersAnew(): void
@@ -97,8 +97,8 @@ final class DataMiningRenderingTest extends TestCase
         $files = glob(\sprintf('%s/formats/%s/1/*', $this->directory, $media->id));
         self::assertIsArray($files);
         self::assertCount(3, $files);
-        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s.webp', $this->directory, $media->id, hash('xxh3', self::GENERATED)), $files);
-        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s.webp', $this->directory, $media->id, hash('xxh3', SourceTypeXmp::packet(self::GENERATED, self::PROHIBITED, 'Ask first.'))), $files);
+        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s-%s.webp', $this->directory, $media->id, $this->library->format('thumb')->fingerprint(), hash('xxh3', self::GENERATED)), $files);
+        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s-%s.webp', $this->directory, $media->id, $this->library->format('thumb')->fingerprint(), hash('xxh3', SourceTypeXmp::packet(self::GENERATED, self::PROHIBITED, 'Ask first.'))), $files);
     }
 
     public function testThePublicOriginalKeepsOnlyItsSourceTypeAndReservation(): void

@@ -9,10 +9,16 @@ use Generator;
 use Phil\Bench\Attribute\BeforeMethods;
 use Phil\Bench\Attribute\Groups;
 use Phil\Bench\Attribute\ParamProviders;
+use Phil\MediaBundle\Application\ImageFormat;
+use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
+use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
+use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
+use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Routing\Generator\CompiledUrlGenerator;
@@ -50,9 +56,12 @@ final class MediaUrlBench
         $urls = new CompiledUrlGenerator(new CompiledUrlGeneratorDumper($routes)->getCompiledRoutes(), new RequestContext('/index.php'));
         $clock = new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
 
+        $formats = ['small' => ImageFormat::of('small', 320, 240), 'medium' => ImageFormat::of('medium', 640, 480), 'large' => ImageFormat::of('large', 1280, 960)];
+        $library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage(sys_get_temp_dir()), new GdImageProcessor(), $clock, $formats);
+
         $this->signer = new UrlSigner(str_repeat('s', 32));
-        $this->forever = new MediaExtension($urls, $this->signer, $clock);
-        $this->expiring = new MediaExtension($urls, $this->signer, $clock, 3600);
+        $this->forever = new MediaExtension($urls, $this->signer, $clock, library: $library);
+        $this->expiring = new MediaExtension($urls, $this->signer, $clock, 3600, $library);
     }
 
     /**

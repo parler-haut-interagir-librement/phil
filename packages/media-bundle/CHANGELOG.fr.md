@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=486db2b72ecbcd540b7a08b74e4aa276e1f55df638e6d2edab9f5adc44e6fbde -->
+<!-- phil-dev source-sha256=aeebba585054665fb7f5a10ea29e92df3df39d8909d7ff0020845767f3a7e29f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,12 +13,36 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Ajouté
 
+- `phil_media.read_only` nomme le stockage d'un autre site dont les originaux sont lus, jamais écrits ni effacés, pour
+  un site d'essai qui tourne sur une copie de la base publique : avec un stockage partagé, y supprimer un média effaçait
+  l'original public.
 - `MediaLibrary::replace()` retourne ce qui a été déclaré du fichier précédent et tient toujours — titre, texte de
   remplacement, crédit, licence, mention d'IA —, à relire : il le gardait sans rien dire. `Media::declared()` donne la
   même `list<DeclaredField>` à tout moment.
 
+### Modifié
+
+- `DerivedFilesDeletionRepository` gagne `left()`, à ajouter à une implémentation à vous.
+- La clé d'une image rendue porte l'empreinte de son format : un code qui lit lui-même `formats/` doit suivre.
+
 ### Corrigé
 
+- Changer la taille, les transformations ou la qualité d'un format refait ses images : celles déjà rendues restaient
+  pour toujours. Leur adresse change aussi, avec une marque à la fin, comme quand le point focal bouge ; les adresses
+  déjà données marchent encore. Chaque image est rendue une fois de plus après la mise à jour, à sa première demande.
+- `phil:media:purge` compte chaque suppression encore à faire, avec la date de la plus ancienne, et répond `1` tant
+  qu'il y en a une : avec `--limit`, ou dans l'heure qui suit un échec, elle n'en annonçait aucune et finissait en
+  succès. Elle ne dit plus `[OK]` après un échec.
+- Les fichiers audio et vidéo se lisent dans la page : sans phil/browser-security-bundle, ils partaient tous en pièce
+  jointe, et avec lui, les WAV, M4A et FLAC aussi, sous les noms que PHP donne à leurs types. Un navigateur qui a déjà
+  gardé une telle réponse peut la garder un an ; `MediaLibrary::replace()` avec le même fichier donne de nouvelles
+  adresses.
+- Un fichier qui n'est pas une image est servi en flux, et par morceaux quand le navigateur le demande (`Range`,
+  `206`) : le fichier entier était gardé en mémoire à chaque demande, et avancer dans une piste ou une vidéo échouait
+  dans Safari. Le `HttpCache` de Symfony ne garde plus ces fichiers ; un CDN, oui. Un écouteur qui lit `getContent()` de
+  ces réponses reçoit `false`.
+- Un stockage en panne répond `503` avec `Retry-After`, gardé par aucun cache, au lieu du `404` d'un fichier absent. Les
+  stockages lancent `MediaStorageFailed`, une `InvalidMedia`, et un fichier présent mais illisible est aussi une panne.
 - Un fichier au long nom en caractères chinois ou japonais est gardé : chacun peut devenir plusieurs lettres
   en ASCII, si bien que le nom sur le disque dépassait ce qu'un disque et la colonne acceptent. Il est coupé à
   200 caractères ; le nom montré et téléchargé reste entier.

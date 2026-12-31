@@ -21,6 +21,9 @@ One of `family`, `units` or `unit` is given; units of two families, or outside t
 the form is built. An empty field starts on the channel's unit for the family when it is offered, on the first offered
 unit otherwise.
 
+The labels of the two fields come from the catalogue `phil_measurement`; translate or replace them there. The two fields
+are a group named after the measurement.
+
 ## Reading the value
 
 The value is read as a string, never a float: digits, an optional `-` (or `−`), and the locale's decimal separator or
@@ -29,4 +32,5 @@ as fifteen, and a fraction such as `1/3` is refused. A value the form cannot rea
 `This value is not a valid measurement.`, translated in English and French. An empty value is no measurement, `null`.
 
 A measurement in a unit the form does not offer is shown in its default unit, converted exactly; one of another family
-fails the form. A form with one unit takes the submitted value in it.
+fails the form. A form with one unit takes the submitted value in it. What is shown is rounded to six decimals when the
+conversion never ends. Submitted unchanged, it gives the exact converted value, in the unit shown.

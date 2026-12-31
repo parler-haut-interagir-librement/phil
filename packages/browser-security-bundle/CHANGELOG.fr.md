@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6d19a10f293a0843ee542dc0dc4a5dbf0ec093dd3f9c48949039a537aa45a49 -->
+<!-- phil-dev source-sha256=ecec5f7014cefe0b2df3961a68dee894c19ba63ea6ee1c8fc5403787f65cda9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/browser-security-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.5-alpha.
+
+### Corrigé
+
+- La politique du contenu des utilisateurs montre d'office `audio/mp4`, `audio/flac` et `audio/aac` dans le navigateur,
+  comme les autres types audio : ils étaient téléchargés.
 
 ## 0.3.4-alpha - 2026-12-26
 

@@ -48,6 +48,7 @@ use Phil\MediaBundle\Infrastructure\Profiler\TraceableMediaStorage;
 use Phil\MediaBundle\Infrastructure\Scheduler\MediaSchedule;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Storage\FlysystemStorage;
+use Phil\MediaBundle\Infrastructure\Storage\OverlayMediaStorage;
 use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Infrastructure\Svg\SvgMinifier;
 use Phil\MediaBundle\Infrastructure\Twig\Component\Img;
@@ -59,6 +60,8 @@ use Phil\MediaBundle\Infrastructure\Validator\MediaFileValidator;
 use Phil\MediaBundle\PhilMediaBundle;
 use Phil\SvgSanitizer\SvgSanitizer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -168,7 +171,7 @@ final class PhilMediaBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(MediaDataCollector::class));
 
         $extension = $container->getDefinition(MediaExtension::class);
-        self::assertEquals([new Reference('router'), new Reference(UrlSigner::class), $clock, 600], $extension->getArguments());
+        self::assertEquals([new Reference('router'), new Reference(UrlSigner::class), $clock, 600, new Reference(MediaLibrary::class)], $extension->getArguments());
         self::assertSame([['twig.attribute_extension', [[]]], ['twig.runtime', [[]]]], [['twig.attribute_extension', [$extension->getTag('twig.attribute_extension')[0]]], ['twig.runtime', [$extension->getTag('twig.runtime')[0]]]]);
     }
 
@@ -237,6 +240,47 @@ final class PhilMediaBundleTest extends TestCase
         self::assertInstanceOf(Definition::class, $defaultOriginal);
         self::assertSame([80, []], $defaultOriginal->getArguments());
         self::assertSame([], $this->load([['encoders' => ['webp' => 'gd', 'avif' => 'gd']]])->getDefinition(GdImageProcessor::class)->getArgument(1));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, class-string, mixed}>
+     */
+    public static function readOnlyStorages(): iterable
+    {
+        yield 'a directory' => [['read_only' => ['storage_dir' => '/srv/public/media']], FilesystemStorage::class, '/srv/public/media'];
+        yield 'a filesystem' => [['read_only' => ['filesystem' => 'public.storage']], FlysystemStorage::class, new Reference('public.storage')];
+        yield 'a directory beside a filesystem' => [['filesystem' => 'media.storage', 'read_only' => ['storage_dir' => '/srv/public/media']], FilesystemStorage::class, '/srv/public/media'];
+        yield 'another filesystem' => [['filesystem' => 'media.storage', 'read_only' => ['filesystem' => 'public.storage']], FlysystemStorage::class, new Reference('public.storage')];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param class-string         $class
+     */
+    #[DataProvider('readOnlyStorages')]
+    public function testTheOriginalsOfAnotherSiteAreReadOnly(array $config, string $class, mixed $where): void
+    {
+        $container = $this->load([$config]);
+        $shared = $container->getDefinition('phil_media.storage.read_only');
+
+        self::assertSame($class, $shared->getClass());
+        self::assertEquals([$where], $shared->getArguments());
+        self::assertEquals([new Reference(isset($config['filesystem']) ? FlysystemStorage::class : FilesystemStorage::class), new Reference('phil_media.storage.read_only')], $container->getDefinition(OverlayMediaStorage::class)->getArguments());
+        self::assertSame(OverlayMediaStorage::class, (string) $container->getAlias(MediaStorage::class));
+        self::assertFalse($this->load([])->hasDefinition(OverlayMediaStorage::class));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[TestWith([['read_only' => ['storage_dir' => '/srv/a', 'filesystem' => 'public.storage']], 'not both'])]
+    #[TestWith([['storage_dir' => '/srv/a', 'read_only' => ['storage_dir' => '/srv/b/../a/']], 'the storage of the site itself'])]
+    #[TestWith([['filesystem' => 'media.storage', 'read_only' => ['filesystem' => 'media.storage']], 'the storage of the site itself'])]
+    public function testAReadOnlyStorageIsAnotherOne(array $config, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+        $this->load([$config]);
     }
 
     public function testTheProcessorThePlaceholderAndTheSvgImages(): void

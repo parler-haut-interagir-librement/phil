@@ -35,5 +35,8 @@
 
 ## Translations
 
+`translations/phil_measurement.en.php` and `translations/phil_measurement.fr.php` hold the labels of the two fields of
+the form type.
+
 `translations/validators.en.php` and `translations/validators.fr.php` hold the messages of the form type and the
 constraints.

@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *     bin/console phil:media:purge [--limit=500].
  *
  * The purge of the schedule `phil_media`, run at once: the derived files of deleted media retried, at most `--limit`
- * media, then the stale public originals erased. From a cron job when Symfony Scheduler is not used.
+ * media, then the stale public originals erased. It answers `1` while a deletion is left, tried in this run or not. From a cron job when Symfony Scheduler is not used.
  */
 #[AsCommand(name: self::NAME, description: 'Deletes the orphaned derived files and the stale public originals')]
 final class PurgeCommand extends Command
@@ -49,8 +49,16 @@ final class PurgeCommand extends Command
         }
 
         $report = $this->purge->purge((int) $limit);
-        $io->success(\sprintf('%d deleted media freed of their derived files, %d left for the next purge; %d stale public original(s) erased.', $report->derivedDeleted, $report->derivedFailed, $report->staleOriginals));
+        $done = \sprintf('%d deleted media freed of their derived files, %d failed; %d stale public original(s) erased.', $report->derivedDeleted, $report->derivedFailed, $report->staleOriginals);
 
-        return $report->derivedFailed > 0 ? Command::FAILURE : Command::SUCCESS;
+        if (0 === $report->derivedLeft) {
+            $io->success($done);
+
+            return Command::SUCCESS;
+        }
+
+        $io->warning([$done, \sprintf('%d deletion(s) still to do, the oldest asked on %s UTC.', $report->derivedLeft, $report->oldestLeft?->format('Y-m-d H:i') ?? '?')]);
+
+        return Command::FAILURE;
     }
 }

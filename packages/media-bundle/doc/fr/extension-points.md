@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18c5c82a96ce31cf09eea3de9195288facd98df7c362930a922efc5975600483 -->
+<!-- phil-dev source-sha256=cceb5151b19736acd88e5b372ae6da3a67012af563890ba525334fcd22e2c5eb -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -26,7 +26,7 @@ fichier comme un flux. Les deux adaptateurs l'implémentent ; un stockage qui ne
 
 | Méthode | Contrat |
 |---|---|
-| `readStream(string $key): resource\|null` | Le fichier comme un flux lisible, à son début, ou `null` s'il n'y en a pas ; l'appelant le ferme. Une clé refusée ou une défaillance du stockage est une `InvalidMedia` |
+| `readStream(string $key): resource\|null` | Le fichier comme un flux lisible, à son début, ou `null` s'il n'y en a pas ; l'appelant le ferme. Une clé refusée est une `InvalidMedia`, une panne du stockage une `MediaStorageFailed` |
 
 ### `NamedMediaStorage`
 
@@ -37,7 +37,7 @@ détecté. `MediaLibrary::upload()` et `replace()` y écrivent un original ; un 
 
 | Méthode | Contrat |
 |---|---|
-| `writeOriginal(string $key, string $contents, string $filename): void` | Garde l'original sous la clé ; `$filename` est le nom sous lequel il a été envoyé, tel que le média le garde. Un fichier refusé ou une défaillance du stockage est une `InvalidMedia` |
+| `writeOriginal(string $key, string $contents, string $filename): void` | Garde l'original sous la clé ; `$filename` est le nom sous lequel il a été envoyé, tel que le média le garde. Un fichier refusé est une `InvalidMedia`, une panne du stockage une `MediaStorageFailed` |
 
 ### `ImageProcessor`
 
@@ -111,6 +111,7 @@ dues, par média. `DoctrineDerivedFilesDeletionRepository` les garde dans la tab
 | `failed(string $mediaId, DateTimeImmutable $at, string $failure): void` | Un essai manqué, sa cause coupée à 255 caractères ; une suppression non notée ne fait rien |
 | `done(string $mediaId): void` | Retirée ; une suppression non notée ne fait rien |
 | `due(DateTimeImmutable $before, int $limit): list<DerivedFilesDeletion>` | Au plus `$limit` suppressions essayées pour la dernière fois avant `$before`, la moins récemment essayée d'abord |
+| `left(DateTimeImmutable $before): array{int, ?DateTimeImmutable}` | Combien restent à faire, celles qui ont échoué au moins une fois ou dont le dernier essai précède `$before`, et quand la plus ancienne a été demandée, ou `null` |
 
 ### `ListingMediaStorage`
 
@@ -120,7 +121,7 @@ périmé.
 
 | Méthode | Contrat |
 |---|---|
-| `fileNames(string $folder): list<string>` | Les noms des fichiers directement dans le dossier, dans aucun ordre ; aucun pour un dossier qui n'existe pas. Un lien symbolique de `FilesystemStorage` n'est pas suivi. Une clé refusée ou un échec du stockage est une `InvalidMedia` |
+| `fileNames(string $folder): list<string>` | Les noms des fichiers directement dans le dossier, dans aucun ordre ; aucun pour un dossier qui n'existe pas. Un lien symbolique de `FilesystemStorage` n'est pas suivi. Une clé refusée est une `InvalidMedia`, une panne du stockage une `MediaStorageFailed` |
 
 ### `SvgPurifier`
 

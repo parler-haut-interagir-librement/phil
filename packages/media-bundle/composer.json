@@ -62,7 +62,7 @@
         "league/flysystem-local": "^3.35",
         "league/flysystem-memory": "^3.31",
         "phil/bench": "^0.1@dev",
-        "phil/browser-security-bundle": "^0.3@dev",
+        "phil/browser-security-bundle": "^0.3.5@dev",
         "phil/creation-disclosure": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/resource": "^0.1@dev",

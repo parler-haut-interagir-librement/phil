@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78bde35ec26d796c9cc8059f92accfa70322044dac0a848cc368c8bc5ab318be -->
+<!-- phil-dev source-sha256=a523940f5922e4fea8c60d1fbf51b5410555350eceb68fb03ca010da589c329c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,7 +14,12 @@ La prochaine version est la 0.1.1-alpha.
 ### Modifié
 
 - Refuse `phil/share-links` avant la 0.2, sa version de sécurité, par un `conflict`.
-- Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+- Demande `phil/media-bundle` 0.9, dont les stockages distinguent une panne d'un fichier absent.
+
+### Corrigé
+
+- Un dossier de presse n'est plus fait sans ses fichiers pendant une panne du stockage des médias : la panne est
+  signalée.
 
 ## 0.1.0-alpha - 2026-12-26
 

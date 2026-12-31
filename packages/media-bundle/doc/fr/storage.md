@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24576fe667ac9ea11f7f510a37834fd0489998d279f1d80d9526f88063a3bf2d -->
+<!-- phil-dev source-sha256=86e7bb63c736ce4bb19b3a5f16ff9f7abfe7632a8d95a83dae5934eb22e44eaf -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
@@ -19,14 +19,14 @@ Par défaut, `FilesystemStorage` garde les fichiers dans `storage_dir`, `%kernel
 contient `..`, ou qui commence par une barre oblique, est refusée avant d'atteindre le disque. Un fichier est écrit
 dans un fichier temporaire puis renommé : un lecteur voit l'ancien fichier ou le nouveau, jamais la moitié. Une clé
 effacée qui est un lien symbolique est retirée seule, sans les fichiers vers lesquels elle pointe. Un fichier qui ne
-peut être écrit, ou une clé qui ne peut être effacée, est une `InvalidMedia` qui porte l'`IOException` de
-`symfony/filesystem` comme exception précédente.
+peut être écrit, ou une clé qui ne peut être effacée, est une `MediaStorageFailed` qui porte l'`IOException` de
+`symfony/filesystem` comme exception précédente, et un fichier présent mais illisible aussi.
 
 ## Flysystem
 
 Avec `filesystem`, les fichiers sont plutôt gardés sur un système de fichiers Flysystem, par `FlysystemStorage` : le
 service nommé doit être un `League\Flysystem\FilesystemOperator`. Les mêmes clés sont refusées, et un échec du système
-de fichiers est une `InvalidMedia` qui porte l'exception de Flysystem comme exception précédente.
+de fichiers est une `MediaStorageFailed` qui porte l'exception de Flysystem comme exception précédente.
 
 ```yaml
 # config/packages/phil_media.yaml
@@ -69,6 +69,31 @@ devant l'application garde les réponses, puisque leurs URL portent la version, 
 l'application si le média est toujours là (voir [Formats](formats.md)). Un système de fichiers défini par
 `league/flysystem-bundle` fonctionne de la même façon : nommez son service.
 
+## Un site d'essai sur une copie de la base publique
+
+Ne donnez jamais le même stockage à deux sites : supprimer ou remplacer un média sur un site d'essai efface les fichiers
+du site public, dont sa copie de la base porte les identifiants. Un site d'essai garde son propre `storage_dir` et lit
+les originaux publics par `read_only`, un répertoire ou le service d'un système de fichiers Flysystem :
+
+```yaml
+phil_media:
+    storage_dir: '%kernel.project_dir%/var/media'
+    read_only:
+        storage_dir: /srv/public/var/media   # or filesystem: public.storage
+```
+
+`OverlayMediaStorage` cherche un original dans le stockage du site, puis dans l'autre, et n'y écrit ni n'y efface jamais
+rien ; une image rendue n'est jamais lue chez l'autre site, mais refaite. Donnez aussi au site d'essai un accès en
+lecture seule à ce stockage. Videz son propre stockage chaque fois que vous recopiez la base publique : un fichier gardé
+là passe avant le fichier public. Les fichiers des autres paquets, comme les versions audio de `phil/audio-bundle`, ne
+sont pas lus chez le site public : le site d'essai les refait.
+
+## Pannes
+
+`MediaStorageFailed` est une panne du stockage, à réessayer plus tard : `MediaController` répond `503` avec
+`Retry-After: 60`, qu'aucun cache ne garde. Votre propre stockage la lance pour une panne, et ne rend `null` que pour un
+fichier absent. Un montage réseau disparu ressemble à un fichier absent, et répond encore `404`.
+
 ## Lecture en flux
 
 Les deux adaptateurs implémentent aussi `StreamingMediaStorage`, qui ajoute `readStream()` : le fichier comme un flux
@@ -76,6 +101,10 @@ lisible, ou `null` s'il n'y en a pas. `FilesystemStorage` ouvre le fichier sur l
 `readStream()` au système de fichiers : un fichier dans un seau S3 est donc lu à mesure qu'il arrive.
 `MediaLibrary::readOriginal()` et `MediaLibrary::copyOriginalTo()` lisent par ce moyen, et la mémoire qu'utilise un
 *worker* reste constante, quelle que soit la taille du fichier : voir [La médiathèque](library.md#lire-loriginal).
+
+`MediaController` sert de la même façon l'audio, la vidéo, les PDF et les autres fichiers. Un stockage qui ne sait pas
+se déplacer, comme S3, lit d'abord jusqu'au début du morceau. Un stockage sans `StreamingMediaStorage` est encore lu en
+entier.
 
 ## Lister
 

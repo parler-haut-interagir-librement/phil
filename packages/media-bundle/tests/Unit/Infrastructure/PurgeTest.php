@@ -10,6 +10,7 @@ use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaPurge;
 use Phil\MediaBundle\Application\Message\PurgeMedia;
 use Phil\MediaBundle\Application\PurgeReport;
+use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Infrastructure\Console\PurgeCommand;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
@@ -34,6 +35,10 @@ use Symfony\Component\Scheduler\RecurringMessage;
 #[CoversClass(PurgeCommand::class)]
 final class PurgeTest extends TestCase
 {
+    private const string ASKED = '2027-06-01 10:00:00 UTC';
+
+    private const string SHOWN = '2027-06-01 10:00';
+
     public function testThePurgeRunsEveryPeriodFromTheUtcTime(): void
     {
         $messages = new MediaSchedule('6 hours', '01:30')->getSchedule()->getRecurringMessages();
@@ -63,13 +68,32 @@ final class PurgeTest extends TestCase
         $library->delete($deleted);
         $clock->modify('+2 hours');
 
-        self::assertEquals(new PurgeReport(0, 1, 1), new PurgeMediaHandler($purge)());
+        self::assertEquals(new PurgeReport(0, 1, 1, 1, new DateTimeImmutable(self::ASKED)), new PurgeMediaHandler($purge)());
 
         $clock->modify('+2 hours');
         $tester = new CommandTester(new PurgeCommand($purge));
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertStringContainsString('1 deleted media freed of their derived files, 0 left for the next purge; 0 stale public original(s) erased.', (string) preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        self::assertStringContainsString('[OK] 1 deleted media freed of their derived files, 0 failed; 0 stale public original(s) erased.', $this->shown($tester));
         self::assertSame('phil:media:purge', new PurgeCommand($purge)->getName());
+    }
+
+    public function testTheCommandCountsWhatItsLimitLeft(): void
+    {
+        [$library, $purge, $clock, , $deletions] = $this->world(fail: 2);
+
+        foreach (['a', 'b'] as $name) {
+            $library->delete($library->upload(Images::file('x'), $name.'.mp3'));
+        }
+
+        $clock->modify('+2 hours');
+        $tester = new CommandTester(new PurgeCommand($purge));
+
+        self::assertSame(Command::FAILURE, $tester->execute(['--limit' => '1']));
+        self::assertStringContainsString('[WARNING] 1 deleted media freed of their derived files, 0 failed; 0 stale public original(s) erased. 1 deletion(s) still to do', $this->shown($tester));
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+
+        $deletions->request('00000000-0000-7000-8000-000000000001', $clock->now()->modify('-10 minutes'));
+        self::assertSame(Command::SUCCESS, $tester->execute([]), 'a deletion under way');
     }
 
     public function testTheCommandFailsWhileDeletionsAreLeftAndReadsItsLimit(): void
@@ -84,7 +108,11 @@ final class PurgeTest extends TestCase
         $tester = new CommandTester(new PurgeCommand($purge));
 
         self::assertSame(Command::FAILURE, $tester->execute(['--limit' => '1']));
-        self::assertStringContainsString('0 deleted media freed of their derived files, 1 left for the next purge;', $tester->getDisplay());
+        self::assertStringContainsString('[WARNING] 0 deleted media freed of their derived files, 1 failed; 0 stale public original(s) erased. 2 deletion(s) still to do, the oldest asked on '.self::SHOWN.' UTC.', $this->shown($tester));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]), 'the other one, tried in turn');
+        self::assertSame(Command::FAILURE, $tester->execute([]), 'neither is an hour old again');
+        self::assertStringContainsString('[WARNING] 0 deleted media freed of their derived files, 0 failed; 0 stale public original(s) erased. 2 deletion(s) still to do', $this->shown($tester));
 
         foreach (['0', '-1', 'x', '1.5', '01', '', "1\n"] as $limit) {
             self::assertSame(Command::INVALID, $tester->execute(['--limit' => $limit]), $limit);
@@ -95,7 +123,7 @@ final class PurgeTest extends TestCase
     }
 
     /**
-     * @return array{MediaLibrary, MediaPurge, MockClock, FilesystemStorage}
+     * @return array{MediaLibrary, MediaPurge, MockClock, FilesystemStorage, DoctrineDerivedFilesDeletionRepository}
      */
     private function world(int $fail): array
     {
@@ -103,7 +131,7 @@ final class PurgeTest extends TestCase
         $repository = new DoctrineMediaRepository($entityManager);
         $deletions = new DoctrineDerivedFilesDeletionRepository($entityManager);
         $storage = new FilesystemStorage(Images::directory());
-        $clock = new MockClock('2027-06-01 10:00:00 UTC');
+        $clock = new MockClock(self::ASKED);
         $derived = new FailingDerivedFiles($fail, 'Not now.');
 
         return [
@@ -111,7 +139,27 @@ final class PurgeTest extends TestCase
             new MediaPurge($repository, $storage, $deletions, $clock, [$derived]),
             $clock,
             $storage,
+            $deletions,
         ];
+    }
+
+    public function testTheCommandFailsWhenTheOldestIsNotKnown(): void
+    {
+        $deletions = self::createStub(DerivedFilesDeletionRepository::class);
+        $deletions->method('due')->willReturn([]);
+        $deletions->method('left')->willReturn([1, null]);
+        $tester = new CommandTester(new PurgeCommand(new MediaPurge(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage(Images::directory()), $deletions, new MockClock(self::ASKED))));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]), 'done by another purge in between');
+        self::assertStringContainsString('1 deletion(s) still to do, the oldest asked on ? UTC.', $this->shown($tester));
+    }
+
+    /**
+     * What the command wrote, on one line.
+     */
+    private function shown(CommandTester $tester): string
+    {
+        return (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
     }
 
     /**

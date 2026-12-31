@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01875b5197adce1f1b2578ad4068193de11d9dda457a4a79b07ac1be55a81c71 -->
+<!-- phil-dev source-sha256=e4b06c1037ec431776b01645237335600babecdacb8ee97c172957ee77c5870c -->
 # Formulaires
 
 `MeasurementType` est une `Measurement` dans un formulaire : un champ de texte `value` dans la locale de la requête et,
@@ -23,6 +23,9 @@ On donne l'une de `family`, `units` ou `unit` ; des unités de deux familles, ou
 refusées à la construction du formulaire. Un champ vide part de l'unité du canal pour la famille quand elle est offerte,
 et de la première unité offerte sinon.
 
+Les étiquettes des deux champs viennent du catalogue `phil_measurement` ; traduisez-les ou remplacez-les là. Les deux
+champs forment un groupe qui porte le nom de la mesure.
+
 ## Lire la valeur
 
 La valeur est lue comme une chaîne, jamais comme un nombre à virgule flottante : des chiffres, un `-` facultatif (ou
@@ -34,4 +37,5 @@ refusée. Une valeur que le formulaire ne sait pas lire le fait échouer avec so
 
 Une mesure dans une unité que le formulaire n'offre pas est affichée dans son unité par défaut, convertie exactement ;
 celle d'une autre famille fait échouer le formulaire. Un formulaire à une seule unité reçoit la valeur soumise dans
-cette unité.
+cette unité. Ce qui est montré est arrondi à six décimales quand la conversion ne finit pas. Renvoyé sans changement, il
+donne la valeur convertie exacte, dans l'unité montrée.

@@ -12,12 +12,35 @@ The next version is 0.9.0-alpha.
 
 ### Added
 
+- `phil_media.read_only` names the storage of another site whose originals are read and never written nor deleted, for a
+  test site that runs on a copy of the public database: with a shared storage, deleting a medium there deleted the
+  public original.
 - `MediaLibrary::replace()` returns what was declared of the previous file and still stands — title, alternative text,
   credit, license, AI disclosure —, to be read again: it kept them without a word. `Media::declared()` gives the same
   `list<DeclaredField>` at any time.
 
+### Changed
+
+- `DerivedFilesDeletionRepository` gains `left()`, which an implementation of your own adds.
+- The key of a rendering carries the fingerprint of its format: code that reads `formats/` itself has to follow.
+
 ### Fixed
 
+- Changing the size, the transformations or the quality of a format renders its images again: the ones already rendered
+  stayed for good. Their address changes too, with a mark at its end, as it does when the focal point moves; the
+  addresses already handed out still work. Every image is rendered once more after the update, on its first request.
+- `phil:media:purge` counts every deletion still to do, with the date of the oldest, and answers `1` while there is one:
+  with `--limit`, or within the hour after a failure, it announced none and succeeded. It no longer says `[OK]` after a
+  failure.
+- Audio and video files play in the page: without phil/browser-security-bundle they were all sent as attachments, and
+  with it WAV, M4A and FLAC files still were, under the names PHP gives their types. A browser that already kept such a
+  response may keep it for a year; `MediaLibrary::replace()` with the same file gives new URLs.
+- A file that is not an image is served as a stream, and a part of it at a time when the browser asks (`Range`, `206`):
+  the whole file was held in memory for each request, and moving inside a track or a video failed in Safari. Symfony's
+  `HttpCache` no longer keeps these files; a CDN does. A listener that reads `getContent()` of these responses gets
+  `false`.
+- A storage that fails answers `503` with `Retry-After`, kept by no cache, instead of the `404` of a missing file. The
+  storages throw `MediaStorageFailed`, an `InvalidMedia`, and a file present but unreadable is a failure too.
 - A file with a long name in Chinese or Japanese characters is kept: each may become several letters in ASCII, so
   that the name on the disk exceeded what a disk and the column accept. It is cut to 200 characters; the name shown and
   downloaded stays whole.

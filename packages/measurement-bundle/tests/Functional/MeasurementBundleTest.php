@@ -20,6 +20,7 @@ use Phil\MeasurementBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,15 +63,45 @@ final class MeasurementBundleTest extends KernelTestCase
 
     public function testAWeightIsEnteredInTheLocaleAndTheUnitOfTheChannel(): void
     {
-        $forms = self::getContainer()->get('test.form.factory');
-        self::assertInstanceOf(FormFactoryInterface::class, $forms);
-
-        $form = $forms->createNamed('weight', MeasurementType::class, null, ['family' => 'mass', 'channel' => 'marketplace']);
+        $form = $this->forms()->createNamed('weight', MeasurementType::class, null, ['family' => 'mass', 'channel' => 'marketplace']);
         self::assertSame('[lb_av]', $form->get('unit')->getViewData());
 
         $form->submit(['value' => '12,5', 'unit' => '[gr]']);
         self::assertTrue($form->isValid());
         self::assertSame('12.5 [gr]', (string) $form->getData());
+    }
+
+    public function testAWeightSubmittedAsShownKeepsItsValueInTheUnitAccepted(): void
+    {
+        $kilogram = $this->registry()->measurement('1', 'kg');
+        $form = $this->forms()->createNamed('weight', MeasurementType::class, $kilogram, ['unit' => '[lb_av]', 'constraints' => [new MeasurementUnit(units: ['[lb_av]'])]]);
+        $form->submit(['value' => '2,204623']);
+
+        self::assertTrue($form->isValid());
+        self::assertInstanceOf(Measurement::class, $form->getData());
+        self::assertSame(0, $form->getData()->compareTo($kilogram));
+    }
+
+    public function testEachFieldIsLabelledInAGroupNamedAfterItsMeasurement(): void
+    {
+        $form = $this->forms()->createNamedBuilder('parcel')
+            ->add('width', MeasurementType::class, ['label' => 'Largeur', 'units' => ['cm', 'm']])
+            ->add('height', MeasurementType::class, ['label' => 'Hauteur', 'unit' => 'cm'])
+            ->getForm();
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $page = new Crawler($twig->createTemplate('{{ form(form) }}')->render(['form' => $form->createView()]));
+
+        self::assertSame(['Valeur', 'Unité'], $page->filter('#parcel_width label')->each(static fn (Crawler $label): string => $label->text()));
+        self::assertSame('Valeur', $page->filter('label[for="parcel_width_value"]')->text());
+        self::assertSame('Unité', $page->filter('label[for="parcel_width_unit"]')->text());
+        self::assertSame(['Valeur'], $page->filter('#parcel_height label')->each(static fn (Crawler $label): string => $label->text()));
+
+        foreach (['width' => 'Largeur', 'height' => 'Hauteur'] as $name => $label) {
+            $group = $page->filter('#parcel_'.$name);
+            self::assertSame('group', $group->attr('role'));
+            self::assertSame($label, $page->filter('#'.$group->attr('aria-labelledby'))->text());
+        }
     }
 
     public function testAWeightOutOfRangeIsRefusedInFrench(): void
@@ -143,6 +174,14 @@ final class MeasurementBundleTest extends KernelTestCase
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
 
         self::assertSame(MeasurementColumnType::NAME, $entityManager->getClassMetadata(Parcel::class)->getTypeOfField('weight'));
+    }
+
+    private function forms(): FormFactoryInterface
+    {
+        $forms = self::getContainer()->get('test.form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $forms);
+
+        return $forms;
     }
 
     private function registry(): UnitRegistry

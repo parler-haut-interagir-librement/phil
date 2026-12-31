@@ -42,6 +42,13 @@ return [
                 'path' => 'tests/Unit/Infrastructure/EasyAdminTest.php',
                 'count' => 2,
             ],
+            // `MediaStorageFailed` is an `InvalidMedia`, so that the code that already catches it for a missing file still
+            // catches a storage that fails.
+            [
+                'identifier' => 'symplify.forbiddenExtendOfNonAbstractClass',
+                'path' => 'src/Domain/Exception/MediaStorageFailed.php',
+                'count' => 1,
+            ],
             // à corriger : constructeur d’exception restreint sous le constructeur public d’Exception, à revoir avec les constructeurs nommés.
             [
                 'identifier' => 'symplify.parentMethodVisibilityOverride',
@@ -186,11 +193,13 @@ return [
                     '\\$types\\[\\$id\\] = substr\\(substr\\(\\$image, \\$content, \\$stop - \\$content\\), 6 \\+ \\$wide, 4\\);',
                 ],
             ],
-            // The `COUNT` of `DoctrineMediaReferences`: PDO already returns it as an integer on SQLite, where the tests
-            // run; the cast protects the drivers that would return a numeric string.
+            // The `COUNT` of `DoctrineMediaReferences` and of `DoctrineDerivedFilesDeletionRepository`: PDO already returns
+            // it as an integer on SQLite, where the tests run; the cast protects the drivers that would return a numeric
+            // string.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$count = \\(int\\) \\$this->entityManager->createQuery\\(.*',
+                    '\\$count = \\(int\\) \\(clone \\$left\\)->select\\(.*',
                 ],
             ],
         ],

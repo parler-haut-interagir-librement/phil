@@ -10,9 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
-### Changed
+### Fixed
 
-- The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- A job is tried again when the media storage fails: it was given up as if the recording were missing. The development
+  requirements take `phil/media-bundle` 0.9, whose storages tell a failure from a missing file.
 
 ## 0.3.1-alpha - 2026-12-26
 

@@ -47,4 +47,10 @@ final class RecordingDeletions implements DerivedFilesDeletionRepository
     {
         return $this->deletions->due($before, $limit);
     }
+
+    #[Override]
+    public function left(DateTimeImmutable $before): array
+    {
+        return $this->deletions->left($before);
+    }
 }

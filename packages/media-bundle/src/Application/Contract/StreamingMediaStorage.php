@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Application\Contract;
 
 use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 
 /**
  * A storage that also reads a file as a stream, without holding it whole in memory. Optional: the library reads a
@@ -18,7 +19,8 @@ interface StreamingMediaStorage extends MediaStorage
      *
      * @return resource|null
      *
-     * @throws InvalidMedia when the key is refused or the storage fails
+     * @throws MediaStorageFailed when the storage fails
+     * @throws InvalidMedia       when the key is refused
      */
     public function readStream(string $key): mixed;
 }

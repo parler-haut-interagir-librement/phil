@@ -50,6 +50,64 @@ final class MeasurementTransformerTest extends TestCase
         self::assertSame(['value' => '2,204623', 'unit' => '[lb_av]'], $this->transformer('[lb_av]')->transform($this->registry->measurement('1', 'kg')));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function shownAgain(): iterable
+    {
+        yield 'as shown' => ['2,204623'];
+        yield 'with a dot' => ['2.204623'];
+        yield 'with a space' => [' 2,204623 '];
+    }
+
+    #[DataProvider('shownAgain')]
+    public function testAMeasurementSubmittedAsShownKeepsItsExactValue(string $submitted): void
+    {
+        $kilogram = $this->registry->measurement('1', 'kg');
+
+        foreach ([['[lb_av]'], ['[lb_av]', 'g']] as $offered) {
+            $transformer = $this->transformer(...$offered);
+            self::assertSame(['value' => '2,204623', 'unit' => '[lb_av]'], $transformer->transform($kilogram));
+            $kept = $transformer->reverseTransform(['value' => $submitted, 'unit' => '[lb_av]']);
+
+            self::assertNotNull($kept);
+            self::assertSame('[lb_av]', $kept->unit->code);
+            self::assertSame(0, $kept->compareTo($kilogram));
+
+            $again = $this->transformer(...$offered);
+            self::assertSame('2,204623', $again->transform($kept)['value']);
+            self::assertSame(0, $again->reverseTransform(['value' => $submitted, 'unit' => '[lb_av]'])?->compareTo($kilogram));
+        }
+    }
+
+    public function testAnotherNumberAnotherUnitOrAnEmptyFieldIsRead(): void
+    {
+        $transformer = $this->transformer('[lb_av]', 'g');
+        $transformer->transform($this->registry->measurement('1', 'kg'));
+
+        self::assertSame('2.204624 [lb_av]', $transformer->reverseTransform(['value' => '2,204624', 'unit' => '[lb_av]'])?->toString());
+        self::assertSame('2.204623 g', $transformer->reverseTransform(['value' => '2,204623', 'unit' => 'g'])?->toString());
+        self::assertNull($transformer->reverseTransform(['value' => '', 'unit' => '[lb_av]']));
+    }
+
+    public function testWhatWasShownBeforeIsForgotten(): void
+    {
+        $transformer = $this->transformer('[lb_av]');
+        $transformer->transform($this->registry->measurement('1', 'kg'));
+        $transformer->transform(null);
+        self::assertSame('2.204623 [lb_av]', $transformer->reverseTransform(['value' => '2,204623'])?->toString());
+
+        $transformer->transform($this->registry->measurement('1', 'kg'));
+
+        try {
+            $transformer->transform($this->registry->measurement('1', 'm'));
+            self::fail('A length is not a mass.');
+        } catch (TransformationFailedException) {
+        }
+
+        self::assertSame('2.204623 [lb_av]', $transformer->reverseTransform(['value' => '2.204623'])?->toString());
+    }
+
     public function testAMeasurementOfAnotherFamilyFails(): void
     {
         $this->expectException(TransformationFailedException::class);

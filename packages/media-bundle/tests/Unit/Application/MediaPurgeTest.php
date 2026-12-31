@@ -187,17 +187,18 @@ final class MediaPurgeTest extends TestCase
         $purge = $this->purge([$derived]);
 
         $this->clock->modify('+3599 seconds');
-        self::assertEquals(new PurgeReport(0, 0, 0), $purge->purge());
+        $asked = new DateTimeImmutable('2026-12-17 15:00:00 UTC');
+        self::assertEquals(new PurgeReport(0, 0, 0, 1, $asked), $purge->purge());
         self::assertCount(1, $derived->asked);
 
         $this->clock->modify('+2 seconds');
-        self::assertEquals(new PurgeReport(0, 1, 0), $purge->purge());
+        self::assertEquals(new PurgeReport(0, 1, 0, 1, $asked), $purge->purge());
         self::assertSame([2, 'The disk is gone.'], [$this->deletion($media->id)->attempts(), $this->deletion($media->id)->lastFailure()]);
         self::assertEquals(new DateTimeImmutable('2026-12-17 16:00:01 UTC'), $this->deletion($media->id)->triedAt());
         self::assertEquals(new DateTimeImmutable('2026-12-17 15:00:00 UTC'), $this->deletion($media->id)->requestedAt());
         self::assertCount(2, $this->logger->logged);
 
-        self::assertEquals(new PurgeReport(0, 0, 0), $purge->purge(), 'tried again an hour after its last attempt');
+        self::assertEquals(new PurgeReport(0, 0, 0, 1, $asked), $purge->purge(), 'tried again an hour after its last attempt');
         $this->clock->modify('+3601 seconds');
         self::assertEquals(new PurgeReport(1, 0, 0), $purge->purge());
         self::assertSame([$media->id], $derived->deleted);
@@ -299,6 +300,22 @@ final class MediaPurgeTest extends TestCase
         self::assertSame([], $derived->asked);
         self::assertNull($this->entityManager->find(DerivedFilesDeletion::class, $media->id));
         self::assertNotNull($this->repository->get($media->id));
+    }
+
+    public function testWhatIsLeftIsWhatFailedOrIsAnHourOld(): void
+    {
+        $before = $this->clock->now()->modify('-1 hour')->setTimezone(new DateTimeZone('America/Montreal'));
+        self::assertSame([0, null], $this->deletions->left($before));
+
+        $this->deletions->request('00000000-0000-7000-8000-000000000001', $before);
+        $this->deletions->request('00000000-0000-7000-8000-000000000002', $this->clock->now()->modify('-10 minutes'));
+        self::assertSame([0, null], $this->deletions->left($before), 'at the hour exactly, as due()');
+
+        $this->deletions->failed('00000000-0000-7000-8000-000000000002', $this->clock->now(), 'The disk is gone.');
+        self::assertEquals([1, new DateTimeImmutable('2026-12-17 14:50:00 UTC')], $this->deletions->left($before));
+
+        $this->deletions->request('00000000-0000-7000-8000-000000000003', $before->modify('-1 second'));
+        self::assertEquals([2, new DateTimeImmutable('2026-12-17 13:59:59 UTC')], $this->deletions->left($before));
     }
 
     public function testThePurgeRetriesWithinItsLimitTheLeastRecentlyTriedFirst(): void

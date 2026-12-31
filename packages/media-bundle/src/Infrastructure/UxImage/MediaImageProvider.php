@@ -60,7 +60,7 @@ final readonly class MediaImageProvider implements ProviderInterface
         $asked = $transformation->width;
         $width = null === $asked ? null : array_find($format->widths, static fn (int $declared): bool => $declared >= $asked);
 
-        return $this->urls->signed($source[1], (int) $source[2], $source[3], $transformation->format, $width);
+        return $this->urls->signed($source[1], (int) $source[2], $source[3], $transformation->format, $width, $this->library->addressMark($source[3], $width));
     }
 
     #[Override]

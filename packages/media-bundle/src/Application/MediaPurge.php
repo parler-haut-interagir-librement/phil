@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Application;
 
 use DateInterval;
+use DateTimeImmutable;
 use Generator;
 use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\ListingMediaStorage;
@@ -60,7 +61,9 @@ final readonly class MediaPurge
     {
         [$deleted, $failed] = $this->retryDerivedDeletions($limit);
 
-        return new PurgeReport($deleted, $failed, $this->eraseStaleOriginals());
+        $erased = $this->eraseStaleOriginals();
+
+        return new PurgeReport($deleted, $failed, $erased, ...$this->deletions->left($this->pastGrace($this->clock->now())));
     }
 
     /**
@@ -77,7 +80,7 @@ final readonly class MediaPurge
         $deleted = 0;
         $failed = 0;
 
-        foreach ($this->deletions->due($now->sub(new DateInterval(\sprintf('PT%dS', self::GRACE))), $limit) as $deletion) {
+        foreach ($this->deletions->due($this->pastGrace($now), $limit) as $deletion) {
             $mediaId = $deletion->mediaId;
 
             if ($this->media->get($mediaId) instanceof Media) {
@@ -128,6 +131,14 @@ final readonly class MediaPurge
         }
 
         return $erased;
+    }
+
+    /**
+     * A deletion last tried before this moment is no longer under way.
+     */
+    private function pastGrace(DateTimeImmutable $now): DateTimeImmutable
+    {
+        return $now->sub(new DateInterval(\sprintf('PT%dS', self::GRACE)));
     }
 
     /**

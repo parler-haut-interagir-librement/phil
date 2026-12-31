@@ -18,8 +18,10 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Recordings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
@@ -92,6 +94,20 @@ final class UserContentTest extends TestCase
 
         $image = $this->original($this->library->upload(Images::file(Images::png(4, 4)), 'a.png'), new UserContentPolicy(inlineTypes: ['text/plain']));
         self::assertSame(['application/octet-stream', 'attachment; filename=a.png'], [$image->headers->get('Content-Type'), $image->headers->get('Content-Disposition')]);
+    }
+
+    #[DataProviderExternal(Recordings::class, 'played')]
+    public function testThePolicyIsAskedForTheUsualTypeOfARecording(string $extension, string $contents, string $found, string $served): void
+    {
+        $media = $this->library->upload(Images::file($contents), 'piste.'.$extension);
+        self::assertSame($found, $media->file()->mimeType);
+
+        $played = $this->original($media, new UserContentPolicy());
+        self::assertSame([$served, 'inline; filename=piste.'.$extension], [$played->headers->get('Content-Type'), $played->headers->get('Content-Disposition')]);
+
+        $download = $this->original($media, new UserContentPolicy(inlineTypes: ['text/plain']));
+        self::assertSame(['application/octet-stream', 'attachment; filename=piste.'.$extension], [$download->headers->get('Content-Type'), $download->headers->get('Content-Disposition')]);
+        self::assertNotSame($played->getEtag(), $download->getEtag());
     }
 
     /**

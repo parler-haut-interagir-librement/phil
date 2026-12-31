@@ -32,4 +32,12 @@ interface DerivedFilesDeletionRepository
      *                                    tried first
      */
     public function due(DateTimeImmutable $before, int $limit): array;
+
+    /**
+     * What is still to do, whoever tries it next: a deletion that failed at least once, or last tried before `$before`.
+     * One noted since and never tried is under way, and is not counted.
+     *
+     * @return array{int, DateTimeImmutable|null} how many, and when the oldest was asked
+     */
+    public function left(DateTimeImmutable $before): array;
 }

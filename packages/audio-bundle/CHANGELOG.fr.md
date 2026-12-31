@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19186c18f77ccd7100e4e4a4e75e8ae793c40d9018d2d3127c867760a7480f7d -->
+<!-- phil-dev source-sha256=6d3a43da0a151132521a4c94f293870022c1005734863c455065d9dfb31c1fb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.2-alpha.
 
-### Modifié
+### Corrigé
 
-- Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
-  ainsi que 0.8.
+- Une tâche est reprise quand le stockage des médias est en panne : elle était abandonnée comme si l'enregistrement
+  était absent. Les dépendances de développement prennent `phil/media-bundle` 0.9, dont les stockages distinguent une
+  panne d'un fichier absent.
 
 ## 0.3.1-alpha - 2026-12-26
 

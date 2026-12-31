@@ -30,27 +30,34 @@ final readonly class MediaExtension
     public const string FORMAT = '/^[a-z][a-z0-9_]{0,31}$/D';
 
     /**
-     * @param int<1, max>|null $ttl how many seconds a URL stays valid at least; null, forever
+     * @param int<1, max>|null  $ttl     how many seconds a URL stays valid at least; null, forever
+     * @param MediaLibrary|null $library marks the addresses of the formats, to change with them; no mark by default
      */
     public function __construct(
         private UrlGeneratorInterface $urls,
         private UrlSigner $signer,
         private ClockInterface $clock,
         private ?int $ttl = null,
+        private ?MediaLibrary $library = null,
     ) {
     }
 
     #[AsTwigFunction(name: 'media_url')]
     public function url(Media $media, string $format = 'original', ?string $type = null, ?int $width = null): string
     {
-        return $this->signed($media->id, $media->version(), $format, $type, $width);
+        $mark = 'original' === $format && null === $type && null === $width ? null : $this->library?->addressMark($format, $width, $media);
+
+        return $this->signed($media->id, $media->version(), $format, $type, $width, $mark);
     }
 
     /**
      * The signed URL of a version of a medium known by its identifier, as `media_url()` gives it, without reading the
      * medium.
+     *
+     * @param string|null $mark what a browser asks again for when it changes, given back as `r`; it is not signed, and the
+     *                          server ignores it
      */
-    public function signed(string $id, int $version, string $format = 'original', ?string $type = null, ?int $width = null): string
+    public function signed(string $id, int $version, string $format = 'original', ?string $type = null, ?int $width = null, ?string $mark = null): string
     {
         $parameters = ['id' => $id, 'version' => $version, 'format' => $format, 'type' => $type ?? 'webp'];
         $path = match (true) {
@@ -62,7 +69,7 @@ final readonly class MediaExtension
         $base = $this->urls->getContext()->getBaseUrl();
         $signed = substr($path, \strlen($base));
 
-        return $path.'?'.http_build_query(['expires' => $expires, 'signature' => $this->signer->signature($signed, $expires)]);
+        return $path.'?'.http_build_query(['expires' => $expires, 'signature' => $this->signer->signature($signed, $expires), 'r' => $mark]);
     }
 
     /**

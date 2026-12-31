@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=895442e40d902a99512dd94d3bb10882b0f03cac16784192db3e7a9f069a085b -->
+<!-- phil-dev source-sha256=113588d5d22ed8291c6ac2aecb0d57d39d1bd21192b84f762f1111f1e2071acb -->
 # Installation
 
 ```sh
@@ -23,7 +23,7 @@ composer require phil/social-cards-bundle
 | `symfony/security-core` | ^8.2, facultatif | L'attribut d'accès des liens collés ; sans lui, leur point de terminaison est refusé à tous |
 | `symfony/stimulus-bundle` | ^3.7, facultatif | Le contrôleur `link-preview`, depuis `assets/` |
 | `ext-imagick` | facultative | `cards.renderer: imagick`, le texte de l'arabe, de l'hébreu et des écritures de l'Inde mis en forme quand ImageMagick est compilé avec libraqm |
-| `phil/media-bundle` | ^0.8, facultatif | Un média comme image d'une page |
+| `phil/media-bundle` | ^0.8 ou ^0.9, facultatif | Un média comme image d'une page |
 | `phil/http-cache-tags-bundle` | ^0.1, facultatif | Les étiquettes des cartes servies |
 
 ## Enregistrer

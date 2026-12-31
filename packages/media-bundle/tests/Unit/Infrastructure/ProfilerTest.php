@@ -56,12 +56,13 @@ final class ProfilerTest extends TestCase
         self::assertSame([[], [], 0.0, 0], [$collector->storage(), $collector->renders(), $collector->renderTime(), $collector->hits()]);
         $collector->collect(new Request(), new Response());
 
-        $key = \sprintf('formats/%s/1/thumb-50-50.png', $media->id);
+        $key = \sprintf('formats/%s/1/thumb-50-50-%s.png', $media->id, $library->format('thumb')->fingerprint());
         $rendered = $library->rendered($media, 'thumb', 'png');
         $original = \strlen(Images::png(40, 20));
         self::assertSame([
             ['operation' => 'write', 'key' => $media->storageKey(), 'bytes' => $original, 'found' => true],
             ['operation' => 'read', 'key' => $key, 'bytes' => 0, 'found' => false],
+            ['operation' => 'delete', 'key' => \sprintf('formats/%s/1/thumb-50-50.png', $media->id), 'bytes' => 0, 'found' => true],
             ['operation' => 'read', 'key' => $media->storageKey(), 'bytes' => $original, 'found' => true],
             ['operation' => 'write', 'key' => $key, 'bytes' => \strlen($rendered), 'found' => true],
             ['operation' => 'read', 'key' => $key, 'bytes' => \strlen($rendered), 'found' => true],

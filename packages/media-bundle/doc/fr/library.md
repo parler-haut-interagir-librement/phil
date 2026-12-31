@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8401257deea3486ea6e07691d3a6db1a3a4dc2e8f68ef8057669e79ca7398b52 -->
+<!-- phil-dev source-sha256=7b52c0fdf9330cd65b5eb62048e078bcab1aff353bf77f5134e4f5a24dc3af6d -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -241,7 +241,9 @@ bin/console phil:media:purge --limit=50   # at most 50 deleted media retried in 
   stockage qui nomme ses fichiers (`ListingMediaStorage`), comme les deux adaptateurs du bundle ; un autre stockage
   n'en efface aucun, et le dit au journal.
 
-Relancée, elle ne trouve plus rien. La commande répond `1` tant qu'une suppression reste pour la purge suivante. Avec
+Relancée, elle ne trouve plus rien. La commande répond `1` tant qu'il reste une suppression, essayée ou non dans ce
+passage, et dit combien, et quand la plus ancienne a été demandée. Une suppression demandée depuis moins d'une heure et
+jamais essayée est en cours, et n'est pas comptée. Avec
 Symfony Scheduler et Messenger installés, le bundle ajoute l'horaire `phil_media`, qui envoie `PurgeMedia` une fois
 par jour à 3 h 30 UTC ; un *worker* le consomme :
 

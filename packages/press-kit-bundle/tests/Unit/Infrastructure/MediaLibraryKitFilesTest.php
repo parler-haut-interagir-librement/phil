@@ -9,6 +9,7 @@ use Override;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\ImageProcessor;
 use Phil\MediaBundle\Application\MediaLibrary;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\PressKitBundle\Application\KitFile;
 use Phil\PressKitBundle\Application\KitMedium;
@@ -80,6 +81,20 @@ final class MediaLibraryKitFilesTest extends TestCase
         new Filesystem()->remove($this->directory.'/storage');
 
         self::assertNull(new MediaLibraryKitFiles($this->media, $this->library)->file($media->id));
+    }
+
+    public function testAStorageThatFailsIsNotAMissingFile(): void
+    {
+        $media = $this->library->upload($this->source('Fact sheet'), 'facts.txt');
+        $path = $this->directory.'/storage/'.$media->storageKey();
+        chmod($path, 0);
+
+        if (is_readable($path)) {
+            self::markTestSkipped('Root reads every file.');
+        }
+
+        $this->expectException(MediaStorageFailed::class);
+        new MediaLibraryKitFiles($this->media, $this->library)->file($media->id);
     }
 
     private function source(string $contents): string

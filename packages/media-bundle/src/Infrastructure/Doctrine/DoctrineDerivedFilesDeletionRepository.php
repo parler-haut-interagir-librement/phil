@@ -72,4 +72,28 @@ final readonly class DoctrineDerivedFilesDeletionRepository implements DerivedFi
             ->getQuery()
             ->getResult();
     }
+
+    #[Override]
+    public function left(DateTimeImmutable $before): array
+    {
+        $left = $this->entityManager->createQueryBuilder()
+            ->from(DerivedFilesDeletion::class, 'deletion')
+            ->where('deletion.attempts > 0 OR deletion.triedAt < :before')
+            ->setParameter('before', $before->setTimezone(new DateTimeZone('UTC')), 'datetime_immutable');
+        $count = (int) (clone $left)->select('COUNT(deletion.mediaId)')->getQuery()->getSingleScalarResult();
+
+        if (0 === $count) {
+            return [0, null];
+        }
+
+        /** @var DerivedFilesDeletion|null $oldest */
+        $oldest = $left->select('deletion')
+            ->orderBy('deletion.requestedAt', 'ASC')
+            ->addOrderBy('deletion.mediaId', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return [$count, $oldest?->requestedAt()];
+    }
 }

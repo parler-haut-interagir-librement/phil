@@ -7,7 +7,7 @@ namespace Phil\MediaBundle\Domain\Exception;
 use InvalidArgumentException;
 use Throwable;
 
-final class InvalidMedia extends InvalidArgumentException implements MediaException
+class InvalidMedia extends InvalidArgumentException implements MediaException
 {
     public static function because(string $reason, ?Throwable $previous = null): self
     {

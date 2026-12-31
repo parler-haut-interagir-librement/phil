@@ -7,6 +7,7 @@ namespace Phil\MediaBundle\Tests\Integration;
 use Doctrine\DBAL\Schema\Table;
 use Override;
 use Phil\MediaBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * take `utf8mb4_bin`, and the tables of an earlier version reach it through the schema diff.
  */
 #[CoversClass(BinaryKeysListener::class)]
+#[CoversClass(DoctrineDerivedFilesDeletionRepository::class)]
 final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
 {
     private const array BINARY = [

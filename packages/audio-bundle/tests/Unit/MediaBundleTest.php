@@ -17,11 +17,13 @@ use Phil\AudioBundle\Tests\Support\MemoryMedia;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
+use Throwable;
 
 #[CoversClass(MediaLibraryAudioFiles::class)]
 #[CoversClass(MediaStorageRenditions::class)]
@@ -199,25 +201,29 @@ final class MediaBundleTest extends TestCase
         self::assertSame([], glob($this->directory.'/phil-audio-source-*'));
     }
 
+    /**
+     * The failure goes through as it is, never as a recording that is missing: the job is tried again.
+     */
     public function testAFailingStorageLeavesNoCopy(): void
     {
-        $media = new MemoryMedia();
-        $upload = $this->directory.'/d.mp3';
-        file_put_contents($upload, 'd');
-        $medium = $media->library()->upload($upload, 'd.mp3');
-        unlink($upload);
-        $failure = new RuntimeException('The storage is down.');
-        $media->readFailure = $failure;
-        $files = new MediaLibraryAudioFiles($media, $media->library(), $this->directory);
+        foreach ([new RuntimeException('The storage is down.'), MediaStorageFailed::on('The storage is down.')] as $failure) {
+            $media = new MemoryMedia();
+            $upload = $this->directory.'/d.mp3';
+            file_put_contents($upload, 'd');
+            $medium = $media->library()->upload($upload, 'd.mp3');
+            unlink($upload);
+            $media->readFailure = $failure;
+            $files = new MediaLibraryAudioFiles($media, $media->library(), $this->directory);
 
-        try {
-            $files->localCopy($medium->id);
-            self::fail('A failing storage fails the copy.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame($failure, $runtimeException);
+            try {
+                $files->localCopy($medium->id);
+                self::fail('A failing storage fails the copy.');
+            } catch (Throwable $thrown) {
+                self::assertSame($failure, $thrown);
+            }
+
+            self::assertSame([], glob($this->directory.'/phil-audio-source-*'));
         }
-
-        self::assertSame([], glob($this->directory.'/phil-audio-source-*'));
     }
 
     public function testADirectoryThatCannotHoldTheCopyIsReported(): void

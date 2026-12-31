@@ -11,11 +11,12 @@ use Override;
 use Phil\MediaBundle\Application\Contract\ListingMediaStorage;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 
 /**
  * Files on any Flysystem filesystem, by key: a local directory, an S3 bucket, an SFTP server. A key with `..`, or that
- * starts with a slash, is refused before it reaches the filesystem, and a failure of the filesystem is an
- * `InvalidMedia`.
+ * starts with a slash, is refused before it reaches the filesystem, and a failure of the filesystem is a
+ * `MediaStorageFailed`.
  */
 final readonly class FlysystemStorage implements StreamingMediaStorage, ListingMediaStorage
 {
@@ -87,7 +88,7 @@ final readonly class FlysystemStorage implements StreamingMediaStorage, ListingM
         try {
             return $operation();
         } catch (FilesystemException $filesystemException) {
-            throw InvalidMedia::because(\sprintf('The storage failed on "%s": %s', $key, $filesystemException->getMessage()), $filesystemException);
+            throw MediaStorageFailed::on(\sprintf('The storage failed on "%s": %s', $key, $filesystemException->getMessage()), $filesystemException);
         }
     }
 

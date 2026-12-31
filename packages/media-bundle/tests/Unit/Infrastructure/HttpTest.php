@@ -6,13 +6,17 @@ namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Iterator;
+use Override;
+use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaSchema;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
 use Phil\MediaBundle\Domain\Model\Media;
+use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Http\MediaController;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
@@ -21,8 +25,11 @@ use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Recordings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
@@ -30,6 +37,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -151,6 +159,105 @@ final class HttpTest extends TestCase
 
         $document = $this->controller()->original($this->request($extension->url($pdf)), $pdf->id, 1);
         self::assertSame(['application/pdf', 'inline; filename=rapport.pdf', 'nosniff', null], [$document->headers->get('Content-Type'), $document->headers->get('Content-Disposition'), $document->headers->get('X-Content-Type-Options'), $document->headers->get('Content-Security-Policy')]);
+    }
+
+    #[DataProviderExternal(Recordings::class, 'played')]
+    public function testARecordingPlaysInThePageUnderItsUsualType(string $extension, string $contents, string $found, string $served): void
+    {
+        $media = $this->library->upload(Images::file($contents), 'piste.'.$extension);
+        self::assertSame($found, $media->file()->mimeType);
+
+        $response = $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1);
+
+        self::assertSame([$served, 'inline; filename=piste.'.$extension, 'nosniff', 'sandbox'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition'), $response->headers->get('X-Content-Type-Options'), $response->headers->get('Content-Security-Policy')]);
+    }
+
+    /**
+     * The names finfo gives on other systems, or gave before.
+     */
+    #[TestWith(['audio/wave', 'audio/wav'])]
+    #[TestWith(['audio/vnd.wave', 'audio/wav'])]
+    #[TestWith(['audio/m4a', 'audio/mp4'])]
+    #[TestWith(['audio/x-flac', 'audio/flac'])]
+    #[TestWith(['audio/mp3', 'audio/mpeg'])]
+    public function testAnotherNameOfATypeIsServedUnderTheUsualOne(string $kept, string $served): void
+    {
+        $media = Media::upload(FileInfo::of('piste.bin', $kept, 3), null, $this->clock->now());
+        $this->storage->write($media->storageKey(), 'abc');
+        $this->repository->save($media);
+
+        self::assertSame($served, $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1)->headers->get('Content-Type'));
+    }
+
+    public function testAPageNamedAsARecordingIsDownloaded(): void
+    {
+        $media = $this->library->upload(Images::file('<!DOCTYPE html><html><body><script>alert(1)</script></body></html>'), 'chanson.mp3');
+        $response = $this->controller()->original($this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media)), $media->id, 1);
+
+        self::assertSame(['application/octet-stream', 'attachment; filename=chanson.mp3'], [$response->headers->get('Content-Type'), $response->headers->get('Content-Disposition')]);
+    }
+
+    public function testTheTagOfAFileOnceSentAsAnAttachmentIsNoLongerItsOwn(): void
+    {
+        $media = $this->library->upload(Images::file(Recordings::MP3), 'piste.mp3');
+        $request = $this->request(new MediaExtension($this->urls, $this->signer, $this->clock)->url($media));
+        $before = '"'.hash('xxh128', json_encode([2, $request->getPathInfo(), [0.5, 0.5], null, 'none'], \JSON_THROW_ON_ERROR)).'"';
+        $request->headers->set('If-None-Match', $before);
+        $response = $this->controller()->original($request, $media->id, 1);
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+
+        $request->headers->set('If-None-Match', (string) $response->getEtag());
+        self::assertSame(Response::HTTP_NOT_MODIFIED, $this->controller()->original($request, $media->id, 1)->getStatusCode());
+    }
+
+    public function testAStorageThatFailsIsAskedAgainLater(): void
+    {
+        $failing = new class implements StreamingMediaStorage {
+            #[Override]
+            public function write(string $key, string $contents): void
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function read(string $key): never
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function readStream(string $key): never
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function deletePrefix(string $prefix): void
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+        };
+        $library = new MediaLibrary($this->repository, $failing, new GdImageProcessor(), $this->clock, ['thumb' => ImageFormat::of('thumb', 100, 100)], svg: new SanitizingSvgPurifier());
+        $controller = new MediaController($this->repository, $library, $this->signer, $this->clock);
+        $extension = new MediaExtension($this->urls, $this->signer, $this->clock);
+        $image = $this->library->upload(Images::file(Images::png(4, 4)), 'a.png');
+        $svg = $this->library->upload(Images::file('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'a.svg');
+        $recording = $this->library->upload(Images::file(Recordings::MP3), 'a.mp3');
+
+        foreach ([
+            'an image' => fn (): Response => $controller->original($this->request($extension->url($image)), $image->id, 1),
+            'an SVG image' => fn (): Response => $controller->original($this->request($extension->url($svg)), $svg->id, 1),
+            'a recording' => fn (): Response => $controller->original($this->request($extension->url($recording)), $recording->id, 1),
+            'a format' => fn (): Response => $controller->format($this->request($extension->url($image, 'thumb')), $image->id, 1, 'thumb', 'webp'),
+        ] as $case => $serve) {
+            try {
+                $serve();
+                self::fail($case);
+            } catch (HttpException $httpException) {
+                self::assertSame([503, 'The disk is gone.', ['Cache-Control' => 'no-store', 'Retry-After' => 60]], [$httpException->getStatusCode(), $httpException->getMessage(), $httpException->getHeaders()], $case);
+                self::assertInstanceOf(MediaStorageFailed::class, $httpException->getPrevious());
+            }
+        }
     }
 
     public static function downloadedExtensions(): Iterator

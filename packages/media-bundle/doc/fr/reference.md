@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b21150b197ad8a4275c29ae7fe92b6941724643238ea5a61645b27a717551ef -->
+<!-- phil-dev source-sha256=8b136a8de505ad4ffb678e31c60859936832c73fd7fad8fcedf6078749b55ee5 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -10,9 +10,9 @@
 | `Domain\Media\AiDisclosure` | enum | `None`, `Assisted`, `Generated` |
 | `Domain\Media\DeclaredField` | enum | Ce que des personnes ont déclaré d'un média et qu'un nouveau fichier peut rendre faux : `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Enregistrer, trouver, lister |
-| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
-| `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre |
-| `Application\ImageFormat`, `RenderBox` | valeurs | Un format : ses transformations, sa qualité et ses largeurs plus étroites ; la partie d'une image que garde une vignette et la taille rendue |
+| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaStorageFailed`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
+| `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre ; `addressMark()`, ce avec quoi change l'adresse d'un format |
+| `Application\ImageFormat`, `RenderBox` | valeurs | Un format : ses transformations, sa qualité et ses largeurs plus étroites, et l'empreinte `fingerprint()` sous laquelle ses rendus sont gardés ; la partie d'une image que garde une vignette et la taille rendue |
 | `Application\Transform\Transformer` | interface | Une transformation : le `Step` qu'elle dessine sur la `Geometry` d'une image, et sa définition |
 | `Application\Transform\Thumbnail`, `Crop`, `Resize`, `Widen`, `Heighten`, `Expand` | valeurs | Les transformations |
 | `Application\Transform\Transformers` | `final class` | Les transformations lues depuis leur configuration ; `TYPES` |
@@ -41,6 +41,7 @@
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adaptateur | Le type déclaré avec `phil/creation-disclosure`, un type retiré comme son remplaçant |
 | `Infrastructure\Storage\FilesystemStorage` | adaptateur | Un répertoire |
 | `Infrastructure\Storage\FlysystemStorage` | adaptateur | Un système de fichiers Flysystem : local, S3, SFTP |
+| `Infrastructure\Storage\OverlayMediaStorage` | adaptateur | Le stockage d'un site d'essai, par-dessus les originaux du site public, seulement lus |
 | `Infrastructure\Image\GdImageProcessor` | adaptateur | GD, avec une limite de pixels et des encodeurs binaires facultatifs |
 | `Infrastructure\Image\BinaryEncoder` | `final readonly class` | `cwebp` ou `avifenc`, trouvés dans le `PATH` ou nommés |
 | `Infrastructure\Image\VipsImageProcessor` | adaptateur | libvips par `vips` et `vipsheader`, trouvés dans le `PATH` ou nommés |
@@ -65,6 +66,6 @@
 | `Infrastructure\EasyAdmin\MediaField`, `MediaFieldConfigurator` | champ EasyAdmin | Un média dans un contrôleur CRUD |
 | `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | L'explorateur de fichiers dans un back-office EasyAdmin : `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES`, `LAYOUT` |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profileur | Le panneau des médias, en mode débogage |
-| `Infrastructure\Http\MediaController` | contrôleur | Les URL signées ; `INLINE_TYPES`, les types qu'un navigateur peut afficher sans la politique « contenu d'usager » ; `ATTACHMENT_EXTENSIONS` et `ATTACHMENT_TYPES`, les fichiers toujours téléchargés, même d'un type que la politique affiche (`.csv`, `.srt`, `.wasm`, `.mov`) ; les images SVG purifiées en `image/svg+xml` |
+| `Infrastructure\Http\MediaController` | contrôleur | Les URL signées ; `INLINE_TYPES`, les types qu'un navigateur peut afficher, audio et vidéo compris, sans la politique « contenu d'usager » ; `ATTACHMENT_EXTENSIONS` et `ATTACHMENT_TYPES`, les fichiers toujours téléchargés, même d'un type que la politique affiche (`.csv`, `.srt`, `.wasm`, `.mov`) ; les images SVG purifiées en `image/svg+xml` |
 | `Infrastructure\Twig\MediaExtension` | fonctions Twig | `media_url()` (le fichier, un format, une largeur plus étroite), `media_schema()`, `media_source()` ; `signed()`, l'URL d'une version connue par son identifiant |
 | `Infrastructure\UxImage\MediaImageProvider`, `MediaImageProviderFactory` | fournisseur de Symfony UX Image | `phil-media://default` : les formats de la médiathèque à leurs URL signées, une largeur ramenée à une largeur déclarée |

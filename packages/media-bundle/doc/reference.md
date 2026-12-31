@@ -9,9 +9,9 @@
 | `Domain\Media\AiDisclosure` | enum | `None`, `Assisted`, `Generated` |
 | `Domain\Media\DeclaredField` | enum | What people declared of a medium and a new file may make false: `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Saving, finding, listing |
-| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaInUse` | exceptions | Everything the bundle throws |
-| `Application\MediaLibrary` | `final readonly class` | Upload, replace, delete, read — whole, as a stream or copied to a path —, render |
-| `Application\ImageFormat`, `RenderBox` | values | A format: its transformations, quality and narrower widths; the part of an image a thumbnail keeps and the size rendered |
+| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaStorageFailed`, `MediaInUse` | exceptions | Everything the bundle throws |
+| `Application\MediaLibrary` | `final readonly class` | Upload, replace, delete, read — whole, as a stream or copied to a path —, render; `addressMark()`, what the address of a format changes with |
+| `Application\ImageFormat`, `RenderBox` | values | A format: its transformations, quality and narrower widths, and the `fingerprint()` its renderings are kept under; the part of an image a thumbnail keeps and the size rendered |
 | `Application\Transform\Transformer` | interface | One transformation: the `Step` it draws on an image's `Geometry`, and its definition |
 | `Application\Transform\Thumbnail`, `Crop`, `Resize`, `Widen`, `Heighten`, `Expand` | values | The transformations |
 | `Application\Transform\Transformers` | `final class` | Transformations read from their configuration; `TYPES` |
@@ -40,6 +40,7 @@
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adapter | The type declared with `phil/creation-disclosure`, a retired one as its replacement |
 | `Infrastructure\Storage\FilesystemStorage` | adapter | A directory |
 | `Infrastructure\Storage\FlysystemStorage` | adapter | A Flysystem filesystem: local, S3, SFTP |
+| `Infrastructure\Storage\OverlayMediaStorage` | adapter | The storage of a test site, over the originals of the public one, only read |
 | `Infrastructure\Image\GdImageProcessor` | adapter | GD, with a pixel limit and optional binary encoders |
 | `Infrastructure\Image\BinaryEncoder` | `final readonly class` | `cwebp` or `avifenc`, found on the `PATH` or named |
 | `Infrastructure\Image\VipsImageProcessor` | adapter | libvips through `vips` and `vipsheader`, found on the `PATH` or named |
@@ -64,6 +65,6 @@
 | `Infrastructure\EasyAdmin\MediaField`, `MediaFieldConfigurator` | EasyAdmin field | A medium in a CRUD controller |
 | `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | The file explorer in an EasyAdmin back office: `menuItem()`, `dashboardRoute()`, `routes()`, `ROUTES`, `LAYOUT` |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profiler | The media panel, in debug |
-| `Infrastructure\Http\MediaController` | controller | The signed URLs; `INLINE_TYPES`, the types a browser is let show without the policy of user content; `ATTACHMENT_EXTENSIONS` and `ATTACHMENT_TYPES`, the files always downloaded, the policy's inline types included (`.csv`, `.srt`, `.wasm`, `.mov`); purified SVG images as `image/svg+xml` |
+| `Infrastructure\Http\MediaController` | controller | The signed URLs; `INLINE_TYPES`, the types a browser is let show, audio and video included, without the policy of user content; `ATTACHMENT_EXTENSIONS` and `ATTACHMENT_TYPES`, the files always downloaded, the policy's inline types included (`.csv`, `.srt`, `.wasm`, `.mov`); purified SVG images as `image/svg+xml` |
 | `Infrastructure\Twig\MediaExtension` | Twig functions | `media_url()` — the file, a format, a narrower width —, `media_schema()`, `media_source()`; `signed()`, the URL of a version known by its identifier |
 | `Infrastructure\UxImage\MediaImageProvider`, `MediaImageProviderFactory` | Symfony UX Image provider | `phil-media://default`: the formats of the library at their signed URLs, a width brought to a declared one |

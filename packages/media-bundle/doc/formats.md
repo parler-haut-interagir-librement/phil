@@ -61,12 +61,15 @@ allows; `RenderBox::fill()` computes the part a thumbnail keeps and the size it 
 ## Rendering
 
 `MediaLibrary::rendered($media, 'thumbnail', 'avif')` renders a format on first request and keeps it under
-`formats/{id}/{version}/{format}-{x}-{y}.{type}`, where `x` and `y` are the focal point in hundredths: moving the
-focal point renders anew. A narrower width is kept as `{format}-{x}-{y}@{width}.{type}`. `MediaController` renders a
-missing one when its URL is first requested, so nothing is rendered ahead of time. `MediaLibrary::replace()` deletes
-the renderings of the previous version, whose URLs answer `404`, and `MediaLibrary::focus()` those around the
-previous focal point. A document that is not an image, a format that is not declared, a width the format does not
-list, or a type other than `webp`, `avif`, `jpeg` and `png` is refused.
+`formats/{id}/{version}/{format}-{x}-{y}-{fingerprint}.{type}`, where `x` and `y` are the focal point in hundredths:
+moving the focal point renders anew. A rendering is kept under the fingerprint of its format, its transformations and
+its quality, so a format changed in the configuration renders anew on the next request; one more width renders none of
+the others again. A narrower width is kept as `{format}-{x}-{y}-{fingerprint}@{width}.{type}`. Renderings of a former
+format stay in the storage until the medium is replaced, deleted, or its focal point moves. `MediaController` renders a
+missing one when its URL is first requested, so nothing is rendered ahead of time. `MediaLibrary::replace()` deletes the
+renderings of the previous version, whose URLs answer `404`, and `MediaLibrary::focus()` those around the previous focal
+point. A document that is not an image, a format that is not declared, a width the format does not list, or a type other
+than `webp`, `avif`, `jpeg` and `png` is refused.
 
 Every rendering is drawn from the original, never from another rendering: a WebP or an AVIF is not a JPEG compressed
 twice. `GdImageProcessor` draws each transformation with GD, transparency kept, and encodes the result. For WebP and
@@ -204,12 +207,17 @@ same URL, which a browser or a CDN can then keep, and a URL stays valid from `ur
 answers `404` to a URL that is not signed, was signed with another secret, has expired, names an old version or an
 unknown medium, or asks for a format that is not declared: nobody reaches a file the application did not hand out.
 
-Since the version is in the path, a response never changes: it is sent with
+The parameter `r` ends the address of a format, never the one of the file itself. It changes with the format and with
+the focal point, so that a browser asks for the new image; it is not signed, and the server ignores it: the addresses
+already handed out still work. The address given by Symfony UX Image follows the format, not the focal point. Empty the
+cache of the HTML pages after changing a format, so that the new addresses are handed out.
+
+Since the version is in the path, a response is kept: it is sent with
 `Cache-Control: public, max-age=31536000, immutable, s-maxage=0` and an `ETag` of its path, focal point and declared
-source type, so a browser keeps it a
-year. A URL that expires is kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate`
-forbids a cache to serve it stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache
-in front of the application must honour the directives: Symfony's `HttpCache` does.
+source type, of the fingerprint of the format or, for the file itself, of the type it is served as, so a browser keeps
+it a year. A URL that expires is kept only until it expires: its `max-age` is the seconds it has left, and
+`must-revalidate` forbids a cache to serve it stale past then, on an error of the origin among other times (RFC 9111,
+5.2.2.2). A cache in front of the application must honour the directives: Symfony's `HttpCache` does.
 
 A shared cache — a CDN, Symfony's `HttpCache` — keeps the file but asks the application again each time, with the
 `ETag` (`s-maxage=0`, which implies `proxy-revalidate`, RFC 9111, 5.2.2.10). The application answers `304` after
@@ -221,10 +229,17 @@ The expiry of a URL is read as the signer writes it, digits without a sign or a 
 
 The file itself is served under the name it was sent under, in `filename*`, with its ASCII slug in `filename` for the
 browsers that ignore `filename*`, as `HeaderUtils::makeDisposition()` writes them. A browser shows it only when its type
-runs no script on the site's origin — AVIF, GIF, JPEG, PNG, WebP and PDF, listed in `MediaController::INLINE_TYPES` —;
-any other file, an HTML page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`,
-so it is downloaded. Every response carries `X-Content-Type-Options: nosniff`, and every one but a PDF
+runs no script on the site's origin: AVIF, GIF, JPEG, PNG, WebP, PDF, and the audio and video of browsers, listed in
+`MediaController::INLINE_TYPES`. An alias such as `audio/x-wav` is sent under its usual name, `audio/wav`. Any other
+file, an HTML page among them, is sent as `application/octet-stream` with `Content-Disposition: attachment`, so it is
+downloaded. Every response carries `X-Content-Type-Options: nosniff`, and every one but a PDF
 `Content-Security-Policy: sandbox`, which a browser's PDF viewer does not open.
+
+Audio, video, PDF and other files are read as a stream, never held whole in memory, and one range of bytes asked for
+with `Range` is answered with a `206`, so that a player moves inside a track without asking for all of it. `If-Range` is
+compared with the `ETag`; a range past the end of the file is a `416`; several ranges at once get the whole file. A
+proxy or a CDN in front of the application must let `Range` through. Symfony's `HttpCache` keeps no streamed response:
+it asks for these files each time.
 
 An SVG image is served as `image/svg+xml` when the library purifies SVG images — `phil/svg-sanitizer` installed and
 `svg.purify` on, as it is by default —, so that a logo or an illustration shows in an `<img>`. It is purified again

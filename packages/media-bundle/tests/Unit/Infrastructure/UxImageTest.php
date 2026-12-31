@@ -239,7 +239,9 @@ final class UxImageTest extends TestCase
     private function url(string $id, int $version, string $file): string
     {
         $path = \sprintf('/media/%s/%d/%s', $id, $version, $file);
+        // The mark of a format, at its width; the file itself has none.
+        $mark = 1 === preg_match('/^(\w+)(?:@(\d+))?\./', $file, $named) ? '&r='.$this->library->addressMark($named[1], isset($named[2]) ? (int) $named[2] : null) : '';
 
-        return $path.'?signature='.$this->signer->signature($path, null);
+        return $path.'?signature='.$this->signer->signature($path, null).$mark;
     }
 }
