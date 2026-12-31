@@ -20,6 +20,7 @@ import preview from './controllers/preview_controller.js';
 import relativeTime from './controllers/relative_time_controller.js';
 import scratchCard from './controllers/scratch_card_controller.js';
 import seasonalDecor from './controllers/seasonal_decor_controller.js';
+import stickyHeader from './controllers/sticky_header_controller.js';
 import tabs from './controllers/tabs_controller.js';
 import tag from './controllers/tag_controller.js';
 import themeSwitcher from './controllers/theme_switcher_controller.js';
@@ -53,6 +54,7 @@ for (const [identifier, controller] of Object.entries({
     'relative-time': relativeTime,
     'scratch-card': scratchCard,
     'seasonal-decor': seasonalDecor,
+    'sticky-header': stickyHeader,
     tabs,
     tag,
     'theme-switcher': themeSwitcher,

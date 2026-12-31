@@ -1823,7 +1823,8 @@ of the scene is written on its root when it comes from the same origin; a page f
 `<twig:StickyHeader>`: a `header` of class `isStickyHeader`, kept at the top of the screen while the page scrolls, its
 block `content` holding the brand, the navigation and the actions. Controller `sticky-header`: it keeps
 `--phil-sticky-header-size` on the root at the height of the header, which the scroll padding of the root reads, so
-that a link to an anchor and the focus moved by the keyboard stop below the header (success criterion 2.4.11). With
+that a link to an anchor and the focus moved by the keyboard stop below the header (success criterion 2.4.11).
+When the header grows over the element that has the focus, the page scrolls to show it. With
 `hideOnScroll`, of class `hasHideOnScroll`, the header slides away while the reader scrolls down past it and comes
 back when they scroll up or reach the top. Hidden, it is `inert` and marked `data-hidden`: its links cannot be reached
 by the keyboard nor read by screen readers. It never slides away where motion is reduced, by the system or by

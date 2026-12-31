@@ -1601,6 +1601,27 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * A header that grows, as when its links wrap in a narrower window, over the element that has the focus: the page
+     * scrolls to show the element, whole, below the header.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testAHeaderThatGrowsOverTheFocusScrollsThePageToShowIt(string $page): void
+    {
+        $this->open($page);
+        $this->perform('const bar = document.querySelector(".isStickyHeader"); bar.remove(); bar.id = "bar"; const field = document.createElement("input"); field.id = "beneath"; field.setAttribute("aria-label", "Beneath"); document.body.prepend(bar, field); field.style.marginBlock = "1500px";');
+        $this->waitUntil('document.documentElement.style.getPropertyValue("--phil-sticky-header-size") === document.querySelector("#bar").offsetHeight + "px"');
+        $this->perform('const field = document.querySelector("#beneath"); field.focus({preventScroll: true}); scrollBy({top: field.getBoundingClientRect().top - document.querySelector("#bar").getBoundingClientRect().bottom - 4, behavior: "instant"});');
+
+        self::assertTrue($this->read('document.querySelector("#beneath").getBoundingClientRect().top >= document.querySelector("#bar").getBoundingClientRect().bottom'), 'in view before');
+
+        $this->perform('const bar = document.querySelector("#bar"); bar.style.minHeight = bar.offsetHeight + document.querySelector("#beneath").offsetHeight + 40 + "px";');
+        $this->waitUntil('document.documentElement.style.getPropertyValue("--phil-sticky-header-size") === document.querySelector("#bar").offsetHeight + "px"');
+        $this->waitUntil('document.querySelector("#beneath").getBoundingClientRect().top >= document.querySelector("#bar").getBoundingClientRect().bottom');
+        self::assertTrue($this->read('document.querySelector("#beneath").matches(":focus")'));
+    }
+
+    /**
      * The button of the demonstration plays the celebration: its canvas comes over the whole page, hidden from screen
      * readers and letting the pointer through, the message is said, and the canvas goes. What is drawn on it is the
      * matter of the tests of the controller.

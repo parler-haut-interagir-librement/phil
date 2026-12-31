@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c70ac3a210a9f3d494fea4c1a556e485ccb34916fb8bfcea606c1530b4874904 -->
+<!-- phil-dev source-sha256=3011dba78f353928777332bd3927792242ca67425cd32741981bbc7c66ac527b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1851,7 +1851,7 @@ de la scène s'écrit sur sa racine quand elle vient de la même origine ; une p
 bloc `content` contenant la marque, la navigation et les actions. Contrôleur `sticky-header` : il garde
 `--phil-sticky-header-size` sur la racine à la hauteur de l'en-tête, que lit le remplissage de défilement de la racine,
 de sorte qu'un lien vers une ancre et le focus déplacé par le clavier s'arrêtent sous l'en-tête (critère de succès
-2.4.11). Avec `hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur
+2.4.11). Quand l'en-tête grandit par-dessus l'élément qui a le focus, la page défile pour le montrer. Avec `hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur
 défile vers le bas au-delà de lui et revient quand il remonte ou atteint le haut. Caché, il est `inert` et marqué
 `data-hidden` : ses liens ne s'atteignent pas au clavier et ne sont pas lus par les lecteurs d'écran. Il ne glisse
 jamais là où le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ni pendant qu'il a

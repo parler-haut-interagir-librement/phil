@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dbdd9029e19f9070ed7b43e2121496814a0a92b3c2856de5fb0de20347d387a -->
+<!-- phil-dev source-sha256=45a44e717282c33f5bdae46a76437706f34955859ff93147c5230f9830935f11 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,8 @@ La prochaine version est la 0.11.1-alpha.
   s'affiche sans JavaScript.
 - `ThemeSwitcher` : quand le navigateur refuse le stockage, le thème choisi est gardé quand le sélecteur revient dans
   la même page, par exemple après une visite Turbo.
+- `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
+  ramené hors de dessous.
 
 ## 0.11.0-alpha - 2026-12-26
 

@@ -33,6 +33,8 @@ The next version is 0.11.1-alpha.
   is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
 - `ThemeSwitcher`: where the browser refuses the storage, the scheme chosen is kept when the switcher comes back in
   the same page, after a Turbo visit for instance.
+- `StickyHeader`: when the header grows, on a narrower window or a zoom, the element that has the focus is scrolled
+  out from under it.
 
 ## 0.11.0-alpha - 2026-12-26
 

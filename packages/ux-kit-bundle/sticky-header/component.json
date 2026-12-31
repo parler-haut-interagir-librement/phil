@@ -68,6 +68,10 @@
             "behaviour": "It never hides."
         },
         {
+            "case": "it grows over the element that has the focus",
+            "behaviour": "The page scrolls to show the element."
+        },
+        {
             "case": "two of them in a page",
             "behaviour": "The last measured gives the scroll padding: keep one."
         }
@@ -86,7 +90,7 @@
             {
                 "suite": "node --test",
                 "file": "tests/js/theme_sticky_header.test.mjs",
-                "covers": "The controller: its height, hidden, shown, inert.",
+                "covers": "The controller: its height, the focus it would cover, hidden, shown, inert.",
                 "result": "passed"
             },
             {
@@ -104,7 +108,7 @@
             {
                 "suite": "Panther",
                 "file": "tests/Browser/InteractiveRecipesTest.php",
-                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. As written, without its controller.",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; grown over the focus, the page scrolls to show it.",
                 "result": "passed"
             }
         ],
@@ -114,8 +118,6 @@
                 "result": "not done"
             }
         ],
-        "knownIssues": [
-            "The controller is not loaded in the page of the browser tests: its behaviour is covered by node --test alone."
-        ]
+        "knownIssues": []
     }
 }

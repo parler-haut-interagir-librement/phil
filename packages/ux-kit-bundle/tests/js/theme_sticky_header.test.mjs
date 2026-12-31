@@ -330,6 +330,64 @@ test('sticky header: follows its height while it changes', () => {
     delete globalThis.ResizeObserver;
 });
 
+test('sticky header: grown over the element that has the focus, it scrolls the page to show it', () => {
+    const { controller, element, links } = header({ hideOnScroll: false, height: 60 });
+    const grow = (from, to) => {
+        element.offsetHeight = from;
+        controller.measure();
+        element.offsetHeight = to;
+        element.rect = { top: 0, left: 0, right: 100, bottom: to };
+        controller.measure();
+    };
+    const field = (top, bottom) => {
+        const focused = new FakeElement({ rect: { top, left: 0, right: 100, bottom } });
+        focused.scrolls = [];
+        focused.scrollIntoView = (options) => focused.scrolls.push(options);
+        document.activeElement = focused;
+
+        return focused;
+    };
+
+    let focused = field(10, 50);
+    element.rect = { top: 0, left: 0, right: 100, bottom: 60 };
+    controller.connect();
+    assert.deepEqual(focused.scrolls, [], 'the first measure moves nothing');
+
+    focused = field(70, 110);
+    grow(60, 120);
+    assert.deepEqual(focused.scrolls, [{ block: 'nearest', behavior: 'instant' }]);
+    controller.measure();
+    assert.equal(focused.scrolls.length, 1, 'the same height moves nothing');
+
+    focused = field(80, 120);
+    grow(60, 120);
+    assert.equal(focused.scrolls.length, 1, 'covered to its last pixel');
+
+    for (const [top, bottom] of [[70, 121], [130, 150], [-40, 0]]) {
+        focused = field(top, bottom);
+        grow(60, 120);
+        assert.deepEqual(focused.scrolls, [], `${top} to ${bottom}`);
+    }
+
+    focused = field(10, 50);
+    grow(120, 60);
+    assert.deepEqual(focused.scrolls, [], 'shrunk');
+
+    links[0].rect = { top: 70, left: 0, right: 100, bottom: 110 };
+    links[0].scrollIntoView = () => assert.fail('an element of the header stays');
+    document.activeElement = links[0];
+    grow(60, 120);
+    document.activeElement = null;
+    grow(60, 120);
+
+    controller.disconnect();
+    focused = field(10, 50);
+    element.offsetHeight = 200;
+    controller.connect();
+    assert.deepEqual(focused.scrolls, [], 'measured anew once back in the page');
+    controller.disconnect();
+});
+
 test('sticky header: hidden, it is inert so that its links cannot be reached', () => {
     const { controller, element } = header();
     controller.connect();
