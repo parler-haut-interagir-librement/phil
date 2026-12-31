@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47f1eafef6eef9958b9175aac5ba90038fe033f54b0aa348177f6374f99c2f43 -->
+<!-- phil-dev source-sha256=f660b7f1337722eb296a2eea4f2738ef282199f4799edd48e797b3a64a18c564 -->
 # phil/commerce-payment-plans-bundle
 
 **Le paiement en versements pour le noyau de commerce : montant minimal, date butoir, délai pour corriger un paiement
@@ -90,8 +90,8 @@ $entityManager->wrapInTransaction(static fn () => $paymentPlans->open($order, 't
 PHP 8.5 ou une version plus récente, avec l'extension mbstring ; Symfony 8.2 ou une version plus récente ;
 `phil/commerce-bundle` et Doctrine DBAL 4.6 ou une version plus récente.
 
-Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
-`phil/ddd`.
+Le bundle exige aussi `phil/ddd-bundle` 0.5, 0.6 ou 0.7, le vocabulaire commun des bundles qui ont une couche Domain,
+qui amène `phil/ddd`.
 
 ## Contribuer
 

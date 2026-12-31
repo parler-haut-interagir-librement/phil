@@ -88,8 +88,8 @@ $entityManager->wrapInTransaction(static fn () => $paymentPlans->open($order, 't
 PHP 8.5 or later, with the mbstring extension; Symfony 8.2 or later; `phil/commerce-bundle` and Doctrine DBAL 4.6 or
 later.
 
-The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
-`phil/ddd`.
+The bundle also requires `phil/ddd-bundle` 0.5, 0.6 or 0.7, the shared vocabulary of the bundles with a Domain layer,
+which brings `phil/ddd`.
 
 ## Contributing
 

@@ -72,8 +72,8 @@ PHP 8.5 or later with `ext-mbstring`; `phil/commerce-bundle`, `phil/commerce-cat
 clock the application provides; `symfony/config` and `symfony/dependency-injection` 8.2 or later;
 `symfony/translation-contracts` 3.6 or later.
 
-The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
-`phil/ddd`.
+The bundle also requires `phil/ddd-bundle` 0.5, 0.6 or 0.7, the shared vocabulary of the bundles with a Domain layer,
+which brings `phil/ddd`.
 
 ## Contributing
 
