@@ -18,7 +18,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Corrigé
 
-- Un dossier de presse n'est plus fait sans ses fichiers pendant une panne du stockage des médias : la panne est signalée.
+- Un dossier de presse n'est plus fait sans ses fichiers pendant une panne du stockage des médias : la panne est
+  signalée.
 
 ## 0.1.0-alpha - 2026-12-26
 

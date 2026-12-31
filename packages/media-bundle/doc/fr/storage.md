@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9a2e8e8b563fc34f03d0e51a46003512daf22ae7737512f42ad3cdca1488125 -->
+<!-- phil-dev source-sha256=86e7bb63c736ce4bb19b3a5f16ff9f7abfe7632a8d95a83dae5934eb22e44eaf -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
@@ -72,8 +72,8 @@ l'application si le média est toujours là (voir [Formats](formats.md)). Un sys
 ## Un site d'essai sur une copie de la base publique
 
 Ne donnez jamais le même stockage à deux sites : supprimer ou remplacer un média sur un site d'essai efface les fichiers
-du site public, dont sa copie de la base porte les identifiants. Un site d'essai garde son propre `storage_dir` et lit les
-originaux publics par `read_only`, un répertoire ou le service d'un système de fichiers Flysystem :
+du site public, dont sa copie de la base porte les identifiants. Un site d'essai garde son propre `storage_dir` et lit
+les originaux publics par `read_only`, un répertoire ou le service d'un système de fichiers Flysystem :
 
 ```yaml
 phil_media:
@@ -83,10 +83,10 @@ phil_media:
 ```
 
 `OverlayMediaStorage` cherche un original dans le stockage du site, puis dans l'autre, et n'y écrit ni n'y efface jamais
-rien ; une image rendue n'est jamais lue chez l'autre site, mais refaite. Donnez aussi au site d'essai un accès en lecture
-seule à ce stockage. Videz son propre stockage chaque fois que vous recopiez la base publique : un fichier gardé là passe
-avant le fichier public. Les fichiers des autres paquets, comme les versions audio de `phil/audio-bundle`, ne sont pas lus
-chez le site public : le site d'essai les refait.
+rien ; une image rendue n'est jamais lue chez l'autre site, mais refaite. Donnez aussi au site d'essai un accès en
+lecture seule à ce stockage. Videz son propre stockage chaque fois que vous recopiez la base publique : un fichier gardé
+là passe avant le fichier public. Les fichiers des autres paquets, comme les versions audio de `phil/audio-bundle`, ne
+sont pas lus chez le site public : le site d'essai les refait.
 
 ## Pannes
 
@@ -102,8 +102,8 @@ lisible, ou `null` s'il n'y en a pas. `FilesystemStorage` ouvre le fichier sur l
 `MediaLibrary::readOriginal()` et `MediaLibrary::copyOriginalTo()` lisent par ce moyen, et la mémoire qu'utilise un
 *worker* reste constante, quelle que soit la taille du fichier : voir [La médiathèque](library.md#lire-loriginal).
 
-`MediaController` sert de la même façon l'audio, la vidéo, les PDF et les autres fichiers. Un stockage qui ne sait pas se
-déplacer, comme S3, lit d'abord jusqu'au début du morceau. Un stockage sans `StreamingMediaStorage` est encore lu en
+`MediaController` sert de la même façon l'audio, la vidéo, les PDF et les autres fichiers. Un stockage qui ne sait pas
+se déplacer, comme S3, lit d'abord jusqu'au début du morceau. Un stockage sans `StreamingMediaStorage` est encore lu en
 entier.
 
 ## Lister

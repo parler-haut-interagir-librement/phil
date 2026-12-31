@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aa5d965c9d65195c8ef24f6912b7e05c8f669e69da84e46181d5cf0cf027c84 -->
+<!-- phil-dev source-sha256=7fe296d13173b0f98685906ccba29aaa5bf34cda24ab857d59457edb7b6e59bd -->
 # Contenu d'usager
 
 Un fichier téléversé par quelqu'un (un avatar, une pièce jointe, un document) est servi depuis l'origine même du site,
@@ -29,9 +29,9 @@ attribut de [surcharge](overrides.md) qui en nomme un l'emporte toujours.
 
 Les types affichés sont, par défaut, les images matricielles (`image/avif`, `image/gif`, `image/jpeg`, `image/png`,
 `image/webp`), l'audio et la vidéo des navigateurs (`audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`,
-`audio/wav`, `audio/webm`, `video/mp4`, `video/ogg`, `video/webm`) et `text/plain`. L'AAC dans un fichier MP4, l'AAC brut
-et le FLAC sont aussi montrés. Le type est lu dans `Content-Type` sans ses paramètres, en minuscules. Tout
-autre type est une pièce jointe, de même que toute réponse qui dit déjà `attachment`.
+`audio/wav`, `audio/webm`, `video/mp4`, `video/ogg`, `video/webm`) et `text/plain`. L'AAC dans un fichier MP4, l'AAC
+brut et le FLAC sont aussi montrés. Le type est lu dans `Content-Type` sans ses paramètres, en minuscules. Tout autre
+type est une pièce jointe, de même que toute réponse qui dit déjà `attachment`.
 
 Les types qui peuvent s'exécuter comme une page ou un script ne sont jamais affichés, quoi que dise la configuration :
 `text/html`, `application/xhtml+xml`, `image/svg+xml`, `text/xml`, `application/xml`, `text/xsl`, et les types

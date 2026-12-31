@@ -13,9 +13,9 @@ La prochaine version est la 0.3.2-alpha.
 
 ### Corrigé
 
-- Une tâche est reprise quand le stockage des médias est en panne : elle était abandonnée comme si l'enregistrement était
-  absent. Les dépendances de développement prennent `phil/media-bundle` 0.9, dont les stockages distinguent une panne
-  d'un fichier absent.
+- Une tâche est reprise quand le stockage des médias est en panne : elle était abandonnée comme si l'enregistrement
+  était absent. Les dépendances de développement prennent `phil/media-bundle` 0.9, dont les stockages distinguent une
+  panne d'un fichier absent.
 
 ## 0.3.1-alpha - 2026-12-26
 

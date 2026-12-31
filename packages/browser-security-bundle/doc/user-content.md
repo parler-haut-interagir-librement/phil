@@ -25,10 +25,11 @@ since they never overwrite a header a response already carries; a route default 
 
 ### The disposition
 
-The inline types are, by default, the raster images — `image/avif`, `image/gif`, `image/jpeg`, `image/png`,
-`image/webp` —, the audio and video of the browsers — `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`,
-`audio/ogg`, `audio/wav`, `audio/webm`, `video/mp4`, `video/ogg`, `video/webm` — and `text/plain`. AAC in an MP4 file,
-raw AAC and FLAC are shown too. The type is read from `Content-Type` without its parameters, in lowercase. Every other type is an attachment, and so is any response that already says `attachment`.
+The inline types are, by default, the raster images — `image/avif`, `image/gif`, `image/jpeg`, `image/png`, `image/webp`
+—, the audio and video of the browsers — `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/wav`,
+`audio/webm`, `video/mp4`, `video/ogg`, `video/webm` — and `text/plain`. AAC in an MP4 file, raw AAC and FLAC are shown
+too. The type is read from `Content-Type` without its parameters, in lowercase. Every other type is an attachment, and
+so is any response that already says `attachment`.
 
 The types that can run as a page or a script are never inline, whatever the configuration says: `text/html`,
 `application/xhtml+xml`, `image/svg+xml`, `text/xml`, `application/xml`, `text/xsl`, and the JavaScript types. The build

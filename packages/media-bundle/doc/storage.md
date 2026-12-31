@@ -14,12 +14,12 @@ and no page a browser would open.
 
 ## A directory
 
-By default, `FilesystemStorage` keeps files in `storage_dir`, `%kernel.project_dir%/var/media`. A key with `..`, or
-one that starts with a slash, is refused before it reaches the disk. A file is written to a temporary file then
-renamed, so a reader sees the old file or the new one, never half of it. A deleted key that is a symbolic link is
-removed alone, without the files it points to. A file that cannot be written, or a key that cannot be deleted, is an
-`MediaStorageFailed` that carries the `IOException` of `symfony/filesystem` as its previous one, and so is a file present
-but unreadable.
+By default, `FilesystemStorage` keeps files in `storage_dir`, `%kernel.project_dir%/var/media`. A key with `..`, or one
+that starts with a slash, is refused before it reaches the disk. A file is written to a temporary file then renamed, so
+a reader sees the old file or the new one, never half of it. A deleted key that is a symbolic link is removed alone,
+without the files it points to. A file that cannot be written, or a key that cannot be deleted, is an
+`MediaStorageFailed` that carries the `IOException` of `symfony/filesystem` as its previous one, and so is a file
+present but unreadable.
 
 ## Flysystem
 
@@ -82,10 +82,10 @@ phil_media:
 ```
 
 `OverlayMediaStorage` looks for an original in the storage of the site, then in the other one, and never writes nor
-deletes anything there; a rendering is never read from the other site, but made anew. Give the test site read-only access
-to that storage as well. Empty its own storage each time you copy the public database again: a file kept there wins over
-the public one. The files of other packages, such as the renditions of `phil/audio-bundle`, are not read from the public
-site: the test site makes them again.
+deletes anything there; a rendering is never read from the other site, but made anew. Give the test site read-only
+access to that storage as well. Empty its own storage each time you copy the public database again: a file kept there
+wins over the public one. The files of other packages, such as the renditions of `phil/audio-bundle`, are not read from
+the public site: the test site makes them again.
 
 ## Failures
 

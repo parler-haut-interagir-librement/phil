@@ -236,9 +236,9 @@ bin/console phil:media:purge --limit=50   # at most 50 deleted media retried in 
   (`ListingMediaStorage`), as both adapters of the bundle do; another storage erases none, and says so in the log.
 
 Run again, it finds nothing left. The command answers `1` while a deletion is left, tried in this run or not, and tells
-how many and when the oldest was asked. One asked less than an hour ago and never tried is under way, and is not counted. With Symfony
-Scheduler and Messenger installed, the bundle adds the schedule `phil_media`, which sends `PurgeMedia` once a day at
-03:30 UTC; a worker consumes it:
+how many and when the oldest was asked. One asked less than an hour ago and never tried is under way, and is not
+counted. With Symfony Scheduler and Messenger installed, the bundle adds the schedule `phil_media`, which sends
+`PurgeMedia` once a day at 03:30 UTC; a worker consumes it:
 
 ```sh
 bin/console messenger:consume scheduler_phil_media

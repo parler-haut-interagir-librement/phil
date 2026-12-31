@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c43bf591517812f4e867b11157cc38e7ced7d5bb4bf1d4de2a7fbfa8e8e55516 -->
+<!-- phil-dev source-sha256=7b52c0fdf9330cd65b5eb62048e078bcab1aff353bf77f5134e4f5a24dc3af6d -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
