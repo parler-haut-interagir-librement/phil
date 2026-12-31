@@ -143,7 +143,8 @@ Each layout of the images is compared with a reference screenshot, kept in `test
 `fixed`, `constrained`, `full-width` and cropped to a ratio, a gallery in a grid, a figure of three columns, in flat
 colours without text, in a box of a set width. `assertLooksLike()` takes the screenshot of the element, shrinks it to
 half its width in CSS pixels, whatever the density of the screen, and counts the pixels whose red, green or blue moved
-by more than 48: the test fails above 2 % of them, or when the size changed by more than a pixel. The references are a
+by more than 48: the test fails above 2 % of them, or when the size changed by more than a pixel. One row or column more
+than the reference is let through. The references are a
 few hundred bytes each. The comparison is `Screenshots`, in `src/Test/`, on GD: no other tool.
 
 A missing reference is written from the run and the test marked incomplete, so that it is seen; after a deliberate

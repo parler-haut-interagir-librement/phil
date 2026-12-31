@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d9e0184103dd3289a52c3ae3a070ac5f332abc83be71008bfbd06e60934ed7c -->
+<!-- phil-dev source-sha256=5b919bdbca4e6edee020685d62236fe1c346a824e1020d01c2fa8e7a3238b253 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -149,7 +149,7 @@ image `fixed`, `constrained`, `full-width` et recadrée à un rapport, une galer
 colonnes, en aplats de couleur sans texte, dans une boîte d'une largeur fixée. `assertLooksLike()` prend la capture de
 l'élément, la réduit à la moitié de sa largeur en pixels CSS, quelle que soit la densité de l'écran, et compte les
 pixels dont le rouge, le vert ou le bleu a bougé de plus de 48 : le test échoue au-delà de 2 % d'entre eux, ou quand la
-taille a changé de plus d'un pixel. Les références pèsent quelques centaines d'octets chacune. La comparaison est
+taille a changé de plus d'un pixel. Une rangée ou une colonne de plus que la référence est acceptée. Les références pèsent quelques centaines d'octets chacune. La comparaison est
 `Screenshots`, dans `src/Test/`, sur GD : aucun autre outil.
 
 Une référence absente est écrite à partir de l'exécution et le test marqué incomplet, pour qu'on le voie ; après un
