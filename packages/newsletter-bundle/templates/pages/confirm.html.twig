@@ -5,8 +5,13 @@
         <h1>{{ 'confirm.done'|trans({}, 'phil_newsletter') }}</h1>
     {% else %}
         <h1>{{ 'confirm.title'|trans({}, 'phil_newsletter') }}</h1>
+        {% if changed is defined %}
+            <p role="alert">{{ 'confirm.changed'|trans({}, 'phil_newsletter') }}</p>
+        {% endif %}
         <form method="post">
-            <button type="submit">{{ 'confirm.button'|trans({}, 'phil_newsletter') }}</button>
+            <p id="phil-newsletter-consent">{{ consent }}</p>
+            <input type="hidden" name="consent" value="{{ fingerprint }}">
+            <button type="submit" aria-describedby="phil-newsletter-consent">{{ 'confirm.button'|trans({}, 'phil_newsletter') }}</button>
         </form>
     {% endif %}
 {% endblock %}

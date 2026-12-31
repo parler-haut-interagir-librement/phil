@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=278ce8aeb1d9a17c65d09528de06de5bddb79cd1b287f25007684569282a1960 -->
+<!-- phil-dev source-sha256=fb488e2c43f5796a4539f6e30baf7f5d82829ad30bc4575dd0b1a6cd8d0b96de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.11.0-alpha.
+
+### Sécurité
+
+- La preuve d'un consentement cite le texte que la page a montré. Il était refait à l'envoi du formulaire : une liste
+  renommée entre-temps laissait la preuve d'un texte que personne n'avait lu. Les pages envoient maintenant l'empreinte
+  de leur texte ; si elle diffère, elles répondent `422`, ne gardent rien et montrent le nouveau texte. La confirmation
+  nomme sa liste, et sa preuve aussi.
+
+### Modifié
+
+- **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
+  champ caché `consent`, avec `fingerprint` pour valeur : voir
+  [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
 
 ## 0.10.0-alpha - 2026-12-29
 

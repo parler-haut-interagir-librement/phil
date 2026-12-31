@@ -43,7 +43,9 @@ use Twig\Environment;
  * `429`, counted whether the address is subscribed or not.
  *
  * The text a person agrees to on a page — who asks, for what, how to withdraw — is handed to the template and kept with
- * the consent, under the version of the form the configuration gives.
+ * the consent, under the version of the form the configuration gives. The page sends back the fingerprint of the text it
+ * showed: when the text changed while the page was open, a list renamed for instance, nothing is kept and the page shows
+ * the new one. The fingerprint is not signed: whoever forges it lies about their own consent only.
  */
 final readonly class SubscriptionController
 {
@@ -53,6 +55,10 @@ final readonly class SubscriptionController
 
     /** The pauses the preference center offers, in weeks. */
     public const array PAUSES = [1, 4, 12];
+
+    private const string SAVED = 'saved';
+
+    private const string CHANGED = 'changed';
 
     public function __construct(
         private Subscriptions $subscriptions,
@@ -84,11 +90,11 @@ final readonly class SubscriptionController
         $consent = $this->consentText($mailingList);
 
         if (!$request->isMethod('POST')) {
-            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent]);
+            return $this->subscribePage($mailingList, $consent);
         }
 
         if (!$this->validToken(self::SUBSCRIBE_TOKEN, $request)) {
-            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'expired'], 400);
+            return $this->subscribePage($mailingList, $consent, ['error' => 'expired'], 400);
         }
 
         if ('' !== (string) $request->request->get('website', '')) {
@@ -97,14 +103,18 @@ final readonly class SubscriptionController
 
         $email = (string) $request->request->get('email', '');
 
+        if (!$this->hasShown($consent, $request)) {
+            return $this->subscribePage($mailingList, $consent, ['error' => 'changed', 'email' => $email], 422);
+        }
+
         if ($this->limiter instanceof SubscriptionRateLimiter && !$this->limiter->allowsSubscription($request, $mailingList->site->key, $email)) {
-            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'too_many'], 429);
+            return $this->subscribePage($mailingList, $consent, ['error' => 'too_many'], 429);
         }
 
         try {
             $this->subscriptions->subscribe($mailingList, $email, new ConsentEvidence(ConsentSource::Form, $consent, $this->formVersion));
         } catch (SubscriptionRefused $subscriptionRefused) {
-            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'address', 'suggestion' => $subscriptionRefused->suggestion], 422);
+            return $this->subscribePage($mailingList, $consent, ['error' => 'address', 'suggestion' => $subscriptionRefused->suggestion], 422);
         }
 
         return $this->page('subscribe', ['list' => $mailingList, 'sent' => true]);
@@ -118,12 +128,28 @@ final readonly class SubscriptionController
             return $this->page('missing', [], 404);
         }
 
+        $list = $this->lists->get($link->extra);
+
+        if (!$list instanceof MailingList) {
+            return $this->page('missing', [], 404);
+        }
+
+        $consent = $this->text('confirmation.intro', ['%list%' => $list->name]);
+        $shown = ['token' => $token, 'list' => $list, 'consent' => $consent, 'fingerprint' => $this->fingerprint($consent)];
+
         if (!$request->isMethod('POST')) {
-            return $this->page('confirm', ['token' => $token]);
+            return $this->page('confirm', $shown);
+        }
+
+        if (!$request->request->has('consent')) {
+            // A template the application copied from an earlier version shows the title alone.
+            $consent = $this->text('confirm.title');
+        } elseif (!$this->hasShown($consent, $request)) {
+            return $this->page('confirm', [...$shown, 'changed' => true], 422);
         }
 
         try {
-            $this->subscriptions->confirm($link->subject, $link->extra, new ConsentEvidence(ConsentSource::Confirmation, $this->text('confirm.title'), $this->formVersion));
+            $this->subscriptions->confirm($link->subject, $link->extra, new ConsentEvidence(ConsentSource::Confirmation, $consent, $this->formVersion));
         } catch (NotFound) {
             return $this->page('missing', [], 404);
         }
@@ -171,62 +197,83 @@ final readonly class SubscriptionController
             return $this->page('missing', [], 404);
         }
 
-        $saved = false;
+        $outcome = null;
 
         if ($request->isMethod('POST')) {
             if (!$this->validToken(self::PREFERENCES_TOKEN, $request)) {
-                return $this->preferencesPage($token, $subscriber, false, 400);
+                return $this->preferencesPage($token, $subscriber, status: 400);
             }
 
-            $saved = $this->change($subscriber, $request);
+            $outcome = $this->change($subscriber, $request);
             $subscriber = $this->subscribers->get($link->subject) ?? $subscriber;
         }
 
-        return $this->preferencesPage($token, $subscriber, $saved);
+        return $this->preferencesPage($token, $subscriber, $outcome, self::CHANGED === $outcome ? 422 : 200);
     }
 
-    private function change(Subscriber $subscriber, Request $request): bool
+    /**
+     * @return self::SAVED|self::CHANGED|null what became of the choice, `null` when it is refused
+     */
+    private function change(Subscriber $subscriber, Request $request): ?string
     {
         $action = (string) $request->request->get('action', '');
+
+        if (!\in_array($action, ['pause', 'resume', 'leave'], true)) {
+            return $this->choose($subscriber, $request) ? self::SAVED : self::CHANGED;
+        }
 
         try {
             match ($action) {
                 'pause' => $this->subscriptions->pause($subscriber->id, $this->clock->now()->modify(\sprintf('+%d weeks', $this->weeks($request)))),
                 'resume' => $this->subscriptions->resume($subscriber->id),
                 'leave' => $this->subscriptions->leave($subscriber->id, null, UnsubscribeReason::tryFrom((string) $request->request->get('reason', '')), ConsentSource::Preferences),
-                default => $this->choose($subscriber, $request),
             };
         } catch (InvalidNewsletterValue) {
-            return false;
+            return null;
         }
 
-        return true;
+        return self::SAVED;
     }
 
     /**
      * Joins the lists chosen first, then leaves the others, so that a subscriber who swaps their only list for another
      * is never left with none, which would unsubscribe them.
+     *
+     * @return bool `false` when a list is added and the page showed other names: nothing is changed then, since leaving
+     *              the others alone could unsubscribe the person; lists only left are left whatever the page showed
      */
-    private function choose(Subscriber $subscriber, Request $request): void
+    private function choose(Subscriber $subscriber, Request $request): bool
     {
         $chosen = $request->request->all('lists');
+        $lists = $this->lists->ofSite($subscriber->site);
+        $join = [];
         $leave = [];
 
-        foreach ($this->lists->ofSite($subscriber->site) as $list) {
+        foreach ($lists as $list) {
             $membership = $this->subscribers->membership($subscriber->id, $list->id);
             $active = $membership instanceof Membership && $membership->isActive();
             $wanted = \in_array($list->key, $chosen, true);
 
             if ($wanted && !$active) {
-                $this->subscriptions->join($subscriber->id, $list, new ConsentEvidence(ConsentSource::Preferences, $this->text('preferences.lists').' — '.$list->name, $this->formVersion));
+                $join[] = $list;
             } elseif (!$wanted && $active) {
                 $leave[] = $list->id;
             }
         }
 
+        if ([] !== $join && !$this->hasShown($this->choicesText($lists), $request)) {
+            return false;
+        }
+
+        foreach ($join as $list) {
+            $this->subscriptions->join($subscriber->id, $list, new ConsentEvidence(ConsentSource::Preferences, $this->text('preferences.lists').' — '.$list->name, $this->formVersion));
+        }
+
         foreach ($leave as $listId) {
             $this->subscriptions->leave($subscriber->id, $listId, source: ConsentSource::Preferences);
         }
+
+        return true;
     }
 
     private function weeks(Request $request): int
@@ -245,16 +292,28 @@ final readonly class SubscriptionController
         }
     }
 
-    private function preferencesPage(string $token, Subscriber $subscriber, bool $saved, int $status = 200): Response
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function subscribePage(MailingList $list, string $consent, array $context = [], int $status = 200): Response
     {
+        return $this->page('subscribe', ['list' => $list, 'consent' => $consent, 'fingerprint' => $this->fingerprint($consent), ...$context], $status);
+    }
+
+    /**
+     * @param self::SAVED|self::CHANGED|null $outcome
+     */
+    private function preferencesPage(string $token, Subscriber $subscriber, ?string $outcome = null, int $status = 200): Response
+    {
+        $ofSite = $this->lists->ofSite($subscriber->site);
         $lists = [];
 
-        foreach ($this->lists->ofSite($subscriber->site) as $list) {
+        foreach ($ofSite as $list) {
             $membership = $this->subscribers->membership($subscriber->id, $list->id);
             $lists[] = ['list' => $list, 'active' => $membership instanceof Membership && $membership->isActive()];
         }
 
-        return $this->page('preferences', ['token' => $token, 'subscriber' => $subscriber, 'lists' => $lists, 'pauses' => self::PAUSES, 'reasons' => UnsubscribeReason::cases(), 'saved' => $saved], $status);
+        return $this->page('preferences', ['token' => $token, 'subscriber' => $subscriber, 'lists' => $lists, 'pauses' => self::PAUSES, 'reasons' => UnsubscribeReason::cases(), 'saved' => self::SAVED === $outcome, 'changed' => self::CHANGED === $outcome, 'fingerprint' => $this->fingerprint($this->choicesText($ofSite))], $status);
     }
 
     private function consentText(MailingList $list): string
@@ -262,6 +321,29 @@ final readonly class SubscriptionController
         $sender = $this->profiles->get($list->senderProfile)->identified();
 
         return $this->text('subscribe.consent', ['%list%' => $list->name, '%name%' => $sender->name, '%address%' => $sender->mailingAddress, '%contact%' => $sender->contact]);
+    }
+
+    /**
+     * What the preference center shows of its lists, as one text.
+     *
+     * @param list<MailingList> $lists
+     */
+    private function choicesText(array $lists): string
+    {
+        return implode("\0", [$this->text('preferences.lists'), ...array_map(static fn (MailingList $list): string => $list->name, $lists)]);
+    }
+
+    private function fingerprint(string $text): string
+    {
+        return hash('sha256', $this->formVersion."\0".$text);
+    }
+
+    /**
+     * Whether the page the request comes from showed this text, in this version of the form.
+     */
+    private function hasShown(string $text, Request $request): bool
+    {
+        return hash_equals($this->fingerprint($text), $request->request->getString('consent'));
     }
 
     /**

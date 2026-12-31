@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50cb41121e4bd2e4988f0045d09b5bed245919cfb56bee8e64f4a716197eb6b1 -->
+<!-- phil-dev source-sha256=558f6b8525f99922a5ea1d2a1da5660469129fdf7fd82f3f15b5be7540bb5e8e -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -151,6 +151,12 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 | Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
 | Version | Le `consent.form_version` du moment |
 | Date | L'instant du changement |
+
+Chaque page renvoie l'empreinte du texte qu'elle a montré, dans le champ caché `consent`. Quand une liste a été
+renommée, ou que l'expéditeur, la langue ou la version du formulaire a changé, pendant que la page était ouverte, elle
+répond `422`, ne garde rien et montre le nouveau texte. **Un gabarit du site doit garder ce champ**, `fingerprint` dans
+son contexte : sans lui, l'inscription est refusée, comme l'ajout d'une liste depuis les préférences. Quitter une liste
+n'en dépend jamais. Une page de confirmation sans lui confirme encore, avec son titre pour seul texte de la preuve.
 
 L'adresse y est gardée comme une empreinte à clé, jamais en clair : on retrouve l'historique d'une adresse que l'on
 connaît, pas les adresses.

@@ -6,6 +6,21 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.11.0-alpha.
+
+### Security
+
+- The proof of a consent quotes the text the page showed. It was written again when the form was sent: a list renamed in
+  between left the proof of a text nobody had read. The pages now send the fingerprint of their text; when it differs,
+  they answer `422`, keep nothing and show the new text. The confirmation names its list, and so does its proof.
+
+### Changed
+
+- **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
+  `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
+
 ## 0.10.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

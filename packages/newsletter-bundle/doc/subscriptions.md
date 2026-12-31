@@ -145,6 +145,12 @@ in the table `phil_newsletter_consent`:
 | Version | The `consent.form_version` of the time |
 | Date | The instant of the change |
 
+Each page sends back the fingerprint of the text it showed, in the hidden field `consent`. When a list was renamed, or
+the sender, the language or the form version changed, while the page was open, it answers `422`, keeps nothing and shows
+the new text. **A template of your own must keep that field**, `fingerprint` in its context: without it, the subscription
+form is refused, and so are the lists added from the preferences. Leaving a list never depends on it. A confirmation
+page without it still confirms, with its title as the only text of the proof.
+
 The address is kept there as a keyed hash, never in clear: the history of an address one knows is found, the addresses
 are not.
 
