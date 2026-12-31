@@ -65,7 +65,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `ValueObject\Adjustment` | `final readonly class` | Type, label, signed amount, line, neutral, origin | Implemented and tested |
 | `Adjustment\AdjustmentType` | string-backed enum | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` | Implemented and tested |
 | `Exception\LineNotInOrder` | `final class`, `DomainError` | A change or adjustment names a line the order lacks | Implemented and tested |
-| `Exception\QuantityRefused` | `final class`, `DomainError` | More units of a sellable than an order may hold; carries the reference and the limit | Implemented and tested |
+| `Exception\QuantityRefusal` | interface, `DomainError` | A quantity a rule refuses, the core's or a price resolver's; its `messages` are for the buyer | Implemented and tested |
+| `Exception\QuantityRefused` | `final class`, `QuantityRefusal` | More units of a sellable than an order may hold; carries the reference and the limit | Implemented and tested |
 | `Exception\UnknownSellable` | `final class`, `DomainError` | Nothing sellable is known by a reference | Implemented and tested |
 | `ValueObject\PaymentAttemptPolicy` | `final readonly class` | Budget, penalty step, window | Implemented and tested |
 | `ValueObject\PaymentAttemptKey` | `final readonly class` | Order key, or client network key | Implemented and tested |

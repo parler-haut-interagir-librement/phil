@@ -16,6 +16,8 @@ La prochaine version est la 0.4.1-alpha.
 - La revue d'un panier qui contient plus d'unités d'un article qu'une commande ne le permet le dit, et mène au panier.
 - Un produit ou une variante vendu à partir d'une quantité minimale le dit sur sa page, avec le prix de cette quantité ;
   le formulaire commence à elle, et le schéma la donne dans `eligibleQuantity`.
+- Une quantité qu'une règle refuse, à l'ajout d'un produit ou au changement du panier, est expliquée par les mots de la
+  règle, avec le minimum ; le composant du panier garde les quantités saisies.
 
 ### Modifié
 

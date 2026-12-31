@@ -224,7 +224,7 @@ final class QuickOrderTest extends TestCase
         $this->shop->catalogue->limit('COURSE', 1);
 
         self::assertSame([LineStatus::QuantityRefused, null], [$this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->status, $this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->resulting]);
-        self::assertEquals([new AppliedLine(1, 'COURSE', LineOutcome::Added, LineStatus::Resolved, $course, 1)], $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at()));
+        self::assertEquals([new AppliedLine(1, 'COURSE', LineOutcome::Added, LineStatus::Resolved, $course, 1, asked: 1)], $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at()));
         self::assertSame([LineOutcome::Refused, LineStatus::QuantityRefused], [($again = $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at())[0])->outcome, $again->status]);
         self::assertSame(1, $this->cart->line($course)?->quantity);
     }
@@ -252,10 +252,10 @@ final class QuickOrderTest extends TestCase
         $applied = $this->shop->quickOrder->apply($this->cart, "DICE;5\nCARDS;3\nNOPE\nMEEPLE;4", PasteMode::SetTo, Shop::at());
 
         self::assertEquals([
-            new AppliedLine(1, 'DICE', LineOutcome::Changed, LineStatus::Resolved, $dice, 5),
-            new AppliedLine(2, 'CARDS', LineOutcome::Added, LineStatus::Resolved, $cards, 3),
-            new AppliedLine(3, 'NOPE', LineOutcome::Refused, LineStatus::Unknown),
-            new AppliedLine(4, 'MEEPLE', LineOutcome::Unchanged, LineStatus::Resolved, $meeple, 4),
+            new AppliedLine(1, 'DICE', LineOutcome::Changed, LineStatus::Resolved, $dice, 5, asked: 5),
+            new AppliedLine(2, 'CARDS', LineOutcome::Added, LineStatus::Resolved, $cards, 3, asked: 3),
+            new AppliedLine(3, 'NOPE', LineOutcome::Refused, LineStatus::Unknown, asked: 1),
+            new AppliedLine(4, 'MEEPLE', LineOutcome::Unchanged, LineStatus::Resolved, $meeple, 4, asked: 4),
         ], $applied);
         self::assertSame(5, $this->cart->line($dice)?->quantity);
         self::assertSame(3, $this->cart->line($cards)?->quantity);
@@ -281,8 +281,8 @@ final class QuickOrderTest extends TestCase
 
         $applied = $this->shop->quickOrder->apply($this->cart, "DICE;5\nDICE;1", PasteMode::Add, Shop::at());
 
-        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 8), $applied[0]);
-        self::assertEquals(new AppliedLine(2, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 8), $applied[1]);
+        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 8, asked: 5), $applied[0]);
+        self::assertEquals(new AppliedLine(2, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 8, asked: 1), $applied[1]);
         self::assertSame(8, $this->cart->line($dice)?->quantity);
     }
 
@@ -294,8 +294,8 @@ final class QuickOrderTest extends TestCase
 
         $applied = $this->shop->quickOrder->apply($this->cart, "GAME;2\nGAME", PasteMode::Add, Shop::at(), [1 => 'product:GAME-EN', 2 => 'product:OTHER']);
 
-        self::assertEquals(new AppliedLine(1, 'GAME', LineOutcome::Added, LineStatus::Resolved, $english, 2), $applied[0]);
-        self::assertEquals(new AppliedLine(2, 'GAME', LineOutcome::Refused, LineStatus::Ambiguous), $applied[1]);
+        self::assertEquals(new AppliedLine(1, 'GAME', LineOutcome::Added, LineStatus::Resolved, $english, 2, asked: 2), $applied[0]);
+        self::assertEquals(new AppliedLine(2, 'GAME', LineOutcome::Refused, LineStatus::Ambiguous, asked: 1), $applied[1]);
         self::assertNull($this->cart->line($french));
     }
 
@@ -319,7 +319,7 @@ final class QuickOrderTest extends TestCase
 
         $applied = $this->shop->quickOrder->apply($this->cart, "SHIRT\nDICE", PasteMode::Add, Shop::at());
 
-        self::assertEquals(new AppliedLine(1, 'SHIRT', LineOutcome::Refused, LineStatus::NeedsOptions, Catalogue::product('SHIRT')), $applied[0]);
+        self::assertEquals(new AppliedLine(1, 'SHIRT', LineOutcome::Refused, LineStatus::NeedsOptions, Catalogue::product('SHIRT'), asked: 1), $applied[0]);
         self::assertSame(1, $this->cart->line($dice)?->quantity);
     }
 
@@ -330,7 +330,7 @@ final class QuickOrderTest extends TestCase
 
         $applied = $this->shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at());
 
-        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Refused, LineStatus::Unknown, Catalogue::product('DICE')), $applied[0]);
+        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Refused, LineStatus::Unknown, Catalogue::product('DICE'), asked: 1), $applied[0]);
     }
 
     public function testASellableNoLongerSoldAfterThePreviewIsRefusedAsUnavailable(): void
@@ -340,7 +340,7 @@ final class QuickOrderTest extends TestCase
 
         $applied = $this->shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at());
 
-        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Refused, LineStatus::Unavailable, Catalogue::product('DICE')), $applied[0]);
+        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Refused, LineStatus::Unavailable, Catalogue::product('DICE'), asked: 1), $applied[0]);
     }
 
     public function testAnOrderNoLongerACartTakesNothing(): void
@@ -437,7 +437,7 @@ final class QuickOrderTest extends TestCase
         $this->shop->quickOrder->scan($this->cart, 'DICE', Shop::at());
         $second = $this->shop->quickOrder->scan($this->cart, " DICE\n", Shop::at());
 
-        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 2), $second);
+        self::assertEquals(new AppliedLine(1, 'DICE', LineOutcome::Added, LineStatus::Resolved, $dice, 2, asked: 1), $second);
     }
 
     /**
@@ -480,8 +480,8 @@ final class QuickOrderTest extends TestCase
         self::assertSame(3, $preview->lines[0]->resulting);
 
         $applied = $this->shop->quickOrder->reorder($past, 'c-1', $this->cart, PasteMode::SetTo, Shop::at());
-        self::assertEquals(new AppliedLine(1, 'product:DICE', LineOutcome::Changed, LineStatus::Resolved, Catalogue::product('DICE'), 2), $applied[0]);
-        self::assertEquals(new AppliedLine(2, 'product:CARDS', LineOutcome::Refused, LineStatus::Unknown), $applied[1]);
+        self::assertEquals(new AppliedLine(1, 'product:DICE', LineOutcome::Changed, LineStatus::Resolved, Catalogue::product('DICE'), 2, asked: 2), $applied[0]);
+        self::assertEquals(new AppliedLine(2, 'product:CARDS', LineOutcome::Refused, LineStatus::Unknown, asked: 1), $applied[1]);
     }
 
     public function testACancelledOrderIsBoughtAgainToo(): void

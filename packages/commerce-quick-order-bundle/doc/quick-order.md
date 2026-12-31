@@ -33,13 +33,16 @@ Each `QuickOrderLine` keeps the line's number in the text, its code, the quantit
 | `Ambiguous` | Several items answer: `candidates` lists them, for the buyer to choose one. |
 | `Unknown` | Nothing answers to the code, the catalogue no longer sells it, or its sale is reserved to others. |
 | `Unavailable` | The sellable exists but the cart's channel does not sell it now. |
-| `QuantityRefused` | The quantity is not 1 to 9 999 units, or the cart would hold more than 9 999, or more than an order may hold of that sellable. |
+| `QuantityRefused` | The quantity is not 1 to 9 999 units, or the cart would hold more than 9 999, or more than an order may hold of that sellable, or a quantity a rule of the store refuses. |
 | `Unreadable` | The line is neither `code` nor `code quantity`; its text is not kept, only its number. |
 | `NeedsOptions` | The sellable takes option values: the buyer adds it from its page. |
 
 A resolved line also gives the sellable's `description`, the units the cart holds (`inCart`) and those it would hold
 (`resulting`). **Lines of the same sellable count together**: a code and the barcode of the same product on two lines
 show the total the cart would hold.
+
+A sellable sold from a minimum quantity, by a rule of `phil/commerce-wholesale-bundle` or of the application, gives it as
+`minimum`, resolved or refused: a line that would leave fewer units in the cart is `QuantityRefused` from the preview on.
 
 `PasteMode` says what a quantity does to the line in the cart:
 
@@ -60,6 +63,10 @@ Each `AppliedLine` gives the line's outcome — `Added`, `Changed`, `Unchanged` 
 and the units the cart holds of it now. The prices are those the core's resolvers give: a paste names what to buy and
 how many, never what it costs. A sellable withdrawn or no longer sold between the preview and the apply, or one that
 needs option values, is refused with its status, and the other lines go through.
+
+A maximum and a step are checked when the line is applied: its status is then `QuantityRefused` too, and `messages` holds
+what the rule says, translated. A refused line keeps the units asked for in `asked`, to fill the form again with what the
+buyer typed.
 
 ## Scanning
 

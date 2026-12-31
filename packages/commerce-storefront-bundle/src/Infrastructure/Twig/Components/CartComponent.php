@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Infrastructure\Twig\Components;
 
 use Closure;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefusal;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceStorefrontBundle\Application\ActiveCart;
 use Phil\CommerceStorefrontBundle\Application\Carts;
@@ -145,6 +146,11 @@ final class CartComponent
             }
 
             $this->notice = $this->trans($change($active, $cookie) ? 'storefront.cart.updated' : 'storefront.cart.changed');
+        } catch (QuantityRefusal $quantityRefusal) {
+            $this->notice = [] === $quantityRefusal->messages ? $this->trans('storefront.refused.update') : implode(' ', $quantityRefusal->messages);
+
+            // The quantities typed stay in the form, for the buyer to correct the one refused.
+            return;
         } catch (DomainError) {
             $this->notice = $this->trans('storefront.refused.update');
         }

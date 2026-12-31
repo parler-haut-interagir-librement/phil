@@ -13,7 +13,7 @@ Chaque type public du module.
 | `Domain\Model\CreditAccount` | `final class`, entité Doctrine | Le crédit d'un acheteur : limite, modalités, montant dû |
 | `Domain\Model\Receivable` | `final class`, entité Doctrine | Un achat à crédit : échéance, payé, crédité, solde, remboursement dû en retour |
 | `Domain\Exception\WholesaleRefused` | `final class`, `DomainError` | Un groupe, un compte ou une créance inconnus ; un achat au-delà de la limite |
-| `Domain\Exception\QuantityRefused` | `final class`, `DomainError` | Une quantité d'un *SKU* que sa règle refuse dans le panier, avec les messages du validateur |
+| `Domain\Exception\QuantityRefused` | `final class`, `QuantityRefusal` du noyau | Une quantité d'un *SKU* que sa règle refuse dans le panier, avec les messages du validateur |
 | `Domain\Repository\CustomerGroupRepository` | interface | Les groupes et les appartenances |
 | `Domain\Repository\CreditRepository` | interface | Les comptes et les créances |
 | `Domain\Repository\QuantityRuleRepository` | interface | Les règles de quantité |

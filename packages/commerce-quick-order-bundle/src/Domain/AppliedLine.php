@@ -13,7 +13,10 @@ use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 final readonly class AppliedLine
 {
     /**
-     * @param int|null $quantity the units the cart holds of the sellable now, null when refused
+     * @param int|null     $quantity the units the cart holds of the sellable now, null when refused
+     * @param int|null     $asked    the units the line asked for, to fill the form again; null when it gave none
+     * @param int|null     $minimum  the fewest units a cart's line may hold of the sellable, null when one is enough
+     * @param list<string> $messages what the rule that refused the quantity tells the buyer, translated
      */
     public function __construct(
         public int $number,
@@ -22,11 +25,14 @@ final readonly class AppliedLine
         public LineStatus $status,
         public ?SellableReference $reference = null,
         public ?int $quantity = null,
+        public ?int $asked = null,
+        public ?int $minimum = null,
+        public array $messages = [],
     ) {
     }
 
     public static function refused(QuickOrderLine $line, ?LineStatus $status = null): self
     {
-        return new self($line->number, $line->code, LineOutcome::Refused, $status ?? $line->status, $line->reference());
+        return new self($line->number, $line->code, LineOutcome::Refused, $status ?? $line->status, $line->reference(), asked: $line->quantity, minimum: $line->minimum);
     }
 }

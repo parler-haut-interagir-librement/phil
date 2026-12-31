@@ -15,10 +15,21 @@ La prochaine version est la 0.2.1-alpha.
 
 - Une ligne qui porterait le panier au-dessus des unités qu'une commande peut contenir d'un article,
   `Sellable::$maxQuantity`, est `QuantityRefused`, dans l'aperçu et à l'application du collage.
+- `QuickOrderLine::$minimum` et `AppliedLine::$minimum`, le moins d'unités qu'une ligne peut contenir de l'article ;
+  `AppliedLine::$asked`, les unités que la ligne demandait, et `AppliedLine::$messages`, ce que la règle dit à
+  l'acheteur.
 
 ### Modifié
 
 - Exige `phil/commerce-bundle` 0.8.1, qui pose cette limite.
+- Refuse `phil/commerce-wholesale-bundle` avant la 0.3.1, dont les refus arrêtaient une commande rapide.
+
+### Corrigé
+
+- Une quantité refusée par les règles de `phil/commerce-wholesale-bundle` — sous le minimum, au-dessus du maximum, entre
+  deux pas — arrêtait un collage, une lecture, une liste ou une commande passée par une exception, après que les lignes
+  d'avant avaient changé le panier : la ligne est `QuantityRefused` et les autres passent. L'aperçu refuse déjà une
+  quantité sous le minimum.
 
 ## 0.2.0-alpha - 2026-12-29
 
