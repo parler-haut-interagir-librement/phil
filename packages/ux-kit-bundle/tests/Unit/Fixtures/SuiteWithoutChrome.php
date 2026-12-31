@@ -10,9 +10,9 @@ use Phil\UxKitBundle\Test\BrowserTestCase;
 use Phil\UxKitBundle\Test\RecipesPage;
 
 /**
- * A browser suite that never comes to its page.
+ * A browser suite that never comes to its page; abstract, so that PHPUnit does not run it.
  */
-final class SuiteWithoutChrome extends BrowserTestCase
+abstract class SuiteWithoutChrome extends BrowserTestCase
 {
     #[Override]
     protected static function recipesPage(): RecipesPage

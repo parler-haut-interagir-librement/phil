@@ -35,9 +35,9 @@ final class BrowserTestCaseTest extends TestCase
             chdir($empty);
             SuiteWithoutChrome::setUpBeforeClass();
             self::fail('The suite is not skipped.');
-        } catch (Throwable $skipped) {
-            self::assertStringStartsWith('No Chrome session starts: "chromedriver" binary not found.', $skipped->getMessage());
-            self::assertStringNotContainsString("\n", $skipped->getMessage());
+        } catch (Throwable $throwable) {
+            self::assertStringStartsWith('No Chrome session starts: "chromedriver" binary not found.', $throwable->getMessage());
+            self::assertStringNotContainsString("\n", $throwable->getMessage());
         } finally {
             putenv('PATH='.$path);
             chdir($directory);
