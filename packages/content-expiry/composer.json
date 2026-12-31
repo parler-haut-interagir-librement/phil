@@ -39,7 +39,7 @@
         "doctrine/orm": "^3.8",
         "phil/audit-bundle": "^0.4@dev",
         "phil/ddd": "^0.1@dev",
-        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
+        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev || ^0.7@dev",
         "phil/publishing": "^0.1.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/scheduled-transitions-bundle": "^0.3@dev",

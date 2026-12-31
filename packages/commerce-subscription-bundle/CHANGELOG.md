@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.1-alpha.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ### Fixed
 
 - An offer's name longer than 255 characters and a tax category longer than 64 are refused: they reached the column,

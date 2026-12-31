@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d8215015fe5262feceb904e1bc1f184ad817b1d2a354558d670ded1c89e69be -->
+<!-- phil-dev source-sha256=123eeac040768d2a8e6fef0632da08138e4d067d60c29c479882eee2c60d9329 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/coupons-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.1.2-alpha - 2026-12-29
 

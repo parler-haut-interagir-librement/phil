@@ -15,6 +15,10 @@ The next version is 0.6.1-alpha.
 - `phil_content.sitemap`, `true` by default: at `false`, the contents no longer give `phil/sitemap-bundle` their pages,
   for an application whose own `UrlProvider` does.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ### Fixed
 
 - An application with a bundle of its own named `PhilMarkupBundle` compiles again: the default compiler and purifier are

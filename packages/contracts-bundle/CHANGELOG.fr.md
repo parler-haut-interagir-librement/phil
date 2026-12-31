@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb2f29ed5a94f4dde5586de0fb9978f182e1930d034fb7573a8a2cfe55353099 -->
+<!-- phil-dev source-sha256=f69c73ec7cecc2d2f0a772861a88c821c4bab1ffe7f2c1b31a04ce7429e426b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/contracts-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.2.0-alpha - 2026-12-29
 

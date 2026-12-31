@@ -15,6 +15,7 @@ The next version is 0.3.1-alpha.
 - Requires `phil/commerce-bundle` 0.8.1, whose `SmallestQuantity` and `AllowedQuantities` ports it
   implements: a quick order says the minimum, the maximum and the increment of a rule in its preview.
 - `QuantityRefused` implements the core's `QuantityRefusal`, by which the other modules recognize it.
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 
 ### Fixed
 

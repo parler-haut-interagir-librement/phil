@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9cfebfe517c9170e870a1f1f6bcee2174c7cd0e95e43cebe4cd86923f8c460a -->
+<!-- phil-dev source-sha256=03865812431487f653e12bf8aff73532c044eeb7196e90128209151c79b645e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,10 @@ prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde 
 - `previous_secrets` : les secrets que `secret` a remplacés ouvrent encore les liens envoyés et les codes de
   récupération faits sous eux, et ne signent rien, si bien que le secret peut changer sans rien perdre. Voir
   [Changer le secret](doc/fr/configuration.md#changer-le-secret).
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 

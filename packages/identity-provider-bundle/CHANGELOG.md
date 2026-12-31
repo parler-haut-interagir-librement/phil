@@ -31,6 +31,10 @@ The next version is 0.10.0-alpha.
   and sign nothing, so that the secret may change without loss. See
   [Rotating the secret](doc/configuration.md#rotating-the-secret).
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ### Fixed
 
 - A client may send a `nonce` of up to 2048 bytes, as the authorization request allows, and register a resource of up to

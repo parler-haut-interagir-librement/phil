@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9787932284749bb91b18449da2a6c419091c1771a4dc0fe47bb1de794f6739a3 -->
+<!-- phil-dev source-sha256=cd1dd1a30ce1a6da797f8cd4eaef22149feac6efa3e036d7e49ee645b5b29d51 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/guardian-consent-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.2.0-alpha - 2026-12-29
 

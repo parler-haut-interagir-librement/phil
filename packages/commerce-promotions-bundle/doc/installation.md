@@ -9,7 +9,7 @@
 | `phil/commerce-bundle` | ^0.2@dev or ^0.3@dev | The core the module plugs into: `OrderProcessor`, `Order`, `Adjustment` |
 | `phil/commerce-catalog-bundle` | ^0.1@dev | The products promotions discount, under the reference type `product` |
 | `phil/ddd` | ^0.1@dev | `InvalidValue` and `DomainError` |
-| `phil/ddd-bundle` | ^0.5@dev or ^0.6@dev | The shared vocabulary of the bundles with a Domain layer |
+| `phil/ddd-bundle` | ^0.5@dev, ^0.6@dev or ^0.7@dev | The shared vocabulary of the bundles with a Domain layer |
 | `phil/doctrine-behaviours` | ^0.2@dev | The translations of the labels |
 | `phil/locale-dimensions` | ^0.1@dev | The locales served and their fallback chains |
 | `phil/money` | ^0.1@dev | Amounts off, bundle prices and minimums |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb2462667b81e149f376415f7faf042b94212ec7ad7c3dd249c75adf0224e7dc -->
+<!-- phil-dev source-sha256=1ea42bdecaa549f78edfa2c17d2979633ee59970caab122ce0e3d3f5c82254b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.1.5-alpha - 2026-12-29
 

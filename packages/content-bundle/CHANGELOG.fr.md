@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eb5597cd7ee22eac06b6adabedb8a2e8c0681c2464d426473e80f2484ad7d61 -->
+<!-- phil-dev source-sha256=618260ebc77605b10dfe84b164310e866e21af7ce0b6f9d0507fd42cf1e6a89e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.6.1-alpha.
 
 - `phil_content.sitemap`, `true` par défaut : à `false`, les contenus ne donnent plus leurs pages à
   `phil/sitemap-bundle`, pour une application dont le `UrlProvider` le fait.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 
