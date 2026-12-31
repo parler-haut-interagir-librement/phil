@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=543a0b4d0b1f3e5bca8170f8eaeb3e3240b397d22a9edd05798aa092d413ce6a -->
+<!-- phil-dev source-sha256=c5eefa5c548b5e6a22a6282922ed179ad9f332fa3642ed7f62dd71ca1ac0b2d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,15 @@ La prochaine version est la 0.11.1-alpha.
 - `image_check()` signale un texte de remplacement fait seulement d'espaces.
 - `Image`, `Picture` et `Figure` gardent le `lang` reçu : il va au texte de remplacement, à la légende, au crédit, à
   la licence et à la description, mais pas aux mots des catalogues.
+- `NumberInput` : avec `step="any"`, les boutons ajoutent ou retirent un, jusqu'à la limite, alors qu'ils ne faisaient
+  rien. Un bouton qui n'a plus de pas à donner le dit, comme `+` à 24 pour 12 à 30 par 12, et n'envoie plus `input` et
+  `change` pour rien. Il est `aria-disabled` plutôt que `disabled`, et garde le focus, qu'il perdait en atteignant la
+  limite : une règle à vous sur `:disabled` prend aussi `[aria-disabled="true"]`. Une copie de la recette prend le
+  contrôleur et son noyau, où `stepped()` remplace `blocked()`.
+- `ErrorSummary` : un lien ne laisse plus le focus hors de l'écran quand le contrôle est loin sous la légende de son
+  ensemble.
+- `Video` : une piste donnée deux fois est écrite une seule fois, et une seule piste est celle par défaut ; une langue
+  privée, comme `x-elvish` ou `fr-x-joual`, est gardée.
 
 ## 0.11.0-alpha - 2026-12-26
 

@@ -26,4 +26,5 @@ radios or checkboxes, the key is the first of them, as with the `for` of a `Fiel
 Nothing is written without an error. The summary takes the focus once shown, so that the keyboard and a screen reader
 start from it, and its alert is announced as it appears; `focus` turns the focus off, for a summary shown while the
 person types. A link focuses its control and scrolls the legend of its set, or else its label, into view, where the
-jump of the browser alone would hide the question above the top of the screen.
+jump of the browser alone would hide the question above the top of the screen. When both do not fit, the control that
+has the focus is the one shown.

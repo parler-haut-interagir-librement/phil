@@ -9,12 +9,13 @@ import * as menu from '../../dropdown-menu/assets/controllers/dropdown_menu_core
 import { targetOf } from '../../error-summary/assets/controllers/error_summary_core.js';
 import { sifted } from '../../file-input/assets/controllers/file_input_core.js';
 import * as lightbox from '../../lightbox/assets/controllers/lightbox_core.js';
-import { blocked } from '../../number-input/assets/controllers/number_input_core.js';
+import { stepped } from '../../number-input/assets/controllers/number_input_core.js';
 import { yields } from '../../popover/assets/controllers/popover_core.js';
 import { beside } from '../../tag/assets/controllers/tag_core.js';
 import { choice } from '../../theme-switcher/assets/controllers/theme_switcher_core.js';
 import { dismisses } from '../../tooltip/assets/controllers/tooltip_core.js';
 import * as tree from '../../tree/assets/controllers/tree_core.js';
+import { FakeNumber } from './fake_number.mjs';
 
 test('menu: the keys, the side arrows mirrored right to left', () => {
     const asked = (key, options, held = {}) => menu.action({ key, ...held }, options);
@@ -88,15 +89,32 @@ test('tree: the search starts after the current item and goes around', () => {
     assert.equal(tree.found([], 'a', -1), -1);
 });
 
-test('number input: the buttons stop at the limits, 0 being one', () => {
-    assert.deepEqual(blocked(0, { min: '0', max: '3' }), { down: true, up: false });
-    assert.deepEqual(blocked(3, { min: '0', max: '3' }), { down: false, up: true });
-    assert.deepEqual(blocked(9, { min: '0', max: '3' }), { down: false, up: true }, 'beyond the limit');
-    assert.deepEqual(blocked(-9, { min: '0', max: '3' }), { down: true, up: false });
-    assert.deepEqual(blocked(Number.NaN, { min: '0', max: '3' }), { down: false, up: false }, 'an empty field');
-    assert.deepEqual(blocked(0), { down: false, up: false });
-    assert.deepEqual(blocked(1, { disabled: true }), { down: true, up: true });
-    assert.deepEqual(blocked(1, { readOnly: true }), { down: true, up: true });
+test('number input: a step from the value of the field, as the browser counts it', () => {
+    const both = (field) => ['stepDown', 'stepUp'].map((method) => stepped(new FakeNumber(field), method));
+
+    assert.deepEqual(both({ value: '0', min: '0', max: '3' }), [null, '1']);
+    assert.deepEqual(both({ value: '3', min: '0', max: '3' }), ['2', null]);
+    assert.deepEqual(both({ value: '9', min: '0', max: '3' }), ['3', null], 'beyond the limit');
+    assert.deepEqual(both({ value: '24', min: '12', max: '30', step: '12' }), ['12', null], 'the limit is not a step');
+    assert.deepEqual(both({ min: '1', max: '3' }), [null, '1'], 'an empty field');
+    assert.deepEqual(both({}), ['-1', '1']);
+
+    const typed = new FakeNumber({ value: '1', max: '9' });
+    typed.value = '5';
+    assert.equal(stepped(typed, 'stepUp'), '6', 'from the value typed, not from the first one');
+    assert.equal(typed.value, '5', 'the field itself does not move');
+});
+
+test('number input: without a step, one more or one less, up to the limit', () => {
+    const both = (field) => ['stepDown', 'stepUp'].map((method) => stepped(new FakeNumber({ step: 'any', ...field }), method));
+
+    assert.deepEqual(both({ value: '2.5', min: '0', max: '9' }), ['1.5', '3.5']);
+    assert.deepEqual(both({ value: '2.5', step: 'ANY' }), ['1.5', '3.5']);
+    assert.deepEqual(both({ value: '0.5', min: '0', max: '1' }), ['0', '1']);
+    assert.deepEqual(both({ value: '0', min: '0', max: '0' }), [null, null]);
+    assert.deepEqual(both({ value: '9', min: '0', max: '3' }), ['3', null], 'beyond the highest');
+    assert.deepEqual(both({ value: '-9', min: '0', max: '3' }), [null, '0'], 'beyond the lowest');
+    assert.deepEqual(both({}), ['-1', '1'], 'an empty field counts from zero');
 });
 
 test('file input: one file alone is the first that fits, not the first given', () => {

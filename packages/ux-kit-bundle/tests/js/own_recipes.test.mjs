@@ -23,6 +23,7 @@ import { relative, relativeText } from '../../relative-time/assets/controllers/r
 import TagController from '../../tag/assets/controllers/tag_controller.js';
 import TreeController from '../../tree/assets/controllers/tree_controller.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
+import { FakeNumber } from './fake_number.mjs';
 
 let listeners;
 beforeEach(() => {
@@ -236,19 +237,8 @@ test('tree: a click on the row chooses and folds, on the toggle folds alone', ()
     assert.equal(controller.dispatched.length, 1);
 });
 
-const numberInput = ({ value = 2, min = '1', max = '3' } = {}) => {
-    const input = element({
-        valueAsNumber: value,
-        min,
-        max,
-        readOnly: false,
-        stepUp() {
-            this.valueAsNumber += 1;
-        },
-        stepDown() {
-            this.valueAsNumber -= 1;
-        },
-    });
+const numberInput = (field) => {
+    const input = new FakeNumber(field);
     const decrement = element({ hidden: true });
     const increment = element({ hidden: true });
     const controller = stimulate(NumberInputController, {
@@ -258,34 +248,38 @@ const numberInput = ({ value = 2, min = '1', max = '3' } = {}) => {
     return { controller, input, decrement, increment };
 };
 
+const spent = (button) => button.getAttribute('aria-disabled');
+
 test('number input: the buttons show, step, tell the page and stop at the limits', () => {
-    const { controller, input, decrement, increment } = numberInput();
+    const { controller, input, decrement, increment } = numberInput({ value: '2', min: '1', max: '3' });
     controller.connect();
     assert.equal(decrement.hidden, false);
-    assert.equal(increment.disabled, false);
+    assert.equal(increment.hidden, false);
+    assert.deepEqual([spent(decrement), spent(increment)], ['false', 'false']);
     controller.increment();
-    assert.equal(input.valueAsNumber, 3);
-    assert.equal(increment.disabled, true);
-    assert.deepEqual(input.calls, [
+    assert.equal(input.value, '3');
+    assert.deepEqual([spent(decrement), spent(increment)], ['false', 'true']);
+    assert.equal(increment.disabled, false, 'the button just pressed keeps the focus');
+    const told = [
         ['dispatchEvent', 'input'],
         ['dispatchEvent', 'change'],
-    ]);
+    ];
+    assert.deepEqual(input.calls, told);
+    controller.increment();
+    assert.equal(input.value, '3');
+    assert.deepEqual(input.calls, told, 'a step that changes nothing is not told');
     controller.decrement();
     controller.decrement();
-    assert.equal(input.valueAsNumber, 1);
-    assert.equal(decrement.disabled, true);
+    assert.equal(input.value, '1');
+    assert.deepEqual([spent(decrement), spent(increment)], ['true', 'false']);
 });
 
-test('number input: without limits, empty or locked', () => {
-    const free = numberInput({ value: Number.NaN, min: '', max: '' });
-    free.controller.refresh();
-    assert.equal(free.decrement.disabled, false);
-    assert.equal(free.increment.disabled, false);
-    const locked = numberInput();
-    locked.input.disabled = true;
-    locked.controller.refresh();
-    assert.equal(locked.decrement.disabled, true);
-    assert.equal(locked.increment.disabled, true);
+test('number input: the buttons of a field that is disabled or read only are disabled', () => {
+    for (const locked of [{ disabled: true }, { readOnly: true }]) {
+        const { controller, decrement, increment } = numberInput({ value: '2', ...locked });
+        controller.refresh();
+        assert.deepEqual([decrement.disabled, increment.disabled], [true, true]);
+    }
 });
 
 test('file input: the types the field takes', () => {

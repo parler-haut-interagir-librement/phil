@@ -3,8 +3,9 @@
  # default, its poster an image the image recipe would show, its sources in the order given, its text tracks, captions
  # by default, and in a figure its caption, credit, license, creation and transcript, a disclosure the video is described
  # by. An address of another host is refused unless image_origin() allows its host, and a data: URL but the poster's
- # data:image/; a source of another type than video/*, a track of another kind, without language or without label is
- # left out. Without a source left, nothing is drawn. A browser that plays no video shows a link to the first source.
+ # data:image/; a source of another type than video/*, a track of another kind, without language, without label or
+ # given twice is left out. Without a source left, nothing is drawn. A browser that plays no video shows a link to the
+ # first source.
  #}
 {%- props
     ## int The width of the video, so that its space is reserved at its ratio before it loads.
@@ -53,13 +54,21 @@
     and (source.type ?? 'video/any') matches '#^video/[a-z0-9.+-]+$#') -%}
 {%- if _sources is not empty -%}
     {%- set _poster = poster is empty or poster|replace(_controls) matches '#^[[:cntrl:] ]*(javascript:|vbscript:|data:(?!image/))#i' or image_origin(poster) is same as('refused') ? null : poster -%}
-    {%- set _tracks = tracks|filter(track => (track.src ?? '') is not empty
+    {#- A tag of BCP 47: a language, its subtags, extensions and private use, or a tag that is private whole. -#}
+    {%- set _language = '#^(?:(?:[a-z]{2,3}|i(?=-))(?:-[a-z0-9]{2,8})*(?:-[a-wyz0-9](?:-[a-z0-9]{2,8})+)*(?:-x(?:-[a-z0-9]{1,8})+)?|x(?:-[a-z0-9]{1,8})+)$#iD' -%}
+    {%- set _given = tracks|filter(track => (track.src ?? '') is not empty
         and not (track.src|replace(_controls) matches '#^[[:cntrl:] ]*data:#i')
         and image_origin(track.src) is not same as('refused')
-        and (track.srclang ?? '') matches '#^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$#'
+        and (track.srclang ?? '') matches _language
         and (track.label ?? '') is not empty
         and (track.kind ?? 'captions') in ['captions', 'subtitles', 'descriptions', 'chapters']) -%}
-    {%- set _default = _tracks|filter(track => (track.default ?? false))|first -%}
+    {%- set _tracks = {} -%}
+    {%- set _default = null -%}
+    {%- for track in _given -%}
+        {%- set _key = [track.kind ?? 'captions', track.src, track.srclang|lower, track.label]|join("\n") -%}
+        {%- set _tracks = _tracks[_key] is defined ? _tracks : _tracks|merge({(_key): track}) -%}
+        {%- set _default = _default ?? ((track.default ?? false) ? _key : null) -%}
+    {%- endfor -%}
     {%- set _described = transcript is empty ? null : (attributes.all.id is defined and attributes.all.id is not empty ? attributes.all.id ~ '-transcript' : 'video-transcript-' ~ random()) -%}
     {%- set _root = {id: attributes.all.id ?? null, class: ['isVideo', attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
     <twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="transcript" :descriptionId="_described" :descriptionLabel="transcriptLabel ?? 'video.transcript'|trans({}, 'phil_ux_kit')">
@@ -78,8 +87,8 @@
             {%- for source in _sources -%}
                 <source {{ html_attr({src: source.src, type: source.type ?? null}) }}>
             {%- endfor -%}
-            {%- for track in _tracks -%}
-                <track {{ html_attr({kind: track.kind ?? 'captions', src: track.src, srclang: track.srclang, label: track.label, default: track is same as(_default)}) }}>
+            {%- for _key, track in _tracks -%}
+                <track {{ html_attr({kind: track.kind ?? 'captions', src: track.src, srclang: track.srclang, label: track.label, default: _key is same as(_default)}) }}>
             {%- endfor -%}
             <a href="{{ (_sources|first).src }}">{{ fallbackLabel ?? 'video.download'|trans({}, 'phil_ux_kit') }}</a>
         </video>
