@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cab6b3d24736eb6d4cee9ad123ce0bce34cc214e7fbeecabea61e7164ae66203 -->
+<!-- phil-dev source-sha256=d60d7c0a7eefbd2da3af066fab2407969c558713344b9fa520deb5c1d8c09ad6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,9 @@ La prochaine version est la 0.2.1-alpha.
 - `Webhook\ProviderBounce` lit les événements que les ponts Mailer de Symfony 8.2.3 laissent maintenant passer :
   `soft_bounce` de Sweego et `activity.deferred` de MailerSend peuvent passer, alors qu'une bonne adresse était dite
   mauvaise, et `wasSuppressed()` connaît `activity.suppressed` de MailerSend.
+- `Webhook\ProviderBounce` lit pourquoi MailerSend n'a pas envoyé, sa `suppression_reason` : un destinataire désabonné est
+  `Unsubscribe` et un plaignant `Complaint`, alors que l'adresse était dite mauvaise. Une raison qu'il ne connaît pas
+  reste définitive.
 
 ## 0.2.0-alpha - 2026-12-26
 

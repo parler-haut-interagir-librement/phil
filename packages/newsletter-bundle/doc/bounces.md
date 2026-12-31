@@ -136,7 +136,7 @@ unsubscribed, and their address is not suppressed: they may subscribe again.
 | Mailjet | `hard_bounce` false; `content`, `spam`, `policy issue`, `system`; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | the other errors with `hard_bounce` true; `preblocked`, `blacklisted` | `spam reporter`: complaint |
 | Resend | `Transient`; a full mailbox, a message too large, refused content; `email.failed` for the quota, the key or the domain of the account | `Permanent`, `Undetermined`, `email.suppressed`, another `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`; `activity.suppressed` for a bounced, blocked or held address, or a reason not known | `activity.suppressed` for an unsubscribed recipient: unsubscribed; for a complaining one: complaint |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` when the account has no email left | `failure_perm`, another `not_accepted` | |

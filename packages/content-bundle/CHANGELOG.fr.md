@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dbb826170659742c33041ffc7e2800e3f95174a227819f2fc6a7e23290138c8 -->
+<!-- phil-dev source-sha256=7eb5597cd7ee22eac06b6adabedb8a2e8c0681c2464d426473e80f2484ad7d61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.6.1-alpha.
+
+### Ajouté
+
+- `phil_content.sitemap`, `true` par défaut : à `false`, les contenus ne donnent plus leurs pages à
+  `phil/sitemap-bundle`, pour une application dont le `UrlProvider` le fait.
 
 ### Corrigé
 

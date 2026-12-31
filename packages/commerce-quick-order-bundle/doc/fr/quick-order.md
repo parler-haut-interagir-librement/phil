@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff05f84c7c26cbc0a7ffae6f8eed3fc16b3bd65a65b90e51d253e2ceb53ddd25 -->
+<!-- phil-dev source-sha256=61a064d97430ffab9de5dfe4fae9ece524c940e8e3c5bbb262330e207c314cfa -->
 # Commande rapide
 
 `QuickOrder` remplit un panier à partir de beaucoup de lignes d'un coup. Chaque opération se fait en deux temps : un
@@ -43,9 +43,14 @@ Une ligne résolue donne aussi la `description` de l'article, les unités que le
 qu'il contiendrait (`resulting`). **Les lignes d'un même article comptent ensemble** : un code et le code-barres d'un
 même produit sur deux lignes montrent le total que le panier contiendrait.
 
-Un article vendu à partir d'une quantité minimale, par une règle de `phil/commerce-wholesale-bundle` ou de l'application,
-la donne dans `minimum`, que la ligne soit résolue ou refusée : celle qui laisserait moins d'unités dans le panier est
-`QuantityRefused` dès l'aperçu.
+Un article vendu en certaines quantités seulement, par une règle de `phil/commerce-wholesale-bundle` ou de l'application,
+les donne sur chacune de ses lignes, résolue ou refusée : `minimum`, `maximum` et `step`, le pas entre deux quantités
+permises, compté depuis le minimum. Chacun est `null` quand il ne limite rien. `maximum` est aussi le plus d'unités
+qu'une commande peut contenir de l'article, quand ce nombre est plus bas. Une ligne qui laisserait une autre quantité
+dans le panier est `QuantityRefused` dès l'aperçu : la page peut dire « de 6 à 60, par 6 » avant tout ajout.
+
+Une application dont le `UnitPriceResolver` refuse des quantités les annonce en implémentant `AllowedQuantities` du
+noyau, ou `SmallestQuantity` pour un minimum seul.
 
 `PasteMode` dit ce qu'une quantité fait à la ligne du panier :
 
@@ -68,8 +73,9 @@ l'article et les unités que le panier en contient maintenant. Les prix sont ceu
 un collage nomme quoi acheter et combien, jamais ce que ça coûte. Un article retiré ou plus vendu entre l'aperçu et
 l'application, ou qui demande des valeurs d'options, est refusé avec son statut, et les autres lignes passent.
 
-Un maximum et un pas sont vérifiés à l'application de la ligne : son statut est alors `QuantityRefused` aussi, et
-`messages` contient ce que dit la règle, traduit. Une ligne refusée garde les unités demandées dans `asked`, pour remplir
+Une quantité que l'aperçu refuse est refusée ici aussi, avec les mêmes `minimum`, `maximum` et `step`. Une règle
+qu'aucun service n'a annoncée à l'aperçu se découvre à l'application de la ligne : son statut est alors
+`QuantityRefused` aussi, et `messages` contient ce que dit la règle, traduit. Une ligne refusée garde les unités demandées dans `asked`, pour remplir
 de nouveau le formulaire avec ce que l'acheteur a saisi.
 
 ## Lire un code

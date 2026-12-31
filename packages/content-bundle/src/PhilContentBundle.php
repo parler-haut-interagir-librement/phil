@@ -339,6 +339,10 @@ final class PhilContentBundle extends AbstractBundle
                     ->max(500)
                     ->defaultValue(20)
                 ->end()
+                ->booleanNode('sitemap')
+                    ->info('Whether the published contents give phil/sitemap-bundle their pages. Turn it off when a UrlProvider of the application gives them.')
+                    ->defaultTrue()
+                ->end()
                 ->booleanNode('workflow_announce')
                     ->info('Dispatches "workflow.announce" after each transition of the "phil_content" and "phil_content_publication" workflows. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')
                     ->defaultFalse()
@@ -666,16 +670,19 @@ final class PhilContentBundle extends AbstractBundle
      */
     private function loadRendering(array $config, ContainerConfigurator $container): void
     {
-        /** @var array{preview: array{secret: string, ttl: int}, feed_limit: int, admin: array{enabled: bool, role: string, layout: string, timezone: string}, roots?: list<string>} $config */
+        /** @var array{preview: array{secret: string, ttl: int}, feed_limit: int, sitemap: bool, admin: array{enabled: bool, role: string, layout: string, timezone: string}, roots?: list<string>} $config */
         $services = $container->services();
 
         $services->set(PreviewLinks::class)
             ->args([service('router'), $config['preview']['secret'], service('clock'), $config['preview']['ttl'], service(TenantContext::class)->nullOnInvalid()]);
         $services->set(PreviewLinkCommand::class)->autowire()->tag('console.command');
 
-        // After the pages of the routes, as the sitemap bundle places every provider; its route provider is named by
-        // its class, without depending on the sitemap bundle: the constraint is ignored when it is not installed.
-        $services->set(ContentUrlProvider::class)->autowire()->tag('phil_sitemap.url_provider', ['after' => 'Phil\\SitemapBundle\\Infrastructure\\Routing\\RouteUrlProvider']);
+        if ($config['sitemap']) {
+            // After the pages of the routes, as the sitemap bundle places every provider; its route provider is named by
+            // its class, without depending on the sitemap bundle: the constraint is ignored when it is not installed.
+            $services->set(ContentUrlProvider::class)->autowire()->tag('phil_sitemap.url_provider', ['after' => 'Phil\\SitemapBundle\\Infrastructure\\Routing\\RouteUrlProvider']);
+        }
+
         $services->set(PreviewController::class)
             ->autowire()
             ->arg('$twig', service('twig'))

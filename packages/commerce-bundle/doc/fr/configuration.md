@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=470e820e5fcf427a1a68ff14b583cc150f6fca9b053dfcf81ef85a824061b0a0 -->
+<!-- phil-dev source-sha256=233b5e8c5e07a65dbad50163c32d2a8c0b0bb4f246858a5564549cb5b99bf2d0 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
@@ -109,7 +109,7 @@ des séquences de documents.
 
 L'autoconfiguration étiquette chaque service qui implémente `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
 `PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock`,
-`FrozenOrders`, `SmallestQuantity` ou `DocumentTypes` ;
+`FrozenOrders`, `SmallestQuantity`, `AllowedQuantities` ou `DocumentTypes` ;
 les résolveurs de prix unitaire et les processeurs de commande prennent leur place avec `before` et `after` sur leur
 étiquette, qui nomment les services devant lesquels ou après lesquels ils se placent
 ([extension-points.md](extension-points.md)).

@@ -22,6 +22,10 @@ The next version is 0.1.1-alpha.
   relayed by a group: they left for up to four days, until `Departure::erase()`. The announcement itself leaves. A group
   no longer relays either a text of an actor `LocalActors` does not return any more. A `Departure` you build yourself
   takes `CurrentTexts` as its last argument, and `CurrentTexts` takes `LocalActors`; without them, nothing changes.
+- When an account of another server announces that it leaves, its texts still waiting in the relay of a group are held
+  back: they left for up to four days. The announcement by address, which holds no text, still leaves. `GroupRelay` keeps
+  the address of each author of another server it relays in `phil_activitypub_objects`; the tables do not change. An
+  `Inbox` you build yourself takes `CurrentTexts` as its last argument; without it, nothing changes.
 
 ### Added
 

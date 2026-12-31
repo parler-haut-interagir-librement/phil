@@ -49,6 +49,11 @@ final readonly class GroupRelay
 
         // Before the deliveries leave, so that one waiting since is not tried again with the former text.
         $this->texts?->relayed($activity);
+
+        if ($activity->actor->host !== $group->actor->id->host && \in_array($activity->type, [ActivityType::Create, ActivityType::Update], true)) {
+            $this->texts?->relayedFrom($activity->actor);
+        }
+
         $document = [] === $activity->document ? $activity->toJsonLd() : $activity->document;
         unset($document['@context']);
         $deliveries = $this->outbox->publish($group, $this->activity($group, $activity->id->value, $document));

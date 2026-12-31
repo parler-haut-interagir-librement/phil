@@ -45,7 +45,8 @@ parts of a section —, each content in every served locale at its absolute URL 
 last published as `lastmod` and, when the same content is published in other locales, every locale as an alternate —
 `fr_CA` written `fr-CA`. A content hidden from sitemaps, or without a URL in the locale, is left out. Each locale is
 read in chunks, and the URLs of a chunk in one lookup of routes (`ContentUrlGenerator::generateAll()`). Without
-`phil/sitemap-bundle`, the provider is registered and nothing asks it.
+`phil/sitemap-bundle`, the provider is registered and nothing asks it. `phil_content.sitemap: false` leaves it out, when a
+`UrlProvider` of the application gives these pages itself.
 
 ## Feeds
 

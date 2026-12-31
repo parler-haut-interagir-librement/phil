@@ -114,6 +114,9 @@ final class ProviderEvents
         yield 'MailerSend' => [new MailerSendPayloadConverter(), ['type' => 'activity.hard_bounced', 'created_at' => '2026-11-27T13:16:14.000000Z', 'data' => ['message_id' => 'm', 'recipient' => self::EMAIL]], [
             'soft bounce' => [$passing, ['type' => 'activity.soft_bounced', 'data' => ['meta' => ['bounce_reason' => 'Unknown reason', 'bounce_code' => 554]]]],
             'hard bounce' => [$permanent, ['data' => ['meta' => ['bounce_reason' => 'Host or domain name not found', 'bounce_code' => 550]]]],
+            'not sent, the address bounced before' => [$permanent, ['type' => 'activity.suppressed', 'data' => ['meta' => ['suppression_reason' => 'hard_bounced']]]],
+            'not sent, unsubscribed' => [$unsubscribe, ['type' => 'activity.suppressed', 'data' => ['meta' => ['suppression_reason' => 'unsubscribed']]]],
+            'not sent, reported as spam before' => [$complaint, ['type' => 'activity.suppressed', 'data' => ['meta' => ['suppression_reason' => 'spam_complained']]]],
             'a reason not known' => [$permanent, []],
         ]];
 

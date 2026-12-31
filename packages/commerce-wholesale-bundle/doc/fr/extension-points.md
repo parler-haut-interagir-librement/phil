@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a481fd24b9af780aeefd4400405073c015afdfd8b358e86490e0473170201645 -->
+<!-- phil-dev source-sha256=1425888e21934c276825edf2df2458b845e1638f988b7e9c2e0f0a46100e1df0 -->
 # Points d'extension
 
 Ce que le module branche sur `phil/commerce-bundle`, et ce qu'une application étend ou utilise. Les ports du noyau et
@@ -11,6 +11,7 @@ leurs contrats y sont décrits.
 | `UnitPriceResolver` | `QuantityGuard`, les règles de quantité | `phil_commerce.unit_price_resolver`, avant les carnets de prix du catalogue et `GroupPrices` |
 | `UnitPriceResolver` | `GroupPrices`, les prix d'un groupe de clients | `phil_commerce.unit_price_resolver`, après les carnets de prix du catalogue |
 | `SmallestQuantity` | `SmallestAllowedQuantity`, le minimum des règles de quantité | `phil_commerce.smallest_quantity` |
+| `AllowedQuantities` | `RuleQuantities`, le minimum, le maximum et l'incrément des règles de quantité | `phil_commerce.allowed_quantities` |
 | `PaymentGateway` | `AccountGateway`, pour la méthode `on_account` | `phil_commerce.payment_gateway` |
 
 Un résolveur de prix propre à l'application nomme `GroupPrices` dans le `before` ou le `after` de son étiquette. Voir

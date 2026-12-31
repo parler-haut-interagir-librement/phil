@@ -81,6 +81,12 @@ translated in the request's locale. The order is left as it was.
 price asks for that quantity, which the guard lets through, and not for a single unit. The product page of
 `phil/commerce-storefront-bundle` shows it with its price.
 
+## Before the cart
+
+`RuleQuantities` gives the core the whole rule, through its `AllowedQuantities` port: the preview of a quick order in
+`phil/commerce-quick-order-bundle` says the minimum, the maximum and the increment on each line, before the guard refuses
+anything.
+
 ## Storage
 
 With DoctrineBundle, a rule is one row of `phil_commerce_wholesale_quantity_rule` — `sku` and `customer_group`

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cad797b129c16833faa23cc686a4fda8293fa7d1746ab1c3c8602eeec18707bc -->
+<!-- phil-dev source-sha256=6a6ef10c685e9fa3fc4cd80fb88361b1a71a38a7809cda8a81b6811063db8441 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,8 +17,8 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\ThrottledAction` | Ce que le limiteur compte : un collage ou une lecture. |
 | `Domain\LineOutcome` | Ce qu'appliquer une ligne a fait : ajoutée, changée, inchangée, refusée. |
 | `Domain\QuickOrderPreview` | Les lignes d'un aperçu, avec `resolved()` et `problems()`. |
-| `Domain\QuickOrderLine` | Une ligne d'un aperçu : numéro, code, quantité, statut, candidats, description, unités contenues et à contenir, minimum. |
-| `Domain\AppliedLine` | Une ligne appliquée : numéro, code, résultat, statut, article, unités contenues maintenant, unités demandées, minimum, messages de la règle. |
+| `Domain\QuickOrderLine` | Une ligne d'un aperçu : numéro, code, quantité, statut, candidats, description, unités contenues et à contenir, minimum, maximum, pas. |
+| `Domain\AppliedLine` | Une ligne appliquée : numéro, code, résultat, statut, article, unités contenues maintenant, unités demandées, minimum, maximum, pas, messages de la règle. |
 | `Domain\Paste\PastedText` | Lit un collage en lignes, dans ses limites. |
 | `Domain\Paste\PastedLine` | Une ligne d'un collage telle que lue : numéro, code, quantité, ou pourquoi non. |
 | `Domain\Quantity` | Les unités qu'une ligne contient : de 1 à 9 999. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=837c3022c43eb8b0d3eb92621ed35f754b69e10df6ce63aadf5eb5c14af4ac2f -->
+<!-- phil-dev source-sha256=89f35010727bd120ab29581386983d4d9bdfccf96a6bba30197cd13c7f552982 -->
 # Plan du site, flux et aperçus
 
 Deux points de terminaison lisent ce qui est publié, un autre ce qui ne l'est pas encore, et un fournisseur donne ses
@@ -48,7 +48,8 @@ figure dans chaque locale servie à son URL absolue (`ContentUrlGenerator`), ave
 comme `lastmod`. Quand le même contenu est publié dans d'autres locales, chaque locale figure comme variante —
 `fr_CA` s'écrit `fr-CA`. Un contenu caché des plans du site, ou sans URL dans la locale, est omis. Chaque locale est
 lue par morceaux, et les URL d'un morceau en une seule recherche de routes (`ContentUrlGenerator::generateAll()`). Sans
-`phil/sitemap-bundle`, le fournisseur est enregistré et rien ne l'interroge.
+`phil/sitemap-bundle`, le fournisseur est enregistré et rien ne l'interroge. `phil_content.sitemap: false` le laisse de
+côté, quand un `UrlProvider` de l'application donne lui-même ces pages.
 
 ## Les flux
 

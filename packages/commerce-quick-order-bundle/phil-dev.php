@@ -30,13 +30,13 @@ return [
             // A resolved line always has a quantity: the `?? 0` only gives the type an int.
             // The catalogue's reserved sales answer for a buyer, never for a quantity, which their port asks for.
             'DecrementInteger' => ['ignoreSourceCodeByRegex' => [
-                '.*\\$wanted\\[\\$index\\]->quantity \\?\\? 0.*',
+                '.*\\$line->quantity \\?\\? 0, \\$wanted.*',
                 '.*->covers\\(\\$reference, 1, \\$cart\\).*',
             ]],
             // The same `?? 0` and the same quantity; and the modifier sets the line's quantity whatever the pricing context
             // says.
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => [
-                '.*\\$wanted\\[\\$index\\]->quantity \\?\\? 0.*',
+                '.*\\$line->quantity \\?\\? 0, \\$wanted.*',
                 '.*->covers\\(\\$reference, 1, \\$cart\\).*',
                 '.*PricingContext::of\\(1, \\$at\\).*',
             ]],

@@ -1,10 +1,10 @@
 # Extension points
 
-Nineteen ports. Modules and the application plug into the eleven that autoconfiguration tags, which `OrderModifier`,
+Twenty-one ports. Modules and the application plug into the thirteen that autoconfiguration tags, which `OrderModifier`,
 `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` and `DocumentRegister` read; the other eight
 are aliases, which the application points to its own adapters or leaves on the bundle's (see
 [installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `SmallestQuantity`,
-`DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` and `DocumentLogos` live in
+`AllowedQuantities`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` and `DocumentLogos` live in
 `Phil\CommerceBundle\Application\Contract`, the others in `Phil\CommerceBundle\Application\Port`. The storage contracts
 of the domain, the events and what a returns module builds on follow them.
 
@@ -13,6 +13,7 @@ of the domain, the events and what a returns module builds on follow them.
 | `SellableResolver` | `phil_commerce.sellable_resolver` | `OrderModifier`, at each line added or changed | What a reference sells |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, at each line priced | A unit price other than the base price |
 | `SmallestQuantity` | `phil_commerce.smallest_quantity` | the pages that show a price before anything is in a cart | The smallest quantity a line may hold |
+| `AllowedQuantities` | `phil_commerce.allowed_quantities` | the pages that check quantities before the cart does, a quick order first | The minimum, the maximum and the step of a line |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, after each change | Recomputes one type of adjustment |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | One payment processor |
 | `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | A processor that authorizes first and captures later |
@@ -103,6 +104,22 @@ Invariants:
 - The context's own quantity says nothing: answer for its customer group and channel.
 - Of several answers, the greatest holds: no other service may refuse it.
 - An application whose own resolver refuses quantities implements this port too, or its product pages fail.
+
+## `AllowedQuantities`
+
+| Method | Contract |
+|---|---|
+| `allowedFor(SellableReference $reference, PricingContext $context): ?QuantityRange` | The quantities a line may hold of the sellable — a minimum, a maximum or none, a step counted from the minimum —, or `null` when this service has no rule for it |
+
+A page that lists quantities before they reach a cart, as the preview of `phil/commerce-quick-order-bundle` does, says
+from these services what the cart would refuse.
+
+Invariants:
+
+- The context's own quantity says nothing: answer for its customer group and channel.
+- Of several answers, a quantity must be in all.
+- It refuses nothing in the cart: the `UnitPriceResolver` does, and the two must agree. `SmallestQuantity` stays the port
+  of the pages that show a price.
 
 ## `OrderProcessor`
 

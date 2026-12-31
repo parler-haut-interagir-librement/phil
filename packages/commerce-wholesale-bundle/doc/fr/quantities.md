@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb2a2982be320248fed9fd807cbd21f48716a3eb2702c9c3f02db96ea594117a -->
+<!-- phil-dev source-sha256=ebc480ae33666badcc3a7815e51c04b6858a5a84d4ec7c7daaa837fa206f867e -->
 # Règles de quantité
 
 Un *SKU* peut ne se vendre qu'à partir d'un minimum, jusqu'à un maximum et par tranches d'un incrément, pour tous les
@@ -84,6 +84,12 @@ reste telle qu'elle était.
 `SmallestAllowedQuantity` donne au noyau le minimum de la règle, par son port `SmallestQuantity` : une page qui montre
 un prix demande celui de cette quantité, que le gardien laisse passer, et non celui d'une seule unité. La page de
 produit de `phil/commerce-storefront-bundle` la montre avec son prix.
+
+## Avant le panier
+
+`RuleQuantities` donne au noyau toute la règle, par son port `AllowedQuantities` : l'aperçu d'une commande rapide dans
+`phil/commerce-quick-order-bundle` dit le minimum, le maximum et l'incrément sur chaque ligne, avant que le gardien
+refuse quoi que ce soit.
 
 ## Stockage
 

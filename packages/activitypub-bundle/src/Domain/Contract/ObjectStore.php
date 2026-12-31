@@ -9,7 +9,8 @@ use Phil\ActivitypubBundle\Domain\ValueObject\PublishedObject;
 
 /**
  * The objects the actors of the site published through the Publisher. It also holds, under their address and never public,
- * the marks CurrentTexts leaves of the texts of other servers a group relayed as corrected or deleted.
+ * the marks CurrentTexts leaves of the texts of other servers a group relayed as corrected or deleted, and of their
+ * authors.
  */
 interface ObjectStore
 {

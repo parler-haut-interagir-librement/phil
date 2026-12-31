@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fbfa2182f5625b6c8041c787f20254693dd619a32d602002c17b473921a102a -->
+<!-- phil-dev source-sha256=53993f002e0a2b984d0d1b55d4e1a03c97c02094152d26d6e1c63bfa9e3a1399 -->
 # Webhooks
 
 Un fournisseur de courriel envoie ses échecs à un webhook. L'événement qu'en font les ponts Mailer de Symfony dit que
@@ -32,7 +32,7 @@ Un échec définitif peut aussi dater du passé : certains fournisseurs tiennent
 rebondi, et ne leur écrivent plus. `ProviderBounce::wasSuppressed($event->getPayload())` est alors vrai : le message
 n'est jamais parti ; il faut donc retirer l'adresse de la liste du fournisseur, pas seulement de la vôtre, avant de lui
 écrire de nouveau. Postmark (`ManuallyDeactivated`), Mailgun (605), SendGrid (`Bounced Address`), Mailjet
-(`preblocked`, `blacklisted`), Mailtrap, Azure, Resend, AhaSend et Scaleway (`email_blocklisted`) le disent ; pour les
+(`preblocked`, `blacklisted`), Mailtrap, Azure, Resend, MailerSend, AhaSend et Scaleway (`email_blocklisted`) le disent ; pour les
 autres, c'est faux.
 
 ## Ce que dit chaque fournisseur
@@ -46,7 +46,7 @@ autres, c'est faux.
 | Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
 | Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced` ; `activity.suppressed` pour une adresse qui a rebondi, bloquée ou retenue, ou pour une raison inconnue | `activity.suppressed` pour un destinataire désabonné : désabonnement ; pour un plaignant : plainte |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |

@@ -62,6 +62,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `ValueObject\LineConfiguration`, `ValueObject\OptionValue` | `final readonly class` | A line's option values, their fingerprint and draws; one value, chosen or to draw | Implemented and tested |
 | `Exception\InvalidConfiguration`, `Exception\DrawRefused` | `final class`, `DomainError` | A configuration the options refuse; draws refused before payment or without a drawer | Implemented and tested |
 | `ValueObject\PricingContext` | `final readonly class` | Quantity, moment, customer group, channel | Implemented and tested |
+| `ValueObject\QuantityRange` | `final readonly class` | The quantities a line may hold: a minimum, a maximum, a step | Implemented and tested |
 | `ValueObject\Adjustment` | `final readonly class` | Type, label, signed amount, line, neutral, origin | Implemented and tested |
 | `Adjustment\AdjustmentType` | string-backed enum | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` | Implemented and tested |
 | `Exception\LineNotInOrder` | `final class`, `DomainError` | A change or adjustment names a line the order lacks | Implemented and tested |
@@ -136,6 +137,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Port\SellableResolver` | port | What a reference sells | Modules and the application implement it |
 | `Port\UnitPriceResolver` | port | A unit price other than the base price | Modules and the application implement it |
 | `Contract\SmallestQuantity` | port | The smallest quantity a line may hold, for the pages that show a price | Modules and the application implement it |
+| `Contract\AllowedQuantities` | port | The quantities a line may hold, for the pages that check them before the cart does | Modules and the application implement it |
 | `Port\OrderProcessor` | port | Recomputes one type of adjustment | Modules and the application implement it |
 | `Port\TaxRateResolver` | port | Which rates of `phil/tax` apply to a sale | `ConfiguredTaxRates`, or the application's |
 | `Port\PaymentAttemptStateStore` | port | One state per key with a time-to-live | The application implements it |

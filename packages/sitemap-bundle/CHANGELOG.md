@@ -6,6 +6,15 @@ All notable changes to `phil/sitemap-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- [Coming from PrestaSitemapBundle](doc/presta.md) says what does not carry over: `--section`, `defaults` for the pages
+  that are not routes, and `--base-url` for the addresses of the pages.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Security

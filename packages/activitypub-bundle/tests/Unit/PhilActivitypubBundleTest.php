@@ -150,6 +150,7 @@ final class PhilActivitypubBundleTest extends TestCase
         self::assertEquals([[], []], $container->getDefinition(InstancePolicy::class)->getArguments());
         self::assertEquals([new Reference(RemoteActors::class), new Reference(SeenSignatureStore::class), new Reference(ClockInterface::class), 300], $container->getDefinition(HttpSignatureVerifier::class)->getArguments());
         self::assertEquals([new Reference(LocalActors::class), []], $container->getDefinition(WebFinger::class)->getArguments());
+        self::assertEquals(new Reference(CurrentTexts::class), $container->getDefinition(Inbox::class)->getArgument(6));
         self::assertEquals([new Reference(Inbox::class), new Reference(LocalActors::class), 1_048_576], $container->getDefinition(InboxController::class)->getArguments());
     }
 

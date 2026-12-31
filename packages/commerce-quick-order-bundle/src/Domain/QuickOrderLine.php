@@ -22,6 +22,8 @@ final readonly class QuickOrderLine
      * @param int                     $inCart      the units of the resolved sellable the cart holds now
      * @param int|null                $resulting   the units it would hold, null unless resolved
      * @param int|null                $minimum     the fewest units a cart's line may hold of the resolved sellable, null when one is enough
+     * @param int|null                $maximum     the most units it may hold of it, null without a limit
+     * @param int|null                $step        the units between two quantities it may hold, from the minimum, null when any will do
      */
     public function __construct(
         public int $number,
@@ -33,6 +35,8 @@ final readonly class QuickOrderLine
         public int $inCart = 0,
         public ?int $resulting = null,
         public ?int $minimum = null,
+        public ?int $maximum = null,
+        public ?int $step = null,
     ) {
     }
 

@@ -14,8 +14,10 @@ The next version is 0.2.1-alpha.
 
 - A line that would bring the cart above the units an order may hold of a sellable, `Sellable::$maxQuantity`, is
   `QuantityRefused`, in the preview and when the paste is applied.
-- `QuickOrderLine::$minimum` and `AppliedLine::$minimum`, the fewest units a line may hold of the sellable;
-  `AppliedLine::$asked`, the units the line asked for, and `AppliedLine::$messages`, what the rule tells the buyer.
+- `$minimum`, `$maximum` and `$step` on `QuickOrderLine` and `AppliedLine`: the quantities a line may hold of the
+  sellable, which the preview says before anything is added to the cart. A `QuickOrder` you build yourself takes the
+  core's `AllowedQuantities` as its last argument.
+- `AppliedLine::$asked`, the units the line asked for, and `AppliedLine::$messages`, what the rule tells the buyer.
 
 ### Changed
 
@@ -26,7 +28,7 @@ The next version is 0.2.1-alpha.
 
 - A quantity refused by the rules of `phil/commerce-wholesale-bundle` — under the minimum, above the maximum, between two
   steps — stopped a paste, a scan, a list or a past order with an exception, after the lines before it had changed the
-  cart: the line is `QuantityRefused` and the others go through. The preview already refuses a quantity under the minimum.
+  cart: the line is `QuantityRefused` and the others go through. The preview already refuses each of these quantities.
 
 ## 0.2.0-alpha - 2026-12-29
 

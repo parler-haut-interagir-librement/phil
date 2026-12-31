@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=470d98633b4cd479b589524e2b7c8624833f3abfa8c125aeca7b87f9d56da1d0 -->
+<!-- phil-dev source-sha256=14d891bfc9c005a12238c7eecfb81bd0e0f5aa5e4b3e235544db591c75d4c82c -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -51,6 +51,9 @@ phil_content:
 
     # The segment of the trail of phil/audit-bundle each erased version is written to (the default).
     audit_segment: content
+
+    # Si les contenus publiés donnent leurs pages au plan du site (la valeur par défaut).
+    sitemap: true
 
     # The administration, linked from an EasyAdmin back office.
     admin:
@@ -272,6 +275,18 @@ L'index auquel les contenus publiés sont fournis ([search.md](search.md)).
 Le segment de la piste où va chaque version effacée, sans ce qui a été effacé
 ([publication.md](publication.md#effacer-une-version)).
 
+### `sitemap`
+
+| | |
+|---|---|
+| Type | booléen |
+| Valeur par défaut | `true` |
+| Branche | `Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider` |
+
+Si les contenus publiés donnent leurs pages à `phil/sitemap-bundle`. À `false`, le fournisseur n'est pas enregistré :
+pour une application dont le `UrlProvider` les énumère lui-même, ou qui ne les y veut pas
+([sitemap-feeds-previews.md](sitemap-feeds-previews.md#le-plan-du-site)).
+
 ### `admin`
 
 | Clé | Type | Valeur par défaut | Contient |
@@ -336,7 +351,8 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `DoctrineDimensionContentRepository`, `DoctrineRouteRepository`, `DoctrineContentRootRepository`, `DoctrinePublishedRowRepository`, `DoctrineContentTransaction`, `DoctrineSingleRootRepository`, `DoctrineApprovedDraftRepository`, `ConstructorContentRootFactory`, avec des alias vers leurs ports | avec DoctrineBundle | `entity_manager`, `roots` |
 | les cinq commandes `phil:content:*` | avec DoctrineBundle | — |
 | `ContentController`, `ContentUrlGenerator`, `ContentExtension`, `ContentRuntime` | avec DoctrineBundle et TwigBundle | `routes`, `templates`, `default_template` |
-| `ContentUrlProvider`, `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | avec DoctrineBundle et TwigBundle | `routes`, `preview`, `feed_limit` |
+| `ContentUrlProvider` | avec DoctrineBundle et TwigBundle, sauf si `sitemap` est `false` | `routes`, `sitemap` |
+| `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | avec DoctrineBundle et TwigBundle | `routes`, `preview`, `feed_limit` |
 | `SingleKinds` | toujours | `singles` |
 | `ContentArchive` | toujours | `archives` |
 | `VersionErasure` (public) | toujours ; il annonce avec un `event_dispatcher` | — |

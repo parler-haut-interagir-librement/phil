@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=101807cc54a6aa5053434040034763d41a49616aa3549fcf6e5bd86906bcbe3c -->
+<!-- phil-dev source-sha256=0d84f019c741cee0ca93b825602779c239052d19e12dc4d13ead0f75c141be6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ La prochaine version est la 0.1.1-alpha.
   elle-même part. Un groupe ne relaie plus non plus le texte d'un acteur que `LocalActors` ne renvoie plus. Une
   `Departure` que vous construisez vous-même prend `CurrentTexts` en dernier argument, et `CurrentTexts` prend
   `LocalActors` ; sans eux, rien ne change.
+- Quand un compte d'un autre serveur annonce son départ, ses textes qui attendent encore dans le relais d'un groupe sont
+  retenus : ils partaient pendant quatre jours au plus. L'annonce par adresse, qui ne contient aucun texte, part encore.
+  `GroupRelay` garde l'adresse de chaque auteur d'un autre serveur qu'il relaie dans `phil_activitypub_objects` ; les
+  tables ne changent pas. Une `Inbox` que vous construisez vous-même prend `CurrentTexts` en dernier argument ; sans
+  lui, rien ne change.
 
 ### Ajouté
 

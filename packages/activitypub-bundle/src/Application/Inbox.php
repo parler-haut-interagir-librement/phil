@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ActivitypubBundle\Application;
 
 use Phil\ActivitypubBundle\Application\Contract\LocalActors;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Event\ActivityReceived;
 use Phil\ActivitypubBundle\Application\Event\RemoteActorGone;
 use Phil\ActivitypubBundle\Application\Signature\HttpSignatureVerifier;
@@ -32,6 +33,7 @@ final readonly class Inbox
         private Followers $followers,
         private Follows $follows,
         private EventDispatcherInterface $dispatcher,
+        private ?CurrentTexts $texts = null,
     ) {
     }
 
@@ -119,6 +121,7 @@ final readonly class Inbox
 
     private function forget(Address $actor): void
     {
+        $this->texts?->departedElsewhere($actor);
         $this->followers->forget($actor);
         $this->follows->forget($actor);
         $this->dispatcher->dispatch(new RemoteActorGone($actor));

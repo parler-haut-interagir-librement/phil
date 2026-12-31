@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=96dc9bf121a7fc04955412d5d8e7cb3a008e45f129d605a3921d26ff47fc3dfc -->
+<!-- phil-dev source-sha256=09456dce5b25e98746d219aad258b1cdaea261bf0c9c085ece0de08e60fa1490 -->
 # Points d'extension
 
-Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
+Vingt et un ports. Les modules et l'application se branchent aux treize que l'autoconfiguration étiquette, que lisent
 `OrderModifier`, `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` et `DocumentRegister` ; les
 huit autres sont des alias, que l'application fait pointer vers ses propres adaptateurs ou laisse sur ceux du bundle
 (voyez [installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `SmallestQuantity`,
-`DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
+`AllowedQuantities`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
 `Phil\CommerceBundle\Application\Contract`, les autres dans `Phil\CommerceBundle\Application\Port`. Les contrats de
 stockage du domaine, les événements et ce sur quoi s'appuie un module de retours les suivent.
 
@@ -14,6 +14,7 @@ stockage du domaine, les événements et ce sur quoi s'appuie un module de retou
 | `SellableResolver` | `phil_commerce.sellable_resolver` | `OrderModifier`, à chaque ligne ajoutée ou changée | Ce que vend une référence |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, à chaque ligne à laquelle il donne un prix | Un prix unitaire autre que le prix de base |
 | `SmallestQuantity` | `phil_commerce.smallest_quantity` | les pages qui montrent un prix avant qu'un panier contienne l'article | La plus petite quantité qu'une ligne peut contenir |
+| `AllowedQuantities` | `phil_commerce.allowed_quantities` | les pages qui vérifient des quantités avant le panier, une commande rapide d'abord | Le minimum, le maximum et le pas d'une ligne |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, après chaque changement | Recalcule un type d'ajustement |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur de paiement |
 | `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur qui autorise d'abord et capture plus tard |
@@ -104,6 +105,22 @@ Invariants :
 - La quantité du contexte ne dit rien : répondez pour son groupe de clients et son canal.
 - De plusieurs réponses, la plus grande l'emporte : aucun autre service ne doit la refuser.
 - Une application dont le résolveur refuse des quantités implémente aussi ce port, sinon ses pages de produit échouent.
+
+## `AllowedQuantities`
+
+| Méthode | Contrat |
+|---|---|
+| `allowedFor(SellableReference $reference, PricingContext $context): ?QuantityRange` | Les quantités qu'une ligne peut contenir de l'article — un minimum, un maximum ou aucun, un pas compté depuis le minimum —, ou `null` quand ce service n'a pas de règle pour lui |
+
+Une page qui énumère des quantités avant qu'elles atteignent un panier, comme l'aperçu de
+`phil/commerce-quick-order-bundle`, dit d'après ces services ce que le panier refuserait.
+
+Invariants :
+
+- La quantité du contexte ne dit rien : répondez pour son groupe de clients et son canal.
+- De plusieurs réponses, une quantité doit être dans toutes.
+- Il ne refuse rien dans le panier : c'est le `UnitPriceResolver` qui le fait, et les deux doivent s'accorder.
+  `SmallestQuantity` reste le port des pages qui montrent un prix.
 
 ## `OrderProcessor`
 

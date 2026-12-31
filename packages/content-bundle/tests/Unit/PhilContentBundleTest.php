@@ -606,6 +606,18 @@ final class PhilContentBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(ContentExtension::class));
     }
 
+    public function testTheContentsCanStayOutOfTheSitemap(): void
+    {
+        foreach ([[true, []], [true, ['sitemap' => true]], [false, ['sitemap' => false]]] as [$registered, $config]) {
+            $container = new ContainerBuilder();
+            $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle', 'TwigBundle' => 'TwigBundle']);
+            $this->load($config, $container);
+
+            self::assertSame($registered, $container->hasDefinition(ContentUrlProvider::class));
+            self::assertTrue($container->hasDefinition(FeedController::class));
+        }
+    }
+
     public function testWithTwigTheControllerAndTheTwigFunctionsAreRegistered(): void
     {
         $container = new ContainerBuilder();
