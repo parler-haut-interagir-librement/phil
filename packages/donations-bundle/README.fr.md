@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c253916819b70d78f51fc619fbe9fd34a75b1fef564a504cf6e23b226d910ef2 -->
+<!-- phil-dev source-sha256=262d6c64fe5d78820ca7e665383c712b92b5cb83fb998a4f1daf8410dc8a30ad -->
 # phil/donations-bundle
 
 **Des dons ponctuels ou mensuels par le commerce, à des fonds aux objectifs que le sociofinancement réutilise.**
@@ -86,8 +86,8 @@ $goals->standing('general', $clock->now())?->barWidth; // from 0 to 10000
 PHP 8.5 ou plus récent, avec les extensions filter et mbstring ; Symfony 8.2 ou plus récent ; `phil/commerce-bundle` et
 Doctrine DBAL 4.6 ou plus récent.
 
-Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
-`phil/ddd`.
+Le bundle exige aussi `phil/ddd-bundle` 0.5, 0.6 ou 0.7, le vocabulaire commun des bundles qui ont une couche Domain,
+qui amène `phil/ddd`.
 
 ## Contribuer
 

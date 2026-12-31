@@ -86,8 +86,8 @@ PHP 8.5 or later with `ext-mbstring`, `ext-openssl` and `ext-sodium`, Symfony 8.
 its module `external`, a cache pool and a lock store shared by the servers, and `web-token/jwt-library`, which checks
 Apple's signatures.
 
-The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
-`phil/ddd`.
+The bundle also requires `phil/ddd-bundle` 0.5, 0.6 or 0.7, the shared vocabulary of the bundles with a Domain layer,
+which brings `phil/ddd`.
 
 ## Contributing
 

@@ -14,7 +14,7 @@ database tables, the admin routes and the firewall in front of them. The full li
 | `doctrine/dbal` | `^4.5` | The database store and its schema. |
 | `doctrine/orm` | `^3.7` | The schema listener hooks into the ORM's `postGenerateSchema` event. |
 | `phil/circuit-breaker`, `phil/circuit-breaker-bundle` | `^0.1@dev` | The `CircuitOverride` port the force-open flags implement, and the circuits whose keys declare those flags. |
-| `phil/ddd-bundle` | `^0.1@dev` | The `InvalidValue` and `DomainError` exceptions of the domain. |
+| `phil/ddd` | `^0.1@dev` | The `InvalidValue` and `DomainError` exceptions of the domain. |
 | `phil/enums` | `^0.3@dev` | `AsValuableEnumTrait` on `FlagKind` and `TargetingAttribute`, whose `values()` writes the error messages and the kinds of the admin form. |
 | `psr/clock` | `^1.0` | Every timestamp (audit lines, expiry) comes from a PSR-20 clock. |
 | `symfony/config`, `console`, `dependency-injection`, `http-foundation`, `http-kernel`, `routing` | `^8.2` | Configuration tree, listing command, wiring, admin controller, controller attribute, route condition. |
@@ -41,7 +41,7 @@ Databases: the database store is tested on SQLite, MySQL 8 and PostgreSQL.
 composer require phil/feature-flags-bundle
 ```
 
-The bundle requires `phil/ddd-bundle`, `phil/circuit-breaker` and `phil/circuit-breaker-bundle` at a development
+The bundle requires `phil/ddd`, `phil/circuit-breaker` and `phil/circuit-breaker-bundle` at a development
 stability (`^0.1@dev`). Until they are published, the application declares a `path` or `vcs` repository for them and
 accepts `@dev` for these packages.
 

@@ -48,7 +48,11 @@ final class OffSessionChargesTest extends FunctionalTestCase
 
     protected function tearDown(): void
     {
-        @unlink($this->processor->ledger);
+        // No processor when the parent skipped the test before the kernel booted.
+        if (isset($this->processor)) {
+            @unlink($this->processor->ledger);
+        }
+
         parent::tearDown();
     }
 

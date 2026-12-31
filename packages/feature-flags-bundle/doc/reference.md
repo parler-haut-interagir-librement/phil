@@ -4,7 +4,7 @@ The public API by layer. All classes are under `Phil\FeatureFlagsBundle\`. **Sta
 `tests/Unit` or `tests/Functional`), *port* (an interface the application implements or may implement), *wired*
 (registered by the bundle from configuration).
 
-`Domain` depends only on `phil/ddd-bundle` (for `InvalidValue` and `DomainError`); `Application` adds `psr/clock`;
+`Domain` depends only on `phil/ddd` (for `InvalidValue` and `DomainError`); `Application` adds `psr/clock`;
 `Infrastructure` adds Doctrine DBAL and ORM, the HTTP kernel and routing, the console and Twig.
 
 ## Domain\Flag

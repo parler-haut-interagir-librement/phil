@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=274372651821ecfada226e145079a65960f1b638c599a1408a5f034133a98c13 -->
+<!-- phil-dev source-sha256=f4333aee6afc291f4e5f3e54ffe2a85cc7d76a4b08a3d7bcf768b34ef47ae1c6 -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -102,7 +102,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 `DomainError`) pour des ancres qui ne se relisent pas; `ExportFailed` (une
 `RuntimeException`) pour un lot de faits qui n'est pas arrivé. `Salt::fromBytes()`, `Commitment::fromBytes()`,
 `AuditRow::append()`, `Facts`, `Subject`, `SiteSegment::of()`, `AuditQuery` et `Cursor::fromToken()` lèvent
-`Phil\Ddd\Exception\InvalidValue` de `phil/ddd-bundle`.
+`Phil\Ddd\Exception\InvalidValue` de `phil/ddd`.
 
 ## Pas commencé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa112a4e7b1f8c6257b9e96a29a511771f11286378a4c9a6844dcdc76fcdb0a5 -->
+<!-- phil-dev source-sha256=db48a4b5daf894086ec9022f2000fd739d41cdff57a746c71c36e32913158e62 -->
 # phil/analytics-bundle
 
 **Les visites de vos sites comptées en agrégats quotidiens, jamais liées à une personne.**
@@ -144,7 +144,7 @@ Le parcours complet de la collecte est dans [doc/fr/collection-and-admission.md]
 - Pour les adaptateurs par défaut : Doctrine DBAL et DoctrineBundle ; au besoin Symfony Lock, Scheduler, Messenger,
   Notifier et `phil/broken-flow-alerts`
 - `ext-sodium` et `ext-mbstring`
-- `phil/ddd-bundle`, `phil/bot-detection-bundle` et `phil/ip-anonymizer` 0.1
+- `phil/ddd`, `phil/bot-detection-bundle` et `phil/ip-anonymizer` 0.1
 
 ## Contribuer
 

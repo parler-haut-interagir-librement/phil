@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4819e3e1b7364fa3fc6ad0e467939753b563226064a9316027d00cb7e9133e2f -->
+<!-- phil-dev source-sha256=4fa786ed5902ff0762cd65c1f34657fe89ed6a8d9bed281c188981766a1cd241 -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -107,8 +107,8 @@ plus récente, Doctrine ORM 3.7 ou une version plus récente, `web-token/jwt-lib
 `public_origin` ou `framework.trusted_hosts` : le bundle refuse de démarrer sans l'un ou l'autre (voir
 [Où mènent les liens](doc/fr/accounts.md#où-mènent-les-liens)).
 
-Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
-`phil/ddd`.
+Le bundle exige aussi `phil/ddd-bundle` 0.5, 0.6 ou 0.7, le vocabulaire commun des bundles qui ont une couche Domain,
+qui amène `phil/ddd`.
 
 ## Contribuer
 

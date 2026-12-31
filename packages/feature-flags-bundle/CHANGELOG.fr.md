@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74ebef14fc4f6b68d38a4bde4e650e2bc55beef84a6bfce285efdc59b5598da8 -->
+<!-- phil-dev source-sha256=04feebd1a5bfbf8f09da64e84f462aef47525db0e8c61abd913420068c218214 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,8 @@ La prochaine version est la 0.3.3-alpha.
 
 ### Modifié
 
-- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- N'exige plus que `phil/ddd`, et non `phil/ddd-bundle`, dont il ne se servait pas. Une application qui emploie
+  elle-même `phil/ddd-bundle` l'exige dans son propre `composer.json`.
 
 ## 0.3.2-alpha - 2026-12-29
 

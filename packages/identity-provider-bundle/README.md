@@ -103,8 +103,8 @@ later, `web-token/jwt-library` 4.2.10 or later, `phil/passwords`, `phil/rate-lim
 `public_origin` or `framework.trusted_hosts`: the bundle refuses to boot without either (see
 [Where the links point](doc/accounts.md#where-the-links-point)).
 
-The bundle also requires `phil/ddd-bundle` 0.5, the shared vocabulary of the bundles with a Domain layer, which brings
-`phil/ddd`.
+The bundle also requires `phil/ddd-bundle` 0.5, 0.6 or 0.7, the shared vocabulary of the bundles with a Domain layer,
+which brings `phil/ddd`.
 
 ## Contributing
 

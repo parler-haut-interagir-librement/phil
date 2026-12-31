@@ -63,7 +63,7 @@ declaring. The bundle has no `phpunit.xml` of its own, so run PHPUnit without co
 ```bash
 cp -R packages/analytics-bundle /tmp/analytics-bundle && cd /tmp/analytics-bundle
 rm -rf vendor composer.lock
-# phil/ddd-bundle and phil/bot-detection-bundle are not on Packagist yet: point Composer at the monorepo
+# phil/ddd and phil/bot-detection-bundle are not on Packagist yet: point Composer at the monorepo
 composer config repositories.siblings '{"type": "path", "url": "/path/to/monorepo/packages/*", "options": {"symlink": false}}'
 composer install
 vendor/bin/phpunit --no-configuration tests

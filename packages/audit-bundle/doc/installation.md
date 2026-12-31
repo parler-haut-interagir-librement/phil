@@ -5,7 +5,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The declared floor. `hash_hmac()`, `hash_equals()` and `random_bytes()` are part of every PHP build. |
-| `phil/ddd-bundle` | `^0.1@dev` | `Salt` and `Commitment` throw its `Phil\Ddd\Exception\InvalidValue`, so an application catches the audit bundle's value errors with the same `DomainError` as its own. |
+| `phil/ddd` | `^0.1@dev` | `Salt` and `Commitment` throw its `Phil\Ddd\Exception\InvalidValue`, so an application catches the audit bundle's value errors with the same `DomainError` as its own. |
 | `psr/clock` | `^1.0` | The time a row is recorded and an anchor taken at; the container's `clock` service, which FrameworkBundle registers once `symfony/clock` is installed. |
 | `symfony/dependency-injection` | `^8.2` | The bundle class extends `AbstractBundle`. |
 | `symfony/config` | `^8.2` | Imported nowhere in the bundle, but `AbstractBundle` implements an interface from `symfony/config`, which `symfony/dependency-injection` requires only in development: without it the bundle class cannot load when the bundle is installed on its own. |
@@ -29,7 +29,7 @@ composer require phil/audit-bundle:^0.1@dev
 ```
 
 The package declares `"minimum-stability": "dev"` and a branch alias `dev-main` → `0.1.x-dev`. Until
-`phil/ddd-bundle` is published, an application resolves both from a repository it declares (a `path` or `vcs`
+`phil/ddd` is published, an application resolves both from a repository it declares (a `path` or `vcs`
 repository).
 
 ## Registering the bundle
@@ -39,7 +39,6 @@ With Symfony Flex the bundle is registered automatically. Otherwise add it to `c
 ```php
 return [
     // ...
-    Phil\DddBundle\PhilDddBundle::class => ['all' => true],
     Phil\AuditBundle\PhilAuditBundle::class => ['all' => true],
 ];
 ```

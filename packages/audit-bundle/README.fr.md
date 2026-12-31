@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbf2902691cde6a952726c1ebdcf519b3b6879560386dd79e02f4d4b4a77b556 -->
+<!-- phil-dev source-sha256=58de194262f08dc282bc3fdfcbc0ccbdd38afd948b53f40cfe435cc1ff6dd72c -->
 # phil/audit-bundle
 
 **Une piste d'audit en ajout seul qui révèle toute falsification et permet quand même d'effacer les renseignements
@@ -38,7 +38,7 @@ fournit pas de sérialisation canonique avant que l'application en fige une, ne 
 pas les tables, ne définit pas de rôles de base de données, et ne décide pas quels événements sont audités ni quels
 champs sont personnels.
 
-Le bundle s'appuie sur `phil/ddd-bundle` et les horloges PSR-20, avec Doctrine DBAL, les composants Console,
+Le bundle s'appuie sur `phil/ddd` et les horloges PSR-20, avec Doctrine DBAL, les composants Console,
 HttpClient, Messenger, Security et Workflow et `phil/tenancy-bundle` en option. Il est fait de ports et
 d'adaptateurs : il porte ce que la conception décide, et laisse des ports comme `CanonicalSerializer`,
 `AnchorWriter`, `AnchorReader` et `AuditRowRepository` pour ce que l'application décide.
@@ -65,7 +65,7 @@ d'adaptateurs : il porte ce que la conception décide, et laisse des ports comme
 
 ## Documentation
 
-- [Installation](doc/fr/installation.md) : les prérequis, y compris la raison pour laquelle `phil/ddd-bundle` et
+- [Installation](doc/fr/installation.md) : les prérequis, y compris la raison pour laquelle `phil/ddd` et
   `symfony/config` sont déclarés, et l'enregistrement du bundle.
 - [Configuration](doc/fr/configuration.md) : les clés sous `phil_audit` (`connection`, `serializer`, `anchor_writer`,
   `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `purge`, `feed`), les services
@@ -146,7 +146,7 @@ stockage en ajout seul.
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `phil/ddd-bundle` 0.1, `psr/clock` 1.0, `symfony/config` et `symfony/dependency-injection`
+PHP 8.5 ou plus récent, `phil/ddd` 0.1, `psr/clock` 1.0, `symfony/config` et `symfony/dependency-injection`
 8.2.
 
 ## Contribuer

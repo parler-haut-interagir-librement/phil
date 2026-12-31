@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4028e3f9281aeea003cb0dcdcd86dae72b267f77dcf6474b9caa3c7d6c0c94d7 -->
+<!-- phil-dev source-sha256=1d641aa4510b977a95cb50684e966147f93fc492da4d9631067fbf83888ce1d2 -->
 # Installation
 
 ## Prérequis
@@ -7,7 +7,7 @@
 |---|---|---|
 | PHP | `>=8.5` | Le plancher déclaré. |
 | `phil/audit-bundle` | `^0.1@dev` | Les services que les pages appellent : `AuditLog`, `ChainStatus`, et `AuditTrail` pour l'export. |
-| `phil/ddd-bundle` | `^0.1@dev` | L'`InvalidValue` que lève un filtre qui ne se lit pas. |
+| `phil/ddd` | `^0.1@dev` | L'`InvalidValue` que lève un filtre qui ne se lit pas. |
 | `easycorp/easyadmin-bundle` | `^5.11.2` | Les pages sont des routes d'administration de chaque tableau de bord, dans sa mise en page. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | Le *voter*, le vérificateur d'autorisation et le jeton de l'export. |
 | `symfony/http-foundation`, `symfony/http-kernel` | `^8.2` | Les requêtes, les réponses et les erreurs du contrôleur. |
