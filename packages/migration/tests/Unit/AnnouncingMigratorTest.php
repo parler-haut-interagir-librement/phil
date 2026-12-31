@@ -97,6 +97,15 @@ final class AnnouncingMigratorTest extends TestCase
         self::assertSame([['alice', "* Neuvième.\n* Nouvelle carte 🎲.\n* Troisième."]], $this->publisher->published);
     }
 
+    public function testAMigrationRunAgainThatNoLongerAnnouncesTakesItsNoteBack(): void
+    {
+        $this->pending->releases = [Version2Noted::class => new Release([['fr' => '* Vieille note.']])];
+        Version2Noted::$note = '';
+        $this->deployer->migrate($this->connection);
+
+        self::assertSame([['alice', "* Nouvelle carte 🎲.\n* Troisième."]], $this->publisher->published);
+    }
+
     public function testARunThatOnlyRevertsNeverSendsWhatWaits(): void
     {
         $this->failTheThird();
