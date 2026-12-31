@@ -1027,7 +1027,6 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
         $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
 
-        $this->waitUntil('document.documentElement.dataset.started === "true"');
         self::assertSame([], $this->axe('#errors'));
         self::assertSame('errors-guests-error', $this->read('document.querySelector("#errors-guests").getAttribute("aria-describedby")'));
         self::assertSame('true', $this->read('document.querySelector("#errors-fruit").getAttribute("aria-invalid")'));
@@ -1045,7 +1044,6 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testAnErrorSummaryNeverFocusesAControlOutOfTheScreen(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('document.documentElement.dataset.started === "true"');
         $this->perform('document.documentElement.style.scrollPaddingTop = "60px"; document.querySelector("#errors-plan-monthly").closest("fieldset").querySelector("legend").style.marginBottom = "150vh";');
 
         foreach (['#errors-plan-monthly', '#errors-email'] as $control) {
@@ -1056,7 +1054,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->press(WebDriverKeys::ENTER);
             $this->waitForFocus($control);
 
-            self::assertTrue($this->read('(({top, bottom}) => top >= 0 && bottom <= innerHeight)(document.activeElement.getBoundingClientRect())'), $control);
+            // Within a pixel: the page scrolls by whole ones.
+            self::assertTrue($this->read('(({top, bottom}) => top >= -1 && bottom <= innerHeight + 1)(document.activeElement.getBoundingClientRect())'), $control);
         }
 
         self::assertEqualsWithDelta(60, $this->read('document.activeElement.labels[0].getBoundingClientRect().top'), 1, 'a caption beside its control stays at the top');

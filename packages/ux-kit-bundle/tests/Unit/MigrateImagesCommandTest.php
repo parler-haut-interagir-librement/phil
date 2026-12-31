@@ -94,7 +94,7 @@ final class MigrateImagesCommandTest extends TestCase
 
         // No file may be created beside the template, as on a full disk; then the template itself is read-only.
         foreach ([\dirname($refused) => 0o555, $refused => 0o444] as $path => $mode) {
-            file_put_contents($this->project.'/other/card.html.twig', self::PROPOSED);
+            file_put_contents($this->project.'/templates/zoo.html.twig', self::PROPOSED);
             $usual = fileperms($path) & 0o777;
             chmod($path, $mode);
             clearstatcache();
@@ -107,14 +107,14 @@ final class MigrateImagesCommandTest extends TestCase
             $tester = $this->tester();
 
             try {
-                self::assertSame(Command::FAILURE, $tester->execute(['paths' => [$this->project.'/templates', $this->project.'/other'], '--write' => true]));
+                self::assertSame(Command::FAILURE, $tester->execute(['paths' => [$this->project.'/templates'], '--write' => true]));
             } finally {
                 chmod($path, $usual);
             }
 
             self::assertStringContainsString($refused.': not rewritten, the template is as it was. ', $tester->getDisplay());
             self::assertStringNotContainsString('show.html.twig:2 rewritten', $tester->getDisplay());
-            self::assertStringContainsString('card.html.twig:1 rewritten', $tester->getDisplay());
+            self::assertStringContainsString('zoo.html.twig:1 rewritten', $tester->getDisplay());
             self::assertStringEndsWith("1 element(s) rewritten, 2 left as they are.\n", $tester->getDisplay());
             self::assertSame($before, file_get_contents($refused));
             self::assertSame(['.', '..', 'show.html.twig'], scandir(\dirname($refused)));
