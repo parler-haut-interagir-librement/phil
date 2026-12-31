@@ -5336,7 +5336,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "c81fc0b69488739d14ce5a6b3e36236bee76725e"
+                "reference": "867377d8652838411a3634f5a500409c16958363"
             },
             "require": {
                 "ext-intl": "*",
@@ -5358,7 +5358,7 @@
                 "ext-gd": "*",
                 "ext-libxml": "*",
                 "liip/imagine-bundle": "^2.19",
-                "phil/almanac": "^0.2@dev",
+                "phil/almanac": "^0.2@dev || ^0.3@dev",
                 "phil/bench": "^0.1@dev",
                 "phil/qr-code-bundle": "^0.1@dev",
                 "phil/structured-data": "^0.2@dev",

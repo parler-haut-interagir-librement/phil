@@ -15,7 +15,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/almanac": "^0.2@dev",
+        "phil/almanac": "^0.2@dev || ^0.3@dev",
         "phil/recurrence": "^0.1@dev",
         "phil/reservation": "^0.1@dev",
         "psr/clock": "^1.0"
