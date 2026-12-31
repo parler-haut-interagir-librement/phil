@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f76ba179d2386cedcde71f0af6c32d8a9476bf4d0a1e9adba3e659a85cf4d36 -->
+<!-- phil-dev source-sha256=657c909406fc16ad8f304ba9662a79ef471186589a79a6be05a4c55a5e2ad2dc -->
 # phil/helpdesk-bundle
 
 **Un service d'assistance pour Symfony : des demandes qui sont des conversations, avec des files, des statuts et des réponses types.**

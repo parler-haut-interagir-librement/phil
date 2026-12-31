@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03a0e9e7ba33ee537c4f47f495ffee382c5e85f7fa72476bf0be04228e5800b2 -->
+<!-- phil-dev source-sha256=56389d284a06cc0f1145ff245d3d1b949770bb3c7b8861a36080a57b7fb1977b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,12 @@ La prochaine version est la 0.10.0-alpha.
 
 - Les dépendances de développement acceptent `phil/sms-bundle` 0.4, la version mineure qu'ouvre sa branche principale,
   ainsi que 0.3.
+
+### Corrigé
+
+- Un résumé dont le lien de désabonnement est en HTTP n'annonce plus la désinscription en un clic de la RFC 8058, qui
+  demande HTTPS : derrière une redirection vers HTTPS, le bouton du client de courriel recevait un `403`. Un
+  avertissement nomme le réglage à corriger, `framework.router.default_uri`.
 
 ## 0.9.0-alpha - 2026-12-29
 

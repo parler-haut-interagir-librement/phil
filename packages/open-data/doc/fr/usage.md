@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e3182edc3e41ceb03931508c027950942ea1599a36c1763bdcc60fa2cda4629 -->
+<!-- phil-dev source-sha256=321867fb2d7c3a306f378e1e90d59c540ace2355cc7f22f5495729a458469b59 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -89,10 +89,26 @@ le fichier :
    qu'une rangée contient exactement un compte supprimé, son plus petit autre compte est donc supprimé aussi, le plus
    petit au-dessus de zéro d'abord, jusqu'à ce qu'aucune rangée n'en contienne un seul.
 
+De deux comptes égaux, le premier selon ses dimensions est pris, quel que soit l'ordre des lignes.
+
+Un lecteur met aussi une nouvelle version à côté de celles encore publiées ; `publish()` le fait donc aussi :
+
+- parmi les comptes qu'il peut prendre, il prend d'abord un compte qu'une version antérieure supprime : une correction
+  garde ainsi les mêmes cellules vides, au lieu de montrer dans un fichier ce que l'autre cache ;
+- un compte qu'une version antérieure montre avec la même valeur ne cache rien, et un autre est supprimé avec le petit ;
+- tant qu'aucun compte montré dans les deux versions ne diffère, les comptes supprimés avant le restent, même
+  au-dessus du seuil ;
+- quand chaque autre compte de la rangée est déjà public, inchangé, rien ne peut cacher le petit : `publish()` lève
+  `PublicationRefused`, qui nomme le jour de la version antérieure. Retirez celle-ci, ou publiez moins de dimensions.
+  Il en va de même d'un petit compte montré avant que le seuil monte.
+
+Une version retirée, ou qui a d'autres colonnes, n'est pas comparée. Un zéro supprimé faute d'un autre compte est
+accepté, comme dans un seul tableau : un lecteur peut le deviner.
+
 Les zéros restent : ils n'isolent personne. `Version::$suppressed` donne le nombre de comptes supprimés par les deux
 étapes.
 
-La suppression protège un tableau. Deux agrégats découpés dans la même population selon des dimensions différentes
+La suppression protège un jeu de données et ses versions. Deux agrégats découpés dans la même population selon des dimensions différentes
 peuvent encore trahir un compte par différence : l'analyse des risques regarde chaque tableau publié, et ce qui est
 public ailleurs.
 

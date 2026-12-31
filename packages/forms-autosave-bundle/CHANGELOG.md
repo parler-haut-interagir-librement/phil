@@ -27,6 +27,8 @@ and with `phil/privacy-bundle` the owner of a draft changes. See the [upgrade no
 ### Changed
 
 - **Break.** `DraftStore` has two more methods, `ofOwner()` and `deleteOwner()`.
+- A draft in the browser holds its expiry, `expiresAt`, written when it is saved: raising `ttl` no longer brings back an
+  expired draft whose form was not opened since. A shorter `ttl` still applies at once.
 - **Break.** With the server store, `phil/privacy-bundle` installed and no `server.owner`, a draft belongs to the current
   data subject rather than to the user identifier of Symfony Security: the two must agree for a request to find it.
 - `phil/privacy-bundle` is accepted from 0.6.4 when it is installed.

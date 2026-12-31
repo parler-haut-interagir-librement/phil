@@ -20,6 +20,12 @@ The next version is 0.10.0-alpha.
 
 - The development requirements accept `phil/sms-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
+### Fixed
+
+- A digest whose link to unsubscribe is in HTTP no longer announces the one-click unsubscription of RFC 8058, which asks
+  for HTTPS: behind a redirection to HTTPS, the button of the mail client got a `403`. A warning names the setting to
+  correct, `framework.router.default_uri`.
+
 ## 0.9.0-alpha - 2026-12-29
 
 See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).

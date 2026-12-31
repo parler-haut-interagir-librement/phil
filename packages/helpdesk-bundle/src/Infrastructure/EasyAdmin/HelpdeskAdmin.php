@@ -34,6 +34,7 @@ final class HelpdeskAdmin
         AgentController::DESK_ROUTE => '_helpdesk_desk',
         AgentController::TICKET_ROUTE => '_helpdesk_ticket',
         AgentController::REPLY_ROUTE => '_helpdesk_reply',
+        AgentController::CANNED_REPLY_ROUTE => '_helpdesk_canned_reply',
         AgentController::ASSIGN_ROUTE => '_helpdesk_assign',
         AgentController::TRANSITION_ROUTE => '_helpdesk_transition',
         AgentController::MOVE_ROUTE => '_helpdesk_move',

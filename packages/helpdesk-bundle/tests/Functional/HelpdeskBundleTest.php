@@ -109,6 +109,11 @@ final class HelpdeskBundleTest extends WebTestCase
 
         $form = $crawler->filter('form.phil-helpdesk__reply')->form(['canned_reply' => 'thanks']);
         $this->client->submit($form, [], self::SAME_SITE);
+        self::assertResponseRedirects('/desk/'.$id.'/canned-reply?reply=thanks', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('.phil-helpdesk__canned', 'your request about billing is in good hands.');
+        self::assertSelectorNotExists('[role="alert"]');
+        $this->client->submit($crawler->filter('form.phil-helpdesk__send-canned')->form(), [], self::SAME_SITE);
         self::assertResponseRedirects('/desk/'.$id, 303);
         $this->client->request('GET', '/desk/'.$id);
         self::assertSelectorTextContains('.phil-conversation__message:last-child .phil-conversation__body', 'Thank you for your patience: your request about billing is in good hands.');
@@ -272,6 +277,30 @@ final class HelpdeskBundleTest extends WebTestCase
         self::assertSelectorTextContains('[role="alert"]', 'No canned reply "unknown" for this request.');
     }
 
+    public function testACannedReplyThatChangedIsShownAgainAndNotSent(): void
+    {
+        $id = $this->open('ada', 'billing');
+        $this->signIn('lead');
+        $crawler = $this->client->request('GET', '/desk/'.$id.'/canned-reply?reply=thanks');
+        $form = $crawler->filter('form.phil-helpdesk__send-canned')->form();
+        $this->client->request('POST', '/desk/'.$id.'/move', ['_token' => 'csrf-token', 'queue' => 'tech'], server: self::SAME_SITE);
+        self::assertResponseRedirects('/desk/'.$id, 303);
+
+        $crawler = $this->client->submit($form, [], self::SAME_SITE);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSelectorTextContains('[role="alert"]', 'It was not sent');
+        self::assertSelectorTextContains('.phil-helpdesk__canned', 'your request about tech is in good hands.');
+        $this->client->submit($crawler->filter('form.phil-helpdesk__send-canned')->form(), [], self::SAME_SITE);
+        self::assertResponseRedirects('/desk/'.$id, 303);
+        $this->client->request('GET', '/desk/'.$id);
+        self::assertSelectorCount(2, '.phil-conversation__message');
+        self::assertSelectorTextContains('.phil-conversation__message:last-child .phil-conversation__body', 'about tech is in good hands.');
+
+        $this->client->request('GET', '/desk/'.$id.'/canned-reply?reply=unknown');
+        self::assertResponseStatusCodeSame(404);
+        self::assertSelectorTextContains('[role="alert"]', 'No canned reply "unknown" for this request.');
+    }
+
     public function testNobodySeesTheRequestsOfOthers(): void
     {
         $id = $this->open('ada', 'tech');
@@ -279,7 +308,7 @@ final class HelpdeskBundleTest extends WebTestCase
         $this->signIn('agent-2');
         $this->client->request('GET', '/desk/');
         self::assertSelectorTextContains('.phil-helpdesk__empty', 'No request here.');
-        foreach ([['GET', '/desk/'.$id], ['POST', '/desk/'.$id.'/reply'], ['POST', '/desk/'.$id.'/assign'], ['POST', '/desk/'.$id.'/transition/close'], ['POST', '/desk/'.$id.'/move'], ['GET', '/help/'.$id], ['POST', '/help/'.$id.'/answer'], ['POST', '/help/'.$id.'/read'], ['GET', '/desk/0192f0c1-5c5e-7a3b-9e1d-0123456789ab']] as [$method, $url]) {
+        foreach ([['GET', '/desk/'.$id], ['GET', '/desk/'.$id.'/canned-reply?reply=thanks'], ['POST', '/desk/'.$id.'/reply'], ['POST', '/desk/'.$id.'/assign'], ['POST', '/desk/'.$id.'/transition/close'], ['POST', '/desk/'.$id.'/move'], ['GET', '/help/'.$id], ['POST', '/help/'.$id.'/answer'], ['POST', '/help/'.$id.'/read'], ['GET', '/desk/0192f0c1-5c5e-7a3b-9e1d-0123456789ab']] as [$method, $url]) {
             $this->client->request($method, $url, ['_token' => 'csrf-token', 'body' => 'Hi'], server: self::SAME_SITE);
             self::assertResponseStatusCodeSame(404, $method.' '.$url);
         }

@@ -15,6 +15,7 @@ use Phil\HelpdeskBundle\Application\Event\TicketOpened;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queue;
+use Phil\HelpdeskBundle\Domain\Exception\CannedReplyChanged;
 use Phil\HelpdeskBundle\Domain\Exception\CannedReplyNotFound;
 use Phil\HelpdeskBundle\Domain\Exception\InvalidQueue;
 use Phil\HelpdeskBundle\Domain\Exception\TicketNotFound;
@@ -347,6 +348,29 @@ final class HelpdeskTest extends TestCase
         $this->expectException(CannedReplyNotFound::class);
 
         $desk->helpdesk->replyWith($id, Desk::id('agent-1'), 'unknown');
+    }
+
+    public function testACannedReplyThatChangedSinceItWasReadIsNotSent(): void
+    {
+        $desk = new Desk(['billing', 'tech'], new FixedCannedReplies());
+        $id = $desk->open();
+        $read = $desk->helpdesk->previewReply($id, 'thanks', 'fr');
+        self::assertSame('thanks', $read->id);
+        self::assertSame('Thanks for writing to billing (fr).', $read->text);
+
+        $desk->helpdesk->move($id, Desk::queue('tech'));
+
+        try {
+            $desk->helpdesk->replyWith($id, Desk::id('agent-1'), 'thanks', 'fr', $read->fingerprint());
+            self::fail('A text the agent did not read was sent.');
+        } catch (CannedReplyChanged $cannedReplyChanged) {
+            self::assertSame('The canned reply "thanks" changed since it was read; it was not sent.', $cannedReplyChanged->getMessage());
+        }
+
+        self::assertNotContains('Thanks for writing to tech (fr).', $this->bodies($desk, $id));
+
+        $desk->helpdesk->replyWith($id, Desk::id('agent-1'), 'thanks', 'fr', $desk->helpdesk->previewReply($id, 'thanks', 'fr')->fingerprint());
+        self::assertContains('Thanks for writing to tech (fr).', $this->bodies($desk, $id));
     }
 
     private function statusOf(Desk $desk, ConversationId $id): ?Status

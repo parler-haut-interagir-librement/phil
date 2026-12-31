@@ -29,6 +29,15 @@ final class CsvTest extends TestCase
         self::assertSame("a,b,c,d\r\n\"x,y\",\"say \"\"hi\"\"\",\"one\ntwo\",\"cr\rhere\"\r\n", Csv::write($fields, [['x,y', 'say "hi"', "one\ntwo", "cr\rhere"]]));
     }
 
+    public function testItReadsBackWhatItWrote(): void
+    {
+        $fields = [new Field('a', FieldType::String, 'A'), new Field('b', FieldType::Integer, 'B')];
+
+        self::assertSame([['a', 'b'], ['x, "y"', '-1'], ["one\r\ntwo\\", ''], ["'=cmd", '3']], Csv::read(Csv::write($fields, [['x, "y"', '-1'], ["one\r\ntwo\\", ''], ['=cmd', '3']])));
+        self::assertSame(["'=cmd", '-1'], [Csv::written($fields[0], '=cmd'), Csv::written($fields[1], '-1')]);
+        self::assertSame([['b'], [''], ['4']], Csv::read(Csv::write([$fields[1]], [[''], ['4']])));
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e7765155c2c19312599a23956cf4ac678616ee39d0d64ad5d2356e2889f8104 -->
+<!-- phil-dev source-sha256=8ffccdd32a6995e2ece0241488f57e41537e59e76722788e27eee60e4ee226f2 -->
 # JavaScript
 
 ## Le contrôleur
@@ -83,7 +83,9 @@ serveur en refuse la taille, l'état dit `tooLargeServer` : il est sur cet appar
 
 ## Stockage local
 
-Un brouillon est stocké sous la forme `{"v": 1, "version", "savedAt", "revision", "fields"}`. Une fenêtre privée, un
-stockage bloqué ou un quota plein laisse le formulaire fonctionner sans brouillon, et l'état le dit. Un brouillon d'une
-autre version, plus ancien que `ttl`, daté de plus d'une minute dans le futur, ou qui n'est pas un brouillon du tout est
+Un brouillon est stocké sous la forme `{"v": 1, "version", "savedAt", "expiresAt", "revision", "fields"}`.
+`expiresAt` est écrit à chaque enregistrement, d'après le `ttl` de ce moment : augmenter `ttl` plus tard ne ramène pas
+un brouillon expiré, et le réduire s'applique aussitôt. Un brouillon gardé par une version antérieure reçoit son échéance
+à la prochaine ouverture de son formulaire. Une fenêtre privée, un stockage bloqué ou un quota plein laisse le
+formulaire fonctionner sans brouillon, et l'état le dit. Un brouillon d'une autre version, expiré, daté de plus d'une minute dans le futur, ou qui n'est pas un brouillon du tout est
 retiré à la lecture.

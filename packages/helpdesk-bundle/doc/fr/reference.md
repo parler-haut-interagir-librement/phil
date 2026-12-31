@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=933492e67e3f73b0cf12df0db21bd90c60c48e59318ffaabf6b262f3ad1dcabb -->
+<!-- phil-dev source-sha256=aaba0446410e618415139aa593ac86606e1cf37f2f748d5028f5692a061cb97b -->
 # Référence
 
 ## Bundle
@@ -26,6 +26,7 @@
 | `Domain\Exception\TicketNotFound` | Une demande qui n'existe pas ou qui n'est pas pour la personne qui la demande |
 | `Domain\Exception\TransitionRefused` | Un changement de statut que le workflow n'autorise pas |
 | `Domain\Exception\CannedReplyNotFound` | Une réponse type non proposée pour la demande |
+| `Domain\Exception\CannedReplyChanged` | Une réponse type dont le texte n'est plus celui que l'agent a lu |
 
 ## Application
 
@@ -35,6 +36,7 @@
 | `Application\TicketWorkflow` | La machine à états `phil_helpdesk_ticket` et son magasin de marquage |
 | `Application\Queues`, `Queue` | Les files de la configuration |
 | `Application\CannedReply` | Une réponse type proposée : son identifiant et son libellé |
+| `Application\CannedReplyPreview` | Une réponse type telle qu'elle est écrite pour une demande, et l'empreinte de son texte |
 | `Application\NoCannedReplies` | Aucune réponse type |
 | `Application\Contract\QueueAccess` | Si la personne connectée travaille une file |
 | `Application\Contract\CannedReplies` | Les réponses types d'une demande, et leur texte |

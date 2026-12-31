@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b84182b180c306611bc117dc310e584e52f375a69ed0a7d98130a97e92282fa -->
+<!-- phil-dev source-sha256=df01a23bd34a6c054e90a7f85a97baac596db2cde456c002050dc02305bd1603 -->
 # Demandes
 
 ## Une demande est une conversation
@@ -207,6 +207,7 @@ Les routes des agents, de `config/routes_agents.php`, et greffées sur les table
 |---|---|---|
 | `phil_helpdesk_desk` | `/` | Le bureau : les demandes des files de l'agent, filtrées par file, statut et « assignées à moi » |
 | `phil_helpdesk_ticket` | `/{id}` | Une demande : son demandeur, sa file, son statut, son responsable et sa conversation, les formulaires qui y répondent, l'assignent, appliquent une transition et la déplacent |
+| `phil_helpdesk_canned_reply` | `/{id}/canned-reply?reply=` | Une réponse type telle qu'elle est écrite pour la demande, et le formulaire qui l'envoie |
 | `phil_helpdesk_reply`, `phil_helpdesk_assign`, `phil_helpdesk_transition`, `phil_helpdesk_move` | `/{id}/reply`, `/{id}/assign`, `/{id}/transition/{transition}`, `/{id}/move` | Soumises par ces formulaires |
 
 Afficher une demande ne change rien : le contrôleur Stimulus de phil/conversation-bundle, quand l'application a les

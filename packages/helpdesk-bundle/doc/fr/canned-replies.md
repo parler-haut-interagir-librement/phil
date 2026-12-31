@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a55048bd0b2737edbd44efdf0e03392b48943403b1af7fb21a22c76e48828d8 -->
+<!-- phil-dev source-sha256=58cd1df854ffb1c6bc5138e202cf3ecf87339fddbf2e7d45e331840cf5184166 -->
 # Réponses types
 
 ## Gabarits de la configuration
@@ -27,6 +27,20 @@ rogné, est publié dans la conversation comme le message de l'agent. Une répon
 nomme, ou dans toutes les files quand elle n'en nomme aucune ; le bureau énumère celles proposées pour la demande
 affichée. Ce que choisit un agent est un identifiant, jamais un gabarit : les gabarits sont ceux de l'application,
 écrits par ses développeurs.
+
+## Relue avant l'envoi
+
+L'agent qui choisit une réponse type la lit d'abord, telle qu'elle est écrite pour cette demande, puis envoie ce texte.
+Quand le gabarit ou la demande a changé entre-temps et donne un autre texte, rien n'est envoyé : la page le dit et
+montre le nouveau texte. Dans le code, `previewReply()` donne le texte et son empreinte, que `replyWith()` compare :
+
+```php
+$preview = $helpdesk->previewReply($id, 'refund', 'fr');
+$helpdesk->replyWith($id, $agent, 'refund', 'fr', $preview->fingerprint()); // CannedReplyChanged if the text differs
+```
+
+Un gabarit qui écrit l'heure, ou quoi que ce soit qui diffère à chaque fois, ne redonne jamais le texte que l'agent a
+lu, et ne peut pas être envoyé depuis la page.
 
 ## Une autre source
 

@@ -14,8 +14,9 @@ Every public type of the package, with its role.
 | `Version` | A dated snapshot: its CSV, SHA-256, size, rows, suppressed counts, and its withdrawal |
 | `PublishedDataset` | A dataset with its latest version still published and the day of its earliest one |
 | `Withdrawal` | A dataset withdrawn with its versions, the reason and the status that caused it |
-| `SmallCellSuppression` | Suppresses the small counts, then the counts that would give them away |
-| `Csv` | Writes a table as RFC 4180 CSV, text cells neutralised against formulas |
+| `SmallCellSuppression` | Suppresses the small counts, then the counts that would give them away, in the table or beside its earlier versions |
+| `EarlierCounts` | The counts an earlier version shows, read from its file |
+| `Csv` | Writes a table as RFC 4180 CSV, text cells neutralised against formulas, and reads it back |
 | `DataPackage` | The `datapackage.json` of a version (Frictionless Data Package 2.0) |
 | `DcatCatalog` | The DCAT 3 catalogue of the site, in JSON-LD |
 | `SchemaOrgDataset` | The schema.org `Dataset` node of a page, for phil/structured-data |
@@ -26,4 +27,4 @@ Every public type of the package, with its role.
 | `InMemoryVersionStore`, `InMemoryAnonymizationStatuses` | Stores for tests and scripts |
 | `Exception\OpenDataException` | Every exception of the package |
 | `Exception\InvalidOpenData` | A dataset, a field, a cell, a row or an address that breaks a rule of its form |
-| `Exception\PublicationRefused` | An unknown dataset, a day already published, past or to come, an aggregate whose anonymization is not established, or a withdrawn version described |
+| `Exception\PublicationRefused` | An unknown dataset, a day already published, past or to come, an aggregate whose anonymization is not established or whose small count an earlier version gives away, or a withdrawn version described |

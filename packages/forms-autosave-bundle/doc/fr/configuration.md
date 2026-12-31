@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2e4780381dc5670056a9413e25707402a41a53d3fcc67a4005b9e6f8e23db78 -->
+<!-- phil-dev source-sha256=14ebd90b75daa014a94a66647fc99ee01160813727600e64ce6614bc6cdb9ff5 -->
 # Configuration
 
 ```yaml
@@ -24,7 +24,7 @@ phil_forms_autosave:
 |---|---|---|
 | `secret` | non vide | Le changer donne une nouvelle clé à chaque formulaire : les brouillons conservés sous les anciennes clés ne sont trouvés qu'avec l'ancien secret dans `previous_secrets` |
 | `previous_secrets` | 3 au plus, aucun vide | Les brouillons gardés sous eux, dans le navigateur et sur le serveur, sont encore trouvés, puis gardés sous `secret` |
-| `ttl` | 60 à 31 536 000 | Un brouillon plus ancien est retiré quand il est lu dans le navigateur, et purgé sur le serveur |
+| `ttl` | 60 à 31 536 000 | Les secondes pendant lesquelles un brouillon est gardé après son dernier enregistrement : son échéance est écrite avec lui, dans le navigateur et sur le serveur, puis il est retiré à la lecture, ou purgé |
 | `debounce` | 100 à 10 000 | Le contrôleur enregistre quand personne n'a tapé pendant ce délai, et tout de suite quand le formulaire est envoyé ou la page quittée |
 | `max_bytes` | 1 024 à 4 194 304 | Un brouillon plus gros n'est pas conservé dans le navigateur : celui d'avant reste, et l'état le dit |
 | `server.enabled` | | Active le stockage, ses points de terminaison, sa commande de purge et le mappage de sa table |

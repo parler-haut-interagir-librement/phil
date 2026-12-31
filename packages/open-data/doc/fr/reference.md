@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77c303a3aa17e9334073976e441c896a2dab97261961fdb0481ad2f2d3f155b4 -->
+<!-- phil-dev source-sha256=8ec07b7c233ad1d5a8658bc0a02e57c7f768caf83450de54271f3ffed7f01f95 -->
 <!-- phil-dev source-sha256=0 -->
 # Référence
 
@@ -16,8 +16,9 @@ Chaque type public du paquet, avec son rôle.
 | `Version` | Un instantané daté : son CSV, son SHA-256, sa taille, ses lignes, ses comptes supprimés, et son retrait |
 | `PublishedDataset` | Un jeu avec sa dernière version encore publiée et le jour de la plus ancienne |
 | `Withdrawal` | Un jeu retiré avec ses versions, la raison et le statut qui l'a causé |
-| `SmallCellSuppression` | Supprime les petits nombres, puis les comptes qui les trahiraient |
-| `Csv` | Écrit un tableau en CSV RFC 4180, cellules texte neutralisées contre les formules |
+| `SmallCellSuppression` | Supprime les petits nombres, puis les comptes qui les trahiraient, dans le tableau ou à côté de ses versions antérieures |
+| `EarlierCounts` | Les comptes que montre une version antérieure, lus dans son fichier |
+| `Csv` | Écrit un tableau en CSV RFC 4180, cellules texte neutralisées contre les formules, et le relit |
 | `DataPackage` | Le `datapackage.json` d'une version (Frictionless Data Package 2.0) |
 | `DcatCatalog` | Le catalogue DCAT 3 du site, en JSON-LD |
 | `SchemaOrgDataset` | Le nœud `Dataset` de schema.org d'une page, pour phil/structured-data |
@@ -28,4 +29,4 @@ Chaque type public du paquet, avec son rôle.
 | `InMemoryVersionStore`, `InMemoryAnonymizationStatuses` | Magasins pour les tests et les scripts |
 | `Exception\OpenDataException` | Toutes les exceptions du paquet |
 | `Exception\InvalidOpenData` | Un jeu, un champ, une cellule, une ligne ou une adresse qui enfreint une règle de sa forme |
-| `Exception\PublicationRefused` | Un jeu inconnu, un jour déjà publié, passé ou à venir, un agrégat dont l'anonymisation n'est pas établie, ou une version retirée décrite |
+| `Exception\PublicationRefused` | Un jeu inconnu, un jour déjà publié, passé ou à venir, un agrégat dont l'anonymisation n'est pas établie ou dont une version antérieure trahit un petit compte, ou une version retirée décrite |

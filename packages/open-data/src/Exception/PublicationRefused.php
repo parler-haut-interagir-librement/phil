@@ -8,7 +8,8 @@ use DomainException;
 
 /**
  * A version that cannot be published or withdrawn: an unknown dataset, a day already published, past or to come, or
- * an aggregate of personal information whose anonymization is not, or no longer, established.
+ * an aggregate of personal information whose anonymization is not, or no longer, established, or one of whose small
+ * counts an earlier version gives away.
  */
 final class PublicationRefused extends DomainException implements OpenDataException
 {

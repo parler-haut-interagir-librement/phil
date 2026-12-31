@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba871c1fe5600e617e77ccff7b819a329d774cea762e6ccf06914bdf097bff22 -->
+<!-- phil-dev source-sha256=41fba6f8ec580310194cf506da01a76ffa0a571c9517943435da7b799b0e80a6 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -85,7 +85,9 @@ l'application, désigne le destinataire par son identifiant et expire après un 
 La route vient de `digest_routes.php`, importé hors du pare-feu de connexion
 ([Installation](installation.md#les-routes)). Les liens sont écrits dans un *worker*, où le routeur ne connaît aucune
 requête : `framework.router.default_uri` donne leur schéma et leur hôte. Sans la route, un résumé part sans son lien
-signé et une erreur est journalisée. `digest.unsubscribe: false` désactive le lien. Avec les préférences `config` et un
+signé et une erreur est journalisée. Avec une adresse en HTTP, le résumé garde son lien et `List-Unsubscribe`, mais pas
+`List-Unsubscribe-Post`, et un avertissement est journalisé : la RFC 8058 demande HTTPS, et un site qui redirige vers
+HTTPS refuse un lien signé pour HTTP. `digest.unsubscribe: false` désactive le lien. Avec les préférences `config` et un
 résumé autre que `never` par défaut, le conteneur refuse de se construire à moins que `digest.unsubscriber` nomme un
 service ou que le lien soit désactivé : personne ne pourrait arrêter un résumé envoyé à tout le monde.
 

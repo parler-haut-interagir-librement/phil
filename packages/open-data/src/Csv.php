@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\OpenData;
 
+use SplTempFileObject;
+
 /**
- * Writes a table as CSV (RFC 4180): UTF-8 without a byte order mark, a header line of the field names, CRLF line
+ * Writes a table as CSV (RFC 4180), and reads it back: UTF-8 without a byte order mark, a header line of the field names, CRLF line
  * endings, a cell quoted when it holds a comma, a quote or a line break.
  *
  * A text cell that starts with `=`, `+`, `-`, `@`, one of these signs in full width, a tab, a carriage return or a
@@ -26,13 +28,42 @@ final class Csv
             $line = [];
 
             foreach ($fields as $index => $field) {
-                $line[] = self::quoted(FieldType::String === $field->type ? self::neutralised($cells[$index]) : $cells[$index]);
+                $line[] = self::quoted(self::written($field, $cells[$index]));
             }
 
             $lines[] = implode(',', $line);
         }
 
         return implode("\r\n", $lines)."\r\n";
+    }
+
+    /**
+     * The rows of a file `write()` wrote, its header line first, each cell as a reader sees it.
+     *
+     * @return list<list<string>>
+     */
+    public static function read(string $csv): array
+    {
+        $file = new SplTempFileObject();
+        $file->fwrite($csv);
+        $file->rewind();
+
+        $rows = [];
+
+        while (\is_array($row = $file->fgetcsv(escape: ''))) {
+            // The empty line of a single empty cell reads as null.
+            $rows[] = array_map(static fn (?string $cell): string => $cell ?? '', $row);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * A cell as the file gives it, once unquoted.
+     */
+    public static function written(Field $field, string $cell): string
+    {
+        return FieldType::String === $field->type ? self::neutralised($cell) : $cell;
     }
 
     public static function neutralised(string $cell): string

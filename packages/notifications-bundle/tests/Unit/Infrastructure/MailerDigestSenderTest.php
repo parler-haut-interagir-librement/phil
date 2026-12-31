@@ -33,6 +33,7 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 #[CoversClass(MailerDigestSender::class)]
+#[CoversClass(DigestLinks::class)]
 final class MailerDigestSenderTest extends TestCase
 {
     public function testTheDigestIsATemplatedEmail(): void
@@ -90,6 +91,37 @@ final class MailerDigestSenderTest extends TestCase
         self::assertTrue($signer->check($unsubscribe));
         self::assertSame('<'.$unsubscribe.'>', $email->getHeaders()->get('List-Unsubscribe')?->getBodyAsString());
         self::assertSame('List-Unsubscribe=One-Click', $email->getHeaders()->get('List-Unsubscribe-Post')?->getBodyAsString());
+    }
+
+    public function testALinkInHttpIsNotAnnouncedAsOneClick(): void
+    {
+        $mailer = $this->mailer();
+        $routes = new RouteCollection();
+        $routes->add(Routes::DIGEST_UNSUBSCRIBE, new Route('/notifications/digest/unsubscribe/{recipient}'));
+
+        $warning = 'warning: A digest left without one-click unsubscription: its link is not in HTTPS. Set "framework.router.default_uri" to the HTTPS address of the site.';
+
+        foreach (['http://example.test' => [$warning], 'https://example.test' => []] as $site => $expected) {
+            $logs = new Logs();
+            $links = new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri($site)), new UriSigner('a secret of the tests'), logger: $logs);
+            new MailerDigestSender($mailer, Translator::make(), links: $links)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+            self::assertSame($expected, $logs->records);
+        }
+
+        [$http, $https] = $mailer->sent;
+        self::assertInstanceOf(TemplatedEmail::class, $http);
+        self::assertInstanceOf(TemplatedEmail::class, $https);
+        self::assertStringStartsWith('<http://example.test/notifications/', $http->getHeaders()->get('List-Unsubscribe')?->getBodyAsString() ?? '');
+        self::assertFalse($http->getHeaders()->has('List-Unsubscribe-Post'));
+        self::assertTrue($https->getHeaders()->has('List-Unsubscribe-Post'));
+    }
+
+    public function testALinkInHttpIsWrittenWithoutALogger(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add(Routes::DIGEST_UNSUBSCRIBE, new Route('/unsubscribe/{recipient}'));
+
+        self::assertStringStartsWith('http://example.test/unsubscribe/42?', (string) new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri('http://example.test')), new UriSigner('a secret of the tests'))->unsubscribe('42'));
     }
 
     public function testOpensAndClicksAreNotFollowedByDefault(): void

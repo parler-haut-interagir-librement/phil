@@ -93,6 +93,30 @@ final class RecordTest extends TestCase
         new Record('r', ['city' => 'Québec', 'name' => "Ren\xE9"]);
     }
 
+    public function testAFieldEmptiedOnPurposeIsNotAMissingOne(): void
+    {
+        $record = new Record('r', ['email' => null, 'phone' => ' ', 'city' => null], ['email', 'phone', 'note']);
+
+        self::assertSame([true, true, true, false], array_map($record->isCleared(...), ['email', 'phone', 'note', 'city']));
+        self::assertNull($record->value('note'));
+    }
+
+    public function testAnEmptiedFieldHasNoValue(): void
+    {
+        $this->expectException(InvalidRecord::class);
+        $this->expectExceptionMessageIsOrContains('The field "email" of the record "r" is said to be emptied, and has a value.');
+
+        new Record('r', ['email' => 'a@example.org'], ['email']);
+    }
+
+    public function testTheNameOfAnEmptiedFieldIsCheckedToo(): void
+    {
+        $this->expectException(InvalidRecord::class);
+        $this->expectExceptionMessageIsOrContains('got "_email".');
+
+        new Record('r', [], ['_email']);
+    }
+
     public function testTheFieldNameCheck(): void
     {
         self::assertTrue(Record::isFieldName('a'));
