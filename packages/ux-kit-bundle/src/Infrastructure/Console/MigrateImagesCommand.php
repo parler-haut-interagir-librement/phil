@@ -112,9 +112,7 @@ final class MigrateImagesCommand extends Command
             throw new IOException('The file is read-only.', path: $file);
         }
 
-        // dumpFile() follows a symbolic link from an absolute path only: a path given is often relative.
-        $target = realpath($file);
-        new Filesystem()->dumpFile(false === $target ? $file : $target, $template);
+        new Filesystem()->dumpFile($file, $template);
     }
 
     private function report(OutputInterface $output, string $file, ImageMigrationFinding $finding, bool $write): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5eefa5c548b5e6a22a6282922ed179ad9f332fa3642ed7f62dd71ca1ac0b2d1 -->
+<!-- phil-dev source-sha256=d744651d4f8ddf8b4107e56e8b936982dd7ab0ed1822fd7cb84b2d7b900f48ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,7 +18,7 @@ La prochaine version est la 0.11.1-alpha.
 - `BrowserTestCase` saute les essais d'une suite, avec la raison, quand aucune session de Chrome ne démarre ; avant,
   ils échouaient. Mettez `failOnSkipped="true"` dans la configuration d'une suite de navigateur, pour qu'une exécution
   qui n'a rien vérifié ne soit pas un succès.
-- Exige `symfony/filesystem`, jusqu'ici une dépendance de développement.
+- Exige `symfony/filesystem` `^8.2.3`, jusqu'ici une dépendance de développement.
 
 ### Corrigé
 
