@@ -16,12 +16,27 @@ final class Sun
     public static function longitude(float $jde): float
     {
         $t = self::centuries($jde);
-        $anomaly = self::anomaly($t);
-        $centre = JulianDay::poly($t, [1.914602, -0.004817, -0.000014]) * sin($anomaly)
-            + (0.019993 - 0.000101 * $t) * sin(2 * $anomaly)
-            + 0.000289 * sin(3 * $anomaly);
 
-        return self::degrees(self::meanLongitude($t) + $centre - 0.00569 - 0.00478 * sin(self::node($t)));
+        return self::degrees(self::meanLongitude($t) + self::centre($t) - 0.00569 + self::nutation($jde));
+    }
+
+    /**
+     * The nutation in longitude, in degrees, as chapter 25 takes it: its largest term alone.
+     */
+    public static function nutation(float $jde): float
+    {
+        return -0.00478 * sin(self::node(self::centuries($jde)));
+    }
+
+    /**
+     * The distance from the Earth's centre, in astronomical units, at a Julian Ephemeris Day.
+     */
+    public static function distance(float $jde): float
+    {
+        $t = self::centuries($jde);
+        $e = self::eccentricity($t);
+
+        return 1.000001018 * (1 - $e * $e) / (1 + $e * cos(self::anomaly($t) + deg2rad(self::centre($t))));
     }
 
     /**
@@ -29,7 +44,7 @@ final class Sun
      */
     public static function declination(float $jde): float
     {
-        return rad2deg(asin(sin(self::obliquity(self::centuries($jde))) * sin(deg2rad(self::longitude($jde)))));
+        return rad2deg(asin(sin(deg2rad(self::obliquity($jde))) * sin(deg2rad(self::longitude($jde)))));
     }
 
     /**
@@ -39,7 +54,7 @@ final class Sun
     {
         $longitude = deg2rad(self::longitude($jde));
 
-        return self::degrees(rad2deg(atan2(cos(self::obliquity(self::centuries($jde))) * sin($longitude), cos($longitude))));
+        return self::degrees(rad2deg(atan2(cos(deg2rad(self::obliquity($jde))) * sin($longitude), cos($longitude))));
     }
 
     /**
@@ -49,10 +64,10 @@ final class Sun
     public static function equationOfTime(float $jde): float
     {
         $t = self::centuries($jde);
-        $y = tan(self::obliquity($t) / 2) ** 2;
+        $y = tan(deg2rad(self::obliquity($jde)) / 2) ** 2;
         $mean = deg2rad(self::meanLongitude($t));
         $anomaly = self::anomaly($t);
-        $e = JulianDay::poly($t, [0.016708634, -0.000042037, -0.0000001267]);
+        $e = self::eccentricity($t);
 
         $radians = $y * sin(2 * $mean)
             - 2 * $e * sin($anomaly)
@@ -61,6 +76,18 @@ final class Sun
             - 5 * $e * $e * sin(2 * $anomaly) / 4;
 
         return rad2deg($radians) * 4;
+    }
+
+    /**
+     * The apparent obliquity of the ecliptic, in degrees: the mean obliquity of 22.2, corrected as chapter 25 does
+     * for the Sun's apparent place.
+     */
+    public static function obliquity(float $jde): float
+    {
+        $t = self::centuries($jde);
+        $mean = 23 + (26 + JulianDay::poly($t, [21.448, -46.8150, -0.00059, 0.001813]) / 60) / 60;
+
+        return $mean + 0.00256 * cos(self::node($t));
     }
 
     private static function centuries(float $jde): float
@@ -84,14 +111,20 @@ final class Sun
     }
 
     /**
-     * The apparent obliquity of the ecliptic, in radians: the mean obliquity of 22.2, corrected as chapter 25 does
-     * for the Sun's apparent place.
+     * The equation of the centre, in degrees: the Sun's true longitude less its mean one.
      */
-    private static function obliquity(float $t): float
+    private static function centre(float $t): float
     {
-        $mean = 23 + (26 + JulianDay::poly($t, [21.448, -46.8150, -0.00059, 0.001813]) / 60) / 60;
+        $anomaly = self::anomaly($t);
 
-        return deg2rad($mean + 0.00256 * cos(self::node($t)));
+        return JulianDay::poly($t, [1.914602, -0.004817, -0.000014]) * sin($anomaly)
+            + (0.019993 - 0.000101 * $t) * sin(2 * $anomaly)
+            + 0.000289 * sin(3 * $anomaly);
+    }
+
+    private static function eccentricity(float $t): float
+    {
+        return JulianDay::poly($t, [0.016708634, -0.000042037, -0.0000001267]);
     }
 
     private static function degrees(float $angle): float

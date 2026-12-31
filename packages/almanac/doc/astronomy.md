@@ -10,7 +10,10 @@ The sky is computed, never read from a table, by the algorithms of Jean Meeus, *
 | `Sun::longitude(jde)`, `declination(jde)`, `rightAscension(jde)` | Chapter 25, low accuracy | any | 0.01° |
 | `Sun::equationOfTime(jde)` | Chapter 28, Smart's formula 28.3 | any | A few seconds |
 | `SunTimes::on(place, day)` | The transit and the hour angle of each altitude, read again four times | 1000–3000 | A minute between the polar circles |
-| `Eclipses::solar(from, until)`, `lunar(from, until)`, `solarAt(k)`, `lunarAt(k)` | Chapter 54 | 1000–3000 | A few minutes; γ within 0.002 |
+| `Sun::distance(jde)`, `obliquity(jde)`, `nutation(jde)` | Chapters 25 and 22 | any | 0.0001 au; a few seconds of arc |
+| `Moon::position(jde)` | Chapter 47, every term of tables 47.A and 47.B | any | 10″ in longitude, 4″ in latitude |
+| `Eclipses::solar(from, until)`, `lunar(from, until)`, `solarAt(k)`, `lunarAt(k)` | Chapter 54 | 1000–3000 | Two minutes; γ within 0.005 |
+| `EclipseViews::of(eclipse, ...places)` | The Sun and the Moon in the sky of a place: chapters 11, 12, 13, 25 and 47 | 1000–3000 | A minute; magnitude within 0.01 |
 
 The algorithms give Terrestrial Time; `JulianDay` takes ΔT off with the polynomials of Espenak and Meeus from 1900 to
 2150 — 75 s for mid-2026, where 69 s are observed — and their long-term parabola outside: about 35 minutes in 1000
@@ -66,10 +69,63 @@ and the radius `u` of the umbra tell whether there is an eclipse and of which ki
 | `SolarEclipse` | `at`; `kind`, a `SolarEclipseKind` — `Total`, `Annular`, `Hybrid`, `Partial` —; `central`; `gamma`; `magnitude`, for a partial eclipse only |
 | `LunarEclipse` | `at`; `kind`, a `LunarEclipseKind` — `Total`, `Partial`, `Penumbral` —; `gamma`; `penumbralMagnitude`, `umbralMagnitude`; the spans `penumbral`, `partial` and `total`, each a start and an end, null for a phase the eclipse does not have |
 
-The method finds every eclipse — 224 solar eclipses in the 21st century, 68 of them total —, gives the greatest within
-a few minutes and the magnitudes within a few hundredths. It does not give the path of a solar eclipse on the Earth,
-nor where an eclipse can be seen: a lunar eclipse is seen from wherever the Moon is up, a solar eclipse only from part
-of the Earth.
+Compared with every eclipse of
+[NASA's catalogs](https://eclipse.gsfc.nasa.gov/eclipse.html) from 1001 to 2999, some 4,800 of each body, the greatest
+is within two minutes and the magnitudes of the Moon's within 0.01. Only an eclipse at the very limit of being one can
+differ: of each body, one is missing over these twenty centuries — the Sun's of 1935 January 5, whose magnitude is
+0.0013, and the Moon's of 2791 February 11, 0.0006 —, and three of the Moon's are given that the catalog does not have,
+in 1579, 1600 and 1864, of a magnitude under 0.004. From 2001 to 2100, the 224 eclipses of the Sun and the 228 of the
+Moon are all there. The kind differs, likewise, for some eclipses at the edge of two kinds: 2015 April 4 is
+partial here, and total by 0.0008 of the Moon's diameter there.
+
+The series of chapter 54 gives one `gamma` for both bodies. It is a solar eclipse's: for a lunar one, whose shadow is
+met at the Moon and not on the Earth, `gamma` is taken 1/389 smaller, the ratio of the distances of the Moon and the
+Sun. It is within 0.005 of the catalog's then, instead of 0.008. Without it, eleven more eclipses of the Moon by the
+edge of the penumbra are missed, that of 2027 July 18 among them.
+
+### Where an eclipse is seen from
+
+`EclipseViews::of($eclipse, ...$places)` tells what a `Place` sees of an eclipse, an `EclipseView`, or null when it is
+not visible there. Of several places, a region, it gives the view of the one that sees it best: null when none does.
+
+| Member | Gives |
+|---|---|
+| `kind` | What the place sees: `Total`, `Annular` or `Partial` for the Sun, `Total`, `Partial` or `Penumbral` for the Moon. A total eclipse of the Sun is `Partial` from most places that see it; `Hybrid` is never a place's |
+| `at` | The greatest eclipse of the place, in its time zone; when the Sun or the Moon is down then, the nearest moment it is up, at its rising or setting |
+| `magnitude` | For the Sun, the fraction of its diameter covered at `at`; the Moon's diameter over the Sun's when total or annular. Null for the Moon |
+| `place` | The place |
+
+```php
+use Phil\Almanac\Astronomy\Eclipses;
+use Phil\Almanac\Astronomy\EclipseViews;
+use Phil\Almanac\Place;
+
+$zone = new DateTimeZone('America/Toronto');
+$montreal = new Place(45.5017, -73.5673, $zone);
+[$eclipse] = Eclipses::solar(new DateTimeImmutable('2026-08-01', $zone), new DateTimeImmutable('2026-09-01', $zone));
+
+$eclipse->kind;                                // SolarEclipseKind::Total, in Spain and Iceland
+$view = EclipseViews::of($eclipse, $montreal);
+$view?->kind;                                  // SolarEclipseKind::Partial
+$view?->magnitude;                             // 0.29
+```
+
+The Sun and the Moon are placed in the sky of the place, seen from there and not from the Earth's centre, and up when
+their upper limb is above a sea horizon, as for sunrise. Compared with the views computed from NASA's Besselian elements
+for eleven eclipses of the Sun and 21 places of both hemispheres, the kind is the same every time, the greatest within a
+minute, and the magnitude within 0.006, 0.008 at sunrise or sunset. Compared with the elements of its Lunar Eclipse
+Explorer for the 228 eclipses of the Moon from 2001 to 2100 and eight places, the phase seen is the same but for eight
+cases of 1,824, where the Moon rises or sets as the phase changes, or where the eclipse itself is at the limit of its
+kind.
+
+- **Near the edge of the path of a total or annular eclipse**, some kilometres either side, the kind is not certain.
+- **Far from today**, ΔT is not known: by the year 1000 or 3000, a place may see what one some degrees west or east of
+  it sees.
+- **The terrain, the height of the place and the weather are not counted**: an eclipse at the horizon may be hidden.
+- **An eclipse of the Moon by the penumbra** is counted as seen, though the eye hardly notices most of them:
+  `penumbralMagnitude` tells the deeper ones.
+
+A rule keeps the visible ones: `solar eclipse visible from 45.5017 -73.5673` ([rules.md](rules.md)).
 
 ## Easter
 

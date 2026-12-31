@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f043bc1c4cbab8e70ae90c1cda15c834e8644491817cce05c9a33bc546ef018 -->
+<!-- phil-dev source-sha256=7cb39bcf8830eea6fd58f188dc383c2c820bb3a7fd22e69fc95439754cbc25d1 -->
 # phil/almanac
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/almanac/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/almanac)
@@ -33,7 +33,7 @@ durée et des étiquettes, et l'almanach transforme les définitions en `Compute
 | Les règles lues à partir de texte et réécrites; les décalages | Implémenté et testé |
 | Les définitions, les durées et l'almanach d'une période | Implémenté et testé |
 | Le lever, le coucher, le midi solaire et les trois crépuscules d'un lieu | Implémenté et testé |
-| Les éclipses solaires et lunaires : genre, γ, magnitudes, phases | Implémenté et testé |
+| Les éclipses solaires et lunaires : genre, γ, magnitudes, phases; ce qu'un lieu ou une région en voit | Implémenté et testé |
 
 ## Documentation
 

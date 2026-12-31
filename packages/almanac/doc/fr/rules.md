@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5395c75d8c1699e64af9acb9ce69c65eaafb2a186c929931c0afa1de39239b7c -->
+<!-- phil-dev source-sha256=37d906d81b46aa87f64d7b3eccff74ca9e2e03204758ae739369fda466d80348 -->
 # Règles
 
 Une règle trouve des dates dans une année. `RuleParser::parse()` la lit à partir de son texte, en anglais, quelles que
@@ -20,6 +20,7 @@ peut donc être gardée dans un fichier de configuration ou dans une colonne.
 | `chinese new year` | `ChineseNewYearRule` : la date de la Chine | `02-17` |
 | `solar eclipse`, `total solar eclipse`, `annular solar eclipse`, `hybrid solar eclipse`, `partial solar eclipse` | `EclipseRule` : le maximum de chaque éclipse solaire, ou d'un seul genre | `solar eclipse` : `02-17 07:12`, `08-12 13:46` |
 | `lunar eclipse`, `total lunar eclipse`, `partial lunar eclipse`, `penumbral lunar eclipse` | `EclipseRule`, de la Lune | `lunar eclipse` : `03-03 06:34`, `08-28 00:13` |
+| n'importe quelle éclipse, suivie de `visible from 45.5017 -73.5673, 48.8566 2.3522` | `EclipseRule`, seulement celles qui se voient d'un des lieux au moins | `solar eclipse visible from 45.5017 -73.5673` : `08-12 13:46` |
 | n'importe laquelle, suivie de `+ 3 days` ou de `- 47 days` | `Offset` : de 1 à 366 jours dans un sens ou dans l'autre | `easter - 47 days` : `02-17` |
 
 Les ordinaux sont `1st` à `5th` ou `first` à `fifth`, et `last`. Un mois s'écrit par son nom anglais ou par son
@@ -27,9 +28,15 @@ numéro. Un cinquième jour de la semaine qu'un mois n'a pas ne donne rien cette
 refusé : `easter + 1 day + 2 days` s'écrit `easter + 3 days`. Une date qu'un décalage fait passer dans une autre année
 reste celle de sa règle.
 
-Une règle de jours donne des minuits dans le fuseau horaire demandé. Une règle du ciel (une phase, une saison, une éclipse) donne
-des instants, `isInstant()`. Une année peut n'avoir aucune éclipse d'un genre : la règle ne donne alors rien cette
-année-là. Tout autre texte produit une `InvalidRule`, qui nomme le texte, coupé à 100 caractères.
+Les lieux de `visible from` sont chacun une latitude, positive au nord, et une longitude, positive à l'est, en degrés
+décimaux, gardées à la sixième décimale; `EclipseRule::visibleFrom()` prend des `Place`. Le genre écrit avant est celui
+de l'éclipse, pas ce que les lieux voient : `total solar eclipse visible from 45.5017 -73.5673` contient celle du
+12 août 2026, partielle de là. L'instant reste le maximum de l'éclipse entière;
+[`EclipseViews`](astronomy.md#doù-une-éclipse-se-voit) donne celui du lieu.
+
+Une règle de jours donne des minuits dans le fuseau horaire demandé. Une règle du ciel (une phase, une saison, une
+éclipse) donne des instants, `isInstant()`. Une année peut n'avoir aucune éclipse d'un genre : la règle ne donne alors
+rien cette année-là. Tout autre texte produit une `InvalidRule`, qui nomme le texte, coupé à 100 caractères.
 
 Chaque règle de la bibliothèque implémente `WithinTheYear`, une `Rule` dont les dates d'une année tombent dans cette
 année ou au plus à une semaine de celle-ci : l'almanach lit alors seulement les années dont une période a besoin. Une

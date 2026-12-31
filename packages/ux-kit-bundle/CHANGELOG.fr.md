@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=917039cca34c25e32508d6b37e18509301a5a11230c997aa9fd5866f8dca70f7 -->
+<!-- phil-dev source-sha256=9ffb3c430ca83aaef2cd33474a23f11e25322523187478b19755623c96bfd53b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.11.1-alpha.
+
+### Modifié
+
+- Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
+  de 0.2.
 
 ### Corrigé
 

@@ -7,6 +7,7 @@ namespace Phil\Almanac\Tests\Unit\Astronomy;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Almanac\Astronomy\JulianDay;
+use Phil\Almanac\Astronomy\Moon;
 use Phil\Almanac\Astronomy\MoonPhase;
 use Phil\Almanac\Astronomy\MoonPhases;
 use Phil\Almanac\Astronomy\Phase;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(JulianDay::class)]
 #[CoversClass(Seasons::class)]
 #[CoversClass(Season::class)]
+#[CoversClass(Moon::class)]
 #[CoversClass(MoonPhases::class)]
 #[CoversClass(MoonPhase::class)]
 #[CoversClass(Phase::class)]
@@ -27,6 +29,20 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OutOfRange::class)]
 final class AstronomyTest extends TestCase
 {
+    /**
+     * Meeus, example 47.a: the Moon on 1992 April 12 at 0h TD, λ = 133.162655°, β = −3.229126°, Δ = 368 409.7 km; and
+     * example 25.a: the Sun on 1992 October 13 at 0h TD, 0.99766 AU away.
+     */
+    public function testTheMoonAndTheDistanceOfTheSun(): void
+    {
+        [$longitude, $latitude, $distance] = Moon::position(2448724.5);
+
+        self::assertEqualsWithDelta(133.162655, $longitude, 0.000001);
+        self::assertEqualsWithDelta(-3.229126, $latitude, 0.000001);
+        self::assertEqualsWithDelta(368409.7, $distance, 0.05);
+        self::assertEqualsWithDelta(0.99766, Sun::distance(2448908.5), 0.00001);
+    }
+
     /**
      * Meeus, example 27.a: the June solstice of 1962, JDE 2437837.39245.
      */

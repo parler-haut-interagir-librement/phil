@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0713ce172bbfd3de0445fe40a573ca32c35cc33e79be5f2277b8f7334533e830 -->
+<!-- phil-dev source-sha256=9f038875450d6e5276ef7832e5fa4c2acd921e2194424a193d2d7b68e72c466d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.5.1-alpha.
 ### Modifié
 
 - Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
+- Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
+  de 0.2.
 
 ### Corrigé
 

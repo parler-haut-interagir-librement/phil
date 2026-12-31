@@ -10,7 +10,8 @@
 | `ChineseNewYear` | `final class` | `of()`, `animal()`, `element()` |
 | `Astronomy\Seasons`, `Season` | `final class`, enum | `of()`, `jde()`; the four seasons |
 | `Astronomy\MoonPhases`, `MoonPhase`, `Phase` | `final class`, `final readonly class`, enum | `between()`, `jde()`; a phase and its instant; the four phases |
-| `Astronomy\Sun` | `final class` | `longitude()`, `declination()`, `rightAscension()`, `equationOfTime()` |
+| `Astronomy\Sun` | `final class` | `longitude()`, `declination()`, `rightAscension()`, `equationOfTime()`, `distance()`, `obliquity()`, `nutation()` |
+| `Astronomy\Moon` | `final class` | `position()`: longitude, latitude and distance |
 | `Place` | `final readonly class` | `latitude`, `longitude`, `zone` |
 | `Astronomy\SunTimes` | `final class` | `on()`: the solar day of a place |
 | `Astronomy\SolarDay` | `final readonly class` | `place`, `date`, `noon`, `sun`; `sunrise()`, `sunset()`, `twilight()`, `dawn()`, `dusk()`, `dayLength()` |
@@ -19,6 +20,8 @@
 | `Astronomy\Eclipses` | `final class` | `solar()`, `lunar()`, `solarAt()`, `lunarAt()` |
 | `Astronomy\SolarEclipse`, `SolarEclipseKind` | `final readonly class`, enum | `at`, `kind`, `central`, `gamma`, `magnitude`; `Total`, `Annular`, `Hybrid`, `Partial` |
 | `Astronomy\LunarEclipse`, `LunarEclipseKind` | `final readonly class`, enum | `at`, `kind`, `gamma`, `penumbralMagnitude`, `umbralMagnitude`, `penumbral`, `partial`, `total`; `Total`, `Partial`, `Penumbral` |
+| `Astronomy\EclipseViews`, `EclipseView` | `final class`, `final readonly class` | `of()`: how a place, or the best of several, sees an eclipse; `place`, `kind`, `at`, `magnitude` |
+| `Astronomy\Vantage` | `final readonly class`, internal | The Sun and the Moon as a place sees them |
 | `Astronomy\JulianDay` | `final class`, internal | Julian days and ΔT |
 | `Rule\Rule` | interface | `in()`, `isInstant()`, `__toString()` |
 | `Rule\WithinTheYear` | interface, a `Rule` | Its dates of a year fall at most a week out of it: the almanac reads only the years a period needs |

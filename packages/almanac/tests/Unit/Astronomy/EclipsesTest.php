@@ -27,7 +27,10 @@ final class EclipsesTest extends TestCase
 {
     /**
      * Meeus, example 54.a: the partial solar eclipse of 1993 May 21, γ = 1.1348, u = 0.0097, magnitude 0.740;
-     * example 54.b: the penumbral lunar eclipse of 1973 June 15, γ = −1.3249, penumbral magnitude 0.4625.
+     * example 54.b: the penumbral lunar eclipse of 1973 June 15. Meeus reads γ = −1.3249 and a penumbral magnitude of
+     * 0.4625, the offset of the Moon as a solar eclipse has it; NASA's catalog, −1.3216 and 0.4685.
+     *
+     * @see https://eclipse.gsfc.nasa.gov/LEcat5/LE1901-2000.html
      */
     public function testTheExamplesOfMeeus(): void
     {
@@ -42,15 +45,16 @@ final class EclipsesTest extends TestCase
         $lunar = Eclipses::lunarAt(-328.5);
         self::assertInstanceOf(LunarEclipse::class, $lunar);
         self::assertSame(LunarEclipseKind::Penumbral, $lunar->kind);
-        self::assertEqualsWithDelta(-1.3249, $lunar->gamma, 0.0001);
-        self::assertEqualsWithDelta(0.4625, $lunar->penumbralMagnitude, 0.0001);
+        self::assertEqualsWithDelta(-1.3216, $lunar->gamma, 0.0002);
+        self::assertEqualsWithDelta(-1.3249 * (1 - 1 / 389), $lunar->gamma, 0.0001);
+        self::assertEqualsWithDelta(0.4685, $lunar->penumbralMagnitude, 0.0005);
         self::assertLessThan(0, $lunar->umbralMagnitude);
         self::assertNull($lunar->partial);
         self::assertNull($lunar->total);
         self::assertSame('1973-06-15', $lunar->at->format('Y-m-d'));
-        // 101 minutes either side of the greatest, as Meeus computes.
-        self::assertEqualsWithDelta(101 * 60, $lunar->at->getTimestamp() - $lunar->penumbral[0]->getTimestamp(), 60);
-        self::assertEqualsWithDelta(101 * 60, $lunar->penumbral[1]->getTimestamp() - $lunar->at->getTimestamp(), 60);
+        // 102 minutes either side of the greatest, as in NASA's catalog; 101 with the γ of Meeus.
+        self::assertEqualsWithDelta(102 * 60, $lunar->at->getTimestamp() - $lunar->penumbral[0]->getTimestamp(), 60);
+        self::assertEqualsWithDelta(102 * 60, $lunar->penumbral[1]->getTimestamp() - $lunar->at->getTimestamp(), 60);
 
         // No eclipse at a new moon far from a node, nor at the next full moon.
         self::assertNull(Eclipses::solarAt(-81));
@@ -142,6 +146,34 @@ final class EclipsesTest extends TestCase
         [$partial] = Eclipses::lunar(new DateTimeImmutable('2024-09-01 UTC'), new DateTimeImmutable('2024-09-30 UTC'));
         self::assertNotNull($partial->partial);
         self::assertNull($partial->total);
+    }
+
+    /**
+     * Every eclipse of the Moon from 2001 to 2100 of NASA's catalog, 228 of them, the two whose edge alone enters the
+     * penumbra included: 2027 July 18, penumbral magnitude 0.0014, and 2096 June 6, 0.0047. One kind differs: the
+     * eclipse of 2015 April 4, total by 0.0008 of the Moon's diameter there, is partial by as little here.
+     *
+     * @see https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html
+     */
+    public function testNoLunarEclipseIsMissed(): void
+    {
+        $century = Eclipses::lunar(new DateTimeImmutable('2001-01-01 UTC'), new DateTimeImmutable('2101-01-01 UTC'));
+        $dates = static fn (string $year): array => array_values(array_filter(
+            array_map(static fn (LunarEclipse $eclipse): string => $eclipse->at->format('Y-m-d ').$eclipse->kind->value, $century),
+            static fn (string $date): bool => str_starts_with($date, $year),
+        ));
+
+        self::assertCount(228, $century);
+        self::assertCount(86, array_filter($century, static fn (LunarEclipse $eclipse): bool => LunarEclipseKind::Penumbral === $eclipse->kind));
+        self::assertSame(['2027-02-20 penumbral', '2027-07-18 penumbral', '2027-08-17 penumbral'], $dates('2027'));
+        self::assertSame(['2096-05-07 penumbral', '2096-06-06 penumbral', '2096-10-31 penumbral', '2096-11-29 penumbral'], $dates('2096'));
+        self::assertSame('2015-04-04 partial', $dates('2015')[0]);
+
+        [$grazing] = Eclipses::lunar(new DateTimeImmutable('2027-07-01 UTC'), new DateTimeImmutable('2027-08-01 UTC'));
+        self::assertEqualsWithDelta(new DateTimeImmutable('2027-07-18 16:02:53 UTC')->getTimestamp(), $grazing->at->getTimestamp(), 120);
+        self::assertEqualsWithDelta(-1.5758, $grazing->gamma, 0.0005);
+        self::assertEqualsWithDelta(0.0014, $grazing->penumbralMagnitude, 0.0005);
+        self::assertEqualsWithDelta(-1.0680, $grazing->umbralMagnitude, 0.002);
     }
 
     public function testTheBoundsOfAPeriod(): void

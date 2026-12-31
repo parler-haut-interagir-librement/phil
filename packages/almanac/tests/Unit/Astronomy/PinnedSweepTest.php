@@ -10,15 +10,19 @@ use DateTimeZone;
 use Phil\Almanac\Astronomy\Altitude;
 use Phil\Almanac\Astronomy\Crossing;
 use Phil\Almanac\Astronomy\Eclipses;
+use Phil\Almanac\Astronomy\EclipseView;
+use Phil\Almanac\Astronomy\EclipseViews;
 use Phil\Almanac\Astronomy\JulianDay;
 use Phil\Almanac\Astronomy\LunarEclipse;
 use Phil\Almanac\Astronomy\LunarEclipseKind;
+use Phil\Almanac\Astronomy\Moon;
 use Phil\Almanac\Astronomy\SolarDay;
 use Phil\Almanac\Astronomy\SolarEclipse;
 use Phil\Almanac\Astronomy\SolarEclipseKind;
 use Phil\Almanac\Astronomy\Sun;
 use Phil\Almanac\Astronomy\SunTimes;
 use Phil\Almanac\Astronomy\Twilight;
+use Phil\Almanac\Astronomy\Vantage;
 use Phil\Almanac\Exception\OutOfRange;
 use Phil\Almanac\Place;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +43,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SolarDay::class)]
 #[CoversClass(Crossing::class)]
 #[CoversClass(Sun::class)]
+#[CoversClass(Moon::class)]
+#[CoversClass(Vantage::class)]
+#[CoversClass(EclipseViews::class)]
+#[CoversClass(EclipseView::class)]
 #[CoversClass(JulianDay::class)]
 #[CoversClass(Place::class)]
 #[CoversClass(OutOfRange::class)]
@@ -77,8 +85,8 @@ final class PinnedSweepTest extends TestCase
             }
         }
 
-        self::assertSame(4837, $count);
-        self::assertSame('89c8b6eaee7202ba5f95127918bd3853e5a599e3e5070d88ba7acb80aa4fb63e', hash('sha256', $digest));
+        self::assertSame(4851, $count);
+        self::assertSame('748430605bb47531ade3bdd636e2ac66cd840e27d9af5f4e1c81124a8f632be1', hash('sha256', $digest));
     }
 
     /**
@@ -128,6 +136,66 @@ final class PinnedSweepTest extends TestCase
 
         self::assertGreaterThan(0, \count(Eclipses::solar(new DateTimeImmutable('2999-01-01 UTC'), new DateTimeImmutable('3001-01-01 UTC'))));
         self::assertNull(Eclipses::solarAt(12380.0));
+    }
+
+    /**
+     * The Moon's position, the Sun's distance, the obliquity and the nutation, over the range.
+     */
+    public function testTheMoonOverTheRange(): void
+    {
+        $digest = '';
+
+        for ($jde = 2086302.5; $jde < 2816788.0; $jde += 10_000.37) {
+            $digest .= \sprintf("%.3F %.8F %.8F %.4F %.9F %.9F %.9F\n", $jde, ...[...Moon::position($jde), Sun::distance($jde), Sun::obliquity($jde), Sun::nutation($jde)]);
+        }
+
+        self::assertSame('77fba6dfb0310e2cb920ac1939eafed61741b682c4535cafee2278ffb79bed4b', hash('sha256', $digest));
+    }
+
+    /**
+     * The Sun and the Moon from places of both hemispheres, to a millionth of the Earth's radius.
+     */
+    public function testTheSkyOfAPlace(): void
+    {
+        $utc = new DateTimeZone('UTC');
+        $digest = '';
+
+        foreach ([[45.5017, -73.5673], [-33.8688, 151.2093], [0.0, 0.0], [90.0, 0.0], [-78.0, 166.0]] as [$latitude, $longitude]) {
+            $vantage = new Vantage(new Place($latitude, $longitude, $utc));
+
+            foreach (['1100-03-01 05:00', '1999-08-11 11:00', '2027-07-18 16:00', '2800-12-31 23:00'] as $moment) {
+                $at = new DateTimeImmutable($moment, $utc);
+                $sun = $vantage->sun($at);
+                $moon = $vantage->moon($at);
+                $digest .= \sprintf("%.6F %.6F %.6F %.6F %.6F %.6F %.6F %d %d\n", ...$sun, ...$moon, ...[Vantage::separation($sun, $moon), (int) $vantage->isUp($at, $sun), (int) $vantage->isUp($at, $moon)]);
+            }
+        }
+
+        self::assertSame('9139f63ff6c5fd7255fba398e0b5e63f3b209dab374faa5458f925f61763ce7c', hash('sha256', $digest));
+    }
+
+    /**
+     * How the eclipses of ten years are seen from places of both hemispheres and near the poles, to the second and
+     * to nine decimals.
+     */
+    public function testTheEclipsesFromPlaces(): void
+    {
+        $utc = new DateTimeZone('UTC');
+        $places = array_map(static fn (array $place): Place => new Place($place[0], $place[1], $utc), [[45.5017, -73.5673], [-33.8688, 151.2093], [0.0, 20.0], [82.0, -60.0], [-78.0, 166.0]]);
+        [$from, $until] = [new DateTimeImmutable('2020-01-01', $utc), new DateTimeImmutable('2030-01-01', $utc)];
+        $digest = '';
+        $seen = 0;
+
+        foreach ([...Eclipses::solar($from, $until), ...Eclipses::lunar($from, $until)] as $eclipse) {
+            foreach ($places as $place) {
+                $view = EclipseViews::of($eclipse, $place);
+                $seen += (int) ($view instanceof EclipseView);
+                $digest .= $view instanceof EclipseView ? \sprintf("%s %d %.9F\n", $view->kind->value, $view->at->getTimestamp(), $view->magnitude ?? 0) : "-\n";
+            }
+        }
+
+        self::assertSame(100, $seen);
+        self::assertSame('73298506df09b592e86a5d56e33ca2a03a24f4fbc3ad64b2d7f24b00678a816f', hash('sha256', $digest));
     }
 
     /**
