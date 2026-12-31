@@ -19,8 +19,9 @@ final class Version20261104120000 extends AnnouncingMigration
 ```
 
 The notes and news of every migration of a run are sent together once the run succeeds: nothing on `--dry-run`, and
-nothing when a run fails. A skipped migration announces nothing. A note that two migrations of the run bring, such as the one a helper of the
-application adds whenever the libraries are updated, is told once on each channel, where it first comes.
+nothing when a run fails. A skipped migration announces nothing. A note that two migrations of the run bring, such as
+the one a helper of the application adds whenever the libraries are updated, is told once on each channel, where it
+first comes.
 
 A migration that announces from a helper of its own, with a translator or the router, does so as the factory of the
 application gives them; the bundle only adds the announcements.

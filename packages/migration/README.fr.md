@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af423c6347d42448437e51dc53226ce786a6eaaf3c8c10518548d3904201a6c5 -->
+<!-- phil-dev source-sha256=b55973a80847cb51aeb4ca2898cfd80f3c54290f2d2fe5fb4819e9af0f697999 -->
 # phil/migration
 
 **Des notes de version et des nouvelles que les migrations Doctrine envoient au clavardage une fois l'exécution
@@ -17,10 +17,10 @@ canaux de ce qu'une version a changé. Les notes vivent dans la migration qui ap
 sont livrées et exécutées avec elle. Chaque canal a une locale et lit soit les notes, soit les nouvelles. Dans une
 application Symfony, `phil/migration-bundle` branche tout cela à partir de la configuration.
 
-C'est une simple bibliothèque PHP sur Doctrine Migrations, Doctrine DBAL, `symfony/notifier` et `psr/log`. Deux décorateurs enveloppent
-la fabrique de migrations et le migrateur du `DependencyFactory` de Doctrine Migrations, de sorte que la bibliothèque
-voit chaque exécution sans écouter aucun événement. L'envoi passe par le port `Publisher`, avec `ChatterPublisher` sur
-le chatter de Symfony comme adaptateur.
+C'est une simple bibliothèque PHP sur Doctrine Migrations, Doctrine DBAL, `symfony/notifier` et `psr/log`. Deux
+décorateurs enveloppent la fabrique de migrations et le migrateur du `DependencyFactory` de Doctrine Migrations, de
+sorte que la bibliothèque voit chaque exécution sans écouter aucun événement. L'envoi passe par le port `Publisher`,
+avec `ChatterPublisher` sur le chatter de Symfony comme adaptateur.
 
 ## État
 

@@ -13,9 +13,10 @@ changed. The notes live in the migration that brings the change, so they ship an
 locale and reads either the notes or the news. In a Symfony application, `phil/migration-bundle` wires all of this
 from configuration.
 
-It is a plain PHP library on Doctrine Migrations, Doctrine DBAL, `symfony/notifier` and `psr/log`. Two decorators wrap the migration
-factory and the migrator of Doctrine Migrations' `DependencyFactory`, so the library sees every run without listening
-to any event. Sending goes through the `Publisher` port, with `ChatterPublisher` on Symfony's chatter as its adapter.
+It is a plain PHP library on Doctrine Migrations, Doctrine DBAL, `symfony/notifier` and `psr/log`. Two decorators wrap
+the migration factory and the migrator of Doctrine Migrations' `DependencyFactory`, so the library sees every run
+without listening to any event. Sending goes through the `Publisher` port, with `ChatterPublisher` on Symfony's
+chatter as its adapter.
 
 ## Status
 

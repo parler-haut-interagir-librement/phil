@@ -12,8 +12,8 @@ The next version is 0.2.0-alpha.
 
 ### Added
 
-- `PendingAnnouncements`, where the announcements of a failed run wait, and `DbalPendingAnnouncements`, which keeps them in
-  the database that is migrated, in a table that exists only while something waits.
+- `PendingAnnouncements`, where the announcements of a failed run wait, and `DbalPendingAnnouncements`, which keeps
+  them in the database that is migrated, in a table that exists only while something waits.
 - `Announcements::releases()` gives what each migration announces, and `Release::joining()` makes one release of several.
 - The documentation says why a migration that creates, changes or drops a table on MySQL declares that it is not
   transactional ([Changing a table on MySQL](doc/integration.md#changing-a-table-on-mysql)).
@@ -26,9 +26,9 @@ The next version is 0.2.0-alpha.
 
 ### Fixed
 
-- A run that fails no longer announces anything. The migrations it leaves in place are announced with those of the next run
-  up that succeeds, in one release, in the order of the versions, each once even when it ran again. A migration reverted
-  since is no longer announced.
+- A run that fails no longer announces anything. The migrations it leaves in place are announced with those of the
+  next run up that succeeds, in one release, in the order of the versions, each once even when it ran again. A
+  migration reverted since is no longer announced.
 
 ## 0.1.3-alpha - 2026-12-31
 

@@ -12,8 +12,8 @@ The next version is 0.2.0-alpha.
 
 ### Added
 
-- The announcements of a failed run wait in the database that is migrated. An application keeps them elsewhere with its own
-  `Phil\Migration\Contract\PendingAnnouncements`.
+- The announcements of a failed run wait in the database that is migrated. An application keeps them elsewhere with
+  its own `Phil\Migration\Contract\PendingAnnouncements`.
 - The documentation says why a migration that creates, changes or drops a table on MySQL declares that it is not
   transactional ([Changing a table on MySQL](doc/migrations.md#changing-a-table-on-mysql)).
 
@@ -23,8 +23,8 @@ The next version is 0.2.0-alpha.
 
 ### Fixed
 
-- A `doctrine:migrations:migrate` that fails no longer announces anything: the one that succeeds announces the migrations of
-  both, once.
+- A `doctrine:migrations:migrate` that fails no longer announces anything: the one that succeeds announces the
+  migrations of both, once.
 
 ## 0.1.4-alpha - 2026-12-31
 

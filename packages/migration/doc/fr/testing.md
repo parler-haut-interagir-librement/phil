@@ -8,7 +8,7 @@
 | `Announcer`, `ChatterPublisher` | Chaque canal informé, un message refusé qui ne fait pas perdre les suivants, une erreur par canal avec le nombre de messages manquants, le transport du message de clavardage |
 | `AnnouncingMigrationFactory`, `AnnouncingMigrator`, `AnnouncingMigration` | De vraies migrations Doctrine sur SQLite en mémoire : une annonce par exécution, une migration sautée et une migration simple, une exécution à blanc, une exécution échouée avec et sans tout ou rien, rien à exécuter, des notes laissées par une tentative antérieure, une migration qui n'a pas reçu les annonces |
 | Ce qui attend, dans `AnnouncingMigrator` | Une exécution échouée puis une réussie, l'ordre des versions, une migration exécutée de nouveau ou annulée, une exécution vers le bas, une exécution à blanc, une panne en gardant ou en prenant, journalisée |
-| `DbalPendingAnnouncements` | Sur MySQL 8.4, PostgreSQL 17 et un fichier SQLite : un déploiement qui échoue après un `ALTER TABLE`, repris sur une autre connexion ; la table créée puis supprimée ; une transaction laissée ouverte, un filtre de schéma, un primaire et son réplica, une base en mémoire |
+| `DbalPendingAnnouncements` | Sur MySQL 8.4, PostgreSQL 17 et un fichier SQLite : un déploiement qui échoue après un `ALTER TABLE`, repris sur une autre connexion ; la table créée puis supprimée ; une transaction laissée ouverte, un filtre de schéma, une base primaire et sa copie, une base en mémoire |
 
 Les tests sur un serveur lisent son adresse dans l'environnement et sont sautés sans elle :
 
