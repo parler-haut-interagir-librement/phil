@@ -150,13 +150,13 @@ placeholder, the preview, the frame, the pixel art and the view transition are c
 `hasPreview`, `hasRounded`…, `hasPixelated`, `hasTransition`), never an inline style: the recipe works under a strict
 Content Security Policy, which the browser suite applies.
 
-The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `lang`, `title`,
-`crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
-`twig/html-extra`; a decorative image also leaves out `lang`, `title` and `aria-*`, of no use without a name. A value of `loading`
-or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL other
-than `data:image/` is refused, in whatever case, after spaces or control characters, or cut by tabs and line breaks:
-a refused `src` renders nothing, a refused `srcset` is left out whole, as is a source holding a refused URL, without
-candidates, or of a type other than `image/*`.
+The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `lang`,
+`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
+`twig/html-extra`; a decorative image also leaves out `lang`, `title` and `aria-*`, of no use without a name. A value of
+`loading` or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL
+other than `data:image/` is refused, in whatever case, after spaces or control characters, or cut by tabs and line
+breaks: a refused `src` renders nothing, a refused `srcset` is left out whole, as is a source holding a refused URL,
+without candidates, or of a type other than `image/*`.
 
 `lang` says the language of the texts given with the image, when it is not that of the page: it reaches the `img`, the
 caption, the credit, the license and the description, not the words of the catalogs.

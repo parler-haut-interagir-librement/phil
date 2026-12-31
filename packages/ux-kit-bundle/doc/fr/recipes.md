@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=510ab00db62f7561a25e853fff9e59fcbcaa286f85df899b7e81d488a720c944 -->
+<!-- phil-dev source-sha256=18ab3a61b4064fbef2ba344cbb0fd1fed78b737bca18f42a7159223dfc76452d -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -156,15 +156,16 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 que la suite navigateur applique.
 
 Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
-`lang`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
-`twig/html-extra` ; une image décorative laisse aussi de côté `lang`, `title` et `aria-*`, inutiles sans nom. Une valeur de
-`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
-`data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
-ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
-côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
+`lang`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec
+`html_attr()` de `twig/html-extra` ; une image décorative laisse aussi de côté `lang`, `title` et `aria-*`, inutiles
+sans nom. Une valeur de `loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL
+`javascript:`, `vbscript:` ou `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces
+ou des caractères de contrôle, ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un
+`srcset` refusé est laissé de côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a
+un autre type qu'`image/*`.
 
-`lang` dit la langue des textes donnés avec l'image, quand ce n'est pas celle de la page : il va à l'`img`, à la légende,
-au crédit, à la licence et à la description, pas aux mots des catalogues.
+`lang` dit la langue des textes donnés avec l'image, quand ce n'est pas celle de la page : il va à l'`img`, à la
+légende, au crédit, à la licence et à la description, pas aux mots des catalogues.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
@@ -1588,8 +1589,8 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `disabled` | `false` | Si la note ne peut pas être changée pour l'instant |
 
 Dans un formulaire, une note entre deux étoiles reste un choix à part, en mots, jusqu'à ce qu'une étoile soit choisie.
-`required` l'emporte sur `clearLabel`. En lecture seule, les étoiles sont dessinées à la demie la plus proche, et la note
-exacte est lue.
+`required` l'emporte sur `clearLabel`. En lecture seule, les étoiles sont dessinées à la demie la plus proche, et la
+note exacte est lue.
 
 ## NumberInput
 
@@ -1854,11 +1855,11 @@ de la scène s'écrit sur sa racine quand elle vient de la même origine ; une p
 bloc `content` contenant la marque, la navigation et les actions. Contrôleur `sticky-header` : il garde
 `--phil-sticky-header-size` sur la racine à la hauteur de l'en-tête, que lit le remplissage de défilement de la racine,
 de sorte qu'un lien vers une ancre et le focus déplacé par le clavier s'arrêtent sous l'en-tête (critère de succès
-2.4.11). Quand l'en-tête grandit par-dessus l'élément qui a le focus, la page défile pour le montrer. Avec `hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur
-défile vers le bas au-delà de lui et revient quand il remonte ou atteint le haut. Caché, il est `inert` et marqué
-`data-hidden` : ses liens ne s'atteignent pas au clavier et ne sont pas lus par les lecteurs d'écran. Il ne glisse
-jamais là où le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ni pendant qu'il a
-le focus.
+2.4.11). Quand l'en-tête grandit par-dessus l'élément qui a le focus, la page défile pour le montrer. Avec
+`hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur défile vers le bas
+au-delà de lui et revient quand il remonte ou atteint le haut. Caché, il est `inert` et marqué `data-hidden` : ses liens
+ne s'atteignent pas au clavier et ne sont pas lus par les lecteurs d'écran. Il ne glisse jamais là où le mouvement est
+réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ni pendant qu'il a le focus.
 
 | Prop | Par défaut | |
 |---|---|---|

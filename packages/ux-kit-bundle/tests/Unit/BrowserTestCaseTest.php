@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Phil\UxKitBundle\Tests\Unit;
 
-use Phil\UxKitBundle\Test\BrowserTestCase;
 use Phil\UxKitBundle\Tests\Unit\Fixtures\SuiteWithoutChrome;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Panther\Client;
 use Throwable;
 
-#[CoversClass(BrowserTestCase::class)]
+/**
+ * What `BrowserTestCase` does without a browser; the browser suites run the rest of it.
+ */
+#[CoversNothing]
 final class BrowserTestCaseTest extends TestCase
 {
     /**

@@ -149,8 +149,9 @@ image `fixed`, `constrained`, `full-width` et recadrée à un rapport, une galer
 colonnes, en aplats de couleur sans texte, dans une boîte d'une largeur fixée. `assertLooksLike()` prend la capture de
 l'élément, la réduit à la moitié de sa largeur en pixels CSS, quelle que soit la densité de l'écran, et compte les
 pixels dont le rouge, le vert ou le bleu a bougé de plus de 48 : le test échoue au-delà de 2 % d'entre eux, ou quand la
-taille a changé de plus d'un pixel. Une rangée ou une colonne de plus que la référence est acceptée. Les références pèsent quelques centaines d'octets chacune. La comparaison est
-`Screenshots`, dans `src/Test/`, sur GD : aucun autre outil.
+taille a changé de plus d'un pixel. Une rangée ou une colonne de plus que la référence est acceptée. Les références
+pèsent quelques centaines d'octets chacune. La comparaison est `Screenshots`, dans `src/Test/`, sur GD : aucun autre
+outil.
 
 Une référence absente est écrite à partir de l'exécution et le test marqué incomplet, pour qu'on le voie ; après un
 changement voulu de disposition, les écrire de nouveau et relire les images dans le diff :
