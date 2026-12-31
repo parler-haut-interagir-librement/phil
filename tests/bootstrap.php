@@ -6,6 +6,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
+use Phil\Tests\RunDirectory;
 
 /*
  * The test kernels of the packages keep their container caches under sys_get_temp_dir(), in directories named after
@@ -18,16 +19,18 @@ use Doctrine\DBAL\Tools\DsnParser;
  * ParaTest runs the suites in several processes at once and gives each its own TEST_TOKEN: each process then has a
  * directory of its own, so that two processes never share a container cache, an SQLite file or the temporary files a
  * test counts.
+ *
+ * RunDirectory removes these directories at the end of the run, and those a killed run or a deleted checkout left.
  */
+require __DIR__.'/RunDirectory.php';
+
 $root = dirname(__DIR__);
 $token = getenv('TEST_TOKEN');
-$temporary = '/tmp/'.basename($root).'-'.hash('crc32b', $root).(is_string($token) && '' !== $token ? '-'.$token : '');
-
-if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($temporary)) {
-    throw new RuntimeException(sprintf('The temporary directory "%s" cannot be created.', $temporary));
-}
+$temporary = RunDirectory::open($root, is_string($token) ? $token : '');
 
 putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
+// Chrome and chromedriver ignore TMPDIR on macOS: without this, the profiles of a killed browser stay in the system's.
+putenv('MAC_CHROMIUM_TMPDIR='.$temporary); // @phpstan-ignore phil.processState (read by the browsers the tests start)
 $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary; // @phpstan-ignore phil.processState, phil.processState (the bootstrap of the test runs, not a worker: the suites read the directory from the environment)
 
 require $root.'/vendor/autoload.php';

@@ -21,6 +21,9 @@
         <server name="SHELL_VERBOSITY" value="-1" />
         <!-- Panther reduces motion by default, which would still everything the suite means to watch moving. -->
         <server name="PANTHER_NO_REDUCED_MOTION" value="1" />
+        <!-- On macOS, Chrome copies its application at each start, outside every temporary directory a test can choose, and
+             a browser that is killed leaves the copy. -->
+        <server name="PANTHER_CHROME_ARGUMENTS" value="--disable-features=MacAppCodeSignClone" />
     </php>
 
     <testsuites>

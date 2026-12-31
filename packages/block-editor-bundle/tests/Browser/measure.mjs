@@ -39,6 +39,8 @@ function startChrome(profile) {
         '--remote-debugging-port=0',
         '--user-data-dir=' + profile,
         '--no-first-run',
+        // On macOS, a Chrome that is killed leaves the copy of its application it makes at start.
+        '--disable-features=MacAppCodeSignClone',
         '--no-default-browser-check',
         '--window-size=1200,900',
         'about:blank',

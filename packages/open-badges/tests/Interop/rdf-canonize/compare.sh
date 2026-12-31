@@ -8,11 +8,19 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-work=${1:-$(mktemp -d "${TMPDIR:-/tmp}/rdf-canonize.XXXXXX")}
-
 if [ ! -d "$here/node_modules/rdf-canonize" ]; then
     echo "rdf-canonize is not installed: run 'npm install --ignore-scripts' in $here first." >&2
     exit 2
+fi
+
+work=${1:-}
+
+if [ -z "$work" ]; then
+    work=$(mktemp -d "${TMPDIR:-/tmp}/rdf-canonize.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
 fi
 
 php "$here/Cases.php" "$work" "${2:-500}" "${3:-1}"
