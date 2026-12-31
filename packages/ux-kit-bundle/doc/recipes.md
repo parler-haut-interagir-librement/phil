@@ -1386,7 +1386,8 @@ colours those of `--phil-color-brand-fill-loud`, `--phil-color-success-fill-loud
 `--phil-color-danger-fill-loud` and `--phil-color-info-fill-loud`, resolved where the canvas stands, and resolved again
 when the colour scheme or an attribute of the root changes while it plays. The `wave` draws nothing: it lifts the
 children of its focus, or of `main`, 24 at most, by animations of the Web Animations API added to their transforms. A
-`drum-roll` says its message when its roll ends, 70 % of the run. The images of `shapes` and `mascot` are loaded when it
+`drum-roll` says its message when its roll ends, 70 % of the run. Messages that come while one is waiting are said with
+it. The images of `shapes` and `mascot` are loaded when it
 connects, and drawn into bitmaps of 128 pixels across; `autoplay` waits for them. Its sounds, made by the Web Audio API,
 play once the person turned them on, kept under `phil-celebrations-sound` in the local storage, and never before a
 gesture on the page; with `vibrate`, `navigator.vibrate()` where it exists, when something is drawn.

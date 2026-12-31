@@ -28,6 +28,9 @@ The next version is 0.11.1-alpha.
 - `Rating`: a note between two stars, such as 2.5, is offered and checked in a form, where it was lost when the form
   was sent; with `required`, the choice of no star is no longer offered, which let 0 through; read-only, the stars
   show the nearest half, 2.99 as three.
+- `Celebration`: a second celebration no longer drops the message of the first, nor the reveal of a drum roll: they
+  are said together; a message given twice is said each time; the celebrations get discreet when the session storage
+  is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
 
 ## 0.11.0-alpha - 2026-12-26
 

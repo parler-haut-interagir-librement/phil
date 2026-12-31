@@ -141,11 +141,13 @@ export function budget(device) {
 
 /**
  * The words said this time among `messages`, texts that are not empty: another one than `last` when there are several,
- * at random, so that a reader does not hear the same words each time; undefined when there is none.
+ * at random, so that a reader does not hear the same words each time; undefined when there is none. A text given twice,
+ * its accents composed or not, counts once.
  */
 export function varied(messages, last, random = Math.random) {
-    const texts = (Array.isArray(messages) ? messages : []).filter((message) => 'string' === typeof message && '' !== message);
-    const others = texts.length > 1 ? texts.filter((message) => message !== last) : texts;
+    const given = (Array.isArray(messages) ? messages : []).filter((message) => 'string' === typeof message && '' !== message);
+    const texts = [...new Set(given.map((message) => message.normalize('NFC')))];
+    const others = texts.length > 1 ? texts.filter((message) => message !== last?.normalize('NFC')) : texts;
 
     return 0 === others.length ? undefined : others[Math.min(others.length - 1, Math.floor(random() * others.length))];
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49cfce840543d4906dcb6c4b90b4ae568f5744e0f1de0b2c950f3c1c22842a40 -->
+<!-- phil-dev source-sha256=c44376545d461956ae21f36d1c57f40e10b5ab250f2cc2091053da4c93c2e0ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,10 @@ La prochaine version est la 0.11.1-alpha.
 - `Rating` : une note entre deux étoiles, comme 2,5, est proposée et cochée dans un formulaire, où elle se perdait à
   l'envoi ; avec `required`, le choix « aucune étoile » n'est plus offert, car il laissait passer 0 ; en lecture
   seule, les étoiles montrent la demie la plus proche, trois pour 2,99.
+- `Celebration` : une seconde célébration ne fait plus perdre le message de la première, ni la révélation d'un
+  roulement de tambour : ils sont dits ensemble ; un message donné deux fois est dit chaque fois ; les célébrations se
+  font aussi discrètes quand le stockage de session est plein ; avec `autoplay` et un premier message vide, le suivant
+  s'affiche sans JavaScript.
 
 ## 0.11.0-alpha - 2026-12-26
 

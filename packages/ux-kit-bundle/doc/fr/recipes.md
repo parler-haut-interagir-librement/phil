@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a865ca010953252620fc8d58b77890a0d6402757499d1bba9e9d6dd8f9701d2a -->
+<!-- phil-dev source-sha256=c70ac3a210a9f3d494fea4c1a556e485ccb34916fb8bfcea606c1530b4874904 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1407,7 +1407,8 @@ suspendu tant que l'onglet est caché, et retiré à la fin ou quand l'élément
 `--phil-color-danger-fill-loud` et `--phil-color-info-fill-loud`, résolues là où se trouve le canvas, puis résolues de
 nouveau quand le schéma de couleurs ou un attribut de la racine change pendant qu'elle joue. La `wave` ne dessine rien :
 elle soulève les enfants de son focus, ou de `main`, 24 au plus, par des animations de l'API Web Animations ajoutées à
-leurs transformations. Un `drum-roll` dit son message quand son roulement finit, à 70 % de la durée. Les images de
+leurs transformations. Un `drum-roll` dit son message quand son roulement finit, à 70 % de la durée. Les
+messages qui arrivent pendant qu'un autre attend sont dits avec lui. Les images de
 `shapes` et de `mascot` sont chargées à la connexion, et dessinées en images matricielles de 128 pixels de large ;
 `autoplay` les attend. Ses sons, produits par l'API Web Audio, jouent une fois que la personne les a activés, gardés sous
 `phil-celebrations-sound` dans le stockage local, et jamais avant un geste sur la page ; avec `vibrate`,

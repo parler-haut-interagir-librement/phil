@@ -551,6 +551,9 @@ test('celebration: varied words, another than the last when there are several', 
     for (let i = 0; i < 20; i++) {
         assert.notEqual(varied(['a', 'b'], 'a'), 'a');
     }
+    assert.equal(varied(['a', 'a'], 'a'), 'a', 'the same words twice are one text, said each time');
+    assert.equal(varied(['e\u0301', '\u00e9'], 'e\u0301'), '\u00e9', 'composed or not, one text');
+    assert.equal(varied(['\u00e9', 'b'], 'e\u0301', () => 0), 'b');
 });
 
 test('celebration: what it lights, from an element or a selector', () => {
@@ -596,6 +599,31 @@ test('celebration: counted in the session storage, or by the page without one', 
     assert.equal(storageOf({ get sessionStorage() {
         throw new Error('SecurityError');
     } }), null);
+});
+
+test('celebration: counted by the page when the session storage is full, until it takes a count again', () => {
+    let full = true;
+    const items = new Map();
+    const storage = {
+        getItem: (key) => items.get(key) ?? null,
+        setItem(key, value) {
+            if (full) {
+                throw new Error('QuotaExceededError');
+            }
+
+            items.set(key, value);
+        },
+    };
+    remember(storage);
+    const first = seen(storage);
+    remember(storage);
+    assert.equal(seen(storage), first + 1);
+    assert.equal(seen(memory()), 0, 'another storage keeps its own count');
+    full = false;
+    remember(storage);
+    assert.equal(items.get(STORAGE_KEY), String(first + 2));
+    items.set(STORAGE_KEY, '1');
+    assert.equal(seen(storage), 1, 'read again once it takes a count');
 });
 
 /** A `<turbo-stream>` element and its attributes, removed from the page when asked. */
@@ -1144,6 +1172,57 @@ test('celebration: a drum roll says its message when its roll ends, at once when
     await sleep(ANNOUNCE_DELAY + 20);
     assert.equal(reduced.message.textContent, 'You won');
     reduced.controller.disconnect();
+});
+
+test('celebration: messages that come while one is waiting are said with it, each once, without putting it off', async (context) => {
+    const { controller, message } = celebration();
+    controller.connect();
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    let clock = 1000;
+    context.mock.method(performance, 'now', () => clock);
+    const pass = (time) => {
+        clock += time;
+        context.mock.timers.tick(time);
+    };
+    controller.play({ detail: { message: 'One' } });
+    pass(60);
+    controller.play({ detail: { message: 'Two' } });
+    controller.play({ detail: { message: 'One' } });
+    pass(ANNOUNCE_DELAY - 61);
+    assert.equal(message.textContent, '');
+    pass(1);
+    assert.equal(message.textContent, 'One Two');
+    controller.play({ detail: { message: 'Three' } });
+    assert.equal(message.textContent, '');
+    pass(ANNOUNCE_DELAY);
+    assert.equal(message.textContent, 'Three');
+    controller.play({ detail: { message: 'Four' } });
+    controller.disconnect();
+    controller.connect();
+    controller.play({ detail: { message: 'Five' } });
+    pass(ANNOUNCE_DELAY);
+    assert.equal(message.textContent, 'Five', 'nothing left from before');
+    controller.disconnect();
+});
+
+test('celebration: a celebration during a drum roll neither drops nor gives away what the roll reveals', (context) => {
+    const { controller, message } = celebration({ effect: 'drum-roll', duration: 1000 });
+    controller.connect();
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    let clock = 1000;
+    context.mock.method(performance, 'now', () => clock);
+    const pass = (time) => {
+        clock += time;
+        context.mock.timers.tick(time);
+    };
+    controller.play();
+    pass(200);
+    controller.play({ detail: { message: 'Bingo' } });
+    pass(rollOf(1000) + ANNOUNCE_DELAY - 201);
+    assert.equal(message.textContent, '', 'suspense');
+    pass(1);
+    assert.equal(message.textContent, 'You won Bingo');
+    controller.disconnect();
 });
 
 test('celebration: the reactions rain the reaction of the action, of the event, or of its value', () => {
