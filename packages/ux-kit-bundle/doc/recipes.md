@@ -150,13 +150,16 @@ placeholder, the preview, the frame, the pixel art and the view transition are c
 `hasPreview`, `hasRounded`…, `hasPixelated`, `hasTransition`), never an inline style: the recipe works under a strict
 Content Security Policy, which the browser suite applies.
 
-The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `title`,
-`crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
-`twig/html-extra`; a decorative image also leaves out `title` and `aria-*`, which would name it. A value of `loading`
-or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL other
-than `data:image/` is refused, in whatever case, after spaces or control characters, or cut by tabs and line breaks:
-a refused `src` renders nothing, a refused `srcset` is left out whole, as is a source holding a refused URL, without
-candidates, or of a type other than `image/*`.
+The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `lang`,
+`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
+`twig/html-extra`; a decorative image also leaves out `lang`, `title` and `aria-*`, of no use without a name. A value of
+`loading` or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL
+other than `data:image/` is refused, in whatever case, after spaces or control characters, or cut by tabs and line
+breaks: a refused `src` renders nothing, a refused `srcset` is left out whole, as is a source holding a refused URL,
+without candidates, or of a type other than `image/*`.
+
+`lang` says the language of the texts given with the image, when it is not that of the page: it reaches the `img`, the
+caption, the credit, the license and the description, not the words of the catalogs.
 
 An address of another host is refused unless `phil_ux_kit.image.hosts` lists its host, read by `phil/url`: a relative
 path, a `data:image/` one and the page's own origin are the page's. An image of a listed host is fetched with
@@ -304,7 +307,7 @@ credit, license and creation for all; the `div` alone without them.
 |---|---|
 | `content` | The images, each an `Image` or a `Picture` without a caption of its own |
 
-`id` and `class` reach the `div`.
+`id`, `class` and `lang` reach the `div`; `lang` reaches the caption, the credit and the license too.
 
 ## ReactionButton
 
@@ -1386,7 +1389,8 @@ colours those of `--phil-color-brand-fill-loud`, `--phil-color-success-fill-loud
 `--phil-color-danger-fill-loud` and `--phil-color-info-fill-loud`, resolved where the canvas stands, and resolved again
 when the colour scheme or an attribute of the root changes while it plays. The `wave` draws nothing: it lifts the
 children of its focus, or of `main`, 24 at most, by animations of the Web Animations API added to their transforms. A
-`drum-roll` says its message when its roll ends, 70 % of the run. The images of `shapes` and `mascot` are loaded when it
+`drum-roll` says its message when its roll ends, 70 % of the run. Messages that come while one is waiting are said with
+it. The images of `shapes` and `mascot` are loaded when it
 connects, and drawn into bitmaps of 128 pixels across; `autoplay` waits for them. Its sounds, made by the Web Audio API,
 play once the person turned them on, kept under `phil-celebrations-sound` in the local storage, and never before a
 gesture on the page; with `vibrate`, `navigator.vibrate()` where it exists, when something is drawn.
@@ -1555,9 +1559,12 @@ and the focus goes to the prize when it was on the button. The cover is painted 
 | `value` | `0` | The value |
 | `max` | `5` | How many stars, up to ten |
 | `starLabel` | `null` | What screen readers read for a note, `{value}` and `{max}` replaced; `rating.star` when null |
-| `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null |
-| `required` | `false` | Whether a note has to be given |
+| `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null, or when a note is required |
+| `required` | `false` | Whether a note has to be given; wins over `clearLabel` |
 | `disabled` | `false` | Whether the note cannot be changed for now |
+
+In a form, a note between two stars is kept as a choice of its own, in words, until a star is chosen. `required` wins
+over `clearLabel`. Read-only, the stars are drawn to the nearest half, and the exact note is read.
 
 ## NumberInput
 
@@ -1819,7 +1826,8 @@ of the scene is written on its root when it comes from the same origin; a page f
 `<twig:StickyHeader>`: a `header` of class `isStickyHeader`, kept at the top of the screen while the page scrolls, its
 block `content` holding the brand, the navigation and the actions. Controller `sticky-header`: it keeps
 `--phil-sticky-header-size` on the root at the height of the header, which the scroll padding of the root reads, so
-that a link to an anchor and the focus moved by the keyboard stop below the header (success criterion 2.4.11). With
+that a link to an anchor and the focus moved by the keyboard stop below the header (success criterion 2.4.11).
+When the header grows over the element that has the focus, the page scrolls to show it. With
 `hideOnScroll`, of class `hasHideOnScroll`, the header slides away while the reader scrolls down past it and comes
 back when they scroll up or reach the top. Hidden, it is `inert` and marked `data-hidden`: its links cannot be reached
 by the keyboard nor read by screen readers. It never slides away where motion is reduced, by the system or by

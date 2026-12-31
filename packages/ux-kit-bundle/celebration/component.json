@@ -145,7 +145,7 @@
         },
         {
             "case": "played again while it plays",
-            "behaviour": "One animation at a time."
+            "behaviour": "One animation at a time; the messages that come while one is waiting are said with it."
         },
         {
             "case": "the tab hidden",
@@ -220,6 +220,6 @@
                 "result": "not done"
             }
         ],
-        "knownIssues": ["Its browser tests time the animation, and may fail on a loaded machine."]
+        "knownIssues": []
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ffb3c430ca83aaef2cd33474a23f11e25322523187478b19755623c96bfd53b -->
+<!-- phil-dev source-sha256=e071f59c61bf2170ccb37e36ec8247dcf5480c31a3fef20d6502702e4aed78bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.11.1-alpha.
 
 - Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
   de 0.2.
+- `BrowserTestCase` saute les essais d'une suite, avec la raison, quand aucune session de Chrome ne démarre ; avant,
+  ils échouaient. Mettez `failOnSkipped="true"` dans la configuration d'une suite de navigateur, pour qu'une exécution
+  qui n'a rien vérifié ne soit pas un succès.
 
 ### Corrigé
 
@@ -24,6 +27,23 @@ La prochaine version est la 0.11.1-alpha.
   La méthode s'appelle `audioContext()`. Une copie de la recette prend le nouveau contrôleur.
 - Le guide d'installation dit que `ux:install` a besoin de `symfony/http-client` pour télécharger le kit, et montre
   comment installer plusieurs recettes, que la commande prend une à la fois.
+- `phil:ux-kit:migrate-images` échappait deux fois ce qu'un gabarit avait déjà échappé : `&amp;` devenait `&amp;amp;`
+  dans un texte de remplacement, et une adresse perdait ses paramètres. Une valeur qui contient un bloc Twig, ou les
+  deux sortes de guillemets, est maintenant laissée à réécrire à la main.
+- `Rating` : une note entre deux étoiles, comme 2,5, est proposée et cochée dans un formulaire, où elle se perdait à
+  l'envoi ; avec `required`, le choix « aucune étoile » n'est plus offert, car il laissait passer 0 ; en lecture
+  seule, les étoiles montrent la demie la plus proche, trois pour 2,99.
+- `Celebration` : une seconde célébration ne fait plus perdre le message de la première, ni la révélation d'un
+  roulement de tambour : ils sont dits ensemble ; un message donné deux fois est dit chaque fois ; les célébrations se
+  font aussi discrètes quand le stockage de session est plein ; avec `autoplay` et un premier message vide, le suivant
+  s'affiche sans JavaScript.
+- `ThemeSwitcher` : quand le navigateur refuse le stockage, le thème choisi est gardé quand le sélecteur revient dans
+  la même page, par exemple après une visite Turbo.
+- `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
+  ramené hors de dessous.
+- `image_check()` signale un texte de remplacement fait seulement d'espaces.
+- `Image`, `Picture` et `Figure` gardent le `lang` reçu : il va au texte de remplacement, à la légende, au crédit, à
+  la licence et à la description, mais pas aux mots des catalogues.
 
 ## 0.11.0-alpha - 2026-12-26
 

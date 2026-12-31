@@ -13,13 +13,15 @@ use Override;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\ProcessManager\WebServerManager;
+use Throwable;
 
 /**
  * One headless Chrome on the page of the recipes of a kit, driven by the chromedriver of the system. Each test opens
  * the page afresh, its session storage empty, in clear, in dark or right to left, and each of them under a strict
  * Content Security Policy too: on such a page, whatever the browser refused fails the test, checked before the next
  * page and at the end of the test. Motion is not reduced, whatever the machine says, unless the test asks for it through
- * `emulate()`.
+ * `emulate()`. When no Chrome session starts, the tests of the suite are skipped, with the reason: a configuration
+ * that runs browser suites sets `failOnSkipped`.
  *
  * Published for the browser suites of the kits built on the same controllers: a suite extends it and gives its
  * `RecipesPage`. It needs `phpunit/phpunit`, `symfony/panther` and `php-webdriver/webdriver`, which the kit requires
@@ -56,12 +58,28 @@ abstract class BrowserTestCase extends TestCase
     #[Override]
     public static function setUpBeforeClass(): void
     {
-        $root = static::recipesPage()->write();
+        $browser = null;
 
-        self::$server = new WebServerManager($root, self::HOST, self::PORT);
-        self::$server->start();
+        try {
+            $browser = Client::createChromeClient(null, null, [], 'http://'.self::HOST.':'.self::PORT);
+            $browser->start();
+        } catch (Throwable $throwable) {
+            $browser?->quit();
+            self::markTestSkipped('No Chrome session starts: '.explode("\n", $throwable->getMessage())[0]);
+        }
 
-        self::$browser = Client::createChromeClient(null, null, [], 'http://'.self::HOST.':'.self::PORT);
+        // PHPUnit does not call tearDownAfterClass() when this method throws.
+        try {
+            $server = new WebServerManager(static::recipesPage()->write(), self::HOST, self::PORT);
+            $server->start();
+        } catch (Throwable $throwable) {
+            $browser->quit();
+
+            throw $throwable;
+        }
+
+        self::$browser = $browser;
+        self::$server = $server;
     }
 
     #[Override]
@@ -113,7 +131,7 @@ abstract class BrowserTestCase extends TestCase
     {
         $this->assertThePolicyHeld();
         // A fresh session, as in a new tab: the tests share one, where what a page counts, as the celebrations played,
-        // would carry over to the next test. Chrome starts with the first page, before which there is none.
+        // would carry over to the next test. Before the first page, there is none to clear.
         if (self::$opened) {
             $this->perform('sessionStorage.clear()');
         }

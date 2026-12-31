@@ -76,6 +76,9 @@ let current = null;
 /** The celebrations of the page counted when the session storage cannot be read. */
 let played = 0;
 
+/** The storage that refused the last count, full for instance: what it holds is behind the count of the page. */
+let refusing = null;
+
 /** The controllers connected, which keep the listener of the Turbo Streams while one at least is on the page. */
 const connected = new Set();
 
@@ -185,9 +188,10 @@ export function storageOf(scope) {
 /** How many celebrations have played in the session of the tab, counted in its storage, or by the page without one. */
 export function seen(storage) {
     try {
-        const count = Number.parseInt(storage.getItem(STORAGE_KEY) ?? '0', 10);
+        const stored = Number.parseInt(storage.getItem(STORAGE_KEY) ?? '0', 10);
+        const count = Number.isFinite(stored) && stored >= 0 ? stored : 0;
 
-        return Number.isFinite(count) && count >= 0 ? count : 0;
+        return storage === refusing ? Math.max(count, played) : count;
     } catch {
         return played;
     }
@@ -200,8 +204,9 @@ export function remember(storage) {
 
     try {
         storage.setItem(STORAGE_KEY, String(count));
+        refusing = null;
     } catch {
-        // Without storage, the page counts alone.
+        refusing = storage;
     }
 }
 
@@ -281,6 +286,8 @@ export default class extends Controller {
 
     connect() {
         this.announcing = null;
+        this.waiting = [];
+        this.due = 0;
         this.stage = null;
         this.pieces = null;
         this.painter = null;
@@ -329,6 +336,7 @@ export default class extends Controller {
         this.audio = null;
         clearTimeout(this.announcing);
         this.announcing = null;
+        this.waiting = [];
         window.removeEventListener(EVENT, this.onEvent);
         document.removeEventListener('visibilitychange', this.onVisibility);
         this.motion.removeEventListener?.('change', this.onMotion);
@@ -521,18 +529,29 @@ export default class extends Controller {
         return this.said ?? '';
     }
 
-    /** Says the message in the live region, emptied first, after `ANNOUNCE_DELAY` and `later` milliseconds. */
+    /**
+     * Says the message in the live region, emptied first, after `ANNOUNCE_DELAY` and `later` milliseconds, with those
+     * that already wait: a celebration during a drum roll neither drops nor reveals early what the roll ends on.
+     */
     announce(message, later = 0) {
         if (!this.hasMessageTarget || '' === message || undefined === message) {
             return;
+        }
+
+        const now = performance.now();
+        this.due = 0 === this.waiting.length ? now + ANNOUNCE_DELAY + later : Math.max(this.due, now + later);
+
+        if (!this.waiting.includes(message)) {
+            this.waiting.push(message);
         }
 
         clearTimeout(this.announcing);
         this.messageTarget.textContent = '';
         this.announcing = setTimeout(() => {
             this.announcing = null;
-            this.messageTarget.textContent = message;
-        }, ANNOUNCE_DELAY + later);
+            this.messageTarget.textContent = this.waiting.join(' ');
+            this.waiting = [];
+        }, this.due - now);
     }
 
     /** Plays the `<turbo-stream action="celebrate">` already in the page when Turbo is not there to, and removes them. */

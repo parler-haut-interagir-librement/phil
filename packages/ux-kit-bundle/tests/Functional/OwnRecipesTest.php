@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\UxKitBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Twig\Error\RuntimeError;
 
 #[CoversNothing]
@@ -151,11 +152,57 @@ final class OwnRecipesTest extends KitTestCase
 
     public function testARatingField(): void
     {
-        $html = $this->render('<twig:Rating label="Note" name="note" :value="2" :max="3" clearLabel="None" :required="true" />');
+        $html = $this->render('<twig:Rating label="Note" name="note" :value="2" :max="3" :required="true" />');
 
-        self::assertStringStartsWith('<fieldset data-slot="rating"><legend data-slot="rating-legend">Note</legend><div data-slot="rating-stars"><label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="note" value="0"><span>None</span></label>', $html);
+        self::assertStringStartsWith('<fieldset data-slot="rating"><legend data-slot="rating-legend">Note</legend><div data-slot="rating-stars"><label data-slot="rating-star">', $html);
         self::assertStringContainsString('<input class="isVisuallyHidden" type="radio" name="note" value="2" checked required><span data-slot="rating-icon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">2 of 3</span>', $html);
         self::assertSame(3, substr_count($html, 'data-slot="rating-star"'));
+    }
+
+    public function testARatingOffersNoStarUnlessANoteIsRequired(): void
+    {
+        self::assertStringContainsString(
+            '<div data-slot="rating-stars"><label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="note" value="0"><span>None</span></label><label data-slot="rating-star">',
+            $this->render('<twig:Rating label="Note" name="note" :value="2" clearLabel="None" />'),
+        );
+        self::assertStringNotContainsString('value="0"', $this->render('<twig:Rating label="Note" name="note" clearLabel="None" :required="true" />'));
+    }
+
+    public function testARatingFieldKeepsANoteBetweenTwoStars(): void
+    {
+        $html = $this->render('<twig:Rating label="Note" name="note" :value="2.5" :required="true" />');
+
+        self::assertStringContainsString('<div data-slot="rating-stars"><label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="note" value="2.5" checked required><span>2.5 of 5</span></label><label data-slot="rating-star">', $html);
+        self::assertSame(1, substr_count($html, ' checked'));
+        self::assertStringContainsString('value="2.5" checked><span>2.5/5 &lt;b&gt;</span>', $this->render('<twig:Rating label="Note" name="note" :value="2.5" starLabel="{value}/{max} <b>" />'));
+    }
+
+    #[TestWith([':value="3"', 1])]
+    #[TestWith([':value="3.0"', 1])]
+    #[TestWith(['value="3"', 1])]
+    #[TestWith([':value="0"', 0])]
+    #[TestWith([':value="7"', 0])]
+    #[TestWith([':value="7.5"', 0])]
+    #[TestWith([':value="-0.5"', 0])]
+    public function testARatingFieldAddsNoChoiceForAnyOtherNote(string $value, int $checked): void
+    {
+        $html = $this->render('<twig:Rating label="Note" name="note" '.$value.' />');
+
+        self::assertStringNotContainsString('rating-clear', $html);
+        self::assertSame($checked, substr_count($html, ' checked'));
+        self::assertSame($checked, substr_count($html, 'value="3" checked'));
+    }
+
+    #[TestWith([2.99, 3, 0])]
+    #[TestWith([2.74, 2, 1])]
+    #[TestWith([2.25, 2, 1])]
+    #[TestWith([2.24, 2, 0])]
+    public function testARatingReadOnlyDrawsTheNearestHalf(float $value, int $filled, int $half): void
+    {
+        $html = $this->render('<twig:Rating label="Average" :value="value" />', ['value' => $value]);
+
+        self::assertSame([$filled, $half], [substr_count($html, 'isFilled'), substr_count($html, 'isHalf')]);
+        self::assertStringContainsString('aria-label="Average '.$value.' of 5"', $html);
     }
 
     public function testARatingKeepsItsNumberOfStarsAndCanBeDisabled(): void

@@ -16,6 +16,9 @@ A note out of a number of stars: radio buttons with a name, a single image witho
 <twig:Rating label="Your note" name="note" :value="3" clearLabel="No note" />
 ```
 
+In a form, a note between two stars is kept as a choice of its own, in words, until a star is chosen. `required` wins
+over `clearLabel`. Read-only, the stars are drawn to the nearest half, and the exact note is read.
+
 ## Accessibility
 
 The radio buttons give the keyboard and the form, in both directions; each star is read by `starLabel`. Read-only, the whole note is one image with one name. Stars keep a target of 2.75rem, and under forced colours a system colour tells them apart.

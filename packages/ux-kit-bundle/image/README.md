@@ -533,9 +533,12 @@ prints with its veil. Nothing is to do: the rules are those of `phil/ux-css`, un
 
 ### Other attributes
 
-Of the other attributes, only `id`, `class`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*`
-and `aria-*` reach the `img`, the `class` added to those of the recipe; an event handler, a `style` or any other is left
-out. On a `Picture`, they go to its `img` too.
+Of the other attributes, only `id`, `class`, `lang`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`,
+`data-*` and `aria-*` reach the `img`, the `class` added to those of the recipe; an event handler, a `style` or any
+other is left out. On a `Picture`, they go to its `img` too.
+
+`lang` says the language of the texts given with the image, when it is not that of the page: it reaches the `img`, the
+caption, the credit, the license and the description, not the words of the catalogs.
 
 ```twig
 <twig:Image src="/images/team.jpg" alt="The team" :width="800" :height="533" class="rounded" itemprop="image" />
@@ -561,12 +564,12 @@ nothing; a refused `srcset` is left out whole, as is a source holding a refused 
 
 ## Checks in development
 
-While the kernel is in debug, `image_check()` logs a warning on the `phil_ux_kit` channel, which the profiler shows,
-for an image whose text alternative is the name of its file, `hall` for `hall.jpg`, `@2x` and the digest of AssetMapper
-set aside; a word that says only that it is an image, `image`, `photo`, `logo`, in English or in French; or a text that
-starts by saying so, `Photo of the hall`, `Photo de la salle`; and for an image without a width or a height. The page
-itself is unchanged; a decorative image is only checked for its size. `phil_ux_kit.image.check` turns the check on or
-off whatever the debug.
+While the kernel is in debug, `image_check()` logs a warning on the `phil_ux_kit` channel, which the profiler shows, for
+an image whose text alternative is the name of its file, `hall` for `hall.jpg`, `@2x` and the digest of AssetMapper set
+aside; a word that says only that it is an image, `image`, `photo`, `logo`, in English or in French; only spaces; or a
+text that starts by saying so, `Photo of the hall`, `Photo de la salle`; and for an image without a width or a height.
+The page itself is unchanged; a decorative image is only checked for its size. `phil_ux_kit.image.check` turns the check
+on or off whatever the debug.
 
 ## Texts
 

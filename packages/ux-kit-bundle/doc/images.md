@@ -94,9 +94,9 @@ What it proposes:
 
 What it leaves, for a person to rewrite: an image without `alt`, `width` or `height`; a size in per cent; an attribute
 the recipe has no place for, `style` or an event handler; a tag holding a `{% … %}` block or printing its attributes
-whole; a `picture` holding anything else than its sources and one image; a value of a source printed with a string in
-double quotes. An image on another host is proposed with a note: its host goes under `phil_ux_kit.image.hosts`, or the
-recipe refuses it. Comments, of Twig and of HTML, are skipped.
+whole; a value holding a `{% … %}` block or both kinds of quotes; a `picture` holding anything else than its sources and
+one image; a value of a source printed with a string in double quotes. An image on another host is proposed with a note:
+its host goes under `phil_ux_kit.image.hosts`, or the recipe refuses it. Comments, of Twig and of HTML, are skipped.
 
 `--write` rewrites the proposals only, in place, and leaves every other element as it is. Read the proposals first,
 then commit before writing, so that the change is one diff to review. The command comes with the bundle of the kit,

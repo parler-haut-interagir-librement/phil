@@ -55,6 +55,7 @@ final class CelebrationTest extends KitTestCase
         self::assertStringContainsString('data-celebration-target="message">Well done</p>', $html);
         self::assertStringContainsString('data-celebration-target="message">Bingo</p>', $this->render('<twig:Celebration message="Bingo" :messages="[\'Well done\']" :autoplay="true" />'), 'the message first');
         self::assertStringContainsString('data-celebration-target="message"></p>', $this->render('<twig:Celebration :messages="[\'Well done\']" />'), 'empty until it plays');
+        self::assertStringContainsString('data-celebration-target="message">Bravo</p>', $this->render('<twig:Celebration :messages="[\'\', \'Bravo\']" :autoplay="true" />'), 'the first that is not empty');
     }
 
     public function testWhatPlaysItComesBeforeTheMessageAndItsAttributesAreKept(): void

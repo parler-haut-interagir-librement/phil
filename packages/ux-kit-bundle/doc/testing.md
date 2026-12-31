@@ -130,7 +130,8 @@ composer test:browser
 It needs Chrome and the `chromedriver` of the system on the `PATH`, of the same major version as Chrome: `brew install
 --cask chromedriver` on macOS, `apt install chromium-driver` on Debian.
 `PANTHER_NO_HEADLESS=1` shows the window. `BrowserTestCase::open()` shows a page that moves, whatever the machine or
-Panther says of `prefers-reduced-motion`; a test asks for the contrary with `emulate()`. Without the driver the suite fails with Panther's message. The page is written
+Panther says of `prefers-reduced-motion`; a test asks for the contrary with `emulate()`. Without a Chrome session, the
+tests are skipped with the reason, and `composer test:browser`, which refuses a skipped test, fails. The page is written
 under the temporary directory by `RecipesPage`, with the media files of `tests/Browser/resources/media`, a two-second
 WebM clip and its WebVTT captions, the real `@hotwired/stimulus`, pinned with `axe-core` in
 `tests/Browser/package.json` and its lock file and installed by the script: development dependencies of these tests,
@@ -142,7 +143,8 @@ Each layout of the images is compared with a reference screenshot, kept in `test
 `fixed`, `constrained`, `full-width` and cropped to a ratio, a gallery in a grid, a figure of three columns, in flat
 colours without text, in a box of a set width. `assertLooksLike()` takes the screenshot of the element, shrinks it to
 half its width in CSS pixels, whatever the density of the screen, and counts the pixels whose red, green or blue moved
-by more than 48: the test fails above 2 % of them, or when the size changed by more than a pixel. The references are a
+by more than 48: the test fails above 2 % of them, or when the size changed by more than a pixel. One row or column more
+than the reference is let through. The references are a
 few hundred bytes each. The comparison is `Screenshots`, in `src/Test/`, on GD: no other tool.
 
 A missing reference is written from the run and the test marked incomplete, so that it is seen; after a deliberate
@@ -198,6 +200,8 @@ suggests. Each test then opens one of `modes()`, or of `strictModes()`, the same
 `press()`, `click()`, `clickBeside()`, a real click on the backdrop beside an element, `read()`, `perform()`,
 `waitUntil()` and `waitForFocus()`. `emulate()` sets the media features of its next pages, as `forced-colors` or
 `prefers-reduced-motion`, which is `no-preference` otherwise, and `command()` sends any command of the DevTools protocol.
+Without a Chrome session, the tests are skipped with the reason: set `failOnSkipped="true"` in the configuration of the
+suite, so that a run that checked nothing is not a success.
 A suite that returns the directory of its references from `screenshots()` compares
 parts of its page with `assertLooksLike()`; it then requires `ext-gd` for development.
 

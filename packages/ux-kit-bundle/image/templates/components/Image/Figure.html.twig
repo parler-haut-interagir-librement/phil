@@ -3,7 +3,8 @@
  # figcaption when it has a caption, a credit, a license or a creation of the IPTC Digital Source Type vocabulary, every
  # text escaped. The description is a native disclosure after the content, its text under the identifier the image is
  # described by. A license links to its address with rel="license" unless that address is refused; a code outside the
- # vocabulary says nothing. Laid over the foot of the content, the caption gives the figure the class hasOverlayCaption.
+ # vocabulary says nothing. A `lang` goes to the texts the page gives, not to the words of the catalogs.
+ # Laid over the foot of the content, the caption gives the figure the class hasOverlayCaption.
  #}
 {%- props
     ## string|null A caption under the image.
@@ -27,6 +28,7 @@
     ## string|null The words of the summary of the description's disclosure; those of the phil_ux_kit catalog when null.
     descriptionLabel = null
 -%}
+{%- set _lang = attributes.all.lang is defined and attributes.all.lang is not null ? ' ' ~ html_attr({lang: attributes.all.lang}) : '' -%}
 {%- set _vocabulary = [
     'digitalCapture', 'computationalCapture', 'negativeFilm', 'positiveFilm', 'print', 'humanEdits',
     'compositeWithTrainedAlgorithmicMedia', 'algorithmicallyEnhanced', 'digitalCreation', 'dataDrivenMedia',
@@ -42,13 +44,13 @@
         {##- The image or the picture the figure holds. -#}
         {%- block content %}{% endblock -%}
         {%- if description is not empty -%}
-            <details><summary>{{ descriptionLabel ?? 'image.description'|trans({}, 'phil_ux_kit') }}</summary><p {{ html_attr({id: descriptionId}) }}>{{ description }}</p></details>
+            <details><summary>{{ descriptionLabel ?? 'image.description'|trans({}, 'phil_ux_kit') }}</summary><p {{ html_attr({id: descriptionId, lang: attributes.all.lang ?? null}) }}>{{ description }}</p></details>
         {%- endif -%}
         {%- if _caption -%}
             <figcaption>
-                {{- caption -}}
-                {%- if credit is not empty %}<small>{{ credit }}</small>{% endif -%}
-                {%- if license is not empty %}<small>{% if _href is not null %}<a href="{{ _href }}" rel="license">{{ license }}</a>{% else %}{{ license }}{% endif %}</small>{% endif -%}
+                {%- if _lang is not empty and caption is not empty %}<span{{ _lang|raw }}>{{ caption }}</span>{% else %}{{ caption }}{% endif -%}
+                {%- if credit is not empty %}<small{{ _lang|raw }}>{{ credit }}</small>{% endif -%}
+                {%- if license is not empty %}<small{{ _lang|raw }}>{% if _href is not null %}<a href="{{ _href }}" rel="license">{{ license }}</a>{% else %}{{ license }}{% endif %}</small>{% endif -%}
                 {%- if _creation is not null %}<small {{ html_attr({'data-digital-source-type': _code}) }}>{{ _creation }}</small>{% endif -%}
             </figcaption>
         {%- endif -%}

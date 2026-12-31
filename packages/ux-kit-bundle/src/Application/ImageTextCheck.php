@@ -10,7 +10,8 @@ use Phil\Url\Url;
 /**
  * What a developer may have left wrong in an image, said while the site is developed: a text alternative that is the
  * name of its file, a word that only says it is an image, « image », « photo », or that starts by saying so,
- * « Photo of… », « Photo de… », in English or in French; and a width or a height missing, which lets the page shift as
+ * « Photo of… », « Photo de… », in English or in French; only spaces, which is not the empty text of a decorative image;
+ * and a width or a height missing, which lets the page shift as
  * the image loads. A decorative image, whose text alternative is empty, is only checked for its size.
  *
  * The name of the file is read from the address by `phil/url`, a path of the page as if under its own origin; an
@@ -21,7 +22,7 @@ final readonly class ImageTextCheck
     /** The text alternative is the name of the file. */
     public const string FILE_NAME = 'file-name';
 
-    /** The text alternative is a word that only says it is an image. */
+    /** The text alternative is a word that only says it is an image, or holds only spaces. */
     public const string GENERIC = 'generic';
 
     /** The text alternative starts by saying it is an image. */
@@ -46,13 +47,15 @@ final readonly class ImageTextCheck
     public function problems(string $src, string $alt, mixed $width, mixed $height): array
     {
         $problems = [];
-        $text = rtrim(mb_strtolower(trim($alt)), '.');
+        $text = rtrim(mb_strtolower(mb_trim($alt)), '.');
 
         if ('' !== $text && \in_array($this->words($text), $this->names($src), true)) {
             $problems[self::FILE_NAME] = \sprintf('The text alternative of the image "%s" is "%s", the name of its file: say what the image shows, or leave it empty if it is decorative.', $src, $alt);
         }
 
-        if (\in_array($text, self::GENERIC_WORDS, true)) {
+        if ('' !== $alt && '' === mb_trim($alt)) {
+            $problems[self::GENERIC] = \sprintf('The text alternative of the image "%s" holds only spaces: say what the image shows, or leave it empty if it is decorative.', $src);
+        } elseif (\in_array($text, self::GENERIC_WORDS, true)) {
             $problems[self::GENERIC] = \sprintf('The text alternative of the image "%s" is "%s", a word that says only that it is an image: say what it shows, or leave it empty if it is decorative.', $src, $alt);
         } elseif (1 === preg_match(self::REDUNDANT_START, $text)) {
             $problems[self::REDUNDANT] = \sprintf('The text alternative of the image "%s" is "%s": screen readers already say it is an image, start with what it shows.', $src, $alt);

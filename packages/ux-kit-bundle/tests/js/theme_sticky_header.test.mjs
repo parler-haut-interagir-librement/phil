@@ -81,7 +81,7 @@ test('theme switcher: a storage the browser refuses as soon as it is named', () 
 
     try {
         assert.equal(stored(read, 'theme'), 'system');
-        const { controller, element, options } = switcher();
+        const { controller, element, options } = switcher('unnamed');
         controller.connect();
         assert.equal(element.hidden, false);
         assert.deepEqual(checked(options), ['system']);
@@ -135,12 +135,75 @@ test('theme switcher: a choice is stored, written on the root and announced', ()
 
 test('theme switcher: a refused storage keeps the choice for the page', () => {
     storage({}, true);
-    const { controller, options } = switcher();
+    const { controller, options } = switcher('refused');
     controller.connect();
     controller.choose({ target: options[0] });
     assert.equal(root.dataset.theme, 'light');
     controller.choose({ target: options[2] });
     assert.equal('theme' in root.dataset, false);
+});
+
+test('theme switcher: a choice the storage refused is found by the switcher that comes back in the page', () => {
+    const full = () => {
+        storage();
+        globalThis.localStorage.setItem = () => {
+            throw new Error('QuotaExceededError');
+        };
+    };
+
+    for (const [key, refuse] of [
+        ['blocked', () => storage({}, true)],
+        ['full', full],
+    ]) {
+        refuse();
+        const first = switcher(key);
+        first.controller.connect();
+        first.controller.choose({ target: first.options[1] });
+        first.controller.disconnect();
+        delete root.dataset.theme;
+        const second = switcher(key);
+        second.controller.connect();
+        assert.deepEqual(checked(second.options), ['dark'], key);
+        assert.equal(root.dataset.theme, 'dark', key);
+        const other = switcher(`${key}-other`);
+        other.controller.connect();
+        assert.deepEqual(checked(other.options), ['system'], 'each key its own');
+    }
+});
+
+test('theme switcher: the choice of the system, refused by the storage, is kept too', () => {
+    storage({ stuck: 'dark' });
+    globalThis.localStorage.removeItem = () => {
+        throw new Error('SecurityError');
+    };
+    const first = switcher('stuck');
+    first.controller.connect();
+    first.controller.choose({ target: first.options[2] });
+    const second = switcher('stuck');
+    second.controller.connect();
+    assert.deepEqual(checked(second.options), ['system']);
+});
+
+test('theme switcher: a choice kept gives way to one the storage takes, here or in another tab', () => {
+    for (const [key, then] of [
+        ['taken', (controller, options) => controller.choose({ target: options[0] })],
+        ['tab', (controller, options, entries) => {
+            entries.set('tab', 'light');
+            listeners.window.get('storage')({ key: 'tab' });
+        }],
+    ]) {
+        storage({}, true);
+        const { controller, options } = switcher(key);
+        controller.connect();
+        controller.choose({ target: options[1] });
+        const entries = storage();
+        then(controller, options, entries);
+        assert.deepEqual(entries.get(key), 'light');
+        entries.delete(key);
+        const second = switcher(key);
+        second.controller.connect();
+        assert.deepEqual(checked(second.options), ['system'], key);
+    }
 });
 
 test('theme switcher: follows a choice made in another tab, for its own key alone', () => {
@@ -265,6 +328,64 @@ test('sticky header: follows its height while it changes', () => {
     controller.disconnect();
     assert.equal(observed[0].disconnected, true);
     delete globalThis.ResizeObserver;
+});
+
+test('sticky header: grown over the element that has the focus, it scrolls the page to show it', () => {
+    const { controller, element, links } = header({ hideOnScroll: false, height: 60 });
+    const grow = (from, to) => {
+        element.offsetHeight = from;
+        controller.measure();
+        element.offsetHeight = to;
+        element.rect = { top: 0, left: 0, right: 100, bottom: to };
+        controller.measure();
+    };
+    const field = (top, bottom) => {
+        const focused = new FakeElement({ rect: { top, left: 0, right: 100, bottom } });
+        focused.scrolls = [];
+        focused.scrollIntoView = (options) => focused.scrolls.push(options);
+        document.activeElement = focused;
+
+        return focused;
+    };
+
+    let focused = field(10, 50);
+    element.rect = { top: 0, left: 0, right: 100, bottom: 60 };
+    controller.connect();
+    assert.deepEqual(focused.scrolls, [], 'the first measure moves nothing');
+
+    focused = field(70, 110);
+    grow(60, 120);
+    assert.deepEqual(focused.scrolls, [{ block: 'nearest', behavior: 'instant' }]);
+    controller.measure();
+    assert.equal(focused.scrolls.length, 1, 'the same height moves nothing');
+
+    focused = field(80, 120);
+    grow(60, 120);
+    assert.equal(focused.scrolls.length, 1, 'covered to its last pixel');
+
+    for (const [top, bottom] of [[70, 121], [130, 150], [-40, 0]]) {
+        focused = field(top, bottom);
+        grow(60, 120);
+        assert.deepEqual(focused.scrolls, [], `${top} to ${bottom}`);
+    }
+
+    focused = field(10, 50);
+    grow(120, 60);
+    assert.deepEqual(focused.scrolls, [], 'shrunk');
+
+    links[0].rect = { top: 70, left: 0, right: 100, bottom: 110 };
+    links[0].scrollIntoView = () => assert.fail('an element of the header stays');
+    document.activeElement = links[0];
+    grow(60, 120);
+    document.activeElement = null;
+    grow(60, 120);
+
+    controller.disconnect();
+    focused = field(10, 50);
+    element.offsetHeight = 200;
+    controller.connect();
+    assert.deepEqual(focused.scrolls, [], 'measured anew once back in the page');
+    controller.disconnect();
 });
 
 test('sticky header: hidden, it is inert so that its links cannot be reached', () => {

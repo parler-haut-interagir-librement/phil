@@ -13,6 +13,8 @@ The next version is 0.11.1-alpha.
 ### Changed
 
 - The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
+- `BrowserTestCase` skips the tests of a suite, with the reason, when no Chrome session starts, where they failed. Set
+  `failOnSkipped="true"` in the configuration of a browser suite, so that a run that checked nothing is not a success.
 
 ### Fixed
 
@@ -22,6 +24,22 @@ The next version is 0.11.1-alpha.
   `audioContext()`. A copy of the recipe takes the new controller.
 - The installation guide says that `ux:install` needs `symfony/http-client` to download the kit, and shows how to
   install several recipes, which the command takes one at a time.
+- `phil:ux-kit:migrate-images` escaped twice what a template had escaped: `&amp;` became `&amp;amp;` in a text
+  alternative, and an address lost its parameters. A value holding a Twig block, or both kinds of quotes, is now left
+  for a person to rewrite.
+- `Rating`: a note between two stars, such as 2.5, is offered and checked in a form, where it was lost when the form
+  was sent; with `required`, the choice of no star is no longer offered, which let 0 through; read-only, the stars
+  show the nearest half, 2.99 as three.
+- `Celebration`: a second celebration no longer drops the message of the first, nor the reveal of a drum roll: they
+  are said together; a message given twice is said each time; the celebrations get discreet when the session storage
+  is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
+- `ThemeSwitcher`: where the browser refuses the storage, the scheme chosen is kept when the switcher comes back in
+  the same page, after a Turbo visit for instance.
+- `StickyHeader`: when the header grows, on a narrower window or a zoom, the element that has the focus is scrolled
+  out from under it.
+- `image_check()` reports a text alternative that holds only spaces.
+- `Image`, `Picture` and `Figure` keep the `lang` they are given: it reaches the text alternative, the caption, the
+  credit, the license and the description, and not the words of the catalogs.
 
 ## 0.11.0-alpha - 2026-12-26
 

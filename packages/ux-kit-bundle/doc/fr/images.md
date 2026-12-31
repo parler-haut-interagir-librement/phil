@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=858aad493e844de04dcf501dad9e53f809c1c3bde3191d2cb70b24ca1e722d67 -->
+<!-- phil-dev source-sha256=6748417546332bfe9c59e1be285deda5c318683dbfc10a204826f4cbe9c73e6c -->
 # Images
 
 Comment choisir le `layout` et les `sizes` d'une image, ce dont l'image principale d'une page a besoin pour être peinte
@@ -98,10 +98,10 @@ Ce qu'elle propose :
 
 Ce qu'elle laisse, à réécrire par une personne : une image sans `alt`, `width` ou `height` ; une taille en pour cent ;
 un attribut sans place dans la recette, `style` ou un gestionnaire d'événement ; une balise qui contient un bloc
-`{% … %}` ou imprime ses attributs d'un bloc ; un `picture` qui contient autre chose que ses sources et une image ; une
-valeur de source imprimée avec une chaîne entre guillemets doubles. Une image d'un autre hôte est proposée avec une
-note : son hôte va sous `phil_ux_kit.image.hosts`, sinon la recette la refuse. Les commentaires, de Twig et de HTML,
-sont sautés.
+`{% … %}` ou imprime ses attributs d'un bloc ; une valeur qui contient un bloc `{% … %}` ou les deux sortes de
+guillemets ; un `picture` qui contient autre chose que ses sources et une image ; une valeur de source imprimée avec une
+chaîne entre guillemets doubles. Une image d'un autre hôte est proposée avec une note : son hôte va sous
+`phil_ux_kit.image.hosts`, sinon la recette la refuse. Les commentaires, de Twig et de HTML, sont sautés.
 
 `--write` réécrit les seules propositions, sur place, et laisse tous les autres éléments tels qu'ils sont. Lire d'abord
 les propositions, puis commiter avant d'écrire, pour que le changement soit un seul diff à relire. La commande vient

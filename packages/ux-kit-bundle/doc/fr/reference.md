@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ceeb3557ca3009d7e5f45140bb286a213537f468c34ae120d82cefcbf58c8a5e -->
+<!-- phil-dev source-sha256=763619d0c75965509e731b4ae7afdbbec868240de7c803dcce9e03bc62ae2466 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -19,7 +19,7 @@
 | `src/Infrastructure/Twig/RequiredRecipes.php` | Journalise les recettes déclarées que l'application n'a pas installées, avec leurs commandes, à la construction du conteneur |
 | `src/Application/ImageOrigin.php` | `Phil\UxKitBundle\Application\ImageOrigin` : d'où vient l'image d'une adresse, ou chaque candidate d'un `srcset`, lue par `phil/url` : `local`, `external` ou `refused` |
 | `src/Application/ImageSources.php` | `Phil\UxKitBundle\Application\ImageSources` : les props d'une `Picture` d'après les fichiers d'une image parmi les ressources d'AssetMapper |
-| `src/Application/ImageTextCheck.php` | `Phil\UxKitBundle\Application\ImageTextCheck` : ce qu'un développeur a pu laisser de travers dans une image, un texte de remplacement qui est le nom de son fichier, un mot générique ou qui commence par dire que c'est une image, une largeur ou une hauteur absente |
+| `src/Application/ImageTextCheck.php` | `Phil\UxKitBundle\Application\ImageTextCheck` : ce qu'un développeur a pu laisser de travers dans une image, un texte de remplacement qui est le nom de son fichier, un mot générique ou qui commence par dire que c'est une image, seulement des espaces, une largeur ou une hauteur absente |
 | `src/Application/ImageMigration.php`, `src/Application/ImageMigrationFinding.php` | `Phil\UxKitBundle\Application\ImageMigration` : les recettes `Image` et `Picture` proposées à la place des éléments `img` et `picture` d'un gabarit Twig, ou ce qui s'oppose à chacune, et les propositions appliquées |
 | `src/Application/PictureProps.php` | `Phil\UxKitBundle\Application\PictureProps` : les props d'une `Picture` pour un objet, du premier fournisseur qui le prend en charge, réduites à celles qui décrivent l'image |
 | `src/Application/Contract/PicturePropsProvider.php` | `Phil\UxKitBundle\Application\Contract\PicturePropsProvider` : ce qu'implémente un service, balisé `phil_ux_kit.picture_props` par l'autoconfiguration, pour donner les props d'une image pour les objets qu'il prend en charge |

@@ -30,6 +30,26 @@ final class ImageMigrationTest extends TestCase
             '<img class="site-logo" src="{{ asset(\'images/logo.svg\') }}" alt="" width="658" height="214">',
             '<twig:Image src="{{ asset(\'images/logo.svg\') }}" alt="" :width="658" :height="214" class="site-logo" />',
         ];
+        yield 'a text and an address already escaped, decoded once' => [
+            '<img src="/i?a=1&amp;lang=fr" srcset="/i?a=1&amp;w=2 2x" alt="Québec &amp; Lévis &amp;amp;" width="1" height="1">',
+            '<twig:Image src="/i?a=1&lang=fr" srcset="/i?a=1&w=2 2x" alt="Québec & Lévis &amp;" :width="1" :height="1" />',
+        ];
+        yield 'an expression kept, the text around it decoded' => [
+            '<img src="/a.png" alt="{{ \'a &amp; b\' }} &amp; c" width="1" height="1">',
+            '<twig:Image src="/a.png" alt="{{ \'a &amp; b\' }} & c" :width="1" :height="1" />',
+        ];
+        yield 'double quotes in the text' => [
+            '<img src="/a.png" alt="" width="1" height="1" data-x="{&quot;a&quot;:1}">',
+            '<twig:Image src="/a.png" alt="" :width="1" :height="1" data-x=\'{"a":1}\' />',
+        ];
+        yield 'a double quote in the text, a single one in an expression' => [
+            '<img src="/a.png" alt="&quot;{{ \'x\' }}" width="1" height="1">',
+            '<twig:Image src="/a.png" alt=\'"{{ \'x\' }}\' :width="1" :height="1" />',
+        ];
+        yield 'single quotes in the text, double ones in an expression' => [
+            "<img src=\"/a.png\" alt='{{ \"x\" }} L&#39;&eacute;t&eacute;' width=\"1\" height=\"1\">",
+            '<twig:Image src="/a.png" alt="{{ "x" }} L\'été" :width="1" :height="1" />',
+        ];
         yield 'the defaults of the recipe dropped' => [
             '<img src="{{ asset(_images ~ \'qr.svg\') }}" alt="The code of the address" width="64" height="64" loading="lazy" decoding="async">',
             '<twig:Image src="{{ asset(_images ~ \'qr.svg\') }}" alt="The code of the address" :width="64" :height="64" />',
@@ -161,6 +181,33 @@ final class ImageMigrationTest extends TestCase
             '<img {{ attributes.defaults({class: \'card-image\'}).without(\'src\') }} src="/a.svg" alt="{{ alt }}" />',
             ['The tag holds a Twig block or prints its attributes: rewrite it by hand.'],
         ];
+        yield 'both kinds of quotes in the text' => [
+            '<img src="/a.png" alt="L\'&quot;été&quot;" width="1" height="1">',
+            ['The alt holds a Twig block or both kinds of quotes: rewrite it by hand.'],
+        ];
+        yield 'a Twig block in the text alternative' => [
+            '<img src="/a.png" alt="{% trans %}Logo{% endtrans %}" width="1" height="1">',
+            ['The alt holds a Twig block or both kinds of quotes: rewrite it by hand.'],
+        ];
+        yield 'a Twig comment in a class' => [
+            '<img src="/a.png" alt="" width="1" height="1" class="a {# b #}">',
+            ['The class holds a Twig block or both kinds of quotes: rewrite it by hand.'],
+        ];
+        yield 'a block opened by a reference' => [
+            '<img src="/a.png" alt="{&percnt; x" width="1" height="1">',
+            ['The alt holds a Twig block or both kinds of quotes: rewrite it by hand.'],
+        ];
+        yield 'blocks in the attributes the recipe has a default for' => [
+            '<img src="/a.png" alt="A" width="1" height="1" loading="{% if a %}eager{% endif %}" decoding="{% if a %}sync{% endif %}">',
+            [
+                'The loading holds a Twig block or both kinds of quotes: rewrite it by hand.',
+                'The decoding holds a Twig block or both kinds of quotes: rewrite it by hand.',
+            ],
+        ];
+        yield 'an expression opened by references' => [
+            '<img src="/a.png" alt="&#123;&#123; x }}" width="1" height="1">',
+            ['The tag holds a Twig block or prints its attributes: rewrite it by hand.'],
+        ];
         yield 'a Twig block in the tag' => [
             '<img src="/a.png" alt="A"{% if width %} width="{{ width }}"{% endif %} height="1">',
             ['The tag holds a Twig block or prints its attributes: rewrite it by hand.'],
@@ -233,6 +280,14 @@ final class ImageMigrationTest extends TestCase
             $findings[0]->proposal,
         );
         self::assertSame([], $findings[0]->notes);
+    }
+
+    public function testTheAddressesOfASourceAreDecoded(): void
+    {
+        self::assertStringContainsString(
+            "srcset: '/i?a=1&w=2 2x'",
+            (string) new ImageMigration()->find('<picture><source srcset="/i?a=1&amp;w=2 2x"><img src="/a.png" alt="A" width="1" height="1"></picture>')[0]->proposal,
+        );
     }
 
     public function testAPictureWithoutSourcesIsAPictureAllTheSame(): void

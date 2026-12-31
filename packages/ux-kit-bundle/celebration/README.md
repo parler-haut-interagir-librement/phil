@@ -267,12 +267,13 @@ A site may also write `data-celebrations="none"` on its root for a day of mourni
 
 Celebrations also tire: the first three of a session of the tab play in full, the next three with half their pieces,
 and the others as discreet ones. The count is kept in the session storage of the browser, or by the page where it
-cannot be read.
+cannot be read or written.
 
 ## Accessibility
 
 The message is said in a polite live region, emptied then written again each time, so that the same words are said
-twice; it stays shown; a drum roll says it when its roll ends. Where motion is reduced, by the system or by
+twice; it stays shown; a drum roll says it when its roll ends. Messages that come while one is
+waiting are said with it. Where motion is reduced, by the system or by
 `data-motion="reduce"` on an ancestor, nothing is drawn and nothing is moved. There is no sound until the person turns
 the sounds on by the button of `sounds`, a button with `aria-pressed`. The canvas is hidden from screen readers, lets every click through and never holds the page:
 the animation lasts a few seconds at most, holds while the tab is hidden, and its canvas is removed at the end, or as

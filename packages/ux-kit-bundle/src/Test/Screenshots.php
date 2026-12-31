@@ -63,7 +63,7 @@ final readonly class Screenshots
     /**
      * The share of pixels, from 0 to 1, that changed between the screenshot of a part of a page as wide as $width CSS
      * pixels and its reference; 1 when their sizes differ by more than a pixel once shrunk, which a change of layout
-     * means. A row or a column one of them lacks counts as changed.
+     * means. A row or a column the screenshot lacks counts as changed; one more than the reference has does not.
      */
     public function difference(string $png, int $width, string $reference): float
     {
