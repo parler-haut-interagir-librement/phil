@@ -8,6 +8,7 @@ use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\CapabilityMapping;
+use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
 use Phil\ContentBundle\PhilContentBundle;
 use Phil\CustomFieldsBundle\Application\FieldValues;
 use Phil\CustomFieldsBundle\Application\Schemas;
@@ -187,7 +188,10 @@ final class InfrastructureTest extends TestCase
     {
         self::assertFalse($this->load([])->has(VisibleListings::class));
         self::assertFalse($this->load([], ['TwigBundle' => 'TwigBundle'])->has(VisibleListings::class));
-        self::assertTrue($this->load([], ['PhilSearchBundle' => 'PhilSearchBundle'])->getDefinition(VisibleListings::class)->hasTag('phil_search.provider'));
+
+        $visible = $this->load([], ['PhilSearchBundle' => 'PhilSearchBundle'])->getDefinition(VisibleListings::class);
+        self::assertTrue($visible->hasTag('phil_search.provider'));
+        self::assertEquals([new Reference(ContentDocumentProvider::class), new Reference('doctrine.orm.entity_manager')], $visible->getArguments());
     }
 
     public function testWhatAGenreAddsIsRegisteredOnlyWhenOneAsksForIt(): void
