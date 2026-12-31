@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6748417546332bfe9c59e1be285deda5c318683dbfc10a204826f4cbe9c73e6c -->
+<!-- phil-dev source-sha256=8bc74e29e83e30f8583a257dfe9b17c7d0b06999fc4b368acca19b2c55b20027 -->
 # Images
 
 Comment choisir le `layout` et les `sizes` d'une image, ce dont l'image principale d'une page a besoin pour être peinte
@@ -102,6 +102,9 @@ un attribut sans place dans la recette, `style` ou un gestionnaire d'événement
 guillemets ; un `picture` qui contient autre chose que ses sources et une image ; une valeur de source imprimée avec une
 chaîne entre guillemets doubles. Une image d'un autre hôte est proposée avec une note : son hôte va sous
 `phil_ux_kit.image.hosts`, sinon la recette la refuse. Les commentaires, de Twig et de HTML, sont sautés.
+
+Avec `--write`, chaque gabarit est remplacé d'un bloc. Celui qui ne peut pas être écrit, en lecture seule ou sur un
+disque plein, reste tel quel et est nommé ; les autres sont réécrits, et la commande échoue.
 
 `--write` réécrit les seules propositions, sur place, et laisse tous les autres éléments tels qu'ils sont. Lire d'abord
 les propositions, puis commiter avant d'écrire, pour que le changement soit un seul diff à relire. La commande vient
