@@ -12,8 +12,9 @@ return [
     'docs' => [
         // The package is released from its own repository: its CHANGELOG uses every section.
         'public' => true,
-        // Jean Meeus, author of Astronomical Algorithms, and its publisher; Fred Espenak, whose polynomials give ΔT.
-        'words' => ['Meeus', "Meeus's", 'Willmann', 'Espenak'],
+        // Jean Meeus, author of Astronomical Algorithms, and its publisher; Fred Espenak, whose polynomials give ΔT;
+        // Friedrich Bessel, whose elements place the shadow of an eclipse.
+        'words' => ['Meeus', "Meeus's", 'Willmann', 'Espenak', 'Besselian'],
     ],
     'phpstan' => [
         // The fuzz target runs under nikic/php-fuzzer, which only vendor-bin/fuzzer installs.
@@ -37,6 +38,9 @@ return [
         ],
     ],
     'infection' => [
+        // The sweeps of `PinnedSweepTest` over ten or two thousand years take a dozen seconds with the coverage on a busy
+        // machine: with a shorter timeout, Infection skips the mutants they cover, untested.
+        'timeout' => 120,
         'mutators' => [
             // Three terms of the Easter computus change no date from 1583 to 4099, the range the library covers:
             // `intdiv($b + 8, 25)` only differs from its neighbours in centuries 16 and 40, where `$g` stays the same;
@@ -44,6 +48,9 @@ return [
             // year has when `$m` is 1. The test compares every year of the range with Gauss's algorithm: no year shows
             // these mutants. The second month after the eleventh, in `ChineseNewYear::of()`, only counts for a twelfth
             // intercalary month no year of the range has.
+            // The mean arguments of `Moon::position()` end with cubes and fourth powers of the century, over millions: one
+            // more or less in such a divisor moves the Moon by less than a thousandth of a second of arc by 1000 or 3000.
+            // `$t` in `Vantage` only serves a term of 0.0004 degree, which a century a day longer or shorter leaves as it is.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$f = intdiv\\(\\$b \\+ 8, 25\\);',
@@ -52,6 +59,8 @@ return [
                     '\\$at = \\$midnight \\+ 0\\.5 - \\$longitude / 360;',
                     'for \\(\\$i = 0; \\$i < self::ITERATIONS; \\+\\+\\$i\\) \\{',
                     'return \\$julian \\+ JulianDay::deltaT\\(2000 \\+ \\(\\$julian - 2451545\\.0\\) / 365\\.25\\) / 86400;',
+                    '.*= deg2rad\\(JulianDay::poly\\(\\$t, \\[.*',
+                    '\\$t = \\$days / 36525;',
                 ],
             ],
             // See `IncrementInteger`: the same terms of the computus and of `ChineseNewYear::of()`.
@@ -64,6 +73,8 @@ return [
                     '\\$at = \\$midnight \\+ 0\\.5 - \\$longitude / 360;',
                     'for \\(\\$i = 0; \\$i < self::ITERATIONS; \\+\\+\\$i\\) \\{',
                     'return \\$julian \\+ JulianDay::deltaT\\(2000 \\+ \\(\\$julian - 2451545\\.0\\) / 365\\.25\\) / 86400;',
+                    '.*= deg2rad\\(JulianDay::poly\\(\\$t, \\[.*',
+                    '\\$t = \\$days / 36525;',
                 ],
             ],
             // The last lunation `MoonPhases::between()` walks: `ceil()` takes it far enough for a new moon ahead of its
@@ -86,6 +97,8 @@ return [
             // at −1, and in `Eclipses` the distance of the shadow's axis, the radius of the umbra, the magnitudes, the
             // `u` of the Moon's shadow and `|sin F|` at their limits: the comparison to either side gives the same
             // result for every syzygy of the range, the tests over each of its lunations show.
+            // Likewise in `EclipseViews` the limits of a solar eclipse, of totality and of annularity, two seconds at the
+            // same separation on either side of the greatest, and in `Vantage::isUp()` the limb exactly on the horizon.
             'GreaterThan' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$distance > 1\\.5433 \\+ \\$u.*',
@@ -95,6 +108,8 @@ return [
                     '.*\\$umbral > 0 \\? .*',
                     '.*\\$cosine > 1 =>.*',
                     '.*\\$first > \\$last \\? .*',
+                    '.*\\$separation\\(\\$middle\\) > \\$separation\\(\\$middle \\+ 1\\).*',
+                    '.*> sin\\(deg2rad\\(SunTimes::HORIZON\\)\\);',
                 ],
             ],
             'LessThan' => [
@@ -104,6 +119,8 @@ return [
                     '.*\\$u < 0\\) \\{.*',
                     '.*\\$u < 0\\.00464 \\* sqrt.*',
                     '.*\\$cosine < -1 =>.*',
+                    '.*\\$separation < asin\\(self::MOON_VALLEYS.*',
+                    '.*\\$separation < \\$sunRadius - \\$moonRadius =>.*',
                     'for \\(\\$i = 0; \\$i < self::ITERATIONS; \\+\\+\\$i\\) \\{',
                 ],
             ],
@@ -115,12 +132,16 @@ return [
             'GreaterThanOrEqualTo' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$umbral >= 1.*',
+                    '.*\\$separation >= \\$sunRadius \\+ \\$moonRadius =>.*',
                 ],
             ],
             // `SunTimes`, the noon: the first guess of the iteration, see `IncrementInteger`.
             'Plus' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$at = \\$midnight \\+ 0\\.5 - \\$longitude / 360;',
+                    // `EclipseViews::nearest()` looks as far before as after: the sign only says which of the two is tried
+                    // first, and no place of the tests has the body up at both but not between them.
+                    '\\$at = \\$to->setTimestamp\\(\\$to->getTimestamp\\(\\) \\+ \\$moved\\);',
                 ],
             ],
             'Minus' => [
@@ -149,7 +170,7 @@ return [
                     'return SolarEclipseKind::Annular;',
                 ],
                 'ignore' => [
-                    Eclipses::class.'::syzygy::186',
+                    Eclipses::class.'::syzygy::193',
                 ],
             ],
             // `Crossing::seconds()`: a crossing that crosses has both its instants — `Crossing::at()` is the only way to

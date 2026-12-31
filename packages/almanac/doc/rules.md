@@ -19,11 +19,18 @@ configuration file or in a column.
 | `chinese new year` | `ChineseNewYearRule`: China's date | `02-17` |
 | `solar eclipse`, `total solar eclipse`, `annular solar eclipse`, `hybrid solar eclipse`, `partial solar eclipse` | `EclipseRule`: the greatest of every solar eclipse, or of one kind | `solar eclipse`: `02-17 07:12`, `08-12 13:46` |
 | `lunar eclipse`, `total lunar eclipse`, `partial lunar eclipse`, `penumbral lunar eclipse` | `EclipseRule`, of the Moon | `lunar eclipse`: `03-03 06:34`, `08-28 00:13` |
+| any eclipse, then `visible from 45.5017 -73.5673, 48.8566 2.3522` | `EclipseRule`, only those seen from one of the places at least | `solar eclipse visible from 45.5017 -73.5673`: `08-12 13:46` |
 | any of them, then `+ 3 days` or `- 47 days` | `Offset`: 1 to 366 days either way | `easter - 47 days`: `02-17` |
 
 The ordinals are `1st` to `5th` or `first` to `fifth`, and `last`; a month is its English name or its number. A fifth
 weekday a month does not have gives nothing that year. An offset of an offset is refused — `easter + 1 day + 2 days`
 is `easter + 3 days` —; a date an offset moves into another year stays its rule's.
+
+The places of `visible from` are each a latitude, north positive, and a longitude, east positive, in decimal degrees,
+kept to the sixth decimal; `EclipseRule::visibleFrom()` takes `Place`s. The kind before it is the eclipse's, not what
+the places see: `total solar eclipse visible from 45.5017 -73.5673` has that of 2026 August 12, partial from there. The
+instant stays the greatest of the whole eclipse; [`EclipseViews`](astronomy.md#where-an-eclipse-is-seen-from) gives the
+place's.
 
 A rule of days gives midnights in the time zone asked; a rule of the sky — a phase, a season, an eclipse — gives
 instants, `isInstant()`. A year may have no eclipse of a kind: the rule then gives nothing that year. Anything else is

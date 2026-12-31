@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Phil\AlmanacBundle;
 
 use DateTimeZone;
+use InvalidArgumentException;
 use Override;
+use Phil\Almanac\Place;
 use Phil\AlmanacBundle\Application\AlmanacFactory;
 use Phil\AlmanacBundle\Application\ConfiguredDates;
 use Phil\AlmanacBundle\Application\Definitions;
+use Phil\AlmanacBundle\Application\LocalEclipses;
 use Phil\AlmanacBundle\Application\Places;
 use Phil\AlmanacBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\AlmanacBundle\Infrastructure\Doctrine\DoctrineStoredDateRepository;
 use Phil\AlmanacBundle\Infrastructure\Form\StoredDateType;
 use Phil\AlmanacBundle\Infrastructure\Twig\AlmanacExtension;
+use Phil\AlmanacBundle\Infrastructure\Twig\EclipseExtension;
 use Phil\AlmanacBundle\Infrastructure\Twig\SkyExtension;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -34,7 +38,7 @@ use Twig\Attribute\AsTwigFunction;
  *     dates:
  *         thanksgiving: { title: Action de grâce, rule: 2nd monday of october, tags: [holiday] }
  *         oktoberfest: { title: Oktoberfest, rule: saturday on or after 09-15, until: sunday on or after 10-03 }
- *     eclipses: { enabled: true }
+ *     eclipses: { enabled: true, visible_from: [montreal] }
  *     places:
  *         montreal: { latitude: 45.5017, longitude: -73.5673 }
  * ```
@@ -89,6 +93,13 @@ final class PhilAlmanacBundle extends AbstractBundle
                         ->scalarNode('solar_title')->defaultValue('Solar eclipse')->cannotBeEmpty()->end()
                         ->scalarNode('lunar_title')->defaultValue('Lunar eclipse')->cannotBeEmpty()->end()
                         ->arrayNode('tags')->scalarPrototype()->cannotBeEmpty()->end()->defaultValue(['eclipse'])->end()
+                        ->arrayNode('visible_from')
+                            ->info('The region of the site: names of phil_almanac.places. An eclipse is visible when one of them sees it.')
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                            ->defaultValue([])
+                        ->end()
+                        ->booleanNode('only_visible')->info('Leave out the eclipses that no place of visible_from sees.')->defaultFalse()->end()
+                        ->scalarNode('region')->info('The region as almanac_eclipse_mention() names it, or a key of the phil_almanac domain: "Quebec". "here" by default.')->defaultNull()->end()
                     ->end()
                 ->end()
                 ->arrayNode('places')
@@ -136,7 +147,7 @@ final class PhilAlmanacBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{timezone: string, database: bool, dates: array<int|string, array{title: string, rule: string, until: ?string, days: int, all_day: bool, tags: list<string>}>, eclipses: array{enabled: bool, solar_title: string, lunar_title: string, tags: list<string>}, places: array<string, array{latitude: float|int, longitude: float|int, timezone: ?string}>} $config */
+        /** @var array{timezone: string, database: bool, dates: array<int|string, array{title: string, rule: string, until: ?string, days: int, all_day: bool, tags: list<string>}>, eclipses: array{enabled: bool, solar_title: string, lunar_title: string, tags: list<string>, visible_from: list<string>, only_visible: bool, region: ?string}, places: array<string, array{latitude: float|int, longitude: float|int, timezone: ?string}>} $config */
         $services = $container->services();
         $stored = null;
 
@@ -155,14 +166,17 @@ final class PhilAlmanacBundle extends AbstractBundle
             $stored = new Reference(DoctrineStoredDateRepository::class);
         }
 
-        $dates = array_merge(ConfiguredDates::eclipses($config['eclipses']), $config['dates']);
-        ConfiguredDates::check($dates);
-        $services->set(Definitions::class)->factory(ConfiguredDates::definitions(...))->args([$dates, $stored])->public();
-        $services->set(Places::class)->args([array_map(static fn (array $place): array => [
+        $places = array_map(static fn (array $place): array => [
             'latitude' => (float) $place['latitude'],
             'longitude' => (float) $place['longitude'],
             'timezone' => $place['timezone'] ?? $config['timezone'],
-        ], $config['places'])])->public();
+        ], $config['places']);
+        $region = $this->region($config['eclipses'], new Places($places));
+        $dates = array_merge(ConfiguredDates::eclipses($config['eclipses'], ...($config['eclipses']['only_visible'] ? $region : [])), $config['dates']);
+        ConfiguredDates::check($dates);
+        $services->set(Definitions::class)->factory(ConfiguredDates::definitions(...))->args([$dates, $stored])->public();
+        $services->set(Places::class)->args([$places])->public();
+        $services->set(LocalEclipses::class)->args([new Reference(Places::class), $config['eclipses']['visible_from'], $config['eclipses']['only_visible']])->public();
         $services->set(AlmanacFactory::class)->args([new Reference(Definitions::class), $config['timezone']])->public();
         $services->set(AlmanacFactory::ALMANAC)->factory([new Reference(AlmanacFactory::class), 'almanac'])->share(false)->public();
         $services->set(StoredDateType::class)->tag('form.type');
@@ -173,9 +187,34 @@ final class PhilAlmanacBundle extends AbstractBundle
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
             $services->set(SkyExtension::class)
-                ->args([new Reference(Places::class), new Reference(AlmanacFactory::class)])
+                ->args([new Reference(Places::class), new Reference(AlmanacFactory::class), new Reference(LocalEclipses::class)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
+            $services->set(EclipseExtension::class)
+                ->args([new Reference(LocalEclipses::class), new Reference('translator'), $config['eclipses']['region']])
+                ->tag('twig.attribute_extension')
+                ->tag('twig.runtime');
+        }
+    }
+
+    /**
+     * The places of `eclipses.visible_from`: a name `places` does not have stops the build, and so does `only_visible`
+     * without a place, which would leave out nothing.
+     *
+     * @param array{visible_from: list<string>, only_visible: bool, ...} $eclipses
+     *
+     * @return list<Place>
+     */
+    private function region(array $eclipses, Places $places): array
+    {
+        if ($eclipses['only_visible'] && [] === $eclipses['visible_from']) {
+            throw new InvalidConfigurationException('phil_almanac.eclipses.only_visible keeps the eclipses the places of visible_from see: name one of phil_almanac.places at least.');
+        }
+
+        try {
+            return array_map($places->get(...), $eclipses['visible_from']);
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            throw new InvalidConfigurationException('phil_almanac.eclipses.visible_from: '.$invalidArgumentException->getMessage(), $invalidArgumentException->getCode(), previous: $invalidArgumentException);
         }
     }
 

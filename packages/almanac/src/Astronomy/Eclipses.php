@@ -13,7 +13,7 @@ use Phil\Almanac\Exception\OutOfRange;
  * Solar and lunar eclipses, by the method of Jean Meeus, *Astronomical Algorithms* (2nd ed.), chapter 54: each new
  * and full moon whose argument of latitude is near a node is corrected to the instant of the greatest eclipse, then
  * its `gamma` and the radius of the shadow tell whether there is an eclipse and of which kind. The instants are within
- * a few minutes of the exact ones, the magnitudes within a few hundredths; they are given from 1000 to 3000.
+ * two minutes of the exact ones, the magnitudes within a hundredth; they are given from 1000 to 3000.
  */
 final class Eclipses
 {
@@ -27,6 +27,13 @@ final class Eclipses
     private const float FIRST_LUNATION = -12368.0;
 
     private const float LAST_LUNATION = 12380.0;
+
+    /**
+     * What the series of `gamma` is scaled by for a lunar eclipse. It measures the Moon's offset where the line from
+     * the Sun through the Moon meets the Earth; the Earth's shadow is met at the Moon, 389 times nearer than the Sun:
+     * the same offset is 1/389 less there.
+     */
+    private const float AT_THE_MOON = 1 - 1 / 389;
 
     /** Further from a node than this, `|sin F|`, a syzygy has no eclipse. */
     private const float NEAR_A_NODE = 0.36;
@@ -215,7 +222,7 @@ final class Eclipses
             - 0.0073 * $e * sin($mPrime + $m) + 0.0067 * $e * sin($mPrime - $m) + 0.0118 * sin(2 * $f1);
         $q = 5.2207 - 0.0048 * $e * cos($m) + 0.0020 * $e * cos(2 * $m) - 0.3299 * cos($mPrime)
             - 0.0060 * $e * cos($mPrime + $m) + 0.0041 * $e * cos($mPrime - $m);
-        $gamma = ($p * cos($f1) + $q * sin($f1)) * (1 - 0.0048 * abs(cos($f1)));
+        $gamma = ($p * cos($f1) + $q * sin($f1)) * (1 - 0.0048 * abs(cos($f1))) * ($new ? 1 : self::AT_THE_MOON);
         $u = 0.0059 + 0.0046 * $e * cos($m) - 0.0182 * cos($mPrime) + 0.0004 * cos(2 * $mPrime) - 0.0005 * cos($m + $mPrime);
 
         return [$jde, $gamma, $u, $mPrime];

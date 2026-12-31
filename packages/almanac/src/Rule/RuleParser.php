@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\Almanac\Rule;
 
+use DateTimeZone;
 use Phil\Almanac\Astronomy\LunarEclipseKind;
 use Phil\Almanac\Astronomy\Phase;
 use Phil\Almanac\Astronomy\Season;
 use Phil\Almanac\Astronomy\SolarEclipseKind;
+use Phil\Almanac\Exception\InvalidPlace;
 use Phil\Almanac\Exception\InvalidRule;
+use Phil\Almanac\Place;
 use Phil\Recurrence\Weekday;
 
 /**
@@ -26,6 +29,7 @@ use Phil\Recurrence\Weekday;
  * | `march equinox`, `june solstice`, `september equinox`, `december solstice` | `SeasonRule` |
  * | `chinese new year` | `ChineseNewYearRule` |
  * | `solar eclipse`, `total solar eclipse`, `lunar eclipse`, `penumbral lunar eclipse`… | `EclipseRule` |
+ * | any eclipse, then `visible from 45.5017 -73.5673, 48.8566 2.3522` | `EclipseRule`, seen from a place at least |
  * | any of them, then `+ 3 days` or `- 47 days` | `Offset` |
  *
  * A rule's `__toString()` writes the canonical text, which this reads back to the same rule.
@@ -37,6 +41,8 @@ final class RuleParser
     private const string WEEKDAY = '(?<weekday>monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
 
     private const string DAY = '(?<month>\d{1,2})-(?<day>\d{1,2})';
+
+    private const string VISIBLE = '(?: visible from (?<places>.+))?';
 
     public static function parse(string $text): Rule
     {
@@ -65,10 +71,32 @@ final class RuleParser
             null !== Phase::tryFrom($normal) => new MoonPhaseRule(Phase::from($normal)),
             null !== Season::tryFrom($normal) => new SeasonRule(Season::from($normal)),
             'chinese new year' === $normal => new ChineseNewYearRule(),
-            1 === preg_match('/^(?:(?<kind>total|annular|hybrid|partial) )?solar eclipse$/', $normal, $parts) => EclipseRule::solar(SolarEclipseKind::tryFrom($parts['kind'] ?? '')),
-            1 === preg_match('/^(?:(?<kind>total|partial|penumbral) )?lunar eclipse$/', $normal, $parts) => EclipseRule::lunar(LunarEclipseKind::tryFrom($parts['kind'] ?? '')),
+            1 === preg_match('/^(?:(?<kind>total|annular|hybrid|partial) )?solar eclipse'.self::VISIBLE.'$/', $normal, $parts) => EclipseRule::solar(SolarEclipseKind::tryFrom($parts['kind'] ?? ''))->visibleFrom(...self::places($parts['places'] ?? null, $text)),
+            1 === preg_match('/^(?:(?<kind>total|partial|penumbral) )?lunar eclipse'.self::VISIBLE.'$/', $normal, $parts) => EclipseRule::lunar(LunarEclipseKind::tryFrom($parts['kind'] ?? ''))->visibleFrom(...self::places($parts['places'] ?? null, $text)),
             default => throw InvalidRule::unreadable($text),
         };
+    }
+
+    /**
+     * @return list<Place>
+     */
+    private static function places(?string $places, string $text): array
+    {
+        $read = [];
+
+        foreach (null === $places ? [] : explode(',', $places) as $place) {
+            if (1 !== preg_match('/^(?<latitude>-?\d{1,2}(?:\.\d+)?) (?<longitude>-?\d{1,3}(?:\.\d+)?)$/', trim($place), $degrees)) {
+                throw InvalidRule::unreadable($text);
+            }
+
+            try {
+                $read[] = new Place((float) $degrees['latitude'], (float) $degrees['longitude'], new DateTimeZone('UTC'));
+            } catch (InvalidPlace $invalidPlace) {
+                throw InvalidRule::because($invalidPlace->getMessage());
+            }
+        }
+
+        return $read;
     }
 
     private static function weekday(string $name): Weekday

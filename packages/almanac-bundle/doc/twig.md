@@ -5,6 +5,8 @@
 | `almanac_dates(from, until, tags)` | The `ComputedDate`s that touch the period, its end excluded, by start then title; `tags` keeps those with one of them |
 | `sun_times(place, day = 'today')` | The `SolarDay` of a place — a name of `phil_almanac.places`, or a `Place` — on a day |
 | `almanac_eclipses(from, until, body = null)` | The `SolarEclipse`s and `LunarEclipse`s whose greatest falls in the period, its end excluded, in order; `'solar'` or `'lunar'` keeps one body |
+| `almanac_eclipse_view(eclipse)` | The `EclipseView` of the region of the site, `phil_almanac.eclipses.visible_from`: `kind`, `at`, `magnitude`, `place`; null when it does not see the eclipse |
+| `almanac_eclipse_mention(eclipse, locale = null)` | The sentence to write beside an eclipse, translated: "Partial, visible from Quebec", "Not visible from Quebec"; null without a region |
 
 `from` and `until` are dates — any `DateTimeInterface`, a mutable `DateTime` too —, taken as the instants they are, or
 text that `DateTimeImmutable` reads in the almanac's
@@ -46,5 +48,26 @@ A place the configuration does not have is an `InvalidArgumentException` that li
 
 A `LunarEclipse` also has its phases: `penumbral`, `partial` and `total`, each a start and an end, or null. Declared
 with `eclipses: true`, they are dates of the almanac too, among the others of `almanac_dates()`.
+
+### Seen from the region of the site
+
+`almanac_eclipse_view()` and `almanac_eclipse_mention()` take an eclipse of `almanac_eclipses()`, or a date of
+`almanac_dates()`: a date that is no eclipse gives null.
+
+```twig
+{% for date in almanac_dates('now', '+2 years', ['eclipse']) %}
+    <li>
+        {{ date.definition.title }}, {{ date.span.start|date('j F Y') }}
+        {% set mention = almanac_eclipse_mention(date) %}
+        {% if mention %}<small>{{ mention }}</small>{% endif %}
+    </li>
+{% endfor %}
+```
+
+The mention tells what the region sees, not what the eclipse is elsewhere: a total eclipse is "Partial" from most places.
+`almanac_eclipse_view(date).at` is the greatest there, in the place's time zone. The sentences are the keys
+`phil_almanac.eclipse.*` of the `phil_almanac` domain, which an application overrides. `region` follows "from" in
+English, `Quebec`, and its equivalent in French, `le Québec`. A site in several languages gives a key of its own in that
+domain.
 
 `phil/calendar-bundle` shows the same dates among its events.

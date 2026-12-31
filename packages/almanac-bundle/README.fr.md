@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4eae5bb1a32a4c9b4ff735b4fb10a22287bb5de13c10bcfc738716e8b72def78 -->
+<!-- phil-dev source-sha256=b9817cff0b69ff841067d388834e5ecdaccea04314fb2a08f95fed04af2db623 -->
 # phil/almanac-bundle
 
 **Des jours fériés et des dates calculées déclarés dans la configuration, modifiables par un administrateur, affichés
@@ -30,7 +30,7 @@ si Twig est installé.
 | Le service `Phil\Almanac\Almanac` | Implémenté et testé |
 | `StoredDateType` et `DateDraft` | Implémenté et testé |
 | Twig : `almanac_dates` | Implémenté et testé |
-| Éclipses déclarées comme dates ; lieux ; Twig : `sun_times`, `almanac_eclipses` | Implémenté et testé |
+| Éclipses déclarées comme dates, toutes ou seulement celles que la région du site voit ; lieux ; Twig : `sun_times`, `almanac_eclipses`, `almanac_eclipse_view`, `almanac_eclipse_mention` | Implémenté et testé |
 
 ## Documentation
 
@@ -39,7 +39,7 @@ si Twig est installé.
 | [Installation](doc/fr/installation.md) | Prérequis et enregistrement. |
 | [Configuration](doc/fr/configuration.md) | Le fuseau horaire, les dates, les éclipses et les lieux. |
 | [Dates stockées et formulaire](doc/fr/stored-dates.md) | La table, le dépôt, le formulaire et sa validation. |
-| [Twig](doc/fr/twig.md) | `almanac_dates`, `sun_times`, `almanac_eclipses`. |
+| [Twig](doc/fr/twig.md) | `almanac_dates`, `sun_times`, `almanac_eclipses`, `almanac_eclipse_view`, `almanac_eclipse_mention`. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le bundle est testé. |
 | [Référence](doc/fr/reference.md) | Chaque type et chaque service du bundle. |
@@ -62,9 +62,9 @@ phil_almanac:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/almanac` 0.1 ; les composants config, dependency injection, form, HTTP kernel, options
-resolver et validator de Symfony 8.2.2. Doctrine ORM avec `symfony/uid`, pour les dates stockées, et Twig sont
-facultatifs.
+PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/almanac` 0.3 ; les composants config, dependency injection, form, HTTP
+kernel, options resolver et validator de Symfony 8.2.2. Doctrine ORM avec `symfony/uid`, pour les dates stockées, et Twig
+sont facultatifs.
 
 ## Contribuer
 

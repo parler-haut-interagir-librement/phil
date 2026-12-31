@@ -31,7 +31,7 @@ and the almanac turns definitions into `ComputedDate`s for a period.
 | Rules read from text and written back; offsets | Implemented and tested |
 | Definitions, spans and the almanac of a period | Implemented and tested |
 | Sunrise, sunset, solar noon and the three twilights of a place | Implemented and tested |
-| Solar and lunar eclipses: kind, γ, magnitudes, phases | Implemented and tested |
+| Solar and lunar eclipses: kind, γ, magnitudes, phases; what a place or a region sees of them | Implemented and tested |
 
 ## Documentation
 

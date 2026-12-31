@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=804ce51b76be975d12b87baccde74f8c4b437a03361f80b57378df3a94e1a4e2 -->
+<!-- phil-dev source-sha256=8ad6e9ede8848619cd86981dffc4c724db43d875d5a5e1fab0617e1dd1ca5a4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/almanac-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `eclipses.visible_from`, la région du site, des noms de `places` ; `eclipses.only_visible`, qui laisse de côté les
+  éclipses que la région ne voit pas ; `eclipses.region`, son nom. Par défaut, toutes les éclipses sont montrées, comme
+  avant.
+- `almanac_eclipse_view()` et `almanac_eclipse_mention()` dans Twig, pour une éclipse ou une date de l'almanach : ce que
+  la région voit et quand, et la phrase qui le dit, en français et en anglais. `Application\LocalEclipses`, leur service.
+
+### Modifié
+
+- Exige `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, qui calcule d'où une éclipse se voit, et
+  `symfony/translation-contracts`.
 
 ## 0.2.2-alpha - 2026-12-22
 

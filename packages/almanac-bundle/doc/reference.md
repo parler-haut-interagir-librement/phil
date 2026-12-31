@@ -13,11 +13,13 @@
 | `Application\DateDraft` | `final class` | A date as a form fills it: `of()`, `definition()` |
 | `Infrastructure\Form\StoredDateType`, `TagsTransformer` | form type, data transformer | The form of a stored date |
 | `Application\Places` | `final readonly class` | The configured places: `get()`, `names()` |
+| `Application\LocalEclipses` | `final readonly class` | The eclipses as the region of the site sees them: `hasRegion()`, `view()`, `shows()`, `eclipseOf()` |
 | `Infrastructure\Twig\AlmanacExtension` | Twig extension | `almanac_dates` |
 | `Infrastructure\Twig\SkyExtension` | Twig extension | `sun_times`, `almanac_eclipses` |
+| `Infrastructure\Twig\EclipseExtension` | Twig extension | `almanac_eclipse_view`, `almanac_eclipse_mention` |
 
 | Service | |
 |---|---|
 | `Phil\Almanac\Almanac` | Not shared: built from the definitions at each injection; inject `AlmanacFactory`, or a service closure, into a long-lived service |
-| `Phil\AlmanacBundle\Application\Definitions`, `AlmanacFactory`, `Places` | Public |
+| `Phil\AlmanacBundle\Application\Definitions`, `AlmanacFactory`, `Places`, `LocalEclipses` | Public |
 | `Phil\AlmanacBundle\Domain\Repository\StoredDateRepository` | Alias of `DoctrineStoredDateRepository`, with `database: true` |

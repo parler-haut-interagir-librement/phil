@@ -159,6 +159,10 @@ final class AlmanacBundleTest extends KernelTestCase
             'total 2026-08-12|partial 2026-08-28|',
             $twig->createTemplate("{% for eclipse in almanac_eclipses('2026-08-01', '2026-09-01') %}{{ eclipse.kind.value }} {{ eclipse.at|date('Y-m-d') }}|{% endfor %}")->render(),
         );
+        self::assertSame(
+            'Éclipse solaire : Non visible depuis le Québec|Éclipse lunaire : Totale, visible depuis le Québec|Éclipse solaire : Partielle, visible depuis le Québec 13 h|Éclipse lunaire : Partielle, visible depuis le Québec|',
+            $twig->createTemplate("{% for date in almanac_dates('2026-01-01', '2027-01-01', ['eclipse']) %}{{ date.definition.title }} : {{ almanac_eclipse_mention(date) }}{% if almanac_eclipse_view(date).magnitude|default %} {{ almanac_eclipse_view(date).at|date('G', false) }} h{% endif %}|{% endfor %}")->render(),
+        );
     }
 
     /**

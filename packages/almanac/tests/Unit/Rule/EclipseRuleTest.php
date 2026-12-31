@@ -7,10 +7,12 @@ namespace Phil\Almanac\Tests\Unit\Rule;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Almanac\Almanac;
+use Phil\Almanac\Astronomy\LunarEclipse;
 use Phil\Almanac\Astronomy\LunarEclipseKind;
 use Phil\Almanac\Astronomy\SolarEclipseKind;
 use Phil\Almanac\Definition;
 use Phil\Almanac\Exception\InvalidRule;
+use Phil\Almanac\Place;
 use Phil\Almanac\Rule\EclipseRule;
 use Phil\Almanac\Rule\RuleParser;
 use Phil\Almanac\Rule\WithinTheYear;
@@ -35,6 +37,12 @@ final class EclipseRuleTest extends TestCase
         yield 'every lunar eclipse' => ['lunar eclipse', 'lunar eclipse', ['2026-03-03 06:34', '2026-08-28 00:13']];
         yield 'total lunar eclipses' => ['total lunar eclipse', 'total lunar eclipse', ['2026-03-03 06:34']];
         yield 'partial lunar eclipses' => ['partial lunar eclipse', 'partial lunar eclipse', ['2026-08-28 00:13']];
+        yield 'the solar eclipses seen from Montreal' => ['Solar eclipse visible  from 45.50170 -73.5673', 'solar eclipse visible from 45.5017 -73.5673', ['2026-08-12 13:46']];
+        yield 'a total eclipse seen as partial' => ['total solar eclipse visible from 45.5017 -73.5673', 'total solar eclipse visible from 45.5017 -73.5673', ['2026-08-12 13:46']];
+        yield 'the annular one is not seen from there' => ['annular solar eclipse visible from 45.5017 -73.5673', 'annular solar eclipse visible from 45.5017 -73.5673', []];
+        yield 'seen from one of two places' => ['solar eclipse visible from 45.5017 -73.5673,-33.9249 18.4241', 'solar eclipse visible from 45.5017 -73.5673, -33.9249 18.4241', ['2026-02-17 07:12', '2026-08-12 13:46']];
+        yield 'the lunar eclipses seen from Paris' => ['lunar eclipse visible from 48.8566 2.3522', 'lunar eclipse visible from 48.8566 2.3522', ['2026-08-28 00:13']];
+        yield 'a partial lunar eclipse seen from the equator' => ['partial lunar eclipse visible from -0.0 -0.00000001', 'partial lunar eclipse visible from 0 0', ['2026-08-28 00:13']];
         yield 'no penumbral lunar eclipse in 2026' => ['penumbral lunar eclipse', 'penumbral lunar eclipse', []];
     }
 
@@ -82,6 +90,13 @@ final class EclipseRuleTest extends TestCase
         yield ['total eclipse'];
         yield ['solar eclipse of the heart'];
         yield ['lunar eclipse of the heart'];
+        yield ['solar eclipse visible from'];
+        yield ['solar eclipse visible from montreal'];
+        yield ['solar eclipse visible from 45.5017'];
+        yield ['solar eclipse visible from 45.5017 -73.5673,'];
+        yield ['lunar eclipse visible from 45.5017 -73.5673 10'];
+        yield ['lunar eclipse visible from x45.5017 -73.5673'];
+        yield ['full moon visible from 45.5017 -73.5673'];
     }
 
     #[DataProvider('unreadable')]
@@ -91,6 +106,42 @@ final class EclipseRuleTest extends TestCase
         $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not a rule the almanac reads.', $text));
 
         RuleParser::parse($text);
+    }
+
+    public function testAPlaceOutOfTheGlobeIsRefused(): void
+    {
+        $this->expectException(InvalidRule::class);
+        $this->expectExceptionMessageIsOrContains('A latitude is between -90 and 90 degrees, not 91.');
+
+        RuleParser::parse('solar eclipse visible from 91 0');
+    }
+
+    /**
+     * A rule keeps the coordinates its text writes, to the sixth decimal, and no time zone; without a place, it keeps
+     * every eclipse.
+     */
+    public function testThePlacesOfARule(): void
+    {
+        $montreal = new Place(45.50170004, -73.56730004, new DateTimeZone('America/Toronto'));
+        $rule = EclipseRule::solar(SolarEclipseKind::Total)->visibleFrom(home: $montreal);
+
+        self::assertEquals([new Place(45.5017, -73.5673, new DateTimeZone('UTC'))], $rule->places);
+        self::assertSame('total solar eclipse visible from 45.5017 -73.5673', (string) $rule);
+        self::assertEquals($rule, RuleParser::parse((string) $rule));
+        self::assertEquals([new Place(10.123457, -20.123457, new DateTimeZone('UTC'))], EclipseRule::lunar()->visibleFrom(new Place(10.12345678, -20.12345678, new DateTimeZone('UTC')))->places);
+        self::assertSame('lunar eclipse visible from 0 -0.000001', (string) EclipseRule::lunar()->visibleFrom(new Place(-0.0000001, -0.0000009, new DateTimeZone('UTC'))));
+        self::assertEquals(EclipseRule::solar(SolarEclipseKind::Total), $rule->visibleFrom());
+        self::assertSame('solar eclipse visible from 45.5017 -73.5673 + 3 days', (string) RuleParser::parse('solar eclipse visible from 45.5017 -73.5673 + 3 days'));
+    }
+
+    public function testTheEclipsesOfARule(): void
+    {
+        $from = new DateTimeImmutable('2026-01-01 UTC');
+        $eclipses = EclipseRule::lunar(LunarEclipseKind::Partial)->eclipses($from, $from->modify('+1 year'));
+
+        self::assertCount(1, $eclipses);
+        self::assertInstanceOf(LunarEclipse::class, $eclipses[0]);
+        self::assertSame([], EclipseRule::lunar(LunarEclipseKind::Partial)->eclipses($from, $eclipses[0]->at));
     }
 
     /**

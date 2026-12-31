@@ -14,6 +14,7 @@ use Phil\Almanac\Astronomy\SolarEclipse;
 use Phil\Almanac\Astronomy\SunTimes;
 use Phil\Almanac\Place;
 use Phil\AlmanacBundle\Application\AlmanacFactory;
+use Phil\AlmanacBundle\Application\LocalEclipses;
 use Phil\AlmanacBundle\Application\Places;
 use Twig\Attribute\AsTwigFunction;
 
@@ -25,6 +26,7 @@ final readonly class SkyExtension
     public function __construct(
         private Places $places,
         private AlmanacFactory $almanac,
+        private ?LocalEclipses $local = null,
     ) {
     }
 
@@ -42,7 +44,8 @@ final readonly class SkyExtension
 
     /**
      * The eclipses whose greatest falls in a period, its end excluded, in order: `'solar'`, `'lunar'`, or both. A
-     * bound is a date, or text read in the almanac's time zone.
+     * bound is a date, or text read in the almanac's time zone. With `phil_almanac.eclipses.only_visible`, those the
+     * region of the site sees.
      *
      * @return list<SolarEclipse|LunarEclipse>
      */
@@ -58,6 +61,7 @@ final readonly class SkyExtension
             default => throw new InvalidArgumentException(\sprintf('An eclipse is "solar" or "lunar", not "%s".', mb_substr($body, 0, 100))),
         };
 
+        $eclipses = array_filter($eclipses, fn (SolarEclipse|LunarEclipse $eclipse): bool => $this->local?->shows($eclipse) ?? true);
         usort($eclipses, static fn (SolarEclipse|LunarEclipse $a, SolarEclipse|LunarEclipse $b): int => $a->at->getTimestamp() <=> $b->at->getTimestamp());
 
         return $eclipses;

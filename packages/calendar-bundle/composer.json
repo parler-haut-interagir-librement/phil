@@ -49,7 +49,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/almanac": "^0.2@dev",
+        "phil/almanac": "^0.2@dev || ^0.3@dev",
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/paged-media": "^0.2@dev",

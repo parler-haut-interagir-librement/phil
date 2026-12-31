@@ -1,15 +1,16 @@
-<!-- phil-dev source-sha256=ff3ac09174f49cad1664b9144ac2a30bd53541088f679adbc5ef5edd4fc846b6 -->
+<!-- phil-dev source-sha256=9ff5f590337a8265de2525866363073c602d91bda51a5a498d368b0381a31e49 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
 | `ext-mbstring` | n'importe laquelle | Les noms dans les messages, coupés en caractères |
-| `phil/almanac` | ^0.1@dev | Les dates et leurs règles |
+| `phil/almanac` | ^0.3@dev | Les dates et leurs règles |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel` | ^8.2 | La classe du bundle et sa configuration |
 | `symfony/form`, `symfony/options-resolver`, `symfony/validator` | ^8.2 | Le formulaire d'une date stockée et sa validation |
+| `symfony/translation-contracts` | ^3.8 | La mention d'une éclipse, traduite |
 | `doctrine/orm`, `symfony/uid` | facultatif | Les dates stockées, avec `database: true` |
-| `twig/twig` | facultatif | `almanac_dates`, `sun_times`, `almanac_eclipses` |
+| `twig/twig` | facultatif | `almanac_dates`, `sun_times`, `almanac_eclipses`, `almanac_eclipse_view`, `almanac_eclipse_mention` |
 
 ```sh
 composer require phil/almanac-bundle

@@ -13,6 +13,7 @@ The next version is 0.5.1-alpha.
 ### Changed
 
 - Accepts `phil/doctrine-behaviours` 0.5, the minor version its main branch opens, as well as 0.4.
+- The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ### Fixed
 

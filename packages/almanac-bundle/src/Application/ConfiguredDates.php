@@ -6,6 +6,8 @@ namespace Phil\AlmanacBundle\Application;
 
 use Phil\Almanac\Definition;
 use Phil\Almanac\Exception\InvalidRule;
+use Phil\Almanac\Place;
+use Phil\Almanac\Rule\EclipseRule;
 use Phil\Almanac\Rule\RuleParser;
 use Phil\AlmanacBundle\Domain\Repository\StoredDateRepository;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -30,23 +32,23 @@ final class ConfiguredDates
 
     /**
      * The dates `phil_almanac.eclipses` declares, `solar-eclipse` and `lunar-eclipse` at their instant; none when it is
-     * not enabled. A configured date of the same key replaces one.
+     * not enabled. A configured date of the same key replaces one. With places, only those seen from one at least.
      *
-     * @param array{enabled: bool, solar_title: string, lunar_title: string, tags: list<string>} $eclipses
+     * @param array{enabled: bool, solar_title: string, lunar_title: string, tags: list<string>, ...} $eclipses
      *
      * @return Dates
      */
-    public static function eclipses(array $eclipses): array
+    public static function eclipses(array $eclipses, Place ...$visibleFrom): array
     {
         if (!$eclipses['enabled']) {
             return [];
         }
 
-        $date = static fn (string $title, string $rule): array => ['title' => $title, 'rule' => $rule, 'until' => null, 'days' => 1, 'all_day' => false, 'tags' => $eclipses['tags']];
+        $date = static fn (string $title, EclipseRule $rule): array => ['title' => $title, 'rule' => (string) $rule->visibleFrom(...$visibleFrom), 'until' => null, 'days' => 1, 'all_day' => false, 'tags' => $eclipses['tags']];
 
         return [
-            'solar-eclipse' => $date($eclipses['solar_title'], 'solar eclipse'),
-            'lunar-eclipse' => $date($eclipses['lunar_title'], 'lunar eclipse'),
+            'solar-eclipse' => $date($eclipses['solar_title'], EclipseRule::solar()),
+            'lunar-eclipse' => $date($eclipses['lunar_title'], EclipseRule::lunar()),
         ];
     }
 

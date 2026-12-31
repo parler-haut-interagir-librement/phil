@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ad1766b02e43396326c3de3b5e49eee10d2c8a80daf0274114cb0a460547a89 -->
+<!-- phil-dev source-sha256=7b40d7e4759d9415cef80b3c560a2e2a631da19b85c571dc6ab8acd6aca82fe5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/event-weather` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.3-alpha.
+
+### Modifié
+
+- Accepte `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus de 0.2.
 
 ## 0.2.2-alpha - 2026-12-22
 
