@@ -488,11 +488,11 @@ final class OpenDataTest extends TestCase
         $openData = $this->openData();
         $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
         $rows = static fn (int $east, int $west): array => [['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => $west]];
-        $openData->publish('members', '2026-12-13', $rows(12, 30), $this->now);
-        $openData->publish('members', '2026-12-14', $rows(12, 20), $this->now);
+        $openData->publish('members', '2026-12-13', $rows(12, 20), $this->now);
+        $openData->publish('members', '2026-12-14', $rows(12, 30), $this->now);
 
         $this->expectException(PublicationRefused::class);
-        $this->expectExceptionMessageIsOrContains('the one of 2026-12-14, still published');
+        $this->expectExceptionMessageIsOrContains('the one of 2026-12-13, still published');
 
         $openData->publish('members', '2026-12-15', $rows(2, 20), $this->now);
     }

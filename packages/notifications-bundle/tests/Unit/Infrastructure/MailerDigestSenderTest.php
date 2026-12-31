@@ -33,6 +33,7 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 #[CoversClass(MailerDigestSender::class)]
+#[CoversClass(DigestLinks::class)]
 final class MailerDigestSenderTest extends TestCase
 {
     public function testTheDigestIsATemplatedEmail(): void
