@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=934888ca7e97dba741e87f7a1cb94729baa55cf9a0d8ce68e4dee603a635ebe2 -->
+<!-- phil-dev source-sha256=f9cfebfe517c9170e870a1f1f6bcee2174c7cd0e95e43cebe4cd86923f8c460a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.9.2-alpha.
+La prochaine version est la 0.10.0-alpha.
 
 **À la mise à niveau** : avec le fournisseur OpenID Connect et son stockage Doctrine, exécutez la migration que le
 prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde chaque ligne. Voir
@@ -25,6 +25,12 @@ prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde 
   en clair dans la configuration marchent encore.
 - L'accès d'une application dont l'identifiant a un point peut être retiré : la route le refusait, et la page des
   sessions tombait en erreur là où le routeur vérifie strictement les contraintes.
+
+### Ajouté
+
+- `previous_secrets` : les secrets que `secret` a remplacés ouvrent encore les liens envoyés et les codes de
+  récupération faits sous eux, et ne signent rien, si bien que le secret peut changer sans rien perdre. Voir
+  [Changer le secret](doc/fr/configuration.md#changer-le-secret).
 
 ### Corrigé
 

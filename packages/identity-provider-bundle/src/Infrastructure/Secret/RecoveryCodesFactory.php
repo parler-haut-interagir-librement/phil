@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Infrastructure\Secret;
 
+use Phil\IdentityProviderBundle\Application\FormerSecrets;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use SensitiveParameter;
 
@@ -21,9 +22,12 @@ final class RecoveryCodesFactory
     {
     }
 
-    public static function create(#[SensitiveParameter] string $secret): RecoveryCodes
+    /**
+     * @param list<string> $previousSecrets the secrets the current one replaced, whose codes still work
+     */
+    public static function create(#[SensitiveParameter] string $secret, #[SensitiveParameter] array $previousSecrets = []): RecoveryCodes
     {
-        return new RecoveryCodes(self::key($secret));
+        return new RecoveryCodes(self::key($secret), array_map(self::key(...), FormerSecrets::checked($previousSecrets)));
     }
 
     private static function key(#[SensitiveParameter] string $secret): string

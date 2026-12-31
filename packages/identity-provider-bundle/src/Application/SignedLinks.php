@@ -30,6 +30,8 @@ use Symfony\Component\Security\Core\Signature\SignatureHasher;
  * store keeps its keyed hash with the account, the purpose, the expiry and the signature of the properties as a
  * fingerprint: the link also stops working once consumed or revoked, and a copy of the store tells nothing that opens
  * an account.
+ *
+ * The links made under a former secret work until they expire; no link is made under one.
  */
 final readonly class SignedLinks
 {
@@ -43,14 +45,23 @@ final readonly class SignedLinks
 
     private const array PROPERTIES = [self::VERIFY => ['email', 'emailVerifiedAt'], self::RESET => ['email', 'password', 'passwordChangedAt'], self::CHANGE => ['email', 'pendingEmail', 'passwordChangedAt']];
 
+    /** @var non-empty-list<string> the current secret first */
+    private array $secrets;
+
+    /**
+     * @param list<string> $previousSecrets the secrets the current one replaced
+     */
     public function __construct(
         #[SensitiveParameter]
-        private string $secret,
+        string $secret,
         private ClockInterface $clock,
         private int $verifyLifetime = 86_400,
         private int $resetLifetime = 3_600,
         private ?LinkTokenRepository $tokens = null,
+        #[SensitiveParameter]
+        array $previousSecrets = [],
     ) {
+        $this->secrets = [$secret, ...FormerSecrets::checked($previousSecrets)];
     }
 
     /**
@@ -70,14 +81,14 @@ final readonly class SignedLinks
     {
         $now = $this->clock->now();
         $expires = $now->getTimestamp() + (self::RESET === $purpose ? $this->resetLifetime : $this->verifyLifetime);
-        $signature = $this->hasher($purpose)->computeSignatureHash(new AccountUser($account), $expires);
+        $signature = $this->hasher($purpose, $this->secrets[0])->computeSignatureHash(new AccountUser($account), $expires);
 
         if (!$this->tokens instanceof LinkTokenRepository) {
             return ['expires' => $expires, 'signature' => $signature];
         }
 
         $token = Base64Url::encode(random_bytes(self::TOKEN_BYTES));
-        $this->tokens->save(LinkToken::issue($this->tokenId($token), $account->id(), $purpose, $signature, new DateTimeImmutable('@'.$expires), $now));
+        $this->tokens->save(LinkToken::issue($this->tokenId($token, $this->secrets[0]), $account->id(), $purpose, $signature, new DateTimeImmutable('@'.$expires), $now));
 
         return ['expires' => $expires, 'signature' => $token];
     }
@@ -91,23 +102,7 @@ final readonly class SignedLinks
             return false;
         }
 
-        if ($this->tokens instanceof LinkTokenRepository) {
-            $token = $this->tokens->get($this->tokenId($signature));
-
-            if (!$token instanceof LinkToken || $token->accountId() !== $account->id() || $token->purpose() !== $purpose || $token->expiresAt()->getTimestamp() !== $expires) {
-                return false;
-            }
-
-            $signature = $token->fingerprint();
-        }
-
-        try {
-            $this->hasher($purpose)->verifySignatureHash(new AccountUser($account), $expires, $signature);
-        } catch (InvalidSignatureException|ExpiredSignatureException) {
-            return false;
-        }
-
-        return true;
+        return array_any($this->secrets, fn (string $secret): bool => $this->verifyUnder($secret, $purpose, $account, $expires, $signature));
     }
 
     /**
@@ -118,7 +113,9 @@ final readonly class SignedLinks
      */
     public function consume(string $signature): bool
     {
-        return !$this->tokens instanceof LinkTokenRepository || $this->tokens->consume($this->tokenId($signature));
+        $tokens = $this->tokens;
+
+        return !$tokens instanceof LinkTokenRepository || array_any($this->secrets, fn (string $secret): bool => $tokens->consume($this->tokenId($signature, $secret)));
     }
 
     /**
@@ -131,18 +128,39 @@ final readonly class SignedLinks
         return $this->tokens?->revoke($account->id(), $purpose) ?? 0;
     }
 
+    private function verifyUnder(#[SensitiveParameter] string $secret, string $purpose, Account $account, int $expires, string $signature): bool
+    {
+        if ($this->tokens instanceof LinkTokenRepository) {
+            $token = $this->tokens->get($this->tokenId($signature, $secret));
+
+            if (!$token instanceof LinkToken || $token->accountId() !== $account->id() || $token->purpose() !== $purpose || $token->expiresAt()->getTimestamp() !== $expires) {
+                return false;
+            }
+
+            $signature = $token->fingerprint();
+        }
+
+        try {
+            $this->hasher($purpose, $secret)->verifySignatureHash(new AccountUser($account), $expires, $signature);
+        } catch (InvalidSignatureException|ExpiredSignatureException) {
+            return false;
+        }
+
+        return true;
+    }
+
     /**
      * The keyed hash a token is stored under.
      */
-    private function tokenId(string $token): string
+    private function tokenId(string $token, #[SensitiveParameter] string $secret): string
     {
         // The inner HMAC derives the key of this use from the secret under a label of its own.
-        return hash_hmac('sha256', $token, hash_hmac('sha256', 'phil_identity_provider.link_token', $this->secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation; the stored tokens are kept under it)
+        return hash_hmac('sha256', $token, hash_hmac('sha256', 'phil_identity_provider.link_token', $secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation; the stored tokens are kept under it)
     }
 
-    private function hasher(string $purpose): SignatureHasher
+    private function hasher(string $purpose, #[SensitiveParameter] string $secret): SignatureHasher
     {
         // The key of each purpose is derived from the secret under a label of its own.
-        return new SignatureHasher(PropertyAccess::createPropertyAccessor(), self::PROPERTIES[$purpose] ?? self::PROPERTIES[self::VERIFY], hash_hmac('sha256', 'phil_identity_provider.'.$purpose, $this->secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation, one key per purpose)
+        return new SignatureHasher(PropertyAccess::createPropertyAccessor(), self::PROPERTIES[$purpose] ?? self::PROPERTIES[self::VERIFY], hash_hmac('sha256', 'phil_identity_provider.'.$purpose, $secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation, one key per purpose)
     }
 }

@@ -6798,6 +6798,23 @@
                         "default": "%kernel.secret%",
                         "description": "The secret the links sent by email are signed with and the recovery codes are keyed with, at least 32 characters, from the secrets vault."
                     },
+                    "previous_secrets": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/array_null_or_true",
+                                "items": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            },
+                            {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            }
+                        ],
+                        "description": "The secrets \"secret\" replaced, newest first, at least 32 characters each: the links and the recovery codes made under them still work. Never one that leaked; 7 at most."
+                    },
                     "site_name": {
                         "$ref": "#/$defs/types/scalar",
                         "default": "PHIL",

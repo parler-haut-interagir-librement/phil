@@ -6,10 +6,12 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Application;
 
 use Closure;
 use Override;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Contract\LinkOrigin;
 use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
+use Phil\IdentityProviderBundle\Application\FormerSecrets;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
 use Phil\IdentityProviderBundle\Domain\Model\Link\LinkToken;
 use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
@@ -27,6 +29,7 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Throwable;
 
+#[CoversClass(FormerSecrets::class)]
 #[CoversClass(SignedLinks::class)]
 #[CoversClass(AccountLinks::class)]
 final class LinksTest extends TestCase
@@ -49,6 +52,40 @@ final class LinksTest extends TestCase
 
         $account->verifyEmail($services->clock->now());
         self::assertFalse($links->verify(SignedLinks::VERIFY, $account, $link['expires'], $link['signature']));
+    }
+
+    public function testTheLinksMadeUnderAFormerSecretStillWork(): void
+    {
+        $services = new Services($this->systemNow());
+        $account = $services->account();
+        $new = 'the new secret of the application, as long';
+        $older = 'a secret even older than the former one';
+
+        foreach ([null, new InMemoryLinkTokenRepository()] as $tokens) {
+            $former = new SignedLinks(self::SECRET, $services->clock, tokens: $tokens);
+            $link = $former->sign(SignedLinks::RESET, $account);
+            $rotated = new SignedLinks($new, $services->clock, tokens: $tokens, previousSecrets: [$older, self::SECRET]);
+
+            self::assertFalse(new SignedLinks($new, $services->clock, tokens: $tokens)->verify(SignedLinks::RESET, $account, $link['expires'], $link['signature']));
+            self::assertTrue($rotated->verify(SignedLinks::RESET, $account, $link['expires'], $link['signature']));
+            self::assertFalse($rotated->verify(SignedLinks::VERIFY, $account, $link['expires'], $link['signature']));
+            self::assertTrue($rotated->consume($link['signature']));
+            self::assertSame(!$rotated->isStored(), $rotated->consume($link['signature']), 'A stored link is used once.');
+
+            $fresh = $rotated->sign(SignedLinks::RESET, $account);
+            self::assertTrue($rotated->verify(SignedLinks::RESET, $account, $fresh['expires'], $fresh['signature']));
+            self::assertFalse($former->verify(SignedLinks::RESET, $account, $fresh['expires'], $fresh['signature']), 'No link is made under a former secret.');
+        }
+    }
+
+    public function testAFormerSecretIsAsLongAsASecret(): void
+    {
+        $services = new Services($this->systemNow());
+        new SignedLinks(self::SECRET, $services->clock, previousSecrets: [str_repeat('s', 32)]);
+
+        $this->expectExceptionObject(InvalidValue::because('A former secret of the identity provider holds at least 32 bytes.'));
+
+        new SignedLinks(self::SECRET, $services->clock, previousSecrets: [str_repeat('s', 32), str_repeat('s', 31)]);
     }
 
     public function testAResetLinkStopsWorkingOnceThePasswordChangedOrItExpired(): void

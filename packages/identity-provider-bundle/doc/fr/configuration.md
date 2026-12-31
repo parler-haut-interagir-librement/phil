@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f21d326221b7fc8d5950c1dd9ff534c71f129e61abffe94be6cdff60528d34d8 -->
+<!-- phil-dev source-sha256=2717c74c5e9930e7b36559da863add5eaf10efe5fc5c80b05fab7c19058183b2 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -41,7 +41,8 @@ phil_identity_provider:
 | Option | Valeur par défaut | Rôle |
 |---|---|---|
 | `enabled` | `true` | Enregistre les services du bundle ; `false` n'en enregistre aucun. |
-| `secret` | `%kernel.secret%` | Signe les liens envoyés par courriel et sert de clé aux codes de récupération ; au moins 32 caractères, tiré du coffre à secrets. Le changer invalide tous les liens et tous les codes de récupération. |
+| `secret` | `%kernel.secret%` | Signe les liens envoyés par courriel et sert de clé aux codes de récupération ; au moins 32 caractères, tiré du coffre à secrets. Sans `previous_secrets`, le changer invalide tous les liens et tous les codes de récupération : voir [Changer le secret](#changer-le-secret). |
+| `previous_secrets` | `[]` | Les secrets que `secret` a remplacés, le plus récent d'abord, sept au plus, d'au moins 32 caractères chacun : les liens et les codes de récupération faits sous eux marchent encore, et rien n'est plus fait sous eux. |
 | `site_name` | `PHIL` | Le nom dans les courriels, dans l'application d'authentification et sur les clés d'accès. |
 | `store` | `doctrine` | `doctrine`, ou `memory` pour les tests : vidé entre les requêtes. |
 | `entity_manager` | `default` | Le gestionnaire d'entités Doctrine des tables. |
@@ -173,6 +174,26 @@ phil_identity_provider:
 | `oidc.backchannel_logout.bus` | `messenger.default_bus` | Le bus de messages de `SendLogoutToken`. |
 | `oidc.backchannel_logout.http_client` | `http_client` | Le client HTTP qui poste les jetons de déconnexion. |
 | `oidc.backchannel_logout.timeout` | `5` | Secondes dont dispose un client pour répondre, de 1 à 30. |
+
+## Changer le secret
+
+```yaml
+phil_identity_provider:
+    secret: '%env(IDENTITY_SECRET)%'
+    previous_secrets: ['%env(IDENTITY_FORMER_SECRET)%']
+```
+
+Mettez l'ancien secret en tête de `previous_secrets`. Les liens finissent seuls, après la plus longue de
+`links.verify_lifetime` et `links.reset_lifetime` ; pas les codes de récupération : l'ancien secret reste jusqu'à ce que
+chaque personne en ait fait de nouveaux, sinon les siens cessent de marcher. **Après une fuite, ne gardez pas l'ancien
+secret** : qui le détient pourrait signer un lien qui réinitialise un mot de passe. Retirez-le tout de suite et faites
+refaire les codes.
+
+Les comptes des limites de connexion et d'inscription repartent de zéro. Les liens de connexion et les témoins « se
+souvenir de moi » sont signés par Symfony, sous son propre secret : ces options n'y changent rien.
+
+Pour `secrets.kms_key`, nommez la nouvelle clé et gardez l'ancienne dans `key_management` : chaque valeur scellée dit
+quelle clé l'ouvre. `oidc.subject.salt` ne change jamais.
 
 ## Un site qui refuse certaines méthodes
 

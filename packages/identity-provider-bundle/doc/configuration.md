@@ -39,7 +39,8 @@ phil_identity_provider:
 | Option | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Registers the bundle's services; `false` registers none. |
-| `secret` | `%kernel.secret%` | Signs the links sent by email and keys the recovery codes; at least 32 characters, from the secrets vault. Changing it invalidates every link and recovery code. |
+| `secret` | `%kernel.secret%` | Signs the links sent by email and keys the recovery codes; at least 32 characters, from the secrets vault. Without `previous_secrets`, changing it invalidates every link and recovery code: see [Rotating the secret](#rotating-the-secret). |
+| `previous_secrets` | `[]` | The secrets `secret` replaced, newest first, seven at most, at least 32 characters each: the links and the recovery codes made under them still work, and nothing is made under them. |
 | `site_name` | `PHIL` | The name in emails, in the authenticator application and on passkeys. |
 | `store` | `doctrine` | `doctrine`, or `memory` for tests: emptied between requests. |
 | `entity_manager` | `default` | The Doctrine entity manager of the tables. |
@@ -171,6 +172,25 @@ phil_identity_provider:
 | `oidc.backchannel_logout.bus` | `messenger.default_bus` | The message bus of `SendLogoutToken`. |
 | `oidc.backchannel_logout.http_client` | `http_client` | The HTTP client that posts the logout tokens. |
 | `oidc.backchannel_logout.timeout` | `5` | Seconds a client has to answer, 1 to 30. |
+
+## Rotating the secret
+
+```yaml
+phil_identity_provider:
+    secret: '%env(IDENTITY_SECRET)%'
+    previous_secrets: ['%env(IDENTITY_FORMER_SECRET)%']
+```
+
+Move the old secret to the head of `previous_secrets`. The links end by themselves, after the longer of
+`links.verify_lifetime` and `links.reset_lifetime`; the recovery codes do not: the old secret stays until each person
+has made new ones, or their codes stop working. **After a leak, do not keep the old secret**: whoever holds it could
+sign a link that resets a password. Drop it at once and have the codes made again.
+
+The counts of the sign-in and registration limits start again from zero. The login links and the "remember me" cookies
+are signed by Symfony, under its own secret: these options change nothing there.
+
+For `secrets.kms_key`, name the new key and keep the old one in `key_management`: each sealed value says which key opens
+it. `oidc.subject.salt` never changes.
 
 ## A site that refuses some methods
 

@@ -254,6 +254,22 @@ final class PhilIdentityProviderBundleTest extends TestCase
         }
     }
 
+    public function testTheFormerSecretsReachTheLinksAndTheRecoveryCodes(): void
+    {
+        $former = str_repeat('f', 32);
+        $container = $this->load([['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity'], 'previous_secrets' => [$former]]]);
+
+        self::assertSame([$former], $container->getDefinition(SignedLinks::class)->getArgument(5));
+        self::assertSame(['%kernel.secret%', [$former]], $container->getDefinition(RecoveryCodes::class)->getArguments());
+        self::assertSame([], $this->load([[]])->getDefinition(SignedLinks::class)->getArgument(5));
+        self::assertSame(array_fill(0, 7, $former), $this->load([['previous_secrets' => array_fill(0, 7, $former)]])->getDefinition(SignedLinks::class)->getArgument(5));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('At most 7 previous secrets are accepted: drop the oldest.');
+
+        $this->load([['previous_secrets' => array_fill(0, 8, $former)]]);
+    }
+
     public function testNoSecretIsEverKeptInClear(): void
     {
         self::assertFalse($this->load([])->hasDefinition(SecretCipher::class));

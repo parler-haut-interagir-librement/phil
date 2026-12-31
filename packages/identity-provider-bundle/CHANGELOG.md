@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.9.2-alpha.
+The next version is 0.10.0-alpha.
 
 **When upgrading**: with the OpenID Connect provider and its Doctrine store, run the migration that the next
 `doctrine:migrations:diff` writes, which widens two columns and keeps every row. See
@@ -24,6 +24,12 @@ The next version is 0.9.2-alpha.
   the configuration still do.
 - The access of an application whose identifier has a dot can be withdrawn: the route refused it, and the page of the
   sessions failed where the router checks the requirements strictly.
+
+### Added
+
+- `previous_secrets`: the secrets `secret` replaced still open the links sent and the recovery codes made under them,
+  and sign nothing, so that the secret may change without loss. See
+  [Rotating the secret](doc/configuration.md#rotating-the-secret).
 
 ### Fixed
 
