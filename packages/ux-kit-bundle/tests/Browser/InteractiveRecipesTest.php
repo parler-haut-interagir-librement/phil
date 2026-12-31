@@ -1641,7 +1641,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame(['true', 'none', 'fixed', true, true], $this->read('window.canvas'));
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
-        $this->waitUntil('!document.querySelector("#victory canvas")');
+        $this->waitUntilTheCelebrationGoes();
     }
 
     /**
@@ -1657,7 +1657,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         $this->waitUntil('window.drawn > 0');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "Bingo"');
-        $this->waitUntil('!document.querySelector("#victory canvas")');
+        $this->waitUntilTheCelebrationGoes();
     }
 
     /**
@@ -1683,7 +1683,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
                 $this->press(WebDriverKeys::ENTER);
                 $this->waitUntil('window.drawn > 0');
                 $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
-                $this->waitUntil('!document.querySelector("#victory canvas")');
+                $this->waitUntilTheCelebrationGoes();
 
                 self::assertGreaterThan(0, $this->read('window.sounded'), $button);
             }
@@ -1765,7 +1765,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->perform(\sprintf('window.drawn = 0; window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "Won with %1$s", effect: "%1$s", reaction: "👏"}}))', $effect));
             $this->waitUntil('window.drawn > 0');
             $this->waitUntil(\sprintf('document.querySelector("#victory .isCelebrationMessage").textContent === "Won with %s"', $effect));
-            $this->waitUntil('!document.querySelector("#victory canvas")');
+            $this->waitUntilTheCelebrationGoes();
         }
     }
 
@@ -2234,5 +2234,14 @@ final class InteractiveRecipesTest extends BrowserTestCase
         } finally {
             $this->emulate();
         }
+    }
+
+    /**
+     * A frame counts for 64 ms at most: a celebration on a loaded machine, which draws few of them, lasts longer than
+     * its duration, and than what `waitUntil()` waits for.
+     */
+    private function waitUntilTheCelebrationGoes(): void
+    {
+        $this->browser()->wait(60)->until(fn (): bool => true === $this->read('!document.querySelector("#victory canvas")'));
     }
 }
