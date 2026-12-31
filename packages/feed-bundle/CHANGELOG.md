@@ -14,6 +14,11 @@ The next version is 0.1.8-alpha.
 
 - The development requirements take `phil/content-bundle` 0.6, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
+
 ## 0.1.7-alpha - 2026-12-26
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7527d2581c676b7ee7a6ebe2d663306e0cff02db1a7989abb89696de861044a0 -->
+<!-- phil-dev source-sha256=6b3d69ec371accce0a3a977cdc5af5bca35eaf55068aca93a1658e3da1cd2416 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/library-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.3.0-alpha - 2026-12-29
 

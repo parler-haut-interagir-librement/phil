@@ -66,7 +66,7 @@ final readonly class ProviderBounce
             isset($payload['MessageID']) => \in_array(self::text($payload, 'error'), ['preblocked', 'blacklisted'], true),
             isset($payload['message_id']) => str_contains(self::text($payload, 'reason'), 'suppression list'),
             isset($payload['deliveryAttemptTimeStamp']) => 'Suppressed' === self::text($payload, 'status'),
-            default => \in_array(self::text($payload, 'type'), ['email.suppressed', 'message.suppressed', 'email_blocklisted'], true)
+            default => \in_array(self::text($payload, 'type'), ['email.suppressed', 'message.suppressed', 'activity.suppressed', 'email_blocklisted'], true)
                 || 'Suppressed' === self::text($payload, 'data', 'bounce', 'subType'),
         };
     }
@@ -98,10 +98,10 @@ final readonly class ProviderBounce
                 self::text($payload, 'payload', 'delivery-status', 'code'),
                 self::text($payload, 'payload', 'delivery-status', 'message'),
             ]],
-            isset($payload['event_type']) => [self::passingWhen('soft-bounce' === self::text($payload, 'event_type')), [self::text($payload, 'response_code')]],
+            isset($payload['event_type']) => [self::passingWhen(\in_array(self::text($payload, 'event_type'), ['soft-bounce', 'soft_bounce'], true)), [self::text($payload, 'response_code')]],
             isset($payload['mid']) => [self::turboSmtp($payload), [self::text($payload, 'reason'), self::text($payload, 'reason', 'response')]],
             str_starts_with($type, 'email.') => [self::resend($type, $payload), [self::text($payload, 'data', 'bounce', 'message')]],
-            str_starts_with($type, 'activity.') => [self::passingWhen('activity.soft_bounced' === $type), [self::text($payload, 'data', 'morph', 'reason'), self::text($payload, 'data', 'meta', 'bounce_reason'), self::text($payload, 'data', 'meta', 'bounce_code')]],
+            str_starts_with($type, 'activity.') => [self::passingWhen(\in_array($type, ['activity.soft_bounced', 'activity.deferred'], true)), [self::text($payload, 'data', 'morph', 'reason'), self::text($payload, 'data', 'meta', 'bounce_reason'), self::text($payload, 'data', 'meta', 'bounce_code')]],
             str_starts_with($type, 'message.') => [self::passingWhen('message.transient_error' === $type), []],
             str_starts_with($type, 'email_') => [self::passingWhen('email_deferred' === $type), [self::text($payload, 'email_response_code'), self::text($payload, 'email_response_message')]],
             default => [ProviderVerdict::Permanent, []],

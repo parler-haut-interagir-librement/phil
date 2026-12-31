@@ -202,6 +202,8 @@ final class ProviderBounceTest extends TestCase
 
         yield 'MailerSend' => [['type' => 'activity.hard_bounced'], [
             ['passing', ['type' => 'activity.soft_bounced']],
+            ['passing', ['type' => 'activity.deferred']],
+            ['permanent', ['type' => 'activity.suppressed']],
             ['permanent', ['data' => ['morph' => ['reason' => '550 5.1.1 unknown'], 'meta' => ['bounce_code' => 550]]]],
             ['passing', ['data' => ['morph' => ['reason' => '550 5.7.1 refused']]]],
             ['passing', ['data' => ['meta' => ['bounce_reason' => '550 5.7.1 refused']]]],
@@ -259,6 +261,7 @@ final class ProviderBounceTest extends TestCase
 
         yield 'Sweego' => [[], [
             ['passing', ['event_type' => 'soft-bounce', 'response_code' => 550]],
+            ['passing', ['event_type' => 'soft_bounce', 'response_code' => 550]],
             ['permanent', ['event_type' => 'hard_bounce', 'response_code' => 550]],
             ['passing', ['event_type' => 'hard_bounce', 'response_code' => 452]],
         ]];

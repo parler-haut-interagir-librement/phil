@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38f61750a437f754a121a614fc0f09e3b190c32579b18fac4ed1f553a917ce8e -->
+<!-- phil-dev source-sha256=55bebc0479b04727e5503081c1afc528868e09331ab19f0586afffa167d6e3c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.3.1-alpha.
   affiché ; `Compensation::none()` la retire. Le formulaire du bundle la donne toujours.
 - La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
   commande en nommait plusieurs, ce que `ux:install` refuse.
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.3.0-alpha - 2026-12-29
 

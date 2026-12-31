@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=946c016579c4cda08a37e73779e6baac901488629e118d4275490a8500e213e7 -->
+<!-- phil-dev source-sha256=a6e85c5520b934a6db3a57bb544a0d172283086764c1f80be3505d1e5afa2a07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.8-alpha.
 
 - Les dépendances de développement prennent `phil/content-bundle` 0.6, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.1.7-alpha - 2026-12-26
 

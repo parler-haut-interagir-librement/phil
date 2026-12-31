@@ -24,6 +24,11 @@ The next version is 0.4.2-alpha.
 
 - The port `MemberRecords`, which reads and erases everything kept about a member.
 
+### Fixed
+
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Changed

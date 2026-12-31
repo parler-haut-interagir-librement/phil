@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dea6c0a72edadfd30832e30b958bf0b0d665d6623806012361da241e755789a -->
+<!-- phil-dev source-sha256=b2b295e61ff7c09124178cbe93b480ac573e1189574be7976f207fb881a1e2f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/short-link-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.3.0-alpha - 2026-12-29
 

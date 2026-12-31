@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b06a9066f7737a0ae96a41235bc2b3b892fcaddb37b834d69eddddcb70830d3 -->
+<!-- phil-dev source-sha256=9476ef20800b0e0a56add3f4712b9a4558d6ade3fa9e0915b1723b754fb521c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.2.4-alpha - 2026-12-26
 

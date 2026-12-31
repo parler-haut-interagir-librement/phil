@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2eeead3f38f770c6299446b6e5e849be71d285835743fdd0649f6762b189b90d -->
+<!-- phil-dev source-sha256=1bb3a2189ffdd5ddf770b6c99f0668b33e79a6284503201aa6b345c562b1be1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.2.4-alpha - 2026-12-26
 

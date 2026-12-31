@@ -16,6 +16,8 @@ The next version is 0.3.1-alpha.
   review shown; `Compensation::none()` takes it back. The form of the bundle always gives it.
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
   command named several at once, which `ux:install` refuses.
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
 
 ## 0.3.0-alpha - 2026-12-29
 

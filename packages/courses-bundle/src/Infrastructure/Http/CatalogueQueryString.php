@@ -16,13 +16,17 @@ use Phil\CoursesBundle\Domain\Catalogue\PriceFilter;
  */
 final readonly class CatalogueQueryString
 {
+    public int $page;
+
     public function __construct(
         public ?string $q = null,
         public ?string $tag = null,
         public PriceFilter $price = PriceFilter::Any,
         public CatalogueSort $sort = CatalogueSort::Placed,
-        public int $page = 1,
+        int|string $page = 1,
     ) {
+        // The Serializer refuses a string of digits past PHP_INT_MAX as an integer: it is read here, and bounded later.
+        $this->page = ctype_digit((string) $page) ? (int) $page : 1;
     }
 
     /**

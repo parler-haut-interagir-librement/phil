@@ -104,7 +104,7 @@ final class ProviderEvents
             'undetermined' => [$permanent, ['data' => ['bounce' => ['type' => 'Undetermined', 'subType' => 'Undetermined', 'message' => '']]]],
         ]];
 
-        yield 'Mailchimp' => [new MailchimpPayloadConverter(), ['event' => 'soft_bounce', 'msg' => ['_id' => 'm', 'ts' => '1793896434', 'email' => self::EMAIL, 'metadata' => [], 'tags' => [], 'diag' => null, 'bounce_description' => null, 'smtp_events' => []]], [
+        yield 'Mailchimp' => [new MailchimpPayloadConverter(), ['event' => 'soft_bounce', 'ts' => '1793896434', 'msg' => ['_id' => 'm', 'ts' => '1793896434', 'email' => self::EMAIL, 'metadata' => [], 'tags' => [], 'diag' => null, 'bounce_description' => null, 'smtp_events' => []]], [
             'full mailbox' => [$passing, ['msg' => ['bounce_description' => 'mailbox_full', 'diag' => 'smtp;552 5.2.2 Over Quota']]],
             'refused by policy' => [$passing, ['event' => 'hard_bounce', 'msg' => ['bounce_description' => 'general', 'diag' => 'smtp;550 5.7.1 refused']]],
             'unknown user' => [$permanent, ['event' => 'hard_bounce', 'msg' => ['bounce_description' => 'bad_mailbox', 'diag' => 'smtp;550 5.1.1 The email account does not exist']]],

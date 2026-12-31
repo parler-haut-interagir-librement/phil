@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3c6873ef29c1da0d9ed87b9d0148b672eaf4fbaaa57df99323d9d9f66f60237 -->
+<!-- phil-dev source-sha256=55bff401a865dc24e68e8b885a829fa96626d82a546be02f2eac8f7d0fe4586e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.3.1-alpha - 2026-12-29
 

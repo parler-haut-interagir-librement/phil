@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cf2cdce01b276052a0418131a20b26fd4a63cf43d05860ab3c58baddcfc84d4 -->
+<!-- phil-dev source-sha256=9789f67308595b4c9fd86a379d8d735280b789c4099ecbfff5d0cbc0eae55010 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.5.1-alpha.
 
 - La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
   commande en nommait plusieurs, ce que `ux:install` refuse.
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.5.0-alpha - 2026-12-29
 
