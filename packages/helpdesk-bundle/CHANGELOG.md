@@ -15,9 +15,6 @@ The next version is 0.5.1-alpha. See [Upgrading from 0.5.0](doc/installation.md#
 - An agent reads a canned reply as it is written for the request, then sends that text. When it changed meanwhile, it is
   not sent and the page shows it again: the agent could send words they had not read. `Helpdesk::previewReply()` gives
   the text, and `replyWith()` takes its fingerprint.
-
-### Changed
-
 - The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
   as 0.9.
 
