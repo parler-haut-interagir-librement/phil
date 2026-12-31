@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54956463c349b3c01441c9d3e90894df00fa499b585201e9568cf8272f130844 -->
+<!-- phil-dev source-sha256=dc9132919528fc08de2cfab690f6cc61df3758311f5ad80dff82c53cd087f27a -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -74,12 +74,14 @@ les octets : leurs colonnes gardent la valeur par défaut.
 
 ### Mise à niveau depuis 0.10
 
-La table `phil_newsletter_membership` gagne un index, par lequel se trouvent les inscriptions qui expirent.
+Les tables `phil_newsletter_membership`, `phil_newsletter_delivery` et `phil_newsletter_recipient_click` gagnent chacune
+un index, par lequel se trouve ce qui expire.
 `doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. Sur une grande table de PostgreSQL,
 `CREATE INDEX` retient les écritures : choisissez un moment calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
 
-**La première purge supprime chaque inscription demandée il y a plus de 30 jours et jamais confirmée.** Pour les garder,
-réglez `confirmation.expire_after: null` avant la mise à jour.
+**La première purge supprime chaque inscription demandée il y a plus de 30 jours et jamais confirmée, et
+les messages et les clics de chaque personne de plus de 13 mois.** Pour les garder, réglez
+`confirmation.expire_after: null` et `retention.recipients: null` avant la mise à jour.
 
 ### Mise à niveau depuis 0.9
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=806c37bca6bcf310c8b23caca5fec7bb2056e554c53451f713bf6845f18f6832 -->
+<!-- phil-dev source-sha256=d6ce5216c4aebccb69341f9727a596e794466491968c7385964ed734dfa71c6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.7-alpha.
+
+### Sécurité
+
+- Exige `phil/newsletter-bundle` 0.11.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées. Exécutez sa migration, qui ajoute trois index.
 
 ### Corrigé
 

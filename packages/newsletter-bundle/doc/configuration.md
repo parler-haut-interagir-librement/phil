@@ -40,6 +40,8 @@ phil_newsletter:
             resend_delay: '5 minutes'
     confirmation:
         expire_after: '30 days'
+    retention:
+        recipients: '13 months'
     consent:
         form_version: '2026-12'
         proof_years: 3
@@ -89,6 +91,7 @@ phil_newsletter:
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Subscriptions per address typed, on each site, subscribed or not, in each interval. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | The delay before another confirmation goes to the same subscriber. |
 | `confirmation.expire_after` | `30 days` | How long a subscription nobody confirms is kept, seven days at least, for which its link works; `null` for ever. See [Lists and subscribers](subscriptions.md#lists-and-subscribers). |
+| `retention.recipients` | `13 months` | How long the messages sent to each person and their clicks are kept; `null` for ever. See [How long it is kept](tracking.md#how-long-it-is-kept). |
 | `consent.form_version` | `1` | The version of the form kept with each consent, 64 characters at most: change it when the text or the template of a page changes. See [The proof of consent](subscriptions.md#the-proof-of-consent). |
 | `consent.proof_years` | `3` | How many years the proof of a consent is kept after its withdrawal, from 3 to 10. |
 | `webhooks.<name>` | none | Receivers of the audience events; `events` empty sends all. Needs `phil/standard-webhooks-bundle`. |

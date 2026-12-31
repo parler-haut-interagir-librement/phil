@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Infrastructure\Dbal;
 
+use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Override;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
+use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 
 /**
@@ -113,6 +117,19 @@ final readonly class DbalDeliveryRepository implements DeliveryRepository
     public function removeOfSubscriber(string $subscriberId): int
     {
         return (int) $this->connection->delete(NewsletterSchema::DELIVERIES, ['subscriber_id' => $subscriberId]);
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before, int $limit): int
+    {
+        // Read first: MySQL refuses a LIMIT in a subquery of IN.
+        $ids = $this->connection->fetchFirstColumn(
+            \sprintf('SELECT d.id FROM %s d LEFT JOIN %s r ON r.id = d.run_id WHERE d.created_at < ? AND (r.id IS NULL OR r.queued_at IS NOT NULL OR r.status IN (?, ?)) ORDER BY d.created_at LIMIT %d', NewsletterSchema::DELIVERIES, NewsletterSchema::SEND_RUNS, max(1, $limit)),
+            [$before->getTimestamp(), SendRunStatus::Completed->value, SendRunStatus::Cancelled->value],
+            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING],
+        );
+
+        return [] === $ids ? 0 : (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE id IN (?)', NewsletterSchema::DELIVERIES), [$ids], [ArrayParameterType::STRING]);
     }
 
     /**

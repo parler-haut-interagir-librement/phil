@@ -273,8 +273,11 @@ Phil\NewsletterBundle\Application\Retention
   class: (none)
   public: no
   argument 0: @Phil\NewsletterBundle\Application\Subscriptions
-  argument 1: @clock
-  argument 2: '30 days'
+  argument 1: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
+  argument 2: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
+  argument 3: @clock
+  argument 4: '30 days'
+  argument 5: '13 months'
 Phil\NewsletterBundle\Application\SendRuns
   class: (none)
   public: no

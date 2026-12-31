@@ -73,6 +73,23 @@ final readonly class DbalEngagementRepository implements EngagementRepository
     }
 
     #[Override]
+    public function purgeRecipientClicks(DateTimeImmutable $before, int $limit): int
+    {
+        // The rows have no key of their own to name them by: the second of the last one bounds the batch.
+        $last = $this->connection->fetchOne(
+            \sprintf('SELECT clicked_at FROM %s WHERE clicked_at < ? ORDER BY clicked_at LIMIT 1 OFFSET %d', NewsletterSchema::RECIPIENT_CLICKS, max(1, $limit) - 1),
+            [$before->getTimestamp()],
+            [ParameterType::INTEGER],
+        );
+
+        return (int) $this->connection->executeStatement(
+            \sprintf('DELETE FROM %s WHERE clicked_at < ?', NewsletterSchema::RECIPIENT_CLICKS),
+            [false === $last ? $before->getTimestamp() : Sql::integer($last) + 1],
+            [ParameterType::INTEGER],
+        );
+    }
+
+    #[Override]
     public function countUnsubscribeReason(Site $site, ?string $listId, UnsubscribeReason $reason, DateTimeImmutable $day): void
     {
         $key = ['site' => $site->key, 'list_id' => $listId ?? '', 'reason' => $reason->value, 'day' => $this->day($day)];

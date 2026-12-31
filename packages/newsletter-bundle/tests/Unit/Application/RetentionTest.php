@@ -8,6 +8,7 @@ use Phil\NewsletterBundle\Application\Consents;
 use Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler;
 use Phil\NewsletterBundle\Application\Message\PurgeExpired;
 use Phil\NewsletterBundle\Application\Retention;
+use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,12 +49,26 @@ final class RetentionTest extends TestCase
         self::assertSame(1, $consents->purge(10));
     }
 
+    public function testTheMessagesAndClicksOfEachPersonAreDeletedAfterThirteenMonths(): void
+    {
+        $n = $this->newsletter;
+        $n->deliveries->create(new Delivery('d1', 's1', 'c1', null, $n->clock->now()));
+        $n->engagement->recordRecipientClick('c1', 0, 's1', $n->clock->now());
+        $retention = $this->retention(null);
+
+        $n->clock->modify('+13 months');
+        self::assertSame(['subscriptions' => 0, 'messages' => 0, 'clicks' => 0], $retention->purge(10));
+        $n->clock->sleep(1);
+        self::assertSame(['subscriptions' => 0, 'messages' => 0, 'clicks' => 0], $this->retention(null, null)->purge(10));
+        self::assertSame(['subscriptions' => 0, 'messages' => 1, 'clicks' => 1], $retention->purge(10));
+    }
+
     public function testNothingExpiresWhenItIsKeptForEver(): void
     {
         $this->subscribe('ada@example.com');
         $this->newsletter->clock->modify('+9 years');
 
-        self::assertSame(0, $this->retention(null)->purge(10)['subscriptions']);
+        self::assertSame(0, $this->retention(null, null)->purge(10)['subscriptions']);
         self::assertSame(1, $this->subscribers());
     }
 
@@ -84,13 +99,13 @@ final class RetentionTest extends TestCase
         $tester = new CommandTester($command);
 
         self::assertSame(0, $tester->execute(['limit' => 1]));
-        self::assertStringContainsString('1 unconfirmed subscriptions were deleted.', $tester->getDisplay());
+        self::assertStringContainsString('Deleted: 1 unconfirmed subscriptions, 0 messages, 0 clicks.', $tester->getDisplay());
         self::assertSame(1, $this->subscribers());
     }
 
-    private function retention(?string $unconfirmed = '30 days'): Retention
+    private function retention(?string $unconfirmed = '30 days', ?string $recipients = '13 months'): Retention
     {
-        return new Retention($this->newsletter->subscriptions, $this->newsletter->clock, $unconfirmed);
+        return new Retention($this->newsletter->subscriptions, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->clock, $unconfirmed, $recipients);
     }
 
     private function subscribe(string $email): void

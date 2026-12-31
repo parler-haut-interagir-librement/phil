@@ -375,9 +375,12 @@ final class SubscriptionsTest extends TestCase
         $ada->activate($n->clock->now());
         $n->subscribers->save($ada);
         $n->clock->sleep(1);
+        $n->subscriptions->subscribe($list, 'bob@example.com', Newsletter::consent());
+        $n->clock->sleep(1);
 
-        self::assertSame(1, $n->subscriptions->expireUnconfirmed($n->clock->now(), 10));
+        self::assertSame(2, $n->subscriptions->expireUnconfirmed($n->clock->now(), 10));
         self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
+        self::assertNull($n->subscribers->byEmail(Site::default(), 'bob@example.com'), 'The ones after are deleted all the same.');
     }
 
     public function testWhoLeftThenAskedWithoutConfirmingIsUnsubscribedAgain(): void

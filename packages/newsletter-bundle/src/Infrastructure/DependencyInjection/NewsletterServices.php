@@ -494,9 +494,11 @@ final class NewsletterServices
     }
 
     /**
+     * @return positive-int the seconds
+     *
      * @throws InvalidConfigurationException when the text is not a positive duration of the Rate Limiter component, such as "15 minutes"
      */
-    private static function duration(string $option, string $duration, int $minimum = 1): void
+    private static function duration(string $option, string $duration): int
     {
         try {
             $seconds = new DateTimeImmutable('@0')->modify('+'.$duration)->getTimestamp();
@@ -508,9 +510,7 @@ final class NewsletterServices
             throw new InvalidConfigurationException(\sprintf('"%s" is a duration, such as "15 minutes", not "%s".', $option, $duration));
         }
 
-        if ($seconds < $minimum) {
-            throw new InvalidConfigurationException(\sprintf('"%s" is %d days at least, not "%s".', $option, intdiv($minimum, 86_400), $duration));
-        }
+        return $seconds;
     }
 
     /**
@@ -520,27 +520,25 @@ final class NewsletterServices
      */
     private static function retention(ServicesConfigurator $services, mixed $clock, array $config): bool
     {
-        $unconfirmed = self::lifetime(self::array($config['confirmation'])['expire_after']);
-        $services->set(Retention::class)->args([service(Subscriptions::class), $clock, $unconfirmed]);
+        $unconfirmed = self::array($config['confirmation'])['expire_after'];
+        $unconfirmed = null === $unconfirmed ? null : self::string($unconfirmed);
+        $recipients = self::array($config['retention'])['recipients'];
+        $recipients = null === $recipients ? null : self::string($recipients);
+
+        // The link of a confirmation works seven days: its subscription is kept no less.
+        if (null !== $unconfirmed && self::duration('phil_newsletter.confirmation.expire_after', $unconfirmed) < SendConfirmationHandler::LIFETIME) {
+            throw new InvalidConfigurationException(\sprintf('"phil_newsletter.confirmation.expire_after" is 7 days at least, not "%s".', $unconfirmed));
+        }
+
+        if (null !== $recipients) {
+            self::duration('phil_newsletter.retention.recipients', $recipients);
+        }
+
+        $services->set(Retention::class)->args([service(Subscriptions::class), service(DeliveryRepository::class), service(EngagementRepository::class), $clock, $unconfirmed, $recipients]);
         $services->set(PurgeExpiredHandler::class)->args([service(Retention::class)])->tag('messenger.message_handler');
         $services->set(PurgeCommand::class)->args([service(Retention::class)])->tag('console.command', ['command' => 'phil:newsletter:purge']);
 
-        return null !== $unconfirmed;
-    }
-
-    /**
-     * How long a subscription waits for its confirmation, no less than the link of the confirmation works.
-     */
-    private static function lifetime(mixed $expireAfter): ?string
-    {
-        if (null === $expireAfter) {
-            return null;
-        }
-
-        $expireAfter = self::string($expireAfter);
-        self::duration('phil_newsletter.confirmation.expire_after', $expireAfter, SendConfirmationHandler::LIFETIME);
-
-        return $expireAfter;
+        return null !== $unconfirmed || null !== $recipients;
     }
 
     /**

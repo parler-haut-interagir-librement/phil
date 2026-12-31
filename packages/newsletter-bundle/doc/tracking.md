@@ -38,3 +38,17 @@ clicks=false`), which wins over the mail provider's default and over `framework.
 follows opens or clicks by default adds no pixel and rewrites no link, and the clicks of a campaign that counts them go
 through `ClickTracker` alone. A transport that knows no such setting, plain SMTP among others, sends the header without
 effect.
+
+## How long it is kept
+
+What names a person, the messages sent to them and their clicks, is deleted after 13 months, `retention.recipients`;
+`null` keeps it for ever. The schedule `newsletter` does it every hour; without the Scheduler, run
+`phil:newsletter:purge` each day. What names nobody stays: the totals of the links, the reasons to leave and the counts
+of [the send runs](campaigns.md#send-runs-and-the-circuit-breaker).
+
+Past that time:
+
+- `Campaigns::results()` no longer counts the deliveries of the campaign: read the counts of its send runs;
+- a link of the message still redirects and counts in the total, without naming the person;
+- a bounce that names the message changes nothing;
+- the messages of a run still queuing stay, or its resumption would send them twice.

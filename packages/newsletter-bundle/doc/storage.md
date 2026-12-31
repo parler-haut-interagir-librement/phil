@@ -72,12 +72,14 @@ default.
 
 ### Upgrading from 0.10
 
-The table `phil_newsletter_membership` gains an index, by which the subscriptions that expire are found.
+The tables `phil_newsletter_membership`, `phil_newsletter_delivery` and `phil_newsletter_recipient_click` gain an index
+each, by which what expires is found.
 `doctrine:migrations:diff` writes the migration; no row changes. On a large table of PostgreSQL, `CREATE INDEX` holds the
 writes: choose a quiet moment, or write it with `CONCURRENTLY`, outside a transaction.
 
-**The first purge deletes every subscription asked for more than 30 days ago and never confirmed.** To keep them, set
-`confirmation.expire_after: null` before you update.
+**The first purge deletes every subscription asked for more than 30 days ago and never confirmed, and
+the messages and clicks of each person older than 13 months.** To keep them, set `confirmation.expire_after: null` and
+`retention.recipients: null` before you update.
 
 ### Upgrading from 0.9
 

@@ -231,9 +231,11 @@ final class NewsletterServicesTest extends TestCase
         $arguments = static fn (ContainerBuilder $container, string $service, int|string $index): array => (array) $container->getDefinition($service)->getArgument($index);
 
         self::assertSame($former, $arguments($container, SignedLinks::class, 2));
-        self::assertCount(2, $arguments($container, BounceHandler::class, 11));
-        self::assertCount(2, $arguments($container, SuppressionRepository::class, 3));
-        self::assertCount(2, $arguments($container, ConsentRepository::class, 2));
+
+        foreach ([[BounceHandler::class, 11], [SuppressionRepository::class, 3], [ConsentRepository::class, 2]] as [$service, $index]) {
+            self::assertCount(2, $arguments($container, $service, $index));
+            self::assertContainsOnlyInstancesOf(Definition::class, $arguments($container, $service, $index), 'Each key is derived for its use.');
+        }
 
         $leaked = $this->load(['previous_secrets' => $former, 'previous_links' => false]);
         self::assertSame([], $arguments($leaked, SignedLinks::class, 2));
@@ -242,12 +244,17 @@ final class NewsletterServicesTest extends TestCase
         self::assertCount(2, $arguments($leaked, ConsentRepository::class, 2));
     }
 
-    public function testASubscriptionNobodyConfirmsExpiresUnlessItIsKeptForEver(): void
+    public function testWhatIsKeptForEverIsNotPurged(): void
     {
-        $arguments = fn (?string $after): array => [$this->load(['confirmation' => ['expire_after' => $after]])->getDefinition(Retention::class)->getArgument(2), $this->load(['confirmation' => ['expire_after' => $after]])->getDefinition(NewsletterSchedule::class)->getArgument(3)];
+        $arguments = function (?string $unconfirmed, ?string $recipients): array {
+            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients]]);
 
-        self::assertSame(['7 days', true], $arguments('7 days'));
-        self::assertSame([null, false], $arguments(null));
+            return [...\array_slice($container->getDefinition(Retention::class)->getArguments(), 4), $container->getDefinition(NewsletterSchedule::class)->getArgument(3)];
+        };
+
+        self::assertSame(['7 days', null, true], $arguments('7 days', null));
+        self::assertSame([null, '1 day', true], $arguments(null, '1 day'));
+        self::assertSame([null, null, false], $arguments(null, null));
     }
 
     #[TestWith(['6 days', '"phil_newsletter.confirmation.expire_after" is 7 days at least, not "6 days".'])]
@@ -303,6 +310,14 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame(['crm' => ['subscribed', ''], 'odd' => []], $listener);
         self::assertSame(['crm' => 'https://crm.example.com/hooks', 'odd' => ''], $container->getDefinition(DeliverAudienceWebhookHandler::class)->getArgument(2));
         self::assertTrue($container->hasDefinition(SendThrottle::class));
+    }
+
+    public function testTheMessagesOfARecipientAreKeptForADuration(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_newsletter.retention.recipients" is a duration, such as "15 minutes", not "a while".');
+
+        $this->load(['retention' => ['recipients' => 'a while']]);
     }
 
     /**

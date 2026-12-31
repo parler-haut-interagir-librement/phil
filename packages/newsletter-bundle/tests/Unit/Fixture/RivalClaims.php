@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Fixture;
 
+use DateTimeImmutable;
 use Override;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
@@ -79,5 +80,11 @@ final readonly class RivalClaims implements DeliveryRepository
     public function removeOfSubscriber(string $subscriberId): int
     {
         return $this->inner->removeOfSubscriber($subscriberId);
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before, int $limit): int
+    {
+        return $this->inner->purge($before, $limit);
     }
 }

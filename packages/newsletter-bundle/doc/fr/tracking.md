@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab6e6db97285e202a0f8d2d8235ce37b45a213495239294569eca63444547e3d -->
+<!-- phil-dev source-sha256=d102d29cd20064bb253f2e0d721b3c5e2039df870fe18fa00279d9f1b82d8b6c -->
 # Suivi
 
 ## Les clics
@@ -41,3 +41,17 @@ clicks=false`), qui l'emporte sur la valeur par défaut du fournisseur de courri
 un fournisseur qui suit par défaut les ouvertures ou les clics n'ajoute aucun pixel et ne réécrit aucun lien, et les
 clics d'une campagne qui les compte passent par `ClickTracker` seul. Un transport qui ne connaît aucun réglage de ce
 genre, SMTP simple entre autres, envoie l'en-tête sans effet.
+
+## Combien de temps c'est gardé
+
+Ce qui nomme une personne, les messages qui lui sont envoyés et ses clics, est supprimé après 13 mois,
+`retention.recipients` ; `null` le garde toujours. La planification `newsletter` le fait chaque heure ; sans le
+Scheduler, lancez `phil:newsletter:purge` chaque jour. Ce qui ne nomme personne reste : les totaux des liens, les
+raisons de partir et les comptes des [exécutions d'envoi](campaigns.md#les-exécutions-denvoi-et-le-disjoncteur).
+
+Passé ce délai :
+
+- `Campaigns::results()` ne compte plus les envois de la campagne : lisez les comptes de ses exécutions ;
+- un lien du message redirige encore et compte dans le total, sans nommer la personne ;
+- un rebond qui nomme le message ne change rien ;
+- les messages d'une exécution encore en train de les mettre en file restent, sinon sa reprise les enverrait deux fois.

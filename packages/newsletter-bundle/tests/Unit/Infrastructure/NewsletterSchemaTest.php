@@ -57,7 +57,7 @@ final class NewsletterSchemaTest extends TestCase
         self::assertNull($deliveries->getPrimaryKeyConstraint(), 'A key is not added to a table that is there.');
         $names = array_map(static fn (Index $index): string => $index->getObjectName()->toString(), $deliveries->getIndexes());
         sort($names);
-        self::assertSame([NewsletterSchema::DELIVERIES.'_i0', NewsletterSchema::DELIVERIES.'_i1', NewsletterSchema::DELIVERIES.'_i2'], $names);
+        self::assertSame([NewsletterSchema::DELIVERIES.'_i0', NewsletterSchema::DELIVERIES.'_i1', NewsletterSchema::DELIVERIES.'_i2', NewsletterSchema::DELIVERIES.'_i3'], $names);
         self::assertTrue($configured->hasTable(NewsletterSchema::SUBSCRIBERS));
     }
 
