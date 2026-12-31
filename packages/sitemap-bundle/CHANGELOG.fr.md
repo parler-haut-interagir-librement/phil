@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b77fa1b45b46dc6fdc2fb1262a0f83c88694270087e06f3b9b02b62d04d15cc -->
+<!-- phil-dev source-sha256=b7e919fde67a7d93be9af684a7b7d472242c6c010f7dc209bb55ce9ca518b849 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/sitemap-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- [Venir de PrestaSitemapBundle](doc/fr/presta.md) dit ce qui ne se reprend pas : `--section`, `defaults` pour les pages
+  qui ne sont pas des routes, et `--base-url` pour l'adresse des pages.
 
 ## 0.2.0-alpha - 2026-12-18
 

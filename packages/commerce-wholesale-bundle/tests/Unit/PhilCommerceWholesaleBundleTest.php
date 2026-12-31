@@ -11,6 +11,7 @@ use Phil\CommerceWholesaleBundle\Application\CreditSales;
 use Phil\CommerceWholesaleBundle\Application\CustomerGroups;
 use Phil\CommerceWholesaleBundle\Application\GroupPrices;
 use Phil\CommerceWholesaleBundle\Application\QuantityRules;
+use Phil\CommerceWholesaleBundle\Application\RuleQuantities;
 use Phil\CommerceWholesaleBundle\Application\SmallestAllowedQuantity;
 use Phil\CommerceWholesaleBundle\Domain\Repository\CreditRepository;
 use Phil\CommerceWholesaleBundle\Domain\Repository\CustomerGroupRepository;
@@ -59,6 +60,9 @@ final class PhilCommerceWholesaleBundleTest extends TestCase
         $smallest = $container->getDefinition(SmallestAllowedQuantity::class);
         self::assertTrue($smallest->isAutowired());
         self::assertSame([[]], $smallest->getTag('phil_commerce.smallest_quantity'));
+        $quantities = $container->getDefinition(RuleQuantities::class);
+        self::assertTrue($quantities->isAutowired());
+        self::assertSame([[]], $quantities->getTag('phil_commerce.allowed_quantities'));
         self::assertSame(DoctrineWholesaleRepository::class, (string) $container->getAlias(QuantityRuleRepository::class));
         self::assertFalse($this->load([], [])->hasDefinition(QuantityGuard::class));
         self::assertDirectoryExists(new PhilCommerceWholesaleBundle()->getPath().'/translations');

@@ -9,15 +9,18 @@ use Phil\ActivitypubBundle\Application\Event\ActivityReceived;
 use Phil\ActivitypubBundle\Application\Event\RemoteActorGone;
 use Phil\ActivitypubBundle\Application\Followers;
 use Phil\ActivitypubBundle\Application\Follows;
+use Phil\ActivitypubBundle\Application\GroupRelay;
 use Phil\ActivitypubBundle\Application\InboundRequest;
 use Phil\ActivitypubBundle\Application\Inbox;
 use Phil\ActivitypubBundle\Application\InboxOutcome;
 use Phil\ActivitypubBundle\Application\InstancePolicy;
 use Phil\ActivitypubBundle\Application\Outbox;
 use Phil\ActivitypubBundle\Application\Signature\HttpSignatureVerifier;
+use Phil\ActivitypubBundle\Domain\ActorType;
 use Phil\ActivitypubBundle\Domain\Exception\InstanceRefused;
 use Phil\ActivitypubBundle\Domain\Exception\InvalidDocument;
 use Phil\ActivitypubBundle\Domain\Exception\SignatureRefused;
+use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
 use Phil\ActivitypubBundle\Domain\ValueObject\Address;
 use Phil\ActivitypubBundle\Domain\ValueObject\Follower;
 use Phil\ActivitypubBundle\Domain\ValueObject\FollowRequest;
@@ -180,6 +183,45 @@ final class InboxTest extends TestCase
         self::assertCount(2, $site->dispatcher->events);
         self::assertEquals(new RemoteActorGone(Address::of(Federation::REMOTE)), $site->dispatcher->events[0]);
         self::assertInstanceOf(ActivityReceived::class, $site->dispatcher->events[1]);
+    }
+
+    /**
+     * @return iterable<string, array{Remotes}>
+     */
+    public static function departures(): iterable
+    {
+        yield 'signed' => [new Remotes(Federation::remote())];
+        yield 'on the word of its server' => [new Remotes()->answering(410)];
+    }
+
+    #[DataProvider('departures')]
+    public function testADepartureHoldsBackTheTextsAGroupStillRelays(Remotes $remotes): void
+    {
+        $site = new Site();
+        $site->followedBy('https://other.example/users/dan');
+        new GroupRelay($site->outbox, $site->texts)->announce(Site::actor(ActorType::Group), Activity::fromArray([
+            'id' => 'https://remote.example/a/1',
+            'type' => 'Create',
+            'actor' => Federation::REMOTE,
+            'object' => ['id' => 'https://remote.example/notes/1', 'type' => 'Note', 'content' => 'Text'],
+            'to' => [Activity::PUBLIC, Federation::LOCAL],
+        ]));
+        $waiting = $site->queue->deliveries[0];
+        self::assertSame($waiting, $site->texts->refresh($waiting));
+
+        $site->inbox($remotes)->receive(Federation::signed($this->delete(Federation::REMOTE)));
+
+        self::assertNull($site->texts->refresh($waiting));
+    }
+
+    public function testAnInboxBuiltWithoutTheTextsForgetsTheActorToo(): void
+    {
+        $this->followers->add(Address::of(Federation::LOCAL), Follower::of(Federation::remote()));
+
+        $this->inbox()->receive(Federation::signed($this->delete(Federation::REMOTE)));
+
+        self::assertSame(0, $this->followers->countOf(Address::of(Federation::LOCAL)));
+        self::assertEquals(new RemoteActorGone(Address::of(Federation::REMOTE)), $this->dispatcher->events[0]);
     }
 
     public function testTheDeletionOfAnotherActorForgetsNobody(): void

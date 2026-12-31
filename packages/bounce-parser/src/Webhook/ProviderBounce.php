@@ -66,7 +66,8 @@ final readonly class ProviderBounce
             isset($payload['MessageID']) => \in_array(self::text($payload, 'error'), ['preblocked', 'blacklisted'], true),
             isset($payload['message_id']) => str_contains(self::text($payload, 'reason'), 'suppression list'),
             isset($payload['deliveryAttemptTimeStamp']) => 'Suppressed' === self::text($payload, 'status'),
-            default => \in_array(self::text($payload, 'type'), ['email.suppressed', 'message.suppressed', 'activity.suppressed', 'email_blocklisted'], true)
+            'activity.suppressed' === self::text($payload, 'type') => ProviderVerdict::Permanent === self::mailersend($payload),
+            default => \in_array(self::text($payload, 'type'), ['email.suppressed', 'message.suppressed', 'email_blocklisted'], true)
                 || 'Suppressed' === self::text($payload, 'data', 'bounce', 'subType'),
         };
     }
@@ -101,7 +102,7 @@ final readonly class ProviderBounce
             isset($payload['event_type']) => [self::passingWhen(\in_array(self::text($payload, 'event_type'), ['soft-bounce', 'soft_bounce'], true)), [self::text($payload, 'response_code')]],
             isset($payload['mid']) => [self::turboSmtp($payload), [self::text($payload, 'reason'), self::text($payload, 'reason', 'response')]],
             str_starts_with($type, 'email.') => [self::resend($type, $payload), [self::text($payload, 'data', 'bounce', 'message')]],
-            str_starts_with($type, 'activity.') => [self::passingWhen(\in_array($type, ['activity.soft_bounced', 'activity.deferred'], true)), [self::text($payload, 'data', 'morph', 'reason'), self::text($payload, 'data', 'meta', 'bounce_reason'), self::text($payload, 'data', 'meta', 'bounce_code')]],
+            str_starts_with($type, 'activity.') => [self::mailersend($payload), [self::text($payload, 'data', 'morph', 'reason'), self::text($payload, 'data', 'meta', 'bounce_reason'), self::text($payload, 'data', 'meta', 'bounce_code')]],
             str_starts_with($type, 'message.') => [self::passingWhen('message.transient_error' === $type), []],
             str_starts_with($type, 'email_') => [self::passingWhen('email_deferred' === $type), [self::text($payload, 'email_response_code'), self::text($payload, 'email_response_message')]],
             default => [ProviderVerdict::Permanent, []],
@@ -202,6 +203,23 @@ final readonly class ProviderBounce
             // The quota, the key or the domain of the sending account.
             || 1 === preg_match('/quota|api[_ ]?key|verif/i', self::text($payload, 'data', 'failed', 'reason')),
         );
+    }
+
+    /**
+     * The reasons of a suppression, at https://developers.mailersend.com/api/v1/webhooks.html: `on_hold`,
+     * `hard_bounced`, `unsubscribed`, `spam_complained` and `blocklisted`.
+     *
+     * @param array<array-key, mixed> $payload
+     */
+    private static function mailersend(array $payload): ProviderVerdict
+    {
+        $type = self::text($payload, 'type');
+
+        return match ('activity.suppressed' === $type ? self::text($payload, 'data', 'meta', 'suppression_reason') : '') {
+            'unsubscribed' => ProviderVerdict::Unsubscribe,
+            'spam_complained' => ProviderVerdict::Complaint,
+            default => self::passingWhen(\in_array($type, ['activity.soft_bounced', 'activity.deferred'], true)),
+        };
     }
 
     /**

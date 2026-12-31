@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f730333d8f5eb5d64778e711f47ad7f5e6e70a884c4d35976fa880fad534b261 -->
+<!-- phil-dev source-sha256=b5fba88eb2f2fb9552baad7a96fe614f4a08d87a01483191c255d9e4e4910ce4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.8.1-alpha.
 - `Application\Contract\SmallestQuantity`, étiqueté `phil_commerce.smallest_quantity` : la plus petite quantité qu'une
   ligne peut contenir d'un article, pour une page qui montre un prix avant qu'un panier le contienne. Une application
   dont le `UnitPriceResolver` refuse des quantités l'implémente.
+- `Application\Contract\AllowedQuantities`, étiqueté `phil_commerce.allowed_quantities`, et `QuantityRange` : le minimum,
+  le maximum et le pas d'une ligne, pour une page qui les dit avant que le panier refuse une quantité.
 - `Domain\Exception\QuantityRefusal`, une interface avec les `messages` à montrer à l'acheteur : `QuantityRefused`
   l'implémente, de même que l'exception d'un `UnitPriceResolver` qui refuse une quantité.
 

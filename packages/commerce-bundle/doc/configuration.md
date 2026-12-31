@@ -106,7 +106,7 @@ the document sequences.
 
 Autoconfiguration tags every service implementing `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
 `PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock`,
-`FrozenOrders`, `SmallestQuantity` or `DocumentTypes`;
+`FrozenOrders`, `SmallestQuantity`, `AllowedQuantities` or `DocumentTypes`;
 unit price resolvers and order processors take their place with `before` and `after` on their tag, naming the services
 they come before or after ([extension-points.md](extension-points.md)).
 

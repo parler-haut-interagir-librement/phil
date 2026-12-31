@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.1-alpha.
 
+### Added
+
+- `phil_content.sitemap`, `true` by default: at `false`, the contents no longer give `phil/sitemap-bundle` their pages,
+  for an application whose own `UrlProvider` does.
+
 ### Fixed
 
 - An application with a bundle of its own named `PhilMarkupBundle` compiles again: the default compiler and purifier are

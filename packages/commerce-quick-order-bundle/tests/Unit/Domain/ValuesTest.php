@@ -65,9 +65,9 @@ final class ValuesTest extends TestCase
 
     public function testARefusedLineKeepsItsNumberCodeAndStatus(): void
     {
-        $line = new QuickOrderLine(3, 'dice', 2, LineStatus::Resolved, [SellableReference::of('product', 'dice')], minimum: 6);
+        $line = new QuickOrderLine(3, 'dice', 2, LineStatus::Resolved, [SellableReference::of('product', 'dice')], minimum: 6, maximum: 60, step: 3);
 
-        self::assertEquals(new AppliedLine(3, 'dice', LineOutcome::Refused, LineStatus::Resolved, $line->reference(), asked: 2, minimum: 6), AppliedLine::refused($line));
+        self::assertEquals(new AppliedLine(3, 'dice', LineOutcome::Refused, LineStatus::Resolved, $line->reference(), asked: 2, minimum: 6, maximum: 60, step: 3), AppliedLine::refused($line));
         self::assertSame(LineStatus::NeedsOptions, AppliedLine::refused($line, LineStatus::NeedsOptions)->status);
     }
 

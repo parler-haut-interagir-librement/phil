@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb06668f570af129b09fb08ac07e546398a62544bbec937b7fa9820307b44128 -->
+<!-- phil-dev source-sha256=7bcb6f8d5b25263c48bf4f37a56b43adae9019e5c6b218e5b617c8b71f956f87 -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -143,7 +143,7 @@ nouveau.
 | Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
 | Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced` ; `activity.suppressed` pour une adresse qui a rebondi, bloquée ou retenue, ou pour une raison inconnue | `activity.suppressed` pour un destinataire désabonné : désabonnement ; pour un plaignant : plainte |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |

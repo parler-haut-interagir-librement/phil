@@ -224,7 +224,7 @@ final class QuickOrderTest extends TestCase
         $this->shop->catalogue->limit('COURSE', 1);
 
         self::assertSame([LineStatus::QuantityRefused, null], [$this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->status, $this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->resulting]);
-        self::assertEquals([new AppliedLine(1, 'COURSE', LineOutcome::Added, LineStatus::Resolved, $course, 1, asked: 1)], $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at()));
+        self::assertEquals([new AppliedLine(1, 'COURSE', LineOutcome::Added, LineStatus::Resolved, $course, 1, asked: 1, maximum: 1)], $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at()));
         self::assertSame([LineOutcome::Refused, LineStatus::QuantityRefused], [($again = $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at())[0])->outcome, $again->status]);
         self::assertSame(1, $this->cart->line($course)?->quantity);
     }

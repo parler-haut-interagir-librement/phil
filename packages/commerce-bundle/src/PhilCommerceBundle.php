@@ -9,6 +9,7 @@ use Override;
 use Phil\CommerceBundle\Application\ChannelMethods;
 use Phil\CommerceBundle\Application\Channels;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
+use Phil\CommerceBundle\Application\Contract\AllowedQuantities;
 use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\Contract\DocumentTypes;
@@ -120,6 +121,8 @@ final class PhilCommerceBundle extends AbstractBundle
     public const string UNIT_PRICE_RESOLVER_TAG = 'phil_commerce.unit_price_resolver';
 
     public const string SMALLEST_QUANTITY_TAG = 'phil_commerce.smallest_quantity';
+
+    public const string ALLOWED_QUANTITIES_TAG = 'phil_commerce.allowed_quantities';
 
     public const string ORDER_PROCESSOR_TAG = 'phil_commerce.order_processor';
 
@@ -366,6 +369,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(SellableResolver::class)->addTag(self::SELLABLE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(UnitPriceResolver::class)->addTag(self::UNIT_PRICE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(SmallestQuantity::class)->addTag(self::SMALLEST_QUANTITY_TAG);
+        $builder->registerForAutoconfiguration(AllowedQuantities::class)->addTag(self::ALLOWED_QUANTITIES_TAG);
         $builder->registerForAutoconfiguration(OrderProcessor::class)->addTag(self::ORDER_PROCESSOR_TAG);
         $builder->registerForAutoconfiguration(PaymentGateway::class)->addTag(self::PAYMENT_GATEWAY_TAG);
         $builder->registerForAutoconfiguration(SellableAvailability::class)->addTag(self::SELLABLE_AVAILABILITY_TAG);

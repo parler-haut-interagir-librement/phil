@@ -99,6 +99,7 @@ it answers one, were it by a refusal. With `delivery: immediate`, nothing is tri
 
 Before each try, the text is read again: corrected since, it leaves as it is now; deleted since, or its readers changed,
 the delivery is dropped, and the `Update` or the `Delete` follows in a delivery of its own.
-A text whose author announced its departure is dropped too. That holds for the texts of
+A text whose author announced its departure is dropped too, an author of another server whose text a group relays
+included. That holds for the texts of
 the `Publisher` and for what a group relays through `GroupRelay`. The bundle cannot tell for a text the application sends
 through `Outbox` without the `Publisher`: it leaves as it was.

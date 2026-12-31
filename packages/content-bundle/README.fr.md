@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9132461654bb9d8fecf3ba2eefdaa084cb6d2d6612ea2d3f7cdcfa6e4f0a2bb -->
+<!-- phil-dev source-sha256=dca7c6fc7af2a6eb4c90468cb538ef43c24d298c39e1aaf4a03b192c16117a3b -->
 # phil/content-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-bundle)
@@ -74,7 +74,7 @@ simples types du domaine.
 | Sujet | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, les bundles du framework qui activent le stockage Doctrine et la couche de rendu, l'enregistrement du bundle et le schéma à migrer. |
-| [Configuration](doc/fr/configuration.md) | Chaque clé de `phil_content` — `locales`, `roots`, `entity_manager`, `routes`, `templates`, `default_template`, `preview`, `feed_limit`, `raw_html_role`, `singles`, `archives`, `search_index`, `audit_segment`, `admin` — avec types, valeurs par défaut, contraintes, un exemple annoté, et les services que chacune branche. |
+| [Configuration](doc/fr/configuration.md) | Chaque clé de `phil_content` — `locales`, `roots`, `entity_manager`, `routes`, `templates`, `default_template`, `preview`, `feed_limit`, `raw_html_role`, `singles`, `archives`, `search_index`, `audit_segment`, `sitemap`, `admin` — avec types, valeurs par défaut, contraintes, un exemple annoté, et les services que chacune branche. |
 | [Racines, dimensions et chaînes de repli](doc/fr/dimensions.md) | `DimensionKey` et `Stage`, avec `Locale`, `Version`, `FallbackChain` et `DeclaredLocales` de `phil/locale-dimensions` : le modèle, ses invariants, et la lecture d'une dimension. |
 | [Stockage Doctrine](doc/fr/storage.md) | Les deux entités qu'écrit une application, les classes de base, l'écouteur de mappage, les types DBAL, les dépôts, les références et les identifiants, la racine d'un genre unique, le comportement de la transaction en cas d'échec, et la mise à niveau depuis la version 0.1. |
 | [Capacités](doc/fr/capabilities.md) | Les sept capacités, leurs valeurs, colonnes et règles de validation, le chemin de compilation et de purification du corps, sa conversion en UJO à la publication, le HTML brut pour un rôle de confiance, et les adaptateurs de balisage par défaut. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd919a53537439ac5f70c114735805c2359d3c35a2a188b8e94f5bfaa9166d19 -->
+<!-- phil-dev source-sha256=b489d5762c027773ad0f31eafc27efdceb2d0cf6366b1c820cd93186914cce64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,8 +15,10 @@ La prochaine version est la 0.2.1-alpha.
 
 - Une ligne qui porterait le panier au-dessus des unités qu'une commande peut contenir d'un article,
   `Sellable::$maxQuantity`, est `QuantityRefused`, dans l'aperçu et à l'application du collage.
-- `QuickOrderLine::$minimum` et `AppliedLine::$minimum`, le moins d'unités qu'une ligne peut contenir de l'article ;
-  `AppliedLine::$asked`, les unités que la ligne demandait, et `AppliedLine::$messages`, ce que la règle dit à
+- `$minimum`, `$maximum` et `$step` sur `QuickOrderLine` et `AppliedLine` : les quantités qu'une ligne peut contenir de
+  l'article, que l'aperçu dit avant tout ajout au panier. Un `QuickOrder` que vous construisez vous-même prend les
+  `AllowedQuantities` du noyau en dernier argument.
+- `AppliedLine::$asked`, les unités que la ligne demandait, et `AppliedLine::$messages`, ce que la règle dit à
   l'acheteur.
 
 ### Modifié
@@ -28,8 +30,8 @@ La prochaine version est la 0.2.1-alpha.
 
 - Une quantité refusée par les règles de `phil/commerce-wholesale-bundle` — sous le minimum, au-dessus du maximum, entre
   deux pas — arrêtait un collage, une lecture, une liste ou une commande passée par une exception, après que les lignes
-  d'avant avaient changé le panier : la ligne est `QuantityRefused` et les autres passent. L'aperçu refuse déjà une
-  quantité sous le minimum.
+  d'avant avaient changé le panier : la ligne est `QuantityRefused` et les autres passent. L'aperçu refuse déjà chacune
+  de ces quantités.
 
 ## 0.2.0-alpha - 2026-12-29
 

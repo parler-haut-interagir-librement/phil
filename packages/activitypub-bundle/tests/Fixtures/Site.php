@@ -79,6 +79,7 @@ final class Site
             $this->followers,
             $this->follows,
             $this->dispatcher,
+            $this->texts,
         );
     }
 

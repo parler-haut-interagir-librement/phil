@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54bce83688598b6f59ddc634e782e4cd4bbd302c4672abe0eb5b006bb786a140 -->
+<!-- phil-dev source-sha256=1ad288c5c3ee97f78c807c196d168486b42c138f3d22b172282453fd6847bb18 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -63,6 +63,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `ValueObject\LineConfiguration`, `ValueObject\OptionValue` | `final readonly class` | Les valeurs d'options d'une ligne, leur empreinte et leurs tirages ; une valeur, choisie ou à tirer | Implémenté et testé |
 | `Exception\InvalidConfiguration`, `Exception\DrawRefused` | `final class`, `DomainError` | Une configuration que les options refusent ; des tirages refusés avant le paiement ou sans tireur | Implémenté et testé |
 | `ValueObject\PricingContext` | `final readonly class` | La quantité, le moment, le groupe de clients, le canal | Implémenté et testé |
+| `ValueObject\QuantityRange` | `final readonly class` | Les quantités qu'une ligne peut contenir : un minimum, un maximum, un pas | Implémenté et testé |
 | `ValueObject\Adjustment` | `final readonly class` | Le type, le libellé, le montant signé, la ligne, neutre, l'origine | Implémenté et testé |
 | `Adjustment\AdjustmentType` | énumération adossée à une chaîne | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` | Implémenté et testé |
 | `Exception\LineNotInOrder` | `final class`, `DomainError` | Un changement ou un ajustement nomme une ligne absente de la commande | Implémenté et testé |
@@ -137,6 +138,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Port\SellableResolver` | port | Ce que vend une référence | Les modules et l'application l'implémentent |
 | `Port\UnitPriceResolver` | port | Un prix unitaire autre que le prix de base | Les modules et l'application l'implémentent |
 | `Contract\SmallestQuantity` | port | La plus petite quantité qu'une ligne peut contenir, pour les pages qui montrent un prix | Les modules et l'application l'implémentent |
+| `Contract\AllowedQuantities` | port | Les quantités qu'une ligne peut contenir, pour les pages qui les vérifient avant le panier | Les modules et l'application l'implémentent |
 | `Port\OrderProcessor` | port | Recalcule un type d'ajustement | Les modules et l'application l'implémentent |
 | `Port\TaxRateResolver` | port | Les taux de `phil/tax` qui s'appliquent à une vente | `ConfiguredTaxRates`, ou celui de l'application |
 | `Port\PaymentAttemptStateStore` | port | Un état par clé avec une durée de vie | L'application l'implémente |

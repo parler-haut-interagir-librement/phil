@@ -350,6 +350,7 @@ final class PhilActivitypubBundle extends AbstractBundle
                 new Reference(Followers::class),
                 new Reference(Follows::class),
                 new Reference('event_dispatcher'),
+                new Reference(CurrentTexts::class),
             ])
             ->public();
         $services->set(Replies::class)

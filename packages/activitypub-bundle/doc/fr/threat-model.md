@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75428b9daaf0a51d2dfa6afd97b523459a4dce0c6ee630a7627d9c193faf8aef -->
+<!-- phil-dev source-sha256=dabad518bc641db73864e21a4a2e6087a00dfa51f8a2433d5388c0226ada375a -->
 # Modèle de menaces
 
 Ce que le bundle protège, de qui, comment, et ce qu'il laisse à l'application. Une boîte de réception est une adresse
@@ -13,6 +13,7 @@ dit pas de qui.
 | La parole des acteurs du site | Ce qui part par `Outbox` | Signée avec la clé de l'acteur, pour une adresse, un corps et un moment. |
 | La parole des acteurs des autres serveurs | Ce que remet `ActivityReceived` | Une signature par la clé de l'expéditeur lui-même, lue sur son propre serveur. |
 | Qui suit qui | `phil_activitypub_followers`, `phil_activitypub_follow_requests`, `phil_activitypub_following` | La collection des abonnés donne un nombre et aucun nom ; `Departure` efface les lignes d'un acteur. |
+| Qui un groupe a relayé | `phil_activitypub_objects` | L'adresse de chaque auteur d'un autre serveur, jamais servie ni listée, et aucun texte. Elle reste après le départ de l'auteur : elle retient ce qui attend encore. |
 | Les textes qui ne sont pas publics | `phil_activitypub_objects` | Livrés à leurs lecteurs seulement, jamais servis, listés ni annoncés, supprimés ou non. |
 | Le réseau derrière l'application | — | Toute lecture et toute livraison passent par `phil/safe-http` : adresses publiques seulement, aucune redirection d'une livraison, temps et octets bornés. |
 

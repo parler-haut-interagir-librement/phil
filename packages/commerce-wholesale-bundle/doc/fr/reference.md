@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d03059068eb002154e6f0dc18ef7de6c7f5cc0e93c732ee59e80b280ddb1810 -->
+<!-- phil-dev source-sha256=da576f9fdf1fcb11b4147adf593e39b9df07676cad20acaaadbae2499b72ec13 -->
 # Référence
 
 Chaque type public du module.
@@ -23,6 +23,7 @@ Chaque type public du module.
 | `Application\CustomerGroups` | `final readonly class` | Adhérer, quitter, le groupe d'un acheteur, le manque d'une commande |
 | `Application\GroupPrices` | `final readonly class`, `UnitPriceResolver` du noyau | Le prix du groupe, interrogé après les carnets de prix du catalogue |
 | `Application\SmallestAllowedQuantity` | `final readonly class`, `SmallestQuantity` du noyau | Le minimum de la règle que suit un produit, pour les pages qui montrent un prix |
+| `Application\RuleQuantities` | `final readonly class`, `AllowedQuantities` du noyau | La règle que suit un produit, pour les pages qui vérifient des quantités avant le panier |
 | `Application\QuantityRules` | `final readonly class` | Fixer et retirer les règles ; la règle que suit une ligne d'un *SKU* pour un groupe |
 | `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les acheteurs et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineWholesaleRepository` | `final readonly class` | Les trois dépôts sur le gestionnaire d'entités |

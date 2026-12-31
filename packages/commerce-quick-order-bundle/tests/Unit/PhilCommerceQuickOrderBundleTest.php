@@ -82,6 +82,8 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertEquals(new Reference(BuyerAdmission::class), $quickOrder->getArgument(7));
         self::assertInstanceOf(TaggedIteratorArgument::class, $quickOrder->getArgument(8));
         self::assertSame('phil_commerce.smallest_quantity', $quickOrder->getArgument(8)->getTag());
+        self::assertInstanceOf(TaggedIteratorArgument::class, $quickOrder->getArgument(9));
+        self::assertSame('phil_commerce.allowed_quantities', $quickOrder->getArgument(9)->getTag());
         self::assertSame(CatalogAdmission::class, (string) $container->getAlias(BuyerAdmission::class));
         self::assertEquals([new Reference(ReservedSales::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CatalogAdmission::class)->getArguments());
 

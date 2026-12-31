@@ -11,6 +11,7 @@ post to, on behalf of anyone: everything that arrives is a stranger's until its 
 | The word of the actors of the site | What leaves by `Outbox` | Signed with the key of the actor, for one address, one body and one moment. |
 | The word of the actors of other servers | What `ActivityReceived` hands over | A signature by the key of the sender itself, read on its own server. |
 | Who follows whom | `phil_activitypub_followers`, `phil_activitypub_follow_requests`, `phil_activitypub_following` | The followers collection gives a number and no name; `Departure` erases the rows of an actor. |
+| Whom a group relayed | `phil_activitypub_objects` | The address of each author of another server, never served or listed, and no text. It stays after the author leaves: it holds back what still waits. |
 | The texts not public | `phil_activitypub_objects` | Delivered to their readers only, never served, listed or announced, deleted or not. |
 | The network behind the application | — | Every reading and delivery goes through `phil/safe-http`: public addresses only, no redirect of a delivery, bounded time and bytes. |
 

@@ -30,6 +30,9 @@ use Symfony\Component\Process\Process;
 #[CoversClass(CacheApprovalStore::class)]
 final class ApprovalRaceTest extends TestCase
 {
+    /** What a racer prints once it only waits for the start. */
+    public const string READY = "ready\n";
+
     private const int RACERS = 4;
 
     private string $directory;
@@ -85,21 +88,27 @@ final class ApprovalRaceTest extends TestCase
             $approvals->approve((string) $toolCallRefused->approvalId);
         }
 
-        $moment = \sprintf('%.6F', microtime(true) + 3);
         $processes = [];
 
         for ($racer = 0; $racer < self::RACERS; ++$racer) {
-            $process = new Process([\PHP_BINARY, __DIR__.'/settle.php', $this->directory, $locked ? 'locked' : 'unlocked', $moment]);
-            $process->setTimeout(60);
+            $process = new Process([\PHP_BINARY, __DIR__.'/settle.php', $this->directory, $locked ? 'locked' : 'unlocked']);
+            // Only against a process that hangs: on a busy machine, starting one can take over a minute.
+            $process->setTimeout(300);
             $process->start();
             $processes[] = $process;
         }
 
+        foreach ($processes as $process) {
+            self::assertTrue($process->waitUntil(static fn (): bool => str_starts_with($process->getOutput(), self::READY)), $process->getErrorOutput());
+        }
+
+        // However long the processes took to start, they all leave from here.
+        new Filesystem()->touch($this->directory.'/go');
         $answers = [];
 
         foreach ($processes as $process) {
             $process->wait();
-            $answers[] = trim($process->getOutput()).trim($process->getErrorOutput());
+            $answers[] = trim(substr($process->getOutput(), \strlen(self::READY))).trim($process->getErrorOutput());
         }
 
         sort($answers);

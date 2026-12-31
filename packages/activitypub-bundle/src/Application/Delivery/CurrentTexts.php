@@ -64,6 +64,28 @@ final readonly class CurrentTexts
     }
 
     /**
+     * Keeps the address of an author of another server whose text a group relays, by which departedElsewhere() knows that
+     * one of its texts may wait.
+     */
+    public function relayedFrom(Address $author): void
+    {
+        if (!$this->objects->find($author) instanceof PublishedObject) {
+            $this->objects->save(new PublishedObject($author, $author, [self::DIGEST => ''], false, $this->clock->now()));
+        }
+    }
+
+    /**
+     * Marks an actor of another server as gone: none of its texts a group relays leaves any more. Servers announce the
+     * end of every account they had, and each mark is a row: an actor no group relayed is not marked.
+     */
+    public function departedElsewhere(Address $actor): void
+    {
+        if ($this->objects->find($actor) instanceof PublishedObject) {
+            $this->departed($actor);
+        }
+    }
+
+    /**
      * Marks what a group relays as corrected or deleted, without keeping the text. A text of the site needs no mark: the
      * Publisher keeps it.
      */

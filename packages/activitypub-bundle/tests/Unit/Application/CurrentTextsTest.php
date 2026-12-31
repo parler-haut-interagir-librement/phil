@@ -266,6 +266,71 @@ final class CurrentTextsTest extends TestCase
         self::assertNull($this->texts->refresh($this->delivery($this->announce($this->theirs('Create', 'Before')))));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function relayedTexts(): iterable
+    {
+        yield 'a creation' => ['Create'];
+        yield 'a correction' => ['Update'];
+    }
+
+    #[DataProvider('relayedTexts')]
+    public function testAGroupNoLongerSendsTheTextsOfAnAccountThatLeft(string $type): void
+    {
+        $waiting = $this->byTheGroup($this->theirs($type, 'Text'));
+        $dan = 'https://remote.example/users/dan';
+        $other = $this->byTheGroup(array_replace($this->theirs('Create', 'Other'), ['actor' => $dan, 'object' => ['id' => $dan.'/notes/1', 'content' => 'Other']]));
+        $this->relay($this->theirs($type, 'Text'));
+        self::assertSame($waiting, $this->texts->refresh($waiting));
+
+        $this->texts->departedElsewhere(Address::of(Federation::REMOTE));
+
+        self::assertNull($this->texts->refresh($waiting));
+        self::assertSame($other, $this->texts->refresh($other));
+
+        // What the group relays of it afterwards is held back too.
+        $this->relay($this->theirs('Create', 'Late'));
+        self::assertNull($this->texts->refresh($this->byTheGroup($this->theirs('Create', 'Late'))));
+    }
+
+    public function testTheMarkOfAnAuthorHoldsNoText(): void
+    {
+        $this->relay($this->theirs('Create', 'Text'));
+
+        $mark = $this->objects->find(Address::of(Federation::REMOTE));
+        self::assertInstanceOf(PublishedObject::class, $mark);
+        self::assertSame([false, false], [$mark->public, $mark->isDeleted()]);
+        self::assertStringNotContainsString('Text', $this->json($mark->document));
+
+        $this->relay($this->theirs('Update', 'Text'));
+        self::assertSame($mark, $this->objects->find(Address::of(Federation::REMOTE)));
+    }
+
+    public function testADepartureOfAnAccountNoGroupRelayedLeavesNoMark(): void
+    {
+        $this->relay(array_replace($this->theirs('Like', ''), ['object' => self::THEIRS]));
+        $this->texts->departedElsewhere(Address::of(Federation::REMOTE));
+
+        self::assertNull($this->objects->find(Address::of(Federation::REMOTE)));
+    }
+
+    public function testTheDeletionOfARelayedAccountGivenToTheGroupMarksIt(): void
+    {
+        $this->relay($this->theirs('Create', 'Text'));
+        $this->relay(array_replace($this->theirs('Delete', ''), ['object' => Federation::REMOTE]));
+
+        self::assertNull($this->texts->refresh($this->byTheGroup($this->theirs('Create', 'Text'))));
+    }
+
+    public function testAMemberOfTheSiteRelayedIsNotMarked(): void
+    {
+        $member = 'https://example.com/users/ana';
+        $this->relay(array_replace($this->theirs('Create', 'Text'), ['id' => $member.'/a/1', 'actor' => $member]));
+
+        self::assertNull($this->objects->find(Address::of($member)));
+    }
+
     public function testATextOfTheSiteIsNotReplacedByAMark(): void
     {
         $this->objects->save($this->ours('Kept'));
