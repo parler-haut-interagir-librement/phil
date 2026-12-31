@@ -7,6 +7,7 @@ namespace Phil\UxKitBundle\Tests\Unit;
 use Phil\UxKitBundle\Application\ImageTextCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ImageTextCheck::class)]
@@ -159,6 +160,23 @@ final class ImageTextCheckTest extends TestCase
     public function testAnImageWithoutItsSizeShiftsThePage(mixed $width, mixed $height): void
     {
         self::assertSame([ImageTextCheck::NO_SIZE], array_keys(new ImageTextCheck()->problems('/a.jpg', 'A bridge', $width, $height)));
+    }
+
+    #[TestWith([' '])]
+    #[TestWith(["\n\t"])]
+    #[TestWith(["\u{A0}"])]
+    public function testATextOfSpacesIsNotTheEmptyTextOfADecorativeImage(string $alt): void
+    {
+        self::assertSame(
+            [ImageTextCheck::GENERIC => 'The text alternative of the image "/a.jpg" holds only spaces: say what the image shows, or leave it empty if it is decorative.'],
+            new ImageTextCheck()->problems('/a.jpg', $alt, 800, 600),
+        );
+        self::assertSame([], new ImageTextCheck()->problems('/a.jpg', '', 800, 600));
+    }
+
+    public function testAGenericWordBetweenNoBreakSpacesIsOne(): void
+    {
+        self::assertSame([ImageTextCheck::GENERIC], array_keys(new ImageTextCheck()->problems('/a.jpg', "\u{A0}Image\u{A0}", 800, 600)));
     }
 
     public function testASizeWrittenAsANumberInTextIsASize(): void

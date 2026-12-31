@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45a44e717282c33f5bdae46a76437706f34955859ff93147c5230f9830935f11 -->
+<!-- phil-dev source-sha256=af03386841cc333a64fff6232bc7ac3fff6c399ec96212a227ecafa3915d2de4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,7 @@ La prochaine version est la 0.11.1-alpha.
   la même page, par exemple après une visite Turbo.
 - `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
   ramené hors de dessous.
+- `image_check()` signale un texte de remplacement fait seulement d'espaces.
 
 ## 0.11.0-alpha - 2026-12-26
 

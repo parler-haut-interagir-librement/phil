@@ -35,6 +35,7 @@ The next version is 0.11.1-alpha.
   the same page, after a Turbo visit for instance.
 - `StickyHeader`: when the header grows, on a narrower window or a zoom, the element that has the focus is scrolled
   out from under it.
+- `image_check()` reports a text alternative that holds only spaces.
 
 ## 0.11.0-alpha - 2026-12-26
 

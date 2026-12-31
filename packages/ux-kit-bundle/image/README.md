@@ -563,8 +563,8 @@ nothing; a refused `srcset` is left out whole, as is a source holding a refused 
 
 While the kernel is in debug, `image_check()` logs a warning on the `phil_ux_kit` channel, which the profiler shows,
 for an image whose text alternative is the name of its file, `hall` for `hall.jpg`, `@2x` and the digest of AssetMapper
-set aside; a word that says only that it is an image, `image`, `photo`, `logo`, in English or in French; or a text that
-starts by saying so, `Photo of the hall`, `Photo de la salle`; and for an image without a width or a height. The page
+set aside; a word that says only that it is an image, `image`, `photo`, `logo`, in English or in French; only spaces; or a
+text that starts by saying so, `Photo of the hall`, `Photo de la salle`; and for an image without a width or a height. The page
 itself is unchanged; a decorative image is only checked for its size. `phil_ux_kit.image.check` turns the check on or
 off whatever the debug.
 
