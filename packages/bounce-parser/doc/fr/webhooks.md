@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87bf0796509d78e731b2c7ff3e0aa084d2ec283d0e5a2616828029d3faa45d79 -->
+<!-- phil-dev source-sha256=5fbfa2182f5625b6c8041c787f20254693dd619a32d602002c17b473921a102a -->
 # Webhooks
 
 Un fournisseur de courriel envoie ses échecs à un webhook. L'événement qu'en font les ponts Mailer de Symfony dit que
@@ -46,13 +46,13 @@ autres, c'est faux.
 | Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
 | Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced` | `activity.hard_bounced` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |
 | Mailtrap | `soft bounce`, `suspension` (le compte a atteint sa limite) ; catégorie `spam` ou `greylisting` | `bounce`, `reject` | `reject` pour un désabonnement : désabonnement ; pour du pourriel : plainte |
 | Scaleway | | `email_mailbox_not_found`, `email_dropped`, `email_blocklisted` | |
-| Sweego | `soft-bounce` | `hard_bounce` | |
+| Sweego | `soft-bounce`, `soft_bounce` | `hard_bounce` | |
 | TurboSMTP | | `bounced`, `dropped` | `dropped` pour un destinataire désabonné : désabonnement ; pour un destinataire qui s'est plaint : plainte |
 
 Un échec définitif est relu : quand son code d'état est celui d'un échec passager, `4.x.x`, ou

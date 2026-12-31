@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbcffe52c343c2280aa018e26c741a2ca68897345a6f713c6b2e0900c35e4eb7 -->
+<!-- phil-dev source-sha256=bb06668f570af129b09fb08ac07e546398a62544bbec937b7fa9820307b44128 -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -143,13 +143,13 @@ nouveau.
 | Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
 | Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced` | `activity.hard_bounced` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |
 | Mailtrap | `soft bounce`, `suspension` (le compte a atteint sa limite) ; catégorie `spam` ou `greylisting` | `bounce`, `reject` | `reject` pour un désabonnement : désabonnement ; pour du pourriel : plainte |
 | Scaleway | | `email_mailbox_not_found`, `email_dropped`, `email_blocklisted` | |
-| Sweego | `soft-bounce` | `hard_bounce` | |
+| Sweego | `soft-bounce`, `soft_bounce` | `hard_bounce` | |
 | TurboSMTP | | `bounced`, `dropped` | `dropped` pour un destinataire désabonné : désabonnement ; pour un destinataire qui s'est plaint : plainte |
 
 Un pont que Symfony livre sans convertisseur d'événements, ou un pont propre à l'application, donne des types inconnus :

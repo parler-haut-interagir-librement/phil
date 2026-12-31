@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a06b102f0e03872fd990a7585d23d6e70c1de8a0dcedc09121fd021bc063152 -->
+<!-- phil-dev source-sha256=4c5693c8b0952861587464cd5056b0b3a9f7ef7f9b318e0bf467e43242a63549 -->
 # Rebonds
 
 Les règles de rebond décident ce qu'un rebond ou une plainte fait à son adresse, quelle que soit son arrivée :
@@ -133,13 +133,13 @@ pour désabonnée — le code 606 de Mailgun — donne une demande de départ, e
 | Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
 | Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
 | Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
-| MailerSend | `activity.soft_bounced` | `activity.hard_bounced` | |
+| MailerSend | `activity.soft_bounced`, `activity.deferred` | `activity.hard_bounced`, `activity.suppressed` | |
 | AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
 | Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
 | Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |
 | Mailtrap | `soft bounce`, `suspension` (le compte a atteint sa limite) ; catégorie `spam` ou `greylisting` | `bounce`, `reject` | `reject` pour un désabonnement : désabonnement ; pour du pourriel : plainte |
 | Scaleway | | `email_mailbox_not_found`, `email_dropped`, `email_blocklisted` | |
-| Sweego | `soft-bounce` | `hard_bounce` | |
+| Sweego | `soft-bounce`, `soft_bounce` | `hard_bounce` | |
 | TurboSMTP | | `bounced`, `dropped` | `dropped` pour un destinataire désabonné : désabonnement ; pour un destinataire qui s'est plaint : plainte |
 
 Un pont que Symfony livre sans convertisseur d'événements, ou un pont propre à l'application, donne des types inconnus :

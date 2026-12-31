@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06eb58da11fbcef894ce457440270445dc3fe8c39582ef25c283d0578a5857ab -->
+<!-- phil-dev source-sha256=6fa93e7409d6daff6cff6584625d8254b90f1fe9a7be41864abd0346df566035 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.8.2-alpha.
 - Un fichier au long nom en caractères chinois ou japonais est gardé : chacun peut devenir plusieurs lettres
   en ASCII, si bien que le nom sur le disque dépassait ce qu'un disque et la colonne acceptent. Il est coupé à
   200 caractères ; le nom montré et téléchargé reste entier.
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.8.1-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1bec88c1773ef65c4784af9cc7e44703999316c0e6d5d6c98a1bd67f9609872 -->
+<!-- phil-dev source-sha256=ecda37e7e3ed73ab6cf2d43c631ea329653ae496a3418aa86a14231a3aee64c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,11 @@ La prochaine version est la 0.4.2-alpha.
 ### Ajouté
 
 - Le port `MemberRecords`, qui lit et efface tout ce qui est gardé sur un membre.
+
+### Corrigé
+
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ## 0.4.1-alpha - 2026-12-29
 

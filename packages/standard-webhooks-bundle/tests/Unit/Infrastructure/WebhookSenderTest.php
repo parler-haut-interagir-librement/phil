@@ -260,13 +260,12 @@ final class WebhookSenderTest extends TestCase
     {
         /** @var ArrayObject<int, string> $sent */
         $sent = new ArrayObject();
-        // The guard checks the host before the request — hooks.example resolves to nothing, which it refuses too — and
-        // the address the client connects to, here a private one.
+        // The guard checks the address the host resolves to before the client connects, and the one it connected to.
         $client = new MockHttpClient(static function (string $method, string $url) use ($sent, $ip): MockResponse {
             $sent->append($url);
 
             return new MockResponse('', ['http_code' => 204, 'primary_ip' => $ip]);
-        });
+        })->withOptions(['resolve' => ['hooks.example' => $ip]]);
 
         try {
             new WebhookSender($client, new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock())->send('https://hooks.example/hook', self::BODY, WebhookId::fromString('msg_1'));

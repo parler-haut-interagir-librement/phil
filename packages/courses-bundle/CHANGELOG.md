@@ -62,6 +62,8 @@ erase again the people already erased: their enrollments are still there. An app
 - The documentation says what a dissolved group and a change of `ceu_hours` do to what came before.
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
   command named several at once, which `ux:install` refuses.
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
 
 ### Changed
 

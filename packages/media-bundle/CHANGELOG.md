@@ -21,6 +21,8 @@ The next version is 0.8.2-alpha.
 - A file with a long name in Chinese or Japanese characters is kept: each may become several letters in ASCII, so
   that the name on the disk exceeded what a disk and the column accept. It is cut to 200 characters; the name shown and
   downloaded stays whole.
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
 
 ## 0.8.1-alpha - 2026-12-29
 

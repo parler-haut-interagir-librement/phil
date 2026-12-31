@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9579d81d3c349e9a80ec25acef39ab90aa312f0fe827ba4c6a8233f9af47301c -->
+<!-- phil-dev source-sha256=345c4f0bd51968ffb04463db5573c01775bc160b2dc8187078aa74ab7d73fc95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.4.3-alpha.
   sur leur propre champ du formulaire, dans la langue de la personne. La page montrait en haut le message anglais du
   modèle.
 - Qui écrit une version sous un identifiant de plus de 255 caractères est refusé avec un message, avant la base.
+- Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
+  page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
 
 ### Modifié
 

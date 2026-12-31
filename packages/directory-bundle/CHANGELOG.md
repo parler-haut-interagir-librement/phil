@@ -16,6 +16,8 @@ The next version is 0.4.3-alpha.
   their own field of the form, in the reader's language. The page showed the English message of the model at its top.
 - Whoever writes a version under an identifier of more than 255 characters is refused with a message, before the
   database.
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
 
 ### Changed
 

@@ -6,6 +6,15 @@ All notable changes to `phil/newsletter-archive-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Fixed
+
+- A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
+  again: the Serializer of Symfony 8.2.3 refuses it, and the first page was shown.
+
 ## 0.1.6-alpha - 2026-12-29
 
 **When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
