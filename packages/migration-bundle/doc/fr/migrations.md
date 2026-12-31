@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d092444d5af75b3d02d3e0156251c65ac9e8e4d65da99d2c2e6bdbaa9174e4f -->
+<!-- phil-dev source-sha256=ffab9025b82fdbc2f8f4f950366c92d62733226ca5ce7293ee05658acea2437d -->
 # Migrations
 
 ## Une migration qui annonce
@@ -19,14 +19,51 @@ final class Version20261104120000 extends AnnouncingMigration
 }
 ```
 
-Les notes et les nouvelles de chaque migration d'une exécution sont envoyées ensemble une fois l'exécution terminée :
-rien avec `--dry-run`, rien quand échoue une exécution en tout ou rien, et seulement les migrations qui restent quand
-échoue une exécution qui ne l'était pas. Une migration sautée n'annonce rien. Une note qu'apportent deux migrations de l'exécution, comme celle qu'un outil de
-l'application ajoute chaque fois que les librairies sont mises à jour, n'est annoncée qu'une fois sur chaque canal, à sa
-première place.
+Les notes et les nouvelles de chaque migration d'une exécution sont envoyées ensemble une fois l'exécution réussie :
+rien avec `--dry-run`, et rien quand une exécution échoue. Une migration sautée n'annonce rien. Une note qu'apportent
+deux migrations de l'exécution, comme celle qu'un outil de l'application ajoute chaque fois que les librairies sont mises
+à jour, n'est annoncée qu'une fois sur chaque canal, à sa première place.
 
 Une migration qui annonce depuis un outil qui lui est propre, avec un traducteur ou le routeur, le fait comme la
 fabrique de l'application les lui donne ; le bundle ne fait qu'ajouter les annonces.
+
+## Quand un déploiement échoue
+
+Les annonces des migrations qu'une exécution échouée laisse en place attendent dans la base de données, dans la table
+`phil_migration_pending`, et partent avec le prochain `doctrine:migrations:migrate` qui réussit : une seule annonce pour
+les deux, dans l'ordre des versions. La table n'existe que pendant que quelque chose attend. Une migration annulée depuis
+n'est plus annoncée, et une exécution vers le bas n'envoie rien de ce qui attend.
+
+Quand il ne reste aucune migration à exécuter, Doctrine Migrations s'arrête avant le bundle, avec ou sans
+`--allow-no-migration` : ce qui attend reste pour la prochaine exécution qui exécute une migration. Le comportement complet
+est dans la [référence de `phil/migration`](https://github.com/parler-haut-interagir-librement/migration/blob/main/doc/fr/reference.md#ce-qui-attend-après-une-exécution-échouée).
+
+## Changer une table sur MySQL
+
+Sur MySQL, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
+
+```php
+final class Version20261104130000 extends AnnouncingMigration
+{
+    public function up(Schema $schema): void
+    {
+        $this->note(['fr' => '* Les événements ont un lieu.', 'en' => '* Events have a place.']);
+        $this->addSql('ALTER TABLE event ADD place VARCHAR(100) DEFAULT NULL');
+    }
+
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+}
+```
+
+MySQL valide la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
+comme ouverte. La migration suivante qui passe par l'EntityManager demande alors un point de sauvegarde dans une
+transaction qui n'existe plus, et échoue : `SAVEPOINT DOCTRINE_2 does not exist`.
+
+Une telle migration s'en tient à ses tables, et une autre déplace les données : sans transaction, ce qui a été exécuté
+avant une erreur reste. Doctrine Migrations refuse `--all-or-nothing` pour une exécution qui en contient une.
 
 ## Votre propre classe de base
 

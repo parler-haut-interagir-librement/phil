@@ -18,13 +18,50 @@ final class Version20261104120000 extends AnnouncingMigration
 }
 ```
 
-The notes and news of every migration of a run are sent together once the run is over: nothing on `--dry-run`,
-nothing when a run that was all or nothing fails, and only the migrations that stay when a run that was not fails.
-A skipped migration announces nothing. A note that two migrations of the run bring, such as the one a helper of the
+The notes and news of every migration of a run are sent together once the run succeeds: nothing on `--dry-run`, and
+nothing when a run fails. A skipped migration announces nothing. A note that two migrations of the run bring, such as the one a helper of the
 application adds whenever the libraries are updated, is told once on each channel, where it first comes.
 
 A migration that announces from a helper of its own, with a translator or the router, does so as the factory of the
 application gives them; the bundle only adds the announcements.
+
+## When a deployment fails
+
+The announcements of the migrations a failed run leaves in place wait in the database, in the table
+`phil_migration_pending`, and go with the next `doctrine:migrations:migrate` that succeeds: one announcement for both,
+in the order of the versions. The table exists only while something waits. A migration reverted since is no longer
+announced, and a run down sends nothing of what waits.
+
+When there is no migration left to run, Doctrine Migrations stops before the bundle, with `--allow-no-migration` or not:
+what waits stays for the next run that executes a migration. The whole behaviour is in the
+[reference of `phil/migration`](https://github.com/parler-haut-interagir-librement/migration/blob/main/doc/reference.md#what-waits-after-a-failed-run).
+
+## Changing a table on MySQL
+
+On MySQL, a migration that creates, changes or drops a table says that it is not transactional:
+
+```php
+final class Version20261104130000 extends AnnouncingMigration
+{
+    public function up(Schema $schema): void
+    {
+        $this->note(['fr' => '* Les événements ont un lieu.', 'en' => '* Events have a place.']);
+        $this->addSql('ALTER TABLE event ADD place VARCHAR(100) DEFAULT NULL');
+    }
+
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+}
+```
+
+MySQL commits the open transaction at the first `CREATE`, `ALTER` or `DROP TABLE`, while DBAL still counts it as open.
+The next migration that goes through the EntityManager then sets a `SAVEPOINT` in a transaction that no longer exists,
+and fails: `SAVEPOINT DOCTRINE_2 does not exist`.
+
+Keep such a migration to its tables, and move the data in another one: without a transaction, what ran before an error
+stays. Doctrine Migrations refuses `--all-or-nothing` for a run that holds one.
 
 ## A base class of one's own
 

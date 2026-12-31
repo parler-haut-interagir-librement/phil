@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c770e9a29100b10593e53bea5e5b2643f19c5a605528426bb35ab65f48d145b -->
+<!-- phil-dev source-sha256=ff0af656736a54e59fb2428e8c81e69357941964ae0cd777912f4e641c67c162 -->
 # Installation
 
 ## Prérequis
@@ -6,9 +6,10 @@
 | Paquet | Version | Utilisé pour |
 |---|---|---|
 | PHP | 8.5 ou plus récent | |
-| `phil/migration` | ^0.1 | Les annonces, les canaux, les décorateurs |
+| `phil/migration` | ^0.2 | Les annonces, les canaux, les décorateurs |
 | `doctrine/doctrine-migrations-bundle` | ^4.0 | Les migrations, et la fabrique de dépendances qu'enveloppe le bundle |
 | `doctrine/migrations` | ^3.9 | La fabrique de migrations et le migrateur |
+| `doctrine/dbal` | ^4.6 | La connexion des migrations, à côté de laquelle attendent les annonces d'une exécution échouée |
 | `symfony/notifier` | ^8.2 | Les transports de chatter par lesquels les canaux sont envoyés |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | La configuration et les services |
 

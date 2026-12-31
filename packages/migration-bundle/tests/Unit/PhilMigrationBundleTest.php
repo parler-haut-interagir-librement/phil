@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\MigrationBundle\Tests\Unit;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\Migrations\Migrator;
+use Doctrine\Migrations\Version\Comparator;
 use Doctrine\Migrations\Version\MigrationFactory;
 use Phil\Migration\Announcements;
 use Phil\Migration\Announcer;
@@ -14,6 +16,8 @@ use Phil\Migration\AnnouncingMigrator;
 use Phil\Migration\Channel;
 use Phil\Migration\ChatterPublisher;
 use Phil\Migration\Content;
+use Phil\Migration\Contract\PendingAnnouncements;
+use Phil\Migration\Dbal\DbalPendingAnnouncements;
 use Phil\Migration\Publisher;
 use Phil\MigrationBundle\Infrastructure\DependencyInjection\AnnouncementServices;
 use Phil\MigrationBundle\Infrastructure\DependencyInjection\AnnouncingMigrationsPass;
@@ -80,7 +84,11 @@ final class PhilMigrationBundleTest extends TestCase
 
         $migrator = $container->getDefinition(AnnouncingMigrationsPass::MIGRATOR_ID);
         self::assertSame([AnnouncingMigrator::class, ['custom.migrator', null, -1]], [$migrator->getClass(), $migrator->getDecoratedService()]);
-        self::assertEquals([new Reference(AnnouncingMigrationsPass::MIGRATOR_ID.'.inner'), new Reference(Announcements::class), new Reference(Announcer::class)], $migrator->getArguments());
+        self::assertEquals([new Reference(AnnouncingMigrationsPass::MIGRATOR_ID.'.inner'), ...$this->announcing()], $migrator->getArguments());
+
+        $pending = $container->getDefinition(PendingAnnouncements::class);
+        self::assertSame([DbalPendingAnnouncements::class, [DbalPendingAnnouncements::class, 'beside']], [$pending->getClass(), $pending->getFactory()]);
+        self::assertEquals([$this->made(Connection::class, 'getConnection')], $pending->getArguments());
 
         $factory = $container->getDefinition(AnnouncingMigrationsPass::FACTORY_ID);
         self::assertNull($factory->getDecoratedService());
@@ -93,13 +101,11 @@ final class PhilMigrationBundleTest extends TestCase
     public function testTheMigratorDoctrineMakesIsWrapped(): void
     {
         $container = $this->withDependencyFactory($this->load(['channels' => ['alice' => []]]), ['doctrine.migrations.migrations_factory']);
+        $container->setAlias(PendingAnnouncements::class, 'custom.pending');
         new AnnouncingMigrationsPass()->process($container);
 
-        [$made, $announcements, $announcer] = $container->getDefinition(AnnouncingMigrationsPass::MIGRATOR_ID)->getArguments();
-        self::assertEquals([new Reference(Announcements::class), new Reference(Announcer::class)], [$announcements, $announcer]);
-        self::assertCount(3, $container->getDefinition(AnnouncingMigrationsPass::MIGRATOR_ID)->getArguments());
-        self::assertInstanceOf(Definition::class, $made);
-        self::assertEquals([Migrator::class, [new Reference(AnnouncingMigrationsPass::DEPENDENCY_FACTORY), 'getMigrator']], [$made->getClass(), $made->getFactory()]);
+        self::assertEquals([$this->made(Migrator::class, 'getMigrator'), ...$this->announcing()], $container->getDefinition(AnnouncingMigrationsPass::MIGRATOR_ID)->getArguments());
+        self::assertFalse($container->hasDefinition(PendingAnnouncements::class));
         self::assertSame('doctrine.migrations.migrations_factory', $container->getDefinition(AnnouncingMigrationsPass::FACTORY_ID)->getDecoratedService()[0] ?? null);
         self::assertEquals(['setDefinition', [Migrator::class, new ServiceClosureArgument(new Reference(AnnouncingMigrationsPass::MIGRATOR_ID))]], $container->getDefinition(AnnouncingMigrationsPass::DEPENDENCY_FACTORY)->getMethodCalls()[5]);
     }
@@ -167,6 +173,30 @@ final class PhilMigrationBundleTest extends TestCase
         self::assertIsArray($channels);
         self::assertInstanceOf(Definition::class, $channels[0]);
         self::assertSame(100, $channels[0]->getArgument(7));
+    }
+
+    /**
+     * What the migrator is given after the one it wraps.
+     *
+     * @return list<Reference|Definition>
+     */
+    private function announcing(): array
+    {
+        return [
+            new Reference(Announcements::class),
+            new Reference(Announcer::class),
+            new Reference(PendingAnnouncements::class),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            $this->made(Comparator::class, 'getVersionComparator'),
+        ];
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function made(string $class, string $getter): Definition
+    {
+        return new Definition($class)->setFactory([new Reference(AnnouncingMigrationsPass::DEPENDENCY_FACTORY), $getter]);
     }
 
     /**

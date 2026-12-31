@@ -6,8 +6,8 @@
 
 phil/migration-bundle brings `phil/migration` into a Symfony application. The migrations of
 DoctrineMigrationsBundle announce what they bring, and each run of `doctrine:migrations:migrate` is announced once,
-however many migrations ran. The announcement goes to the chat channels of the configuration through
-`symfony/notifier`.
+however many migrations ran. A run that fails announces nothing: the one that succeeds announces everything. The
+announcement goes to the chat channels of the configuration through `symfony/notifier`.
 
 It is for a Symfony application that deploys with DoctrineMigrationsBundle and wants a release told on Discord or
 another chat transport the notifier supports. Each channel names its transport, its locale, whether it carries the
@@ -23,6 +23,7 @@ and sends through the chatter transports of `framework.notifier`.
 | Part | State |
 |---|---|
 | Channels from the configuration, sent through the chatter | Implemented and tested |
+| The announcements of a failed run kept in the database for the one that succeeds | Implemented and tested |
 | The migration factory and the migrator wrapped, the application's own factory decorated | Implemented and tested |
 
 ## Documentation

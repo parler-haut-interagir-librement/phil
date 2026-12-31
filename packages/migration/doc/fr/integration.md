@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad82576875ed9d48e48c9a531a6eb8d2bb991cb895fe73e68f2b9cb12601d8cd -->
+<!-- phil-dev source-sha256=9f3f22192976f7ed5360a8774927304c945948f2b2fad3e271ab08feefad6362 -->
 # Intégration
 
 Les décorateurs se branchent dans le `DependencyFactory` de Doctrine Migrations. À l'intérieur d'une définition,
@@ -15,15 +15,53 @@ $dependencyFactory->setDefinition(
 );
 $dependencyFactory->setDefinition(
     Migrator::class,
-    static fn (DependencyFactory $factory): Migrator => new AnnouncingMigrator($factory->getMigrator(), $announcements, $announcer),
+    static fn (DependencyFactory $factory): Migrator => new AnnouncingMigrator(
+        $factory->getMigrator(),
+        $announcements,
+        $announcer,
+        DbalPendingAnnouncements::beside($factory->getConnection()),
+        $logger,
+        $factory->getVersionComparator(),
+    ),
 );
 ```
 
 Une application qui fournit déjà son propre `MigrationFactory` enveloppe plutôt celui-là, au lieu de le demander à la
 fabrique de dépendances.
 
+`DbalPendingAnnouncements::beside()` garde les annonces d'une exécution échouée dans la base de données migrée, sur une
+connexion à elle : voir [Ce qui attend après une exécution échouée](reference.md#ce-qui-attend-après-une-exécution-échouée).
+Le comparateur de versions n'est nécessaire que si l'application a donné le sien à Doctrine Migrations.
+
 Les deux décorateurs partagent le même `Announcements`. La bibliothèque n'écoute aucun événement de Doctrine
 Migrations : sans l'ORM, Doctrine Migrations les répartit vers un gestionnaire d'événements que personne ne peut
 atteindre, alors que le migrateur voit chaque exécution, quelle que soit l'application.
 
 Un `Publisher` propre à l'application remplace `ChatterPublisher` pour envoyer n'importe où ailleurs.
+
+## Changer une table sur MySQL
+
+Sur MySQL, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
+
+```php
+final class Version20261104130000 extends AnnouncingMigration
+{
+    public function up(Schema $schema): void
+    {
+        $this->note(['fr' => '* Les événements ont un lieu.', 'en' => '* Events have a place.']);
+        $this->addSql('ALTER TABLE event ADD place VARCHAR(100) DEFAULT NULL');
+    }
+
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+}
+```
+
+MySQL valide la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
+comme ouverte. La migration suivante qui passe par l'EntityManager demande alors un point de sauvegarde dans une
+transaction qui n'existe plus, et échoue : `SAVEPOINT DOCTRINE_2 does not exist`.
+
+Une telle migration s'en tient à ses tables, et une autre déplace les données : sans transaction, ce qui a été exécuté
+avant une erreur reste. Doctrine Migrations refuse `--all-or-nothing` pour une exécution qui en contient une.

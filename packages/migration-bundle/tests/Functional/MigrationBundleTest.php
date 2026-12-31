@@ -6,6 +6,7 @@ namespace Phil\MigrationBundle\Tests\Functional;
 
 use Override;
 use Phil\MigrationBundle\PhilMigrationBundle;
+use Phil\MigrationBundle\Tests\Functional\App\BrokenMigrations\Version20261104001100;
 use Phil\MigrationBundle\Tests\Functional\App\RecordingPublisher;
 use Phil\MigrationBundle\Tests\Functional\App\RecordingTransport;
 use Phil\MigrationBundle\Tests\Functional\App\TestKernel;
@@ -50,16 +51,42 @@ final class MigrationBundleTest extends KernelTestCase
         ], $transport->sent);
     }
 
+    public function testAFailedDeploymentIsAnnouncedWithTheOneThatSucceeds(): void
+    {
+        $database = tempnam(sys_get_temp_dir(), 'phil-migration-bundle-');
+        self::assertIsString($database);
+        $_ENV['BROKEN_DATABASE'] = $database;
+        $broken = ['environment' => TestKernel::BROKEN];
+
+        try {
+            Version20261104001100::$broken = true;
+            self::assertSame([], $this->migrate(['--allow-no-migration' => true], $broken, 1));
+
+            // The deployment is tried again by another process: another kernel, another connection.
+            self::ensureKernelShutdown();
+            Version20261104001100::$broken = false;
+            self::assertSame([['discord_alice', "# Nouvelle version\n\n* Gardée.\n* Réparée."]], $this->migrate([], $broken));
+
+            self::ensureKernelShutdown();
+            self::assertSame([], $this->migrate(['--allow-no-migration' => true], $broken));
+        } finally {
+            Version20261104001100::$broken = false;
+            unset($_ENV['BROKEN_DATABASE']);
+            unlink($database);
+        }
+    }
+
     /**
      * What the publisher was given while the migrations ran.
      *
-     * @param array<string, bool> $options
+     * @param array<string, bool>         $options
+     * @param array{environment?: string} $kernel
      *
      * @return list<array{string, string}>
      */
-    private function migrate(array $options = []): array
+    private function migrate(array $options = [], array $kernel = [], int $status = 0): array
     {
-        $this->runMigrations([], $options);
+        $this->runMigrations($kernel, $options, $status);
         $publisher = $this->service(RecordingPublisher::class);
         self::assertInstanceOf(RecordingPublisher::class, $publisher);
 
@@ -70,14 +97,14 @@ final class MigrationBundleTest extends KernelTestCase
      * @param array{environment?: string} $kernel
      * @param array<string, bool>         $options
      */
-    private function runMigrations(array $kernel, array $options = []): void
+    private function runMigrations(array $kernel, array $options = [], int $status = 0): void
     {
         $application = new Application(self::bootKernel($kernel));
         $application->setAutoExit(false);
 
         $output = new BufferedOutput();
 
-        self::assertSame(0, $application->run(new ArrayInput(['command' => 'doctrine:migrations:migrate', '--no-interaction' => true, ...$options]), $output), $output->fetch());
+        self::assertSame($status, $application->run(new ArrayInput(['command' => 'doctrine:migrations:migrate', '--no-interaction' => true, ...$options]), $output), $output->fetch());
     }
 
     private function service(string $id): object

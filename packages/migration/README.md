@@ -1,18 +1,19 @@
 # phil/migration
 
-**Release notes and news that Doctrine migrations send to chat once a run is over.**
+**Release notes and news that Doctrine migrations send to chat once a run succeeds.**
 
 phil/migration lets a Doctrine migration announce what it brings. Each migration leaves release notes and news, in
-its locales, as it runs. Once the run is over, the notes and news of the migrations that ran to the end are sent
-together on chat channels: one announcement per run, however many migrations it holds. Nothing is sent on a dry run,
-and messages are cut to fit the longest one each transport takes.
+its locales, as it runs. Once the run succeeds, the notes and news of the migrations that ran to the end are sent
+together on chat channels: one announcement per run, however many migrations it holds. A failed run sends nothing: what
+the migrations it leaves in place announce waits in the database, and goes with the run that succeeds. Nothing is sent
+on a dry run, and messages are cut to fit the longest one each transport takes.
 
 It is for a team that deploys with Doctrine Migrations and wants its users or its own channels told what a release
 changed. The notes live in the migration that brings the change, so they ship and run with it. Each channel has a
 locale and reads either the notes or the news. In a Symfony application, `phil/migration-bundle` wires all of this
 from configuration.
 
-It is a plain PHP library on Doctrine Migrations, `symfony/notifier` and `psr/log`. Two decorators wrap the migration
+It is a plain PHP library on Doctrine Migrations, Doctrine DBAL, `symfony/notifier` and `psr/log`. Two decorators wrap the migration
 factory and the migrator of Doctrine Migrations' `DependencyFactory`, so the library sees every run without listening
 to any event. Sending goes through the `Publisher` port, with `ChatterPublisher` on Symfony's chatter as its adapter.
 
@@ -22,6 +23,7 @@ to any event. Sending goes through the `Publisher` port, with `ChatterPublisher`
 |---|---|
 | `AnnouncingMigration`, `Announcing`, `Announces`, `Announcements` | Implemented and tested |
 | `AnnouncingMigrationFactory`, `AnnouncingMigrator` | Implemented and tested |
+| `PendingAnnouncements`, `DbalPendingAnnouncements` on MySQL, PostgreSQL and SQLite | Implemented and tested |
 | `Channel`, `Content`, messages cut to a length, numbered | Implemented and tested |
 | `Announcer`, `Publisher`, `ChatterPublisher` | Implemented and tested |
 

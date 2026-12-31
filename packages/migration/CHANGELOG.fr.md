@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d535dcb8e4896ef5f50db0a8b6d6d7b0cde545e6ccf26fb42da0a6066b02da42 -->
+<!-- phil-dev source-sha256=53fa6574243d0537946d553447a841aeb837937f3767398e572a2c5490ebfb60 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/migration` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `PendingAnnouncements`, où attendent les annonces d'une exécution échouée, et `DbalPendingAnnouncements`, qui les garde
+  dans la base de données migrée, dans une table qui n'existe que pendant que quelque chose attend.
+- `Announcements::releases()` donne ce qu'annonce chaque migration, et `Release::joining()` fait une version de plusieurs.
+- La documentation dit pourquoi une migration qui crée, change ou supprime une table sur MySQL déclare qu'elle n'est pas
+  transactionnelle ([Changer une table sur MySQL](doc/fr/integration.md#changer-une-table-sur-mysql)).
+
+### Modifié
+
+- `AnnouncingMigrator` prend un `PendingAnnouncements` en quatrième argument, puis, au besoin, un journaliseur et le
+  comparateur de versions de l'application.
+- `doctrine/dbal` 4.6 est exigé.
+
+### Corrigé
+
+- Une exécution qui échoue n'annonce plus rien. Les migrations qu'elle laisse en place sont annoncées avec celles de la
+  prochaine exécution vers le haut qui réussit, en une seule fois, dans l'ordre des versions, chacune une fois même si elle
+  a été exécutée de nouveau. Une migration annulée depuis n'est plus annoncée.
 
 ## 0.1.3-alpha - 2026-12-31
 
