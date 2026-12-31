@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Twig\Extension\CoreExtension;
 
 /**
  * The page of the holder of parental authority, reached from the emailed link, on the library and its Doctrine stores.
@@ -58,6 +59,54 @@ final class ConfirmationControllerTest extends TestCase
         self::assertSame('Read the text this consent is given on (version 2026-01)', $page->filter('form a')->text());
         self::assertCount(0, $page->filter('[role=alert]'));
         self::assertSame(ConsentStatus::Pending, $this->consentTo('public-profile'));
+    }
+
+    public function testARequestOnAFormerTextNeverLinksToTheCurrentOne(): void
+    {
+        $page = $this->notice(Web::pages('https://example.org/privacy', '2026-06'));
+
+        self::assertCount(0, $page->filter('a'));
+        self::assertSame('The consent is given on version 2026-01 of the text. The text has changed since this request. To read the current text, ask the member to send a new request.', $page->text());
+
+        // It may still be answered.
+        $this->controller(pages: Web::pages('https://example.org/privacy', '2026-06'))->decide(new Request(request: ['features' => ['classifieds']]), $this->token);
+        self::assertSame(ConsentStatus::Granted, $this->consentTo('classifieds'));
+    }
+
+    public function testAnAddressWithTheVersionLinksToTheTextOfTheRequest(): void
+    {
+        $page = $this->notice(Web::pages('https://example.org/privacy/{version}#minors', '2026-06'));
+
+        self::assertSame('https://example.org/privacy/2026-01#minors', $page->filter('a')->attr('href'));
+        self::assertSame('Read the text this consent is given on (version 2026-01)', $page->text());
+    }
+
+    public function testTheVersionIsEncodedInTheAddress(): void
+    {
+        $this->consents->consent->request(new MemberId(Consents::MEMBER), new Guardian(new GuardianId('guardian-1'), 'parent@example.org'), [new Feature('messages')], new NoticeVersion('2026+a'));
+        $this->token = $this->consents->notifier->lastToken();
+
+        self::assertSame('https://example.org/2026%2Ba', $this->notice(Web::pages('https://example.org/{version}'))->filter('a')->attr('href'));
+    }
+
+    public function testATextWithoutAnAddressIsNamedByItsVersion(): void
+    {
+        self::assertSame('The consent is given on version 2026-01 of the text.', $this->notice(Web::pages(null))->text());
+        self::assertStringStartsWith('The consent is given on version 2026-01 of the text. The text has changed since', $this->notice(Web::pages(null, '2026-06'))->text());
+    }
+
+    public function testAnExpiryTellsTheTwoHoursOfTheNightTheClocksGoBackApart(): void
+    {
+        $twig = Web::twig();
+        $twig->getExtension(CoreExtension::class)->setTimezone('America/Toronto');
+
+        foreach (['2026-10-25 05:30:00' => '2026-11-01 01:30 EDT', '2026-10-25 06:30:00' => '2026-11-01 01:30 EST'] as $sentAt => $shown) {
+            $this->consents->clock->modify($sentAt);
+            $this->consents->consent->request(new MemberId(Consents::MEMBER), new Guardian(new GuardianId('guardian-1'), 'parent@example.org'), [new Feature('messages')], new NoticeVersion('2026-01'));
+            $page = new Crawler((string) $this->controller(pages: Web::pages(twig: $twig))->open($this->consents->notifier->lastToken())->getContent());
+
+            self::assertSame('This request may be answered until '.$shown.'.', $page->filter('form > p')->last()->text());
+        }
     }
 
     public function testAMemberTheDirectoryDoesNotNameIsNotNamed(): void
@@ -178,13 +227,21 @@ final class ConfirmationControllerTest extends TestCase
         return $this->consents->consent->status(new MemberId(Consents::MEMBER), new Feature($feature));
     }
 
-    private function controller(FixedMembers $directory = new FixedMembers()): ConfirmationController
+    /**
+     * The paragraph that names the text the consent is given on.
+     */
+    private function notice(Pages $pages): Crawler
+    {
+        return new Crawler((string) $this->controller(pages: $pages)->open($this->token)->getContent())->filter('form > p')->first();
+    }
+
+    private function controller(FixedMembers $directory = new FixedMembers(), ?Pages $pages = null): ConfirmationController
     {
         return new ConfirmationController(
             $this->consents->consent,
             new FeatureCatalog(['messages' => 'Private messages', 'public-profile' => 'Public profile']),
             $directory,
-            Web::pages(),
+            $pages ?? Web::pages(),
         );
     }
 }

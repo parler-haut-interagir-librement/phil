@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89a9d6b90cacc5f44011b27b44e543c931a076c09e2103ab49bd60c4aadc0b9c -->
+<!-- phil-dev source-sha256=91eff9cc7e2797f9a847fcd833a35d771f0f77e0cf47666fdcbfad8850cad099 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ La prochaine version est la 0.3.0-alpha.
 **À la mise à niveau** : exécutez, avant le nouveau code, la migration que le prochain `doctrine:migrations:diff` écrit,
 qui ajoute `handover_tried_at` à `phil_guardian_consent_minor`. Voir [Mise à niveau depuis
 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `notice.url` accepte `{version}`, remplacé par la version affichée.
 
 ### Modifié
 
@@ -31,6 +35,10 @@ qui ajoute `handover_tried_at` à `phil_guardian_consent_minor`. Voir [Mise à n
   n'arrête plus les autres.
 - Un membre sans adresse n'est plus compté comme avisé ; l'avis part quand il en a une.
 - Le balayage ne demande plus à un membre de confirmer des choix qu'il a déjà confirmés.
+- Une demande envoyée sur une ancienne version du texte ne mène plus au texte actuel. Les choix qu'un membre envoie
+  depuis une page ouverte avant le changement du texte sont redemandés.
+- Le texte des courriels ne montre plus de code HTML dans les noms, les libellés et les liens.
+- L'heure d'expiration d'une demande dit si elle est à l'heure d'été.
 
 ### Sécurité
 

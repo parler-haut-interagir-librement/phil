@@ -13,7 +13,7 @@ phil_guardian_consent:
         classifieds: Classifieds
     notice:
         version: '2026-01'
-        url: 'https://example.org/privacy#minors'
+        url: 'https://example.org/privacy/{version}#minors'
     request_lifetime_days: 7
     retention_days: 30
     default_jurisdiction: CA-QC
@@ -36,7 +36,7 @@ phil_guardian_consent:
 | `guardian_key` | required | The key that names a guardian from their address, 32 bytes at least; never changed. |
 | `features` | required | The features a guardian consents to one by one, 1 to 64, by name, each with the label the pages and emails show. |
 | `notice.version` | required | The version of the text the consent is given on, kept in every proof: letters, digits, `.`, `_`, `+`, `-`. |
-| `notice.url` | `null` | Where the pages link to that text; none when null. |
+| `notice.url` | `null` | Where the pages link to that text; none when null. `{version}` stands for the version shown. |
 | `request_lifetime_days` | `7` | The days a request may be answered, 1 to 30. |
 | `retention_days` | `30` | The days an unanswered request is kept after it expires, 0 to 365, before the sweep erases it. |
 | `default_jurisdiction` | `CA-QC` | The jurisdiction of a member registered without one; it must be one of `jurisdictions`. |
@@ -48,6 +48,10 @@ phil_guardian_consent:
 | `guardian_link` | `null` | The service id of a `GuardianLink`, naming the adults who manage a member's account and may withdraw. |
 | `member_directory` | `null` | The service id of a `MemberDirectory`, giving a member's name to the guardian and their address for the handover notice. |
 | `current_member` | `null` | The service id of a `CurrentMember`; by default, the identifier of the Symfony user signed in. |
+
+Keep every version online and use `{version}` in the address, so that a guardian reads the text they are asked about.
+Without it, a request sent on a former version shows that version without a link, and says the text has changed; it may
+still be answered.
 
 A feature's name is 1 to 64 lowercase letters, digits, `.`, `_` or `-`, beginning with a letter or a digit, and is
 kept as written: `public-profile` stays `public-profile`. A label is shown through the translator, in the domain

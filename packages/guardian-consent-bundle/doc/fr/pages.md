@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb5c65065d0953f727d39f16a48ff33442e4b59902f7df4e5cd3869f3379dd5b -->
+<!-- phil-dev source-sha256=b5cfdbdda85595dbc275cc13b44df6320e39a255e9fc0aca92ce2aff94a58048 -->
 # Pages et messages
 
 Les routes viennent de `config/routes.php`, sous le préfixe que leur donne l'application. Chaque page étend la mise en
@@ -21,6 +21,7 @@ anglais et en français.
 | Un formulaire dont le jeton CSRF n'est pas celui de la session | `422` | La page revient, rien n'est enregistré. |
 | Un membre qui n'est pas un mineur sous l'âge du consentement | `409` | Aucun consentement d'un parent n'est requis. |
 | Une adresse ou une fonctionnalité que la bibliothèque refuse | `422` | La page revient avec ce qui a été saisi. |
+| Des choix envoyés sur une ancienne version du texte | `422` | La page revient : le texte a changé, à lire avant d'enregistrer de nouveau. |
 | Une passation demandée avant l'âge du consentement | `409` | Pas encore. |
 | Un lien inconnu, déjà utilisé, ou d'une ancienne clé | `404` | Le lien ne s'ouvre plus. |
 | Un lien au-delà de sa durée de vie | `410` | Le lien a expiré : le membre demande à nouveau. |
@@ -41,6 +42,17 @@ le jeton du lien, un secret que seul le parent a reçu, le protège.
 
 Chaque gabarit définit trois blocs, `subject`, `text` et `html`. Les courriels passent tout de suite par les transports
 de Mailer, jamais par Messenger : une file garderait le jeton du lien là où quiconque la lit pourrait répondre.
+
+Dans votre propre gabarit, entourez le contenu des blocs `subject` et `text` de `{% autoescape false %}` ; jamais le bloc
+`html`. Écrivez l'expiration avec `date('Y-m-d H:i T')` : `T` distingue l'heure d'été de l'heure normale, la nuit du
+recul de l'heure.
+
+## La version du texte
+
+Une page nomme la version du texte sur lequel porte le consentement. Elle y mène par `notice.url` quand c'est la version
+courante, ou quand l'adresse contient `{version}` ; sinon, une ancienne version est nommée sans lien, avec une phrase
+qui dit que le texte a changé. Votre propre `handover.html.twig` envoie la version qu'il a montrée, `<input
+type="hidden" name="notice" value="{{ notice }}">`, pour que des choix faits sur un ancien texte soient redemandés.
 
 ## Les gabarits
 

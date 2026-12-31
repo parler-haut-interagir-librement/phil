@@ -13,6 +13,10 @@ The next version is 0.3.0-alpha.
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `handover_tried_at` to
 `phil_guardian_consent_minor`, before the new code. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 
+### Added
+
+- `notice.url` accepts `{version}`, replaced by the version shown.
+
 ### Changed
 
 - **Breaking:** requires `phil/guardian-consent` 0.2, whose `Notifier::sendHandoverNotice()` returns whether a message
@@ -29,6 +33,10 @@ The next version is 0.3.0-alpha.
   sweep, and no longer stops the others.
 - A member without an address is no longer counted as told; the notice leaves when they have one.
 - A member who has already confirmed their choices is no longer asked to confirm them by the sweep.
+- A request sent on a former version of the text no longer links to the current text. The choices a member posts from a
+  page opened before the text changed are asked again.
+- The text of the emails no longer shows HTML entities in names, labels and links.
+- The time a request expires says whether it is daylight saving time.
 
 ### Security
 

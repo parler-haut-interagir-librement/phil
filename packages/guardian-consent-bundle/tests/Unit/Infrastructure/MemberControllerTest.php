@@ -156,6 +156,28 @@ final class MemberControllerTest extends TestCase
         self::assertSame([null, ''], $saved->filter('input[type=checkbox]')->each(static fn (Crawler $box): ?string => $box->attr('checked')));
     }
 
+    public function testChoicesMadeOnAFormerTextAreAskedAgain(): void
+    {
+        $this->consents->clock->modify('2028-03-10 12:00:00');
+        $form = new Crawler((string) $this->controller()->handoverForm(new Request())->getContent());
+        self::assertSame('2026-01', $form->filter('input[name=notice]')->attr('value'));
+
+        foreach (['2025-06', '', ['2026-01']] as $notice) {
+            $response = $this->controller()->handOver($this->post(['features' => ['messages'], 'notice' => $notice]));
+            $page = new Crawler((string) $response->getContent());
+
+            self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+            self::assertSame('The text has changed since you opened this page. Read it, then save your choices again.', $page->filter('[role=alert]')->text());
+            self::assertSame(['', null], $page->filter('input[type=checkbox]')->each(static fn (Crawler $box): ?string => $box->attr('checked')));
+            self::assertSame('2026-01', $page->filter('input[name=notice]')->attr('value'));
+        }
+
+        self::assertSame([], $this->consents->proofs->ofMember(new MemberId(Consents::MEMBER)));
+
+        $saved = $this->controller()->handOver($this->post(['features' => ['messages'], 'notice' => '2026-01']));
+        self::assertSame(Response::HTTP_SEE_OTHER, $saved->getStatusCode());
+    }
+
     public function testTheChoicesWaitForTheAgeOfConsent(): void
     {
         $response = $this->controller()->handOver($this->post(['features' => ['messages']]));
