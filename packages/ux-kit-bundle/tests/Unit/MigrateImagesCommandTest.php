@@ -94,6 +94,8 @@ final class MigrateImagesCommandTest extends TestCase
 
         // No file may be created beside the template, as on a full disk; then the template itself is read-only.
         foreach ([\dirname($refused) => 0o555, $refused => 0o444] as $path => $mode) {
+            // One template before the one refused, with an element left as it is, and one after.
+            file_put_contents($this->project.'/templates/about.html.twig', '<img src="/unsized.png">');
             file_put_contents($this->project.'/templates/zoo.html.twig', self::PROPOSED);
             $usual = fileperms($path) & 0o777;
             chmod($path, $mode);
@@ -115,7 +117,7 @@ final class MigrateImagesCommandTest extends TestCase
             self::assertStringContainsString($refused.': not rewritten, the template is as it was. ', $tester->getDisplay());
             self::assertStringNotContainsString('show.html.twig:2 rewritten', $tester->getDisplay());
             self::assertStringContainsString('zoo.html.twig:1 rewritten', $tester->getDisplay());
-            self::assertStringEndsWith("1 element(s) rewritten, 2 left as they are.\n", $tester->getDisplay());
+            self::assertStringEndsWith("1 element(s) rewritten, 3 left as they are.\n", $tester->getDisplay());
             self::assertSame($before, file_get_contents($refused));
             self::assertSame(['.', '..', 'show.html.twig'], scandir(\dirname($refused)));
         }
