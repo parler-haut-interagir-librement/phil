@@ -10,8 +10,8 @@ phil/reservation-bundle. A person, a room or a piece of equipment is away from o
 between is refused, wherever it comes from. The visitor reads a public note and the name of a replacement who is free. The
 reservations already made stay, and a page lists those to move.
 
-Its services are tested on SQLite, MySQL and PostgreSQL, and its pages through a kernel. No page was opened in a browser
-yet, with a keyboard or a screen reader.
+Its services are tested on SQLite, MySQL, MariaDB and PostgreSQL, and its pages through a kernel. No page was opened in
+a browser yet, with a keyboard or a screen reader.
 
 ## Status
 

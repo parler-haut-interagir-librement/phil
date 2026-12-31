@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c483b14cd0401b6ed959079ec987a6d814891d1970e6890486eceab4397553ee -->
+<!-- phil-dev source-sha256=2dc40f47198038a086ceb84a1399da8113ee37c9b09d58a83a16c54ad6964a01 -->
 # Installation
 
 ## Prérequis
@@ -31,7 +31,8 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Une ressource supprimée emporte ses absences et ses dates à part. Les tables sont essayées sur MySQL, PostgreSQL et SQLite.
+Une ressource supprimée emporte ses absences et ses dates à part. Les tables sont essayées sur MySQL, MariaDB,
+PostgreSQL et SQLite.
 
 ## Les pages
 

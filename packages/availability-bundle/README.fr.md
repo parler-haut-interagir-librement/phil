@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=046a2e7b2151ca1fe40b4d933a8fe25ab807d7a533499beb30a6d218d3f5ee0a -->
+<!-- phil-dev source-sha256=7341f02dbc2e6172318c328f92c5084445c88da08b5b26e6333fb8d6c8ae3b98 -->
 # phil/availability-bundle
 
 [English](README.md)
@@ -11,8 +11,8 @@ phil/reservation-bundle. Une personne, une salle ou un équipement est en absenc
 réservation entre les deux est refusée, d'où qu'elle vienne. Le visiteur lit une note publique et le nom d'un remplaçant
 libre. Les réservations déjà faites restent, et une page liste celles à déplacer.
 
-Ses services sont essayés sur SQLite, MySQL et PostgreSQL, et ses pages au travers d'un noyau. Aucune page n'a encore été
-ouverte dans un navigateur, au clavier ou avec un lecteur d'écran.
+Ses services sont essayés sur SQLite, MySQL, MariaDB et PostgreSQL, et ses pages au travers d'un noyau. Aucune page n'a
+encore été ouverte dans un navigateur, au clavier ou avec un lecteur d'écran.
 
 ## État
 

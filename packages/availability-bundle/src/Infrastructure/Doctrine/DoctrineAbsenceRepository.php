@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AvailabilityBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
@@ -34,10 +35,18 @@ final readonly class DoctrineAbsenceRepository implements AbsenceRepository
     public function get(AbsenceId $id): ?StoredAbsence
     {
         /** @var ?StoredAbsence */
-        return $this->entityManager->createQuery('SELECT a FROM '.StoredAbsence::class.' a WHERE a.id = :id')
-            ->setParameter('id', $id, AbsenceId::class)
-            ->setHint(Query::HINT_REFRESH, true)
-            ->getOneOrNullResult();
+        return $this->fresh($id)->getOneOrNullResult();
+    }
+
+    /**
+     * Without the lock, MariaDB 11.8 gives up the whole transaction of the second of two changes (its error 1020,
+     * `innodb_snapshot_isolation`), before Doctrine compares their versions.
+     */
+    #[Override]
+    public function hold(AbsenceId $id): ?StoredAbsence
+    {
+        /** @var ?StoredAbsence */
+        return $this->fresh($id)->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult();
     }
 
     /**
@@ -157,5 +166,15 @@ final readonly class DoctrineAbsenceRepository implements AbsenceRepository
         }
 
         return $query;
+    }
+
+    /**
+     * @return Query<null, StoredAbsence>
+     */
+    private function fresh(AbsenceId $id): Query
+    {
+        return $this->entityManager->createQuery('SELECT a FROM '.StoredAbsence::class.' a WHERE a.id = :id')
+            ->setParameter('id', $id, AbsenceId::class)
+            ->setHint(Query::HINT_REFRESH, true);
     }
 }

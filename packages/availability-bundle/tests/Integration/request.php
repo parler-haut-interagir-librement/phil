@@ -6,7 +6,7 @@ declare(strict_types=1);
  * One request of the races of the integration tests, in its own process and on its own connection: it prints `ready`,
  * waits for the delay in microseconds it reads on its input, does what is asked, and prints what became of it.
  *
- *     php request.php <environment> absence|book|change|feed <subject> [<absence>]
+ *     php request.php <environment> absence|book|change|feed|forward <subject> [<absence>|<resource>]
  */
 use Phil\Availability\CalendarDays;
 use Phil\Availability\Holidays\FeedState;
@@ -28,7 +28,7 @@ $autoload = array_find([$package.'/../../vendor/autoload.php', $package.'/vendor
 $arguments = array_values(array_filter((array) ($_SERVER['argv'] ?? []), is_string(...)));
 
 if (null === $autoload || count($arguments) < 4) {
-    fwrite(\STDERR, "Usage: php request.php <environment> absence|book|change|feed <subject> [<absence>]\n");
+    fwrite(\STDERR, "Usage: php request.php <environment> absence|book|change|feed|forward <subject> [<absence>|<resource>]\n");
 
     exit(2);
 }
@@ -46,7 +46,7 @@ $states = $container->get(FeedStates::class);
 assert($absences instanceof Absences && $reservations instanceof Reservations && $states instanceof FeedStates);
 
 $zone = new DateTimeZone('America/Toronto');
-$draft = new AbsenceDraft($subject, CalendarDays::interval('2027-03-08', 'change' === $action ? '2027-03-13' : '2027-03-12', $zone));
+$draft = new AbsenceDraft($subject, CalendarDays::interval('2027-03-08', 'change' === $action ? '2027-03-13' : '2027-03-12', $zone), forwardTo: 'forward' === $action ? $arguments[4] : null);
 
 $save = static function (string $feed) use ($states): string {
     $states->save(FeedState::of(new HolidayFeed($feed, 'https://calendar.example/'))->succeeded([new Holiday('national', 'Fête nationale', '2027-06-24')], new DateTimeImmutable()));
@@ -59,7 +59,7 @@ usleep((int) fgets(\STDIN));
 
 try {
     echo match ($action) {
-        'absence' => trim('recorded '.implode(' ', $absences->record($draft)->alert?->bookingIds() ?? [])),
+        'absence', 'forward' => trim('recorded '.implode(' ', $absences->record($draft)->alert?->bookingIds() ?? [])),
         'book' => 'booked '.$reservations->book($subject, new DateTimeImmutable('2027-03-10 10:00', $zone), new DateTimeImmutable('2027-03-10 11:00', $zone))->id,
         'change' => $absences->change(AbsenceId::fromString($arguments[4]), $draft, 1)->alert instanceof OverlapAlert ? 'overlapped' : 'changed',
         'feed' => $save($subject),

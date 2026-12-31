@@ -19,6 +19,11 @@ interface AbsenceRepository
      */
     public function get(AbsenceId $id): ?StoredAbsence;
 
+    /**
+     * The same, inside a transaction: another request that holds it is waited for, and none changes it until the end.
+     */
+    public function hold(AbsenceId $id): ?StoredAbsence;
+
     public function save(StoredAbsence $absence): void;
 
     public function remove(StoredAbsence $absence): void;

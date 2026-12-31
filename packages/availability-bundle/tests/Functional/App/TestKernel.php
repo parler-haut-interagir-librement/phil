@@ -29,15 +29,15 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * An application as small as the pages need: one feed of holidays, and the accounts `ana`, `bob`, `nobody`, who is no
- * resource, and `boss`, who manages. Its tables are on a SQLite file, or, in the environments `mysql` and `postgresql`, on
- * the server the shell names.
+ * resource, and `boss`, who manages. Its tables are on a SQLite file, or, in the environments `mysql`, `mariadb` and
+ * `postgresql`, on the server the shell names.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
     /** The variable of the server's URL, by environment. */
-    public const array SERVERS = ['mysql' => 'PHIL_TEST_MYSQL_URL', 'postgresql' => 'PHIL_TEST_POSTGRESQL_URL'];
+    public const array SERVERS = ['mysql' => 'PHIL_TEST_MYSQL_URL', 'mariadb' => 'PHIL_TEST_MARIADB_URL', 'postgresql' => 'PHIL_TEST_POSTGRESQL_URL'];
 
     public const string NOW = '2027-03-01T12:00:00-05:00';
 

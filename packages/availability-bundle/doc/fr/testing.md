@@ -1,14 +1,14 @@
-<!-- phil-dev source-sha256=27efec7cdb3497a521c98550086de73efe5097705c9b31d33cb547a7e85c36af -->
+<!-- phil-dev source-sha256=5b6101fb2aa7f59ab84d8ab133ae4d5221c448365d5ed9fecd2d838fee174dd6 -->
 # Tests
 
 Les tests du bundle couvrent les services, les pages au travers d'un noyau, les intégrations, la configuration, la recette et
 les deux catalogues.
 
-Les services tournent sur SQLite, puis sur MySQL et PostgreSQL quand `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`
-nomment un serveur. Là, des processus séparés inscrivent une absence et réservent la même heure en même temps : la
-réservation est refusée, ou la page de l'absence la liste.
+Les services tournent sur SQLite, puis sur MySQL, MariaDB et PostgreSQL quand `PHIL_TEST_MYSQL_URL`,
+`PHIL_TEST_MARIADB_URL` et `PHIL_TEST_POSTGRESQL_URL` nomment un serveur. Là, des processus séparés inscrivent une
+absence et réservent la même heure en même temps : la réservation est refusée, ou la page de l'absence la liste.
 
-Pas essayé : MariaDB, et les pages dans un navigateur, au clavier et avec un lecteur d'écran.
+Pas essayé : les pages dans un navigateur, au clavier et avec un lecteur d'écran.
 
 ## Dans votre application
 

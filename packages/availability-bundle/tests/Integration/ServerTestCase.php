@@ -7,6 +7,8 @@ namespace Phil\AvailabilityBundle\Tests\Integration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Tools\SchemaTool;
 use Phil\Availability\AbsenceReason;
 use Phil\Availability\DateException;
 use Phil\Availability\Holidays\FeedState;
@@ -75,6 +77,13 @@ abstract class ServerTestCase extends AbsencesTestCase
         }
     }
 
+    public function testTwoPeopleAwayWhoNameEachOtherAreBothRecorded(): void
+    {
+        for ($race = 0; $race < self::RACES; ++$race) {
+            self::assertSame(['recorded', 'recorded'], $this->race([['forward', $this->ana->id, $this->bob->id], ['forward', $this->bob->id, $this->ana->id]]));
+        }
+    }
+
     public function testTwoProcessesSaveTheSameFeed(): void
     {
         for ($race = 0; $race < self::RACES; ++$race) {
@@ -124,6 +133,20 @@ abstract class ServerTestCase extends AbsencesTestCase
             ['phil_availability_feed.feed', 'phil_availability_resource.person'],
             $connection->fetchFirstColumn("SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE 'phil\\_availability\\_%' AND COLLATION_NAME = 'utf8mb4_bin' AND DATA_TYPE = 'varchar' ORDER BY 1"),
         );
+    }
+
+    /**
+     * Otherwise every migration an application generates would alter the same columns again.
+     */
+    public function testTheTablesCreatedAreThoseOfTheMapping(): void
+    {
+        $entityManager = $this->service(EntityManagerInterface::class);
+        // The database may be shared with the tests of other packages.
+        $entityManager->getConnection()->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => str_starts_with($name, 'phil_availability_'));
+        $metadata = array_values(array_filter($entityManager->getMetadataFactory()->getAllMetadata(), static fn (ClassMetadata $class): bool => str_starts_with($class->getTableName(), 'phil_availability_')));
+
+        self::assertCount(4, $metadata);
+        self::assertSame([], new SchemaTool($entityManager)->getUpdateSchemaSql($metadata));
     }
 
     public function testAnAbsenceIsReadBackAsItWasGiven(): void
@@ -197,7 +220,7 @@ abstract class ServerTestCase extends AbsencesTestCase
 
         foreach ($requests as $index => $request) {
             $input = new InputStream();
-            $process = new Process([\PHP_BINARY, __DIR__.'/request.php', $this->environment(), ...$request], input: $input);
+            $process = new Process([\PHP_BINARY, __DIR__.'/request.php', $this->environment(), ...$request], input: $input, timeout: 300);
             $process->start();
             $processes[] = [$process, $input, max(0, 0 === $index ? -$delay : $delay)];
         }
@@ -211,11 +234,13 @@ abstract class ServerTestCase extends AbsencesTestCase
             $input->close();
         }
 
-        $answers = array_map(static function (array $started): string {
-            $started[0]->wait();
+        // A process receives its input only while it is polled: waiting for one, then for the other, would run them in turn.
+        do {
+            usleep(100);
+            $running = array_filter($processes, static fn (array $started): bool => $started[0]->isRunning());
+        } while ([] !== $running);
 
-            return trim(str_replace('ready', '', $started[0]->getOutput()).$started[0]->getErrorOutput());
-        }, $processes);
+        $answers = array_map(static fn (array $started): string => trim(str_replace('ready', '', $started[0]->getOutput()).$started[0]->getErrorOutput()), $processes);
 
         return [$answers[0], $answers[1]];
     }
