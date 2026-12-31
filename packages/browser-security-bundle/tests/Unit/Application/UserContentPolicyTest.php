@@ -134,7 +134,7 @@ final class UserContentPolicyTest extends TestCase
     {
         $policy = new UserContentPolicy();
 
-        foreach (UserContentPolicy::DEFAULT_INLINE_TYPES as $type) {
+        foreach (['audio/aac', 'audio/flac', 'audio/mp4', ...UserContentPolicy::DEFAULT_INLINE_TYPES] as $type) {
             self::assertTrue($policy->isInline($type));
             self::assertNotContains($type, UserContentPolicy::ACTIVE_TYPES);
         }

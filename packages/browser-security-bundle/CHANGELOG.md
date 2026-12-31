@@ -6,6 +6,15 @@ All notable changes to `phil/browser-security-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.5-alpha.
+
+### Fixed
+
+- The policy of user content shows `audio/mp4`, `audio/flac` and `audio/aac` in the browser by default, as it does the
+  other audio types: they were downloaded.
+
 ## 0.3.4-alpha - 2026-12-26
 
 ### Changed
