@@ -18,13 +18,14 @@ By default, `FilesystemStorage` keeps files in `storage_dir`, `%kernel.project_d
 one that starts with a slash, is refused before it reaches the disk. A file is written to a temporary file then
 renamed, so a reader sees the old file or the new one, never half of it. A deleted key that is a symbolic link is
 removed alone, without the files it points to. A file that cannot be written, or a key that cannot be deleted, is an
-`InvalidMedia` that carries the `IOException` of `symfony/filesystem` as its previous one.
+`MediaStorageFailed` that carries the `IOException` of `symfony/filesystem` as its previous one, and so is a file present
+but unreadable.
 
 ## Flysystem
 
 With `filesystem`, files are kept on a Flysystem filesystem instead, through `FlysystemStorage`: the service named
 must be a `League\Flysystem\FilesystemOperator`. The same keys are refused, and a failure of the filesystem is an
-`InvalidMedia` that carries Flysystem's exception as its previous one.
+`MediaStorageFailed` that carries Flysystem's exception as its previous one.
 
 ```yaml
 # config/packages/phil_media.yaml
@@ -66,6 +67,31 @@ The files are still served by `MediaController`, at signed URLs: the bucket stay
 application keeps the responses, since their URLs carry the version, asking the application again each time whether
 the medium is still there (see [Formats](formats.md)). A filesystem defined by
 `league/flysystem-bundle` works the same way: name its service.
+
+## A test site on a copy of the public database
+
+Never give two sites the same storage: deleting or replacing a medium on a test site deletes the files of the public
+site, whose identifiers its copy of the database shares. A test site keeps its own `storage_dir` and reads the public
+originals through `read_only`, a directory or the service of a Flysystem filesystem:
+
+```yaml
+phil_media:
+    storage_dir: '%kernel.project_dir%/var/media'
+    read_only:
+        storage_dir: /srv/public/var/media   # or filesystem: public.storage
+```
+
+`OverlayMediaStorage` looks for an original in the storage of the site, then in the other one, and never writes nor
+deletes anything there; a rendering is never read from the other site, but made anew. Give the test site read-only access
+to that storage as well. Empty its own storage each time you copy the public database again: a file kept there wins over
+the public one. The files of other packages, such as the renditions of `phil/audio-bundle`, are not read from the public
+site: the test site makes them again.
+
+## Failures
+
+`MediaStorageFailed` is a failure of the storage, to be tried again later: `MediaController` answers `503` with
+`Retry-After: 60`, which no cache keeps. A storage of your own throws it for a failure, and returns `null` only for a
+file that is not there. A network mount that has gone looks like a missing file, and still answers `404`.
 
 ## Streaming
 

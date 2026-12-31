@@ -48,6 +48,7 @@ return [
 phil_media:
     storage_dir: '%kernel.project_dir%/var/media'   # where files are kept
     filesystem: ~                                   # or the service of a Flysystem filesystem, in place of the directory
+    read_only: { storage_dir: ~, filesystem: ~ }    # a test site: the storage of the public site, whose originals are only read
     secret: '%kernel.secret%'                       # what URLs are signed with
     url_ttl: ~                                      # seconds a URL stays valid at least; ~, forever
     max_file_bytes: ~                               # the largest file the library takes in; ~, admin.max_upload_bytes

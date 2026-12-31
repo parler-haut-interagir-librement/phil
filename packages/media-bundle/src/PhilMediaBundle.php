@@ -56,6 +56,7 @@ use Phil\MediaBundle\Infrastructure\Profiler\TraceableMediaStorage;
 use Phil\MediaBundle\Infrastructure\Scheduler\MediaSchedule;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Storage\FlysystemStorage;
+use Phil\MediaBundle\Infrastructure\Storage\OverlayMediaStorage;
 use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Infrastructure\Svg\SvgMinifier;
 use Phil\MediaBundle\Infrastructure\Twig\Component\Img;
@@ -69,6 +70,7 @@ use Phil\SvgSanitizer\SvgSanitizer;
 use ReflectionClass;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -77,6 +79,7 @@ use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
@@ -104,6 +107,9 @@ final class PhilMediaBundle extends AbstractBundle
 
     public const string CONTROLLERS_DIR = __DIR__.'/../assets/src';
 
+    /** The storage of the other site, whose originals are only read. */
+    private const string READ_ONLY_STORAGE = 'phil_media.storage.read_only';
+
     private const string TIME = '/^([01]\d|2[0-3]):[0-5]\d$/D';
 
     #[Override]
@@ -122,6 +128,18 @@ final class PhilMediaBundle extends AbstractBundle
                 ->scalarNode('filesystem')
                     ->info('The service of a Flysystem filesystem files are kept on, in place of the directory: local, S3, SFTP.')
                     ->defaultNull()
+                ->end()
+                ->arrayNode('read_only')
+                    ->info('The storage of another site, whose originals are read and never written nor deleted: for a test site on a copy of the public database.')
+                    ->addDefaultsIfNotSet()
+                    ->validate()
+                        ->ifTrue(static fn (array $shared): bool => isset($shared['storage_dir'], $shared['filesystem']))
+                        ->thenInvalid('The read-only storage is a "storage_dir" or a "filesystem", not both.')
+                    ->end()
+                    ->children()
+                        ->scalarNode('storage_dir')->info('Its directory.')->defaultNull()->end()
+                        ->scalarNode('filesystem')->info('The service of its Flysystem filesystem.')->defaultNull()->end()
+                    ->end()
                 ->end()
                 ->scalarNode('secret')
                     ->info('The secret media URLs are signed with.')
@@ -306,7 +324,7 @@ final class PhilMediaBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{storage_dir: string, filesystem: ?string, secret: string, url_ttl: ?int, max_file_bytes: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, purge: array{schedule: array{enabled: bool, every: string, time: string}}, encoders: array{webp: string, avif: string}} $config */
+        /** @var array{storage_dir: string, filesystem: ?string, read_only: array{storage_dir: ?string, filesystem: ?string}, secret: string, url_ttl: ?int, max_file_bytes: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, purge: array{schedule: array{enabled: bool, every: string, time: string}}, encoders: array{webp: string, avif: string}} $config */
         $services = $container->services();
         $clock = new Reference('clock');
 
@@ -324,6 +342,19 @@ final class PhilMediaBundle extends AbstractBundle
 
         $storage = null === $config['filesystem'] ? FilesystemStorage::class : FlysystemStorage::class;
         $services->set($storage)->args([null === $config['filesystem'] ? $config['storage_dir'] : new Reference($config['filesystem'])]);
+
+        ['storage_dir' => $directory, 'filesystem' => $filesystem] = $config['read_only'];
+
+        if (null !== $directory || null !== $filesystem) {
+            if (null === $config['filesystem'] ? null !== $directory && Path::canonicalize($directory) === Path::canonicalize($config['storage_dir']) : $filesystem === $config['filesystem']) {
+                throw new InvalidConfigurationException('phil_media.read_only names the storage of the site itself: name the one of the other site.');
+            }
+
+            $services->set(self::READ_ONLY_STORAGE, null === $filesystem ? FilesystemStorage::class : FlysystemStorage::class)->args([null === $filesystem ? $directory : new Reference($filesystem)]);
+            $services->set(OverlayMediaStorage::class)->args([new Reference($storage), new Reference(self::READ_ONLY_STORAGE)]);
+            $storage = OverlayMediaStorage::class;
+        }
+
         $services->alias(MediaStorage::class, $storage);
 
         $processor = $this->imageProcessor($config['encoders'], $config['processor'], $config['vips_binary'], $config['max_pixels'], $services, $builder);

@@ -142,6 +142,7 @@ final class RangeTest extends TestCase
         $media = $this->medium(1000);
         $request = $this->request($media, ['Range' => 'bytes=0-1']);
         $request->setMethod('HEAD');
+
         $response = $this->controller(fn (): mixed => NetworkStream::open($this->contents(1000)))->original($request, $media->id, 1);
 
         self::assertSame(1, NetworkStream::$closed);
@@ -271,11 +272,11 @@ final class RangeTest extends TestCase
      */
     private function controller(Closure $open, ?UserContentPolicy $policy = null): MediaController
     {
-        $storage = new class($open) implements StreamingMediaStorage {
+        $storage = new readonly class($open) implements StreamingMediaStorage {
             /**
              * @param Closure(): mixed $open
              */
-            public function __construct(private readonly Closure $open)
+            public function __construct(private Closure $open)
             {
             }
 

@@ -10,6 +10,7 @@ use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Application\Xmp\PublicOriginal;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
@@ -18,13 +19,16 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
  * Serves a medium's file and its formats at signed URLs: `/{id}/{version}/original`,
  * `/{id}/{version}/{format}.{type}` and `/{id}/{version}/{format}@{width}.{type}`; a format missing from the storage is
  * rendered there and then. The version is in the path, so a browser keeps a response for a year, or until its URL
- * expires; a signature that does not match, a URL that expired, an old version or an unknown format is a `404`.
+ * expires; a signature that does not match, a URL that expired, an old version or an unknown format is a `404`; a storage
+ * that fails is a `503`.
  *
  * A shared cache — a CDN, Symfony's `HttpCache` — asks again each time (`s-maxage=0`), with its `ETag`, and
  * gets a `304` without the file being read: a medium deleted, replaced or moved to the trash answers `404` there at
@@ -113,7 +117,7 @@ final readonly class MediaController
         try {
             $svg = $this->library->purifiedSvg($media);
         } catch (InvalidMedia $invalidMedia) {
-            throw new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
+            throw $this->refused($invalidMedia);
         }
 
         if (null !== $svg) {
@@ -129,7 +133,7 @@ final readonly class MediaController
 
             $stream = $this->library->readOriginal($media);
         } catch (InvalidMedia $invalidMedia) {
-            throw new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
+            throw $this->refused($invalidMedia);
         }
 
         return $this->streamed($request, $media, $stream, $type, $disposition);
@@ -146,7 +150,7 @@ final readonly class MediaController
 
             return $notModified ?? $this->response($request, $media, $this->library->rendered($media, $format, $type, $width), MediaLibrary::TYPES[$type] ?? self::DOWNLOADED);
         } catch (InvalidMedia $invalidMedia) {
-            throw new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
+            throw $this->refused($invalidMedia);
         }
     }
 
@@ -251,6 +255,17 @@ final readonly class MediaController
         } finally {
             fclose($stream);
         }
+    }
+
+    /**
+     * A storage that fails is asked again a minute later, and no cache keeps the answer; a file or a format that is not
+     * there is not found.
+     */
+    private function refused(InvalidMedia $invalidMedia): HttpException
+    {
+        return $invalidMedia instanceof MediaStorageFailed
+            ? new ServiceUnavailableHttpException(60, $invalidMedia->getMessage(), $invalidMedia, headers: ['Cache-Control' => 'no-store'])
+            : new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
     }
 
     private function found(Request $request, string $id, int $version): Media

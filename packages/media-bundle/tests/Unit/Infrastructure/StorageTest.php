@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -92,6 +93,31 @@ final class StorageTest extends TestCase
         $this->expectException(InvalidMedia::class);
         $this->expectExceptionMessageIsOrContains('"../outside" is not a storage key.');
         $storage->readStream('../outside');
+    }
+
+    public function testAFilePresentButUnreadableIsAFailure(): void
+    {
+        $directory = Images::directory();
+        $storage = new FilesystemStorage($directory);
+        $storage->write('originals/a.txt', 'abc');
+        chmod($directory.'/originals/a.txt', 0);
+
+        if (is_readable($directory.'/originals/a.txt')) {
+            self::markTestSkipped('Root reads every file.');
+        }
+
+        try {
+            foreach ([$storage->read(...), $storage->readStream(...)] as $read) {
+                try {
+                    $read('originals/a.txt');
+                    self::fail('An unreadable file is not a missing one.');
+                } catch (MediaStorageFailed $mediaStorageFailed) {
+                    self::assertSame('"originals/a.txt" cannot be read.', $mediaStorageFailed->getMessage());
+                }
+            }
+        } finally {
+            chmod($directory.'/originals/a.txt', 0o600);
+        }
     }
 
     public function testAKeyStaysInTheDirectory(): void

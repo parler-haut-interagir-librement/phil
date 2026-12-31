@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f948fd9174a845fdecd36db4ef580e5e39adaf59fea77e89f3a4b95e3e3a8899 -->
+<!-- phil-dev source-sha256=1cec6b2cfe9df055240ee0b4b41c9e8d35a90468c562b5caaf182b4133d0ef22 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Ajouté
 
+- `phil_media.read_only` nomme le stockage d'un autre site dont les originaux sont lus, jamais écrits ni effacés, pour un
+  site d'essai qui tourne sur une copie de la base publique : avec un stockage partagé, y supprimer un média effaçait
+  l'original public.
 - `MediaLibrary::replace()` retourne ce qui a été déclaré du fichier précédent et tient toujours — titre, texte de
   remplacement, crédit, licence, mention d'IA —, à relire : il le gardait sans rien dire. `Media::declared()` donne la
   même `list<DeclaredField>` à tout moment.
@@ -27,6 +30,8 @@ La prochaine version est la 0.9.0-alpha.
   le fichier entier était gardé en mémoire à chaque demande, et avancer dans une piste ou une vidéo échouait dans Safari.
   Le `HttpCache` de Symfony ne garde plus ces fichiers ; un CDN, oui. Un écouteur qui lit `getContent()` de ces réponses
   reçoit `false`.
+- Un stockage en panne répond `503` avec `Retry-After`, gardé par aucun cache, au lieu du `404` d'un fichier absent. Les
+  stockages lancent `MediaStorageFailed`, une `InvalidMedia`, et un fichier présent mais illisible est aussi une panne.
 - Un fichier au long nom en caractères chinois ou japonais est gardé : chacun peut devenir plusieurs lettres
   en ASCII, si bien que le nom sur le disque dépassait ce qu'un disque et la colonne acceptent. Il est coupé à
   200 caractères ; le nom montré et téléchargé reste entier.

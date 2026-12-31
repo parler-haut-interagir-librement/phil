@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2adf7cbef34c46fae2d2e9aa5ec370c289125501a9b1d57305a36884077dbd1 -->
+<!-- phil-dev source-sha256=f03449ef35bdbd4d1e09525566b4e5063902a702ac83717f1dadd24c4c54dc69 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -10,7 +10,7 @@
 | `Domain\Media\AiDisclosure` | enum | `None`, `Assisted`, `Generated` |
 | `Domain\Media\DeclaredField` | enum | Ce que des personnes ont déclaré d'un média et qu'un nouveau fichier peut rendre faux : `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Enregistrer, trouver, lister |
-| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
+| `Domain\Exception\MediaException`, `InvalidMedia`, `MediaStorageFailed`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
 | `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre |
 | `Application\ImageFormat`, `RenderBox` | valeurs | Un format : ses transformations, sa qualité et ses largeurs plus étroites ; la partie d'une image que garde une vignette et la taille rendue |
 | `Application\Transform\Transformer` | interface | Une transformation : le `Step` qu'elle dessine sur la `Geometry` d'une image, et sa définition |
@@ -41,6 +41,7 @@
 | `Infrastructure\CreationDisclosure\CreationDisclosureSourceType` | adaptateur | Le type déclaré avec `phil/creation-disclosure`, un type retiré comme son remplaçant |
 | `Infrastructure\Storage\FilesystemStorage` | adaptateur | Un répertoire |
 | `Infrastructure\Storage\FlysystemStorage` | adaptateur | Un système de fichiers Flysystem : local, S3, SFTP |
+| `Infrastructure\Storage\OverlayMediaStorage` | adaptateur | Le stockage d'un site d'essai, par-dessus les originaux du site public, seulement lus |
 | `Infrastructure\Image\GdImageProcessor` | adaptateur | GD, avec une limite de pixels et des encodeurs binaires facultatifs |
 | `Infrastructure\Image\BinaryEncoder` | `final readonly class` | `cwebp` ou `avifenc`, trouvés dans le `PATH` ou nommés |
 | `Infrastructure\Image\VipsImageProcessor` | adaptateur | libvips par `vips` et `vipsheader`, trouvés dans le `PATH` ou nommés |

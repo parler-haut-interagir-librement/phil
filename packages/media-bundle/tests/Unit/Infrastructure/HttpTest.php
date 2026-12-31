@@ -6,11 +6,14 @@ namespace Phil\MediaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Iterator;
+use Override;
+use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaSchema;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
@@ -34,6 +37,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -204,6 +208,56 @@ final class HttpTest extends TestCase
 
         $request->headers->set('If-None-Match', (string) $response->getEtag());
         self::assertSame(Response::HTTP_NOT_MODIFIED, $this->controller()->original($request, $media->id, 1)->getStatusCode());
+    }
+
+    public function testAStorageThatFailsIsAskedAgainLater(): void
+    {
+        $failing = new class implements StreamingMediaStorage {
+            #[Override]
+            public function write(string $key, string $contents): void
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function read(string $key): never
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function readStream(string $key): never
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+
+            #[Override]
+            public function deletePrefix(string $prefix): void
+            {
+                throw MediaStorageFailed::on('The disk is gone.');
+            }
+        };
+        $library = new MediaLibrary($this->repository, $failing, new GdImageProcessor(), $this->clock, ['thumb' => ImageFormat::of('thumb', 100, 100)], svg: new SanitizingSvgPurifier());
+        $controller = new MediaController($this->repository, $library, $this->signer, $this->clock);
+        $extension = new MediaExtension($this->urls, $this->signer, $this->clock);
+        $image = $this->library->upload(Images::file(Images::png(4, 4)), 'a.png');
+        $svg = $this->library->upload(Images::file('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'a.svg');
+        $recording = $this->library->upload(Images::file(Recordings::MP3), 'a.mp3');
+
+        foreach ([
+            'an image' => fn (): Response => $controller->original($this->request($extension->url($image)), $image->id, 1),
+            'an SVG image' => fn (): Response => $controller->original($this->request($extension->url($svg)), $svg->id, 1),
+            'a recording' => fn (): Response => $controller->original($this->request($extension->url($recording)), $recording->id, 1),
+            'a format' => fn (): Response => $controller->format($this->request($extension->url($image, 'thumb')), $image->id, 1, 'thumb', 'webp'),
+        ] as $case => $serve) {
+            try {
+                $serve();
+                self::fail($case);
+            } catch (HttpException $httpException) {
+                self::assertSame([503, 'The disk is gone.', ['Cache-Control' => 'no-store', 'Retry-After' => 60]], [$httpException->getStatusCode(), $httpException->getMessage(), $httpException->getHeaders()], $case);
+                self::assertInstanceOf(MediaStorageFailed::class, $httpException->getPrevious());
+            }
+        }
     }
 
     public static function downloadedExtensions(): Iterator

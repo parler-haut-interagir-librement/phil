@@ -12,6 +12,9 @@ The next version is 0.9.0-alpha.
 
 ### Added
 
+- `phil_media.read_only` names the storage of another site whose originals are read and never written nor deleted, for a
+  test site that runs on a copy of the public database: with a shared storage, deleting a medium there deleted the
+  public original.
 - `MediaLibrary::replace()` returns what was declared of the previous file and still stands — title, alternative text,
   credit, license, AI disclosure —, to be read again: it kept them without a word. `Media::declared()` gives the same
   `list<DeclaredField>` at any time.
@@ -25,6 +28,8 @@ The next version is 0.9.0-alpha.
   the whole file was held in memory for each request, and moving inside a track or a video failed in Safari. Symfony's
   `HttpCache` no longer keeps these files; a CDN does. A listener that reads `getContent()` of these responses gets
   `false`.
+- A storage that fails answers `503` with `Retry-After`, kept by no cache, instead of the `404` of a missing file. The
+  storages throw `MediaStorageFailed`, an `InvalidMedia`, and a file present but unreadable is a failure too.
 - A file with a long name in Chinese or Japanese characters is kept: each may become several letters in ASCII, so
   that the name on the disk exceeded what a disk and the column accept. It is cut to 200 characters; the name shown and
   downloaded stays whole.

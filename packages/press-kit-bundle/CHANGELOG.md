@@ -13,7 +13,11 @@ The next version is 0.1.1-alpha.
 ### Changed
 
 - Refuses `phil/share-links` before 0.2, its security release, by a `conflict`.
-- Accepts `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- Requires `phil/media-bundle` 0.9, whose storages tell a failure from a missing file.
+
+### Fixed
+
+- A press kit is no longer made without its files while the media storage fails: the failure is reported.
 
 ## 0.1.0-alpha - 2026-12-26
 

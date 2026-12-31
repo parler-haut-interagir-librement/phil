@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Application\Contract;
 
 use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 
 /**
  * A storage that also names the files of a folder, which the purge needs to find what an earlier version left under
@@ -19,7 +20,8 @@ interface ListingMediaStorage extends MediaStorage
      *
      * @return list<string>
      *
-     * @throws InvalidMedia when the key is refused or the storage fails
+     * @throws MediaStorageFailed when the storage fails
+     * @throws InvalidMedia       when the key is refused
      */
     public function fileNames(string $folder): array;
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5df239f521d0d4e1d12fafd50e3d22706386163b92bfe2c665a293e2f37009f -->
+<!-- phil-dev source-sha256=f9a2e8e8b563fc34f03d0e51a46003512daf22ae7737512f42ad3cdca1488125 -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{stored name}`, un rendu sous
@@ -19,14 +19,14 @@ Par défaut, `FilesystemStorage` garde les fichiers dans `storage_dir`, `%kernel
 contient `..`, ou qui commence par une barre oblique, est refusée avant d'atteindre le disque. Un fichier est écrit
 dans un fichier temporaire puis renommé : un lecteur voit l'ancien fichier ou le nouveau, jamais la moitié. Une clé
 effacée qui est un lien symbolique est retirée seule, sans les fichiers vers lesquels elle pointe. Un fichier qui ne
-peut être écrit, ou une clé qui ne peut être effacée, est une `InvalidMedia` qui porte l'`IOException` de
-`symfony/filesystem` comme exception précédente.
+peut être écrit, ou une clé qui ne peut être effacée, est une `MediaStorageFailed` qui porte l'`IOException` de
+`symfony/filesystem` comme exception précédente, et un fichier présent mais illisible aussi.
 
 ## Flysystem
 
 Avec `filesystem`, les fichiers sont plutôt gardés sur un système de fichiers Flysystem, par `FlysystemStorage` : le
 service nommé doit être un `League\Flysystem\FilesystemOperator`. Les mêmes clés sont refusées, et un échec du système
-de fichiers est une `InvalidMedia` qui porte l'exception de Flysystem comme exception précédente.
+de fichiers est une `MediaStorageFailed` qui porte l'exception de Flysystem comme exception précédente.
 
 ```yaml
 # config/packages/phil_media.yaml
@@ -68,6 +68,31 @@ Les fichiers sont toujours servis par `MediaController`, à des URL signées : l
 devant l'application garde les réponses, puisque leurs URL portent la version, en redemandant chaque fois à
 l'application si le média est toujours là (voir [Formats](formats.md)). Un système de fichiers défini par
 `league/flysystem-bundle` fonctionne de la même façon : nommez son service.
+
+## Un site d'essai sur une copie de la base publique
+
+Ne donnez jamais le même stockage à deux sites : supprimer ou remplacer un média sur un site d'essai efface les fichiers
+du site public, dont sa copie de la base porte les identifiants. Un site d'essai garde son propre `storage_dir` et lit les
+originaux publics par `read_only`, un répertoire ou le service d'un système de fichiers Flysystem :
+
+```yaml
+phil_media:
+    storage_dir: '%kernel.project_dir%/var/media'
+    read_only:
+        storage_dir: /srv/public/var/media   # or filesystem: public.storage
+```
+
+`OverlayMediaStorage` cherche un original dans le stockage du site, puis dans l'autre, et n'y écrit ni n'y efface jamais
+rien ; une image rendue n'est jamais lue chez l'autre site, mais refaite. Donnez aussi au site d'essai un accès en lecture
+seule à ce stockage. Videz son propre stockage chaque fois que vous recopiez la base publique : un fichier gardé là passe
+avant le fichier public. Les fichiers des autres paquets, comme les versions audio de `phil/audio-bundle`, ne sont pas lus
+chez le site public : le site d'essai les refait.
+
+## Pannes
+
+`MediaStorageFailed` est une panne du stockage, à réessayer plus tard : `MediaController` répond `503` avec
+`Retry-After: 60`, qu'aucun cache ne garde. Votre propre stockage la lance pour une panne, et ne rend `null` que pour un
+fichier absent. Un montage réseau disparu ressemble à un fichier absent, et répond encore `404`.
 
 ## Lecture en flux
 

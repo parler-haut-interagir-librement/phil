@@ -25,7 +25,7 @@ file as a stream. Both adapters implement it; a storage that does not is read wh
 
 | Method | Contract |
 |---|---|
-| `readStream(string $key): resource\|null` | The file as a readable stream at its start, or `null` when there is none; the caller closes it. A refused key or a failure of the storage is an `InvalidMedia` |
+| `readStream(string $key): resource\|null` | The file as a readable stream at its start, or `null` when there is none; the caller closes it. A refused key is an `InvalidMedia`, a failure of the storage a `MediaStorageFailed` |
 
 ### `NamedMediaStorage`
 
@@ -36,7 +36,7 @@ each original was sent under, which its key no longer carries since the key take
 
 | Method | Contract |
 |---|---|
-| `writeOriginal(string $key, string $contents, string $filename): void` | Keeps the original under the key; `$filename` is the name it was sent under, as the medium keeps it. A refused file or a failure of the storage is an `InvalidMedia` |
+| `writeOriginal(string $key, string $contents, string $filename): void` | Keeps the original under the key; `$filename` is the name it was sent under, as the medium keeps it. A refused file is an `InvalidMedia`, a failure of the storage a `MediaStorageFailed` |
 
 ### `ImageProcessor`
 
@@ -115,7 +115,7 @@ the files of a folder. Both adapters implement it; `MediaPurge` erases no stale 
 
 | Method | Contract |
 |---|---|
-| `fileNames(string $folder): list<string>` | The names of the files directly in the folder, in no order; none for a folder that does not exist. A symbolic link of `FilesystemStorage` is not followed. A refused key or a failure of the storage is an `InvalidMedia` |
+| `fileNames(string $folder): list<string>` | The names of the files directly in the folder, in no order; none for a folder that does not exist. A symbolic link of `FilesystemStorage` is not followed. A refused key is an `InvalidMedia`, a failure of the storage a `MediaStorageFailed` |
 
 ### `SvgPurifier`
 

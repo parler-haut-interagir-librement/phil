@@ -11,6 +11,7 @@ use League\Flysystem\UnableToListContents;
 use League\Flysystem\UnableToReadFile;
 use Override;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Exception\MediaStorageFailed;
 use Phil\MediaBundle\Infrastructure\Storage\FlysystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -78,6 +79,7 @@ final class FlysystemStorageTest extends TestCase
             $unlisted->fileNames('formats/a/');
             self::fail('A refused folder was listed.');
         } catch (InvalidMedia $invalidMedia) {
+            self::assertInstanceOf(MediaStorageFailed::class, $invalidMedia);
             self::assertStringStartsWith('The storage failed on "formats/a": ', $invalidMedia->getMessage());
         }
     }
@@ -104,6 +106,7 @@ final class FlysystemStorageTest extends TestCase
                     $operation();
                     self::fail($key);
                 } catch (InvalidMedia $invalidMedia) {
+                    self::assertNotInstanceOf(MediaStorageFailed::class, $invalidMedia);
                     self::assertSame(\sprintf('"%s" is not a storage key.', $key), $invalidMedia->getMessage());
                 }
             }
@@ -118,6 +121,7 @@ final class FlysystemStorageTest extends TestCase
             $broken->write(basename($file).'/inside', 'x');
             self::fail('A file was written under a file.');
         } catch (InvalidMedia $invalidMedia) {
+            self::assertInstanceOf(MediaStorageFailed::class, $invalidMedia);
             self::assertStringStartsWith(\sprintf('The storage failed on "%s/inside": ', basename($file)), $invalidMedia->getMessage());
             self::assertNotNull($invalidMedia->getPrevious());
         }
@@ -135,6 +139,7 @@ final class FlysystemStorageTest extends TestCase
             $unreadable->readStream('a');
             self::fail('A refused stream was read.');
         } catch (InvalidMedia $invalidMedia) {
+            self::assertInstanceOf(MediaStorageFailed::class, $invalidMedia);
             self::assertStringStartsWith('The storage failed on "a": ', $invalidMedia->getMessage());
         }
     }
