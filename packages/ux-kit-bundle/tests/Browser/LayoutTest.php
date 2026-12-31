@@ -14,7 +14,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A page that extends the layout of the kit, in clear and under the strict policy: axe-core on the whole document, and
- * the link to the content at the keyboard. Then what the base of phil-ux does on such a page: a part with its own scheme.
+ * the link to the content at the keyboard. Then what the base of phil-ux does on such a page: a part with its own scheme,
+ * on the screen and on paper.
  */
 #[CoversNothing]
 final class LayoutTest extends BrowserTestCase
@@ -86,6 +87,22 @@ final class LayoutTest extends BrowserTestCase
         $this->perform('window.audit = null; axe.run("#band", {runOnly: ["color-contrast"]}).then((results) => { window.audit = [results.violations.length, results.incomplete.length, results.passes.length]; });');
         $this->waitUntil('window.audit !== null');
         self::assertSame([0, 0, 1], $this->read('window.audit'), 'the violations, what axe cannot judge, and the rule that passes');
+    }
+
+    #[DataProvider('schemes')]
+    public function testAPageAndItsPartsAreLightOnPaper(string $page, string $part): void
+    {
+        $light = $this->coloursOfAPageIn('light');
+        $this->emulate([], 'print');
+
+        try {
+            $this->openWithABand($page, $part);
+
+            self::assertSame($light, $this->read('look("html")'), 'the page');
+            self::assertSame($light, $this->read('look("#band")'), 'the band');
+        } finally {
+            $this->emulate();
+        }
     }
 
     /**

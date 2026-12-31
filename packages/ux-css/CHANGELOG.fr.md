@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c53754eb0ba5c88c1ae55bd247b787ebc04aefe2cf5a6e294d52169f48def30 -->
+<!-- phil-dev source-sha256=5e69869211614b69b09b2e059fe72ff9b1ea49fbbb443ce2e903315555330bdf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.9.1-alpha.
 - Une partie de page qui a son propre `data-theme` prend le fond, la couleur du texte et l'accent de son schéma : elle
   gardait ceux de la page, où son texte atténué pouvait être illisible. Elle peint maintenant un fond :
   `background: none` le retire.
+- Une page sombre, ou une partie sombre d'une page, s'imprime dans le schéma clair : elle sortait sombre, ou en gris pâle
+  sur blanc quand le navigateur n'imprime pas les fonds.
 
 ## 0.9.0-alpha - 2026-12-26
 

@@ -233,6 +233,11 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    public function testThePageAndItsPartsAreLightOnPaper(): void
+    {
+        self::assertMatchesRegularExpression('/@media print \{\s+:where\(:root, \[data-theme\]\) \{\s+color-scheme: light;/', $this->read('layers/base.css'));
+    }
+
     /**
      * What the element, the role or the data-slot of a part already says: a class for it would only be one more to write.
      */

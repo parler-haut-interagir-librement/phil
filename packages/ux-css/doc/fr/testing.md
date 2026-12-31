@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b0f35c85a65630c495ac15ad6741d9492619ca479d1ad9d6428f08a31ac988e -->
+<!-- phil-dev source-sha256=f1df1aeae7f98a60c9922d4a6eb46ce5551393d13c94eb05926c8daf1121de1f -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -13,7 +13,7 @@
 | Les familles | Une feuille par famille de Tailwind CSS et d'Open Props sauf celles de la palette, treize tons numérotés selon la clarté, la règle de contraste avec la palette et entre elles, la couche `phil.palette`, le crédit de la source, `dist/families/` à jour |
 | Les couleurs des marques | Un jeton par genre d'adresse de `phil/url` sauf le site web, en OKLCH dans sRGB, chacun la couleur hexadécimale écrite à côté, les couleurs d'Open Props gardées, celle d'Instagram d'après Simple Icons, un halo là où une marque tombe sous 3:1 sur une surface, l'icône habillée et jamais le texte, les couleurs forcées, `dist/social.css` à jour |
 | AssetMapper | Chaque feuille de `dist/` compilée par son compilateur CSS en mode strict, comme le fait `asset-map:compile` en production, et laissée telle quelle |
-| Les feuilles de style | Les couches et les imports de l'entrée, chaque `var()` déclaré ou muni d'un repli, chaque classe nommée `isX` ou `hasX` et documentée, une animation seulement là où le mouvement réduit est traité, les éléments et le balisage des formulaires de Symfony habillés, une partie qui a son propre `data-theme` et relit ses couleurs, les composants dont le kit dépend, aucune couleur propre ni lecture de la palette dans les couches, les directions logiques, le repli d'impression, les tonalités et les tailles en dernier |
+| Les feuilles de style | Les couches et les imports de l'entrée, chaque `var()` déclaré ou muni d'un repli, chaque classe nommée `isX` ou `hasX` et documentée, une animation seulement là où le mouvement réduit est traité, les éléments et le balisage des formulaires de Symfony habillés, une partie qui a son propre `data-theme` et relit ses couleurs, le schéma clair sur papier, les composants dont le kit dépend, aucune couleur propre ni lecture de la palette dans les couches, les directions logiques, le repli d'impression, les tonalités et les tailles en dernier |
 
 ```sh
 vendor/bin/phpunit packages/ux-css/tests

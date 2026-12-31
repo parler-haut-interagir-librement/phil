@@ -365,6 +365,14 @@
         accent-color: var(--phil-color-brand-fill-loud);
     }
 
+    /* Paper is light: a dark page would print dark, or its pale text without its background, which browsers leave out by
+       default. */
+    @media print {
+        :where(:root, [data-theme]) {
+            color-scheme: light;
+        }
+    }
+
     body {
         margin: 0;
         font-size: var(--phil-text-md);

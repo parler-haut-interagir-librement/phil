@@ -15,6 +15,8 @@ The next version is 0.9.1-alpha.
 - A part of a page with its own `data-theme` takes the surface, the text colour and the accent of its scheme: it kept
   those of the page, on which its muted text could not be read. It now paints a background: `background: none` on it
   takes it away.
+- A dark page, or a dark part of one, prints in the light scheme: it came out dark, or in pale grey on white where the
+  browser leaves the backgrounds out.
 
 ## 0.9.0-alpha - 2026-12-26
 

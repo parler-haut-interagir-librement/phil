@@ -25,6 +25,8 @@ It goes on the root or on any element, which then flips its subtree: a dark band
 `<section data-theme="dark">`. It paints the surface and takes the text colour and the accent of its scheme; a class of
 the site changes any of them.
 
+On paper, the page and its parts are light, whatever their scheme on the screen.
+
 A page whose reader has chosen a scheme writes it on the root, and leaves `data-theme` out otherwise:
 
 ```twig
