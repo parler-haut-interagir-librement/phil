@@ -18,6 +18,13 @@ The next version is 0.1.4-alpha.
   `InvalidConfiguration`, `UnknownJurisdiction` and `InvalidToken`, a setting and a link that opens nothing, are not
   errors of the domain and stay as they were.
 
+### Security
+
+- A refusal drops the other waiting requests that ask the feature refused: a yes to an older link no longer opens it.
+  `decide()` also refuses a request sent before that refusal.
+- Correcting a date of birth forgets a handover made before the corrected age of consent: the choices a member made too
+  young no longer apply again without their confirmation.
+
 ## 0.1.3-alpha - 2026-12-16
 
 ### Security

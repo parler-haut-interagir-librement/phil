@@ -24,7 +24,8 @@ whole years completed, the `AgeBracket`, and the days the age of consent and maj
 
 A member below the age of consent is kept as a `Minor`: their jurisdiction and the day they reach the age of consent,
 never their date of birth. A member already kept has that day corrected when they are registered again with another
-date. A member at or above the age of consent is not kept: the library has nothing to say about them, and their
+date. A handover made before the corrected day no longer counts: the member confirms their choices again when they
+reach it. A member at or above the age of consent is not kept: the library has nothing to say about them, and their
 consents are the site's ordinary ones.
 
 ## Features
@@ -66,8 +67,8 @@ so that a mail scanner that opens it changes nothing. The form posts to a contro
 
 `decide()` uses the token up, records one proof per feature of the request, and dispatches `ConsentDecided`. A token
 that is malformed, unknown, used or forged throws `InvalidToken`, with the same message in every case; a token of an
-expired request throws `ExpiredRequest`; a request sent before a guardian withdrew one of its features throws
-`InvalidToken` too (see below). A request answered after the member has reached the age of consent is used
+expired request throws `ExpiredRequest`; a request sent before a guardian refused or withdrew one of its features
+throws `InvalidToken` too (see below). A request answered after the member has reached the age of consent is used
 up without a proof, and `ConsentNotRequired` is thrown.
 
 ## Withdrawal
@@ -79,10 +80,13 @@ authenticates the guardian before it calls it.
 
 A withdrawal drops the requests still waiting that ask the feature, whole, their other features included: a link sent
 before the withdrawal would otherwise grant the feature again. The member asks again for the other features. A
-request that escaped the withdrawal — written by another process at the same time — is still refused: `decide()`
-checks, in the transaction that uses the token up, that no guardian withdrew any of the request's features at or after
-the instant it was sent, and otherwise uses the request up without a proof and throws `InvalidToken`. The withdrawal
-runs in a call to `Transactions::run()` too.
+refusal does the same as a withdrawal: the waiting requests that ask the feature are dropped, whole, whichever guardian
+they were sent to.
+
+A request that escaped the refusal or the withdrawal — written by another process at the same time — is still refused:
+`decide()` checks, in the transaction that uses the token up, that no guardian refused or withdrew any of the request's
+features at or after the instant it was sent, and otherwise uses the request up without a proof and throws
+`InvalidToken`. The withdrawal runs in a call to `Transactions::run()` too.
 
 A new request may be sent after a refusal or a withdrawal: the feature is `Pending` while it waits, and the guardian's
 answer to it applies.

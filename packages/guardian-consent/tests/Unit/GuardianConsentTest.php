@@ -187,6 +187,56 @@ final class GuardianConsentTest extends TestCase
         self::assertSame('CA-QC', $after->jurisdiction);
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function correctionsAfterAHandover(): iterable
+    {
+        yield 'corrected before the real age of consent' => ['2026-11-21 12:00:00', '2014-06-01', 'CA-QC'];
+        yield 'corrected after it' => ['2028-07-01 12:00:00', '2014-06-01', 'CA-QC'];
+        yield 'moved to a jurisdiction with a later age' => ['2026-11-21 12:00:00', '2012-11-20', 'FR'];
+    }
+
+    #[DataProvider('correctionsAfterAHandover')]
+    public function testAHandoverBeforeTheCorrectedAgeOfConsentIsForgotten(string $correctedAt, string $birthDate, string $jurisdiction): void
+    {
+        $consent = $this->consent(new Jurisdictions(Jurisdiction::quebec(), new Jurisdiction('FR', 15, 18, new DateTimeZone('Europe/Paris'))));
+        $consent->register($this->kid, CalendarDate::fromString('2012-11-20'));
+        $this->clock->modify('2026-11-20 12:00:00');
+        $consent->sweep();
+        $consent->handOver($this->kid, [$this->messages], $this->notice);
+        self::assertSame(ConsentStatus::Granted, $consent->status($this->kid, $this->messages));
+
+        $this->clock->modify($correctedAt);
+        $consent->register($this->kid, CalendarDate::fromString($birthDate), $jurisdiction);
+
+        $minor = $consent->minor($this->kid);
+        self::assertNotNull($minor);
+        self::assertSame([null, null], [$minor->handoverNoticedAt, $minor->handedOverAt]);
+
+        $this->clock->modify('2028-07-02 12:00:00');
+        self::assertSame(ConsentStatus::HandoverRequired, $consent->status($this->kid, $this->messages));
+        self::assertSame(1, $consent->sweep()->handoverNotices);
+
+        $consent->handOver($this->kid, [], $this->notice);
+        self::assertSame(ConsentStatus::Refused, $consent->status($this->kid, $this->messages));
+    }
+
+    public function testAHandoverIsKeptFromTheFirstInstantOfTheCorrectedDayInTheJurisdiction(): void
+    {
+        $this->register();
+        // 2026-11-20 00:00 in Quebec, 05:00 UTC; the correction moves the day to that one, then to the next.
+        $this->clock->modify('2026-11-20 00:00:00');
+        $this->consent->handOver($this->kid, [$this->messages], $this->notice);
+        $this->clock->modify('+2 days');
+
+        $this->register();
+        self::assertSame(ConsentStatus::Granted, $this->consent->status($this->kid, $this->messages));
+
+        $this->consent->register($this->kid, CalendarDate::fromString('2012-11-21'));
+        self::assertSame(ConsentStatus::HandoverRequired, $this->consent->status($this->kid, $this->messages));
+    }
+
     public function testARequestExpiresAfterWholeDaysOfTwentyFourHours(): void
     {
         // Quebec leaves daylight saving time on 2026-11-01: seven days are 168 hours all the same.
@@ -649,12 +699,100 @@ final class GuardianConsentTest extends TestCase
         $token = $this->notifier->lastToken();
         $this->consent->revoke($other, $this->messages, $this->parent->id);
         $this->proofs->append(new ConsentProof(str_repeat('a', 21).'A', $this->kid, $this->messages, Decision::Revoked, Actor::Member, null, $this->notice, null, $this->clock->now()));
-        $this->proofs->append(new ConsentProof(str_repeat('b', 21).'A', $this->kid, $this->messages, Decision::Refused, Actor::Guardian, $this->parent->id, $this->notice, null, $this->clock->now()));
         $this->proofs->append(new ConsentProof(str_repeat('c', 21).'A', $this->kid, $this->profile, Decision::Revoked, Actor::Guardian, $this->parent->id, null, null, $this->clock->now()));
 
         $this->consent->decide($token, [$this->messages]);
 
         self::assertSame(ConsentStatus::Granted, $this->consent->status($this->kid, $this->messages));
+    }
+
+    public function testARefusalDropsTheWaitingRequestsThatAskTheFeature(): void
+    {
+        $this->register();
+        $both = $this->consent->request($this->kid, new Guardian(new GuardianId('guardian-2'), 'other@example.org'), [$this->messages, $this->profile], $this->notice);
+        $staleToken = $this->notifier->lastToken();
+        $profileOnly = $this->consent->request($this->kid, $this->parent, [$this->profile], $this->notice);
+        $this->clock->modify('+1 hour');
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+
+        $this->consent->decide($this->notifier->lastToken(), []);
+
+        self::assertNull($this->requests->get($both->id));
+        self::assertSame($profileOnly, $this->requests->get($profileOnly->id));
+
+        try {
+            $this->consent->decide($staleToken, [$this->messages]);
+            self::fail('A link sent before the refusal granted the feature.');
+        } catch (InvalidToken) {
+        }
+
+        self::assertSame(ConsentStatus::Refused, $this->consent->status($this->kid, $this->messages));
+        self::assertSame(ConsentStatus::Pending, $this->consent->status($this->kid, $this->profile));
+    }
+
+    public function testAnAnswerThatGrantsAFeatureKeepsTheOtherRequestsForIt(): void
+    {
+        $this->register();
+        $waiting = $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
+
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+
+        self::assertSame($waiting, $this->requests->get($waiting->id));
+    }
+
+    public function testARequestSentBeforeARefusalCannotGrantTheFeature(): void
+    {
+        $this->register();
+        $request = $this->consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
+        $token = $this->notifier->lastToken();
+        // A request written by another process, still uncommitted when the refusal listed the waiting ones.
+        $this->requests->consume($request->id);
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), []);
+        $this->requests->save($request);
+
+        try {
+            $this->consent->decide($token, [$this->messages, $this->profile]);
+            self::fail('A request sent before the refusal was answered.');
+        } catch (InvalidToken) {
+        }
+
+        self::assertNull($this->requests->get($request->id), 'A request that can no longer be answered is used up.');
+        self::assertSame(ConsentStatus::Refused, $this->consent->status($this->kid, $this->messages));
+        self::assertCount(1, $this->proofs->ofMember($this->kid));
+    }
+
+    public function testARequestSentAfterARefusalGrantsTheFeature(): void
+    {
+        $this->register();
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), []);
+
+        $this->clock->modify('+1 second');
+        $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $this->consent->decide($this->notifier->lastToken(), [$this->messages]);
+
+        self::assertSame(ConsentStatus::Granted, $this->consent->status($this->kid, $this->messages));
+    }
+
+    public function testAFailedRefusalKeepsTheWaitingRequests(): void
+    {
+        $proofs = new FailingProofStore($this->proofs);
+        $transactions = new RollbackTransactions($this->requests, $this->proofs);
+        $consent = new GuardianConsent($this->minors, $this->requests, $proofs, $this->notifier, new TokenHasher(self::KEY), $this->clock, transactions: $transactions);
+        $this->register();
+        $consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
+        $consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+        $proofs->failFrom = 1;
+
+        try {
+            $consent->decide($this->notifier->lastToken(), []);
+            self::fail('A write that failed was not reported.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertCount(2, $this->requests->ofMember($this->kid));
     }
 
     public function testAFailedWithdrawalKeepsTheWaitingRequests(): void

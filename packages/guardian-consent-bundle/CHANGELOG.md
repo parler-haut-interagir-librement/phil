@@ -13,6 +13,8 @@ The next version is 0.2.1-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- The page of a link that opens nothing says that a later answer may have replaced it: a refusal now closes the older
+  links that ask the same feature.
 
 ## 0.2.0-alpha - 2026-12-29
 

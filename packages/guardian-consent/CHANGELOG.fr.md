@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76ed417c36e3898ad2b9b1c2078a5a85daa87d17b9d38d7e66950dc0916ef76f -->
+<!-- phil-dev source-sha256=c9d591660436490151fdd3e9f9f2b6988febf46e1c0a625abc16c76c19c93538 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,13 @@ La prochaine version est la 0.1.4-alpha.
   `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch`.
   `InvalidConfiguration`, `UnknownJurisdiction` et `InvalidToken`, un réglage et un lien qui n'ouvre rien, ne sont pas
   des erreurs du domaine et restent tels quels.
+
+### Sécurité
+
+- Un refus annule les autres demandes en attente qui portent sur la fonctionnalité refusée : un oui à un ancien lien ne
+  l'ouvre plus. `decide()` refuse aussi une demande envoyée avant ce refus.
+- Corriger une date de naissance oublie un passage de relais fait avant le nouvel âge du consentement : les choix faits trop
+  jeune ne reprennent plus effet sans confirmation.
 
 ## 0.1.3-alpha - 2026-12-16
 

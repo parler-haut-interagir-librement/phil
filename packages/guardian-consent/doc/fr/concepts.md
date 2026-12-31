@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c13b3d081233d4bf12808ab700683c200e348ba80fa19f94823a09ca38c91cf7 -->
+<!-- phil-dev source-sha256=66c2982205c600e3eaf3afd811468360d1db74701d3553174407d350716223fa -->
 # Concepts
 
 ## Membres et tuteurs
@@ -26,8 +26,9 @@ sont atteints.
 
 Un membre sous l'âge du consentement est gardé comme un `Minor` : sa juridiction et le jour où il atteint l'âge du
 consentement, jamais sa date de naissance. Pour un membre déjà gardé, ce jour est corrigé quand il est inscrit de
-nouveau avec une autre date. Un membre qui a atteint l'âge du consentement n'est pas gardé : la bibliothèque n'a rien à
-dire à son sujet, et ses consentements sont ceux, ordinaires, du site.
+nouveau avec une autre date. Un passage de relais fait avant le jour corrigé ne compte plus : le membre confirme de
+nouveau ses choix quand il l'atteint. Un membre qui a atteint l'âge du consentement n'est pas gardé : la bibliothèque
+n'a rien à dire à son sujet, et ses consentements sont ceux, ordinaires, du site.
 
 ## Fonctionnalités
 
@@ -69,7 +70,7 @@ qui appelle `decide($token, $granted)` : les fonctionnalités accordées, les au
 
 `decide()` épuise le jeton, enregistre une preuve par fonctionnalité de la demande et répartit `ConsentDecided`. Un
 jeton mal formé, inconnu, déjà utilisé ou falsifié lève `InvalidToken`, avec le même message dans tous les cas ; le
-jeton d'une demande expirée lève `ExpiredRequest` ; une demande envoyée avant qu'un tuteur retire une de ses
+jeton d'une demande expirée lève `ExpiredRequest` ; une demande envoyée avant qu'un tuteur refuse ou retire une de ses
 fonctionnalités lève aussi `InvalidToken` (voir plus bas). Une demande dont la réponse arrive après que le membre a atteint
 l'âge du consentement est épuisée sans preuve, et `ConsentNotRequired` est levée.
 
@@ -82,9 +83,12 @@ membre, ou quand le lien de tuteur le nomme comme gérant le compte du membre ; 
 
 Un retrait retire les demandes encore en attente qui portent sur la fonctionnalité, en entier, leurs autres
 fonctionnalités comprises : sinon, un lien envoyé avant le retrait accorderait de nouveau la fonctionnalité. Le membre
-redemande les autres fonctionnalités. Une demande qui a échappé au retrait — écrite au même moment par un autre
-processus — est refusée tout de même : `decide()` vérifie, dans la transaction qui épuise le jeton, qu'aucun tuteur n'a
-retiré une des fonctionnalités de la demande à l'instant où elle a été envoyée ou après, et sinon épuise la demande
+redemande les autres fonctionnalités. Un refus fait comme un retrait : les demandes en attente qui portent sur la
+fonctionnalité sont annulées, en entier, quel que soit le tuteur à qui elles ont été envoyées.
+
+Une demande qui a échappé au refus ou au retrait — écrite au même moment par un autre processus — est refusée tout de
+même : `decide()` vérifie, dans la transaction qui épuise le jeton, qu'aucun tuteur n'a refusé ou retiré une des
+fonctionnalités de la demande à l'instant où elle a été envoyée ou après, et sinon épuise la demande
 sans preuve et lève `InvalidToken`. Le retrait s'exécute lui aussi dans un appel à `Transactions::run()`.
 
 Une nouvelle demande peut être envoyée après un refus ou un retrait : la fonctionnalité est `Pending` pendant

@@ -81,7 +81,20 @@ final class ConfirmationControllerTest extends TestCase
 
         $used = $this->controller()->open($this->token);
         self::assertSame(Response::HTTP_NOT_FOUND, $used->getStatusCode());
-        self::assertSame('This link is unknown or already used. Ask the member to send a new request if needed.', new Crawler((string) $used->getContent())->filter('[role=alert]')->text());
+        self::assertSame('This link is unknown, already used, or replaced by a later answer. Ask the member to send a new request if needed.', new Crawler((string) $used->getContent())->filter('[role=alert]')->text());
+    }
+
+    public function testARefusalClosesTheOlderLinksThatAskTheSameFeature(): void
+    {
+        $this->consents->clock->modify('+1 hour');
+        $this->consents->consent->request(new MemberId(Consents::MEMBER), new Guardian(new GuardianId('guardian-2'), 'other@example.org'), [new Feature('classifieds')], new NoticeVersion('2026-01'));
+        $this->controller()->decide(new Request(), $this->consents->notifier->lastToken());
+
+        $response = $this->controller()->decide(new Request(request: ['features' => ['classifieds', 'public-profile']]), $this->token);
+
+        self::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+        self::assertSame(ConsentStatus::Refused, $this->consentTo('classifieds'));
+        self::assertSame(ConsentStatus::Refused, $this->consentTo('public-profile'));
     }
 
     public function testAnAnswerThatGrantsNothingRefusesEverything(): void

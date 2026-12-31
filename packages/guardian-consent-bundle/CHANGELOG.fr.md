@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd1dd1a30ce1a6da797f8cd4eaef22149feac6efa3e036d7e49ee645b5b29d51 -->
+<!-- phil-dev source-sha256=e9a55661c1b3056b476be9c6c38304d508e716459ab0c8e7957558f91c47bf2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.2.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- La page d'un lien qui n'ouvre rien dit qu'une réponse plus récente a pu le remplacer : un refus ferme désormais les
+  liens plus anciens qui portent sur la même fonctionnalité.
 
 ## 0.2.0-alpha - 2026-12-29
 

@@ -25,7 +25,7 @@ return [
     'answered.none' => 'Every part of the site asked is refused.',
     'answered.revoke' => 'You may withdraw a consent at any time; this link no longer opens anything.',
     'unavailable.title' => 'This link opens nothing',
-    'unavailable.invalid' => 'This link is unknown or already used. Ask the member to send a new request if needed.',
+    'unavailable.invalid' => 'This link is unknown, already used, or replaced by a later answer. Ask the member to send a new request if needed.',
     'unavailable.expired' => 'This request has expired. Ask the member to send a new one.',
     'unavailable.not_required' => 'The member has reached the age of consent: they now decide for themselves.',
     'notice.link' => 'Read the text this consent is given on (version %version%)',

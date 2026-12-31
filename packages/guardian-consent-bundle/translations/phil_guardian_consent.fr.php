@@ -25,7 +25,7 @@ return [
     'answered.none' => 'Toutes les parties du site demandées sont refusées.',
     'answered.revoke' => 'Vous pouvez retirer un consentement en tout temps ; ce lien n’ouvre plus rien.',
     'unavailable.title' => 'Ce lien n’ouvre rien',
-    'unavailable.invalid' => 'Ce lien est inconnu ou déjà utilisé. Demandez au membre d’envoyer une nouvelle demande au besoin.',
+    'unavailable.invalid' => 'Ce lien est inconnu, déjà utilisé ou remplacé par une réponse plus récente. Demandez au membre d’envoyer une nouvelle demande au besoin.',
     'unavailable.expired' => 'Cette demande a expiré. Demandez au membre d’en envoyer une nouvelle.',
     'unavailable.not_required' => 'Le membre a atteint l’âge du consentement : il décide désormais lui-même.',
     'notice.link' => 'Lire le texte sur lequel porte ce consentement (version %version%)',
