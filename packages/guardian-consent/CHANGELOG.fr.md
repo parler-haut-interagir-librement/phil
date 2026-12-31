@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9d591660436490151fdd3e9f9f2b6988febf46e1c0a625abc16c76c19c93538 -->
+<!-- phil-dev source-sha256=f40ab4d9f862e939b5a611f0ebddf89eb6221d91948ca06fc7067f6c8a77529f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `SweepReport` compte les membres sans adresse, `$handoverWithoutAddress`, et nomme ceux dont l'avis a échoué avec la
+  classe de l'exception, `$handoverFailures`. `Minor` et l'export disent quand l'avis a été essayé la dernière fois.
 
 ### Modifié
 
+- **Rupture :** `Notifier::sendHandoverNotice()` dit si un message est parti, et `MinorStore` gagne `claimHandover()` et
+  `markHandoverNoticed()`.
 - Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
   `InvalidConsent`, `InvalidIdentifier`, `ConsentNotRequired`, `ExpiredRequest` et `NotAGuardian` implémentent
   `Phil\Ddd\Exception\DomainError` : une application les attrape avec les autres erreurs du domaine d'un seul `catch`.
   `InvalidConfiguration`, `UnknownJurisdiction` et `InvalidToken`, un réglage et un lien qui n'ouvre rien, ne sont pas
   des erreurs du domaine et restent tels quels.
+
+### Corrigé
+
+- L'avis de passage de relais est noté une fois parti, et non plus avant. Un avis en échec est réessayé au balayage
+  suivant, et n'arrête plus les autres.
+- Un membre sans adresse n'est plus compté comme avisé ; l'avis part quand il en a une.
+- Le balayage ne demande plus à un membre de confirmer des choix qu'il a déjà confirmés.
+- Un membre effacé, ou qui confirme ses choix, pendant qu'un balayage envoie les avis n'est plus remis comme il était.
 
 ### Sécurité
 

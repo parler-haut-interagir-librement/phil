@@ -43,6 +43,7 @@ final readonly class GuardianConsentRights implements SubjectRights
                 'jurisdiction' => $minor->jurisdiction,
                 'consent_age_on' => $minor->consentAgeOn->toString(),
                 'registered_at' => $minor->registeredAt->format(\DATE_ATOM),
+                'handover_tried_at' => $minor->handoverTriedAt?->format(\DATE_ATOM),
                 'handover_noticed_at' => $minor->handoverNoticedAt?->format(\DATE_ATOM),
                 'handed_over_at' => $minor->handedOverAt?->format(\DATE_ATOM),
             ] : [],

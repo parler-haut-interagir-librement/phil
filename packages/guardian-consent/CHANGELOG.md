@@ -8,15 +8,30 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.4-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `SweepReport` counts the members without an address, `$handoverWithoutAddress`, and names those whose notice failed
+  with the class of the exception, `$handoverFailures`. `Minor` and the export gain when the notice was last tried.
 
 ### Changed
 
+- **Breaking:** `Notifier::sendHandoverNotice()` returns whether a message left, and `MinorStore` gains
+  `claimHandover()` and `markHandoverNoticed()`.
 - Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidConsent`,
   `InvalidIdentifier`, `ConsentNotRequired`, `ExpiredRequest` and `NotAGuardian` implement
   `Phil\Ddd\Exception\DomainError`: an application catches them with the other errors of the domain in a single `catch`.
   `InvalidConfiguration`, `UnknownJurisdiction` and `InvalidToken`, a setting and a link that opens nothing, are not
   errors of the domain and stay as they were.
+
+### Fixed
+
+- The handover notice is recorded once it has left, no longer before. A notice that fails is tried again by the next
+  sweep, and no longer stops the others.
+- A member without an address is no longer counted as told; the notice leaves when they have one.
+- A member who has already confirmed their choices is no longer asked to confirm them by the sweep.
+- A member erased, or who confirms their choices, while a sweep sends the notices is no longer put back as they were.
 
 ### Security
 

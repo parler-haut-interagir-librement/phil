@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66c2982205c600e3eaf3afd811468360d1db74701d3553174407d350716223fa -->
+<!-- phil-dev source-sha256=68192cfffca04752a4b1373ecd98275f524474608cbe76b923b01585d7d43c3b -->
 # Concepts
 
 ## Membres et tuteurs
@@ -117,8 +117,13 @@ Ni une demande, ni une réponse, ni un retrait par un tuteur n'est accepté à p
 `sweep($limit)` s'exécute une fois par jour, depuis un planificateur. Il efface les demandes restées sans réponse
 au-delà de leur conservation — 30 jours après leur expiration, par défaut —, en répartissant `RequestErased` pour
 chacune, et informe les membres qui ont atteint l'âge du consentement : le notificateur envoie l'avis,
-l'enregistrement garde le moment, et `HandoverDue` est répartie. Chaque partie traite au plus `$limit`
+l'enregistrement garde le moment de son départ, et `HandoverDue` est répartie. Chaque partie traite au plus `$limit`
 enregistrements, 100 par défaut et 1000 au plus ; un arriéré plus grand est traité par les exécutions suivantes.
+
+Un avis en échec n'arrête pas les autres. Chaque exécution le réessaie jusqu'à ce qu'il parte, de même que l'avis d'un
+membre qui n'a pas d'adresse, après les membres jamais essayés. Le `SweepReport` compte les avis envoyés et les membres
+sans adresse, et nomme chaque membre dont l'avis a échoué, avec la classe de l'exception. Si le processus s'arrête
+entre l'envoi et l'écriture, le membre peut recevoir l'avis deux fois.
 
 ## Événements
 
@@ -128,7 +133,7 @@ enregistrements, 100 par défaut et 1000 au plus ; un arriéré plus grand est t
 | `ConsentDecided` | Un tuteur a répondu | La demande, le membre |
 | `ConsentRevoked` | Un tuteur a retiré un consentement | Le membre, la fonctionnalité |
 | `RequestErased` | Une demande sans réponse a été effacée | La demande, le membre |
-| `HandoverDue` | Un membre a atteint l'âge du consentement et en a été informé | Le membre |
+| `HandoverDue` | Un membre a atteint l'âge du consentement : répartie une fois, au premier essai de l'en informer, qu'un courriel soit parti ou non | Le membre |
 | `HandoverCompleted` | Un membre a confirmé ses propres choix | Le membre |
 
 Les événements ne portent que des identifiants, jamais une adresse ni une date de naissance : ils peuvent voyager tels

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75ba61814dee209f96a9a9ac23d9ea2e800c457a47a76b9c7c3e7318851c15de -->
+<!-- phil-dev source-sha256=fb5c65065d0953f727d39f16a48ff33442e4b59902f7df4e5cd3869f3379dd5b -->
 # Pages et messages
 
 Les routes viennent de `config/routes.php`, sous le préfixe que leur donne l'application. Chaque page étend la mise en
@@ -37,7 +37,7 @@ le jeton du lien, un secret que seul le parent a reçu, le protège.
 | Gabarit | Envoyé quand | À |
 |---|---|---|
 | `@PhilGuardianConsent/email/confirmation.html.twig` | Le membre demande | L'adresse du parent, avec le lien vers `/confirm/{token}` |
-| `@PhilGuardianConsent/email/handover.html.twig` | Le balayage trouve un membre qui a atteint l'âge du consentement | L'adresse du membre, donnée par le `MemberDirectory` ; aucun envoi s'il n'en donne pas |
+| `@PhilGuardianConsent/email/handover.html.twig` | Le balayage trouve un membre qui a atteint l'âge du consentement | L'adresse du membre, donnée par le `MemberDirectory` ; sans adresse, redemandée à chaque balayage |
 
 Chaque gabarit définit trois blocs, `subject`, `text` et `html`. Les courriels passent tout de suite par les transports
 de Mailer, jamais par Messenger : une file garderait le jeton du lien là où quiconque la lit pourrait répondre.

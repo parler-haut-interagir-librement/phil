@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\GuardianConsentBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\GuardianConsent\CalendarDate;
@@ -67,7 +68,8 @@ final readonly class DoctrineMinorStore implements MinorStore
     {
         /** @var list<MinorRecord> $records */
         $records = $this->entities->createQuery(\sprintf(
-            'SELECT minor FROM %s minor WHERE minor.handoverNoticedAt IS NULL AND minor.consentAgeOn <= :date ORDER BY minor.consentAgeOn ASC, minor.member ASC',
+            // Where a NULL sorts differs between databases: a column says who was never tried.
+            'SELECT minor, CASE WHEN minor.handoverTriedAt IS NULL THEN 0 ELSE 1 END AS HIDDEN tried FROM %s minor WHERE minor.handoverNoticedAt IS NULL AND minor.handedOverAt IS NULL AND minor.consentAgeOn <= :date ORDER BY tried ASC, minor.handoverTriedAt ASC, minor.consentAgeOn ASC, minor.member ASC',
             MinorRecord::class,
         ))
             ->setParameter('date', $date->toString())
@@ -75,6 +77,34 @@ final readonly class DoctrineMinorStore implements MinorStore
             ->getResult();
 
         return array_map($this->read(...), $records);
+    }
+
+    #[Override]
+    public function claimHandover(Minor $minor, DateTimeImmutable $at): bool
+    {
+        $query = $this->entities->createQuery(\sprintf(
+            'UPDATE %s minor SET minor.handoverTriedAt = :at WHERE minor.member = :member AND minor.consentAgeOn = :day AND minor.handoverNoticedAt IS NULL AND minor.handedOverAt IS NULL AND minor.handoverTriedAt %s',
+            MinorRecord::class,
+            $minor->handoverTriedAt instanceof DateTimeImmutable ? '= :read' : 'IS NULL',
+        ))
+            ->setParameter('at', $at, 'datetime_utc_immutable')
+            ->setParameter('member', $minor->member->value)
+            ->setParameter('day', $minor->consentAgeOn->toString());
+
+        if ($minor->handoverTriedAt instanceof DateTimeImmutable) {
+            $query->setParameter('read', $minor->handoverTriedAt, 'datetime_utc_immutable');
+        }
+
+        return 1 === $query->execute();
+    }
+
+    #[Override]
+    public function markHandoverNoticed(MemberId $member, DateTimeImmutable $at): void
+    {
+        $this->entities->createQuery(\sprintf('UPDATE %s minor SET minor.handoverNoticedAt = :at WHERE minor.member = :member AND minor.handoverTriedAt = :at', MinorRecord::class))
+            ->setParameter('at', $at, 'datetime_utc_immutable')
+            ->setParameter('member', $member->value)
+            ->execute();
     }
 
     private function read(MinorRecord $record): Minor

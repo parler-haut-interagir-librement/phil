@@ -15,9 +15,15 @@ change them, and its CHANGELOG says how.
 
 ## The stores
 
-`MinorStore::dueForHandover($date, $limit)` lists the minors who reach the age of consent on `$date` or before and were
-not told yet, the earliest first; `RequestStore::expiredBy($instant, $limit)` lists the requests expired by then, the
-earliest first. A store in a database serves them from an index on the day of the age of consent and on the expiry.
+`MinorStore::dueForHandover($date, $limit)` lists the minors who reach the age of consent on `$date` or before, were
+not told yet and have not confirmed their choices: those never tried first, then the oldest attempt, then the earliest
+to reach the age. `RequestStore::expiredBy($instant, $limit)` lists the requests expired by then, the earliest first. A
+store in a database serves them from an index on the day of the age of consent and on the expiry.
+
+`MinorStore::claimHandover($minor, $at)` records an attempt to tell the member and says whether it is the caller's: only
+while the record has the day and the last attempt of `$minor`, no notice and no handover. A store shared by several
+processes does it in one `UPDATE` whose count of affected rows it reads. `markHandoverNoticed($member, $at)` records
+that the notice of that attempt left. Neither adds a record: a member erased during the sweep does not come back.
 
 `RequestStore::consume($id)` removes a request and says whether it was still there: a store shared by several
 processes does it atomically — a `DELETE` whose count of affected rows it reads —, so that two answers to the same
@@ -45,7 +51,9 @@ language, with a link built from `$token->toString()`: the library knows neither
 A notifier that queues the message carries the request's identifier, not the token or the address, and reads them
 again when it sends — or sends at once.
 
-`Notifier::sendHandoverNotice($member)` tells the member, at the address the application knows for them.
+`Notifier::sendHandoverNotice($member)` tells the member, at the address the application knows for them, and returns
+whether a message left: `false` when the member has no address, so that the next sweeps try again. An exception it
+throws is counted by the sweep, which goes on with the others.
 
 ## The guardian link
 

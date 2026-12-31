@@ -56,6 +56,61 @@ final class InMemoryStoresTest extends TestCase
         self::assertNull($store->get(new MemberId('m-2')));
     }
 
+    public function testTheMinorsAlreadyTriedComeAfterTheOthersTheOldestAttemptFirst(): void
+    {
+        $store = new InMemoryMinorStore();
+        $store->save($this->minor('m-1', '2026-11-01')->withHandoverTried(new DateTimeImmutable('2026-11-19 00:00:00')));
+        $store->save($this->minor('m-2', '2026-11-02')->withHandoverTried(new DateTimeImmutable('2026-11-18 00:00:00')));
+        $store->save($this->minor('m-3', '2026-11-14'));
+        $store->save($this->minor('m-4', '2026-11-10')->withHandedOver(new DateTimeImmutable('2026-11-10 12:00:00')));
+
+        self::assertSame(['m-3', 'm-2', 'm-1'], $this->members($store->dueForHandover(CalendarDate::fromString('2026-11-20'), 10)));
+    }
+
+    public function testAnAttemptIsClaimedOnceAndOnlyOnTheRecordRead(): void
+    {
+        $store = new InMemoryMinorStore();
+        $minor = $this->minor('m-1', '2026-11-20');
+        [$first, $second] = [new DateTimeImmutable('2026-11-20 12:00:00.000001'), new DateTimeImmutable('2026-11-20 12:00:00.000002')];
+
+        self::assertFalse($store->claimHandover($minor, $first), 'No record is added.');
+        self::assertNull($store->get($minor->member));
+
+        $store->save($minor);
+        self::assertTrue($store->claimHandover($minor, $first));
+        self::assertFalse($store->claimHandover($minor, $second));
+        $tried = $store->get($minor->member);
+        self::assertEquals($minor->withHandoverTried($first), $tried);
+        self::assertTrue($store->claimHandover($minor->withHandoverTried($first), $second));
+
+        foreach ([$this->minor('m-1', '2026-11-21'), $minor->withHandedOver($first), $minor->withHandoverNoticed($first)] as $changed) {
+            $store->save($changed);
+            self::assertFalse($store->claimHandover($minor, $second));
+            self::assertSame($changed, $store->get($minor->member));
+        }
+    }
+
+    public function testANoticeIsRecordedForTheAttemptThatSentIt(): void
+    {
+        $store = new InMemoryMinorStore();
+        $minor = $this->minor('m-1', '2026-11-20');
+        $at = new DateTimeImmutable('2026-11-20 12:00:00');
+
+        $store->markHandoverNoticed($minor->member, $at);
+        self::assertNull($store->get($minor->member));
+
+        $store->save($minor);
+        $store->markHandoverNoticed($minor->member, $at);
+        self::assertSame($minor, $store->get($minor->member));
+
+        $store->claimHandover($minor, $at);
+        $store->markHandoverNoticed($minor->member, new DateTimeImmutable('2026-11-20 12:00:01'));
+        self::assertNull($store->get($minor->member)?->handoverNoticedAt);
+
+        $store->markHandoverNoticed($minor->member, $at);
+        self::assertEquals($minor->withHandoverTried($at)->withHandoverNoticed($at), $store->get($minor->member));
+    }
+
     public function testRequests(): void
     {
         $store = new InMemoryRequestStore();

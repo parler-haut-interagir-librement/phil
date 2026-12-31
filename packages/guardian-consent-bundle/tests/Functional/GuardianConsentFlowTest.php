@@ -118,7 +118,7 @@ final class GuardianConsentFlowTest extends WebTestCase
 
         $tester = new CommandTester(new Application($this->kernel())->find(SweepCommand::NAME));
         self::assertSame(0, $tester->execute([]));
-        self::assertStringContainsString('1 members told of the handover', $tester->getDisplay());
+        self::assertStringContainsString('0 members told of the handover, 1 without an address', $tester->getDisplay());
         self::assertSame(ConsentStatus::HandoverRequired, $this->consentTo('messages'));
 
         $this->client->loginUser(new InMemoryUser('member-1', 'x', ['ROLE_USER']));

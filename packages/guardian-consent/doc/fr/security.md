@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=5a1af5112b36172ed91f384917f431c5a42efdf1d64a6b057be7daa2a38e852a -->
+<!-- phil-dev source-sha256=39519791de85c3bd5512214eea6964226d97d0f1faee483371e6bd2acdd8acd8 -->
 # Sécurité et vie privée
 
 ## Ce que la bibliothèque garde
 
 | Donnée | Gardée par | Personnelle |
 |---|---|---|
-| Un mineur : membre, juridiction, jour de l'âge du consentement, moments de l'inscription, de l'avis et du passage de relais | `MinorStore` | Que le membre est mineur, et à peu près son âge |
+| Un mineur : membre, juridiction, jour de l'âge du consentement, moments de l'inscription, du dernier essai d'avis, de l'avis et du passage de relais | `MinorStore` | Que le membre est mineur, et à peu près son âge |
 | Une demande : membre, identifiant et adresse du tuteur, fonctionnalités, version du texte, instants, empreinte du jeton | `RequestStore` | L'adresse du tuteur, jusqu'à ce que la demande reçoive une réponse ou soit effacée |
 | Une preuve : membre, fonctionnalité, décision, acteur, identifiant du tuteur, version du texte, demande, instant | `ProofStore` | Qui a décidé quoi pour le membre |
 

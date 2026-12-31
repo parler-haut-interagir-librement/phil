@@ -53,13 +53,17 @@ final readonly class MailerNotifier implements Notifier
     }
 
     #[Override]
-    public function sendHandoverNotice(MemberId $member): void
+    public function sendHandoverNotice(MemberId $member): bool
     {
         $address = $this->directory->addressOf($member);
 
-        if (null !== $address) {
-            $this->send($address, 'handover', ['link' => $this->origin->link($this->urls, MemberController::HANDOVER_FORM)]);
+        if (null === $address) {
+            return false;
         }
+
+        $this->send($address, 'handover', ['link' => $this->origin->link($this->urls, MemberController::HANDOVER_FORM)]);
+
+        return true;
     }
 
     /**

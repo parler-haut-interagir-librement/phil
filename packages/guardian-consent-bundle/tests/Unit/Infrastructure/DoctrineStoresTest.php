@@ -93,6 +93,64 @@ final class DoctrineStoresTest extends TestCase
         $this->assertNothingManaged();
     }
 
+    public function testTheMinorsAlreadyTriedComeAfterTheOthersTheOldestAttemptFirst(): void
+    {
+        $this->minors->save($this->minor('member-1', '2028-03-01')->withHandoverTried(new DateTimeImmutable('2028-03-10 05:00:00 UTC')));
+        $this->minors->save($this->minor('member-2', '2028-03-02')->withHandoverTried(new DateTimeImmutable('2028-03-09 05:00:00 UTC')));
+        $this->minors->save($this->minor('member-3', '2028-03-10'));
+        $this->minors->save($this->minor('member-done', '2028-03-01')->withHandedOver(new DateTimeImmutable('2028-03-01 05:00:00 UTC')));
+
+        self::assertSame(['member-3', 'member-2', 'member-1'], array_map(static fn (Minor $minor): string => $minor->member->value, $this->minors->dueForHandover(CalendarDate::fromString('2028-03-11'), 10)));
+        $this->assertNothingManaged();
+    }
+
+    public function testAnAttemptIsClaimedOnceAndOnlyOnTheRecordRead(): void
+    {
+        $minor = $this->minor('member-1', '2028-03-10');
+        // In another timezone, to be kept and compared in UTC.
+        $first = new DateTimeImmutable('2028-03-10 06:00:00 Europe/Paris');
+        $second = new DateTimeImmutable('2028-03-10 05:00:01 UTC');
+
+        self::assertFalse($this->minors->claimHandover($minor, $first), 'No record is added.');
+        self::assertNull($this->minors->get($minor->member));
+
+        $this->minors->save($minor);
+        $this->minors->save($this->minor('member-2', '2028-03-10'));
+        self::assertTrue($this->minors->claimHandover($minor, $first));
+        self::assertFalse($this->minors->claimHandover($minor, $second));
+        self::assertEquals($minor->withHandoverTried($first), $this->minors->get($minor->member));
+        self::assertNull($this->minors->get(new MemberId('member-2'))?->handoverTriedAt);
+        self::assertTrue($this->minors->claimHandover($minor->withHandoverTried($first), $second));
+
+        foreach ([$this->minor('member-1', '2028-03-11'), $minor->withHandedOver($second), $minor->withHandoverNoticed($second)] as $changed) {
+            $this->minors->save($changed);
+            self::assertFalse($this->minors->claimHandover($minor, $second));
+            self::assertEquals($changed, $this->minors->get($minor->member));
+        }
+
+        $this->assertNothingManaged();
+    }
+
+    public function testANoticeIsRecordedForTheAttemptThatSentIt(): void
+    {
+        $minor = $this->minor('member-1', '2028-03-10');
+        $at = new DateTimeImmutable('2028-03-10 06:00:00 Europe/Paris');
+
+        $this->minors->markHandoverNoticed($minor->member, $at);
+        self::assertNull($this->minors->get($minor->member));
+
+        $this->minors->save($minor);
+        $this->minors->save($this->minor('member-2', '2028-03-10')->withHandoverTried($at));
+        $this->minors->markHandoverNoticed($minor->member, $at);
+        self::assertEquals($minor, $this->minors->get($minor->member));
+
+        $this->minors->claimHandover($minor, $at);
+        $this->minors->markHandoverNoticed($minor->member, $at);
+        self::assertEquals($minor->withHandoverTried($at)->withHandoverNoticed($at), $this->minors->get($minor->member));
+        self::assertNull($this->minors->get(new MemberId('member-2'))?->handoverNoticedAt);
+        $this->assertNothingManaged();
+    }
+
     public function testAFailedWriteOfAMinorLeavesNothingManaged(): void
     {
         $this->entities->getConnection()->executeStatement('DROP TABLE '.MinorRecord::TABLE);

@@ -36,7 +36,7 @@ secret only the guardian received, is its own protection.
 | Template | Sent when | To |
 |---|---|---|
 | `@PhilGuardianConsent/email/confirmation.html.twig` | The member asks | The guardian's address, with the link to `/confirm/{token}` |
-| `@PhilGuardianConsent/email/handover.html.twig` | The sweep finds a member who reached the age of consent | The member's address, from the `MemberDirectory`; none when it gives none |
+| `@PhilGuardianConsent/email/handover.html.twig` | The sweep finds a member who reached the age of consent | The member's address, from the `MemberDirectory`; without one, asked again at each sweep |
 
 Each template defines three blocks, `subject`, `text` and `html`. The emails go through Mailer's transports at once,
 never through Messenger: a queue would keep the token of the link where anyone reading it could answer.

@@ -181,6 +181,7 @@ final class GuardianConsentTest extends TestCase
         $after = $this->consent->minor($this->kid);
         self::assertNotNull($before);
         self::assertNotNull($after);
+        self::assertNotNull($after->handoverTriedAt);
         self::assertSame($before->handoverNoticedAt?->format('U'), $after->handoverNoticedAt?->format('U'));
         self::assertSame($before->handedOverAt?->format('U'), $after->handedOverAt?->format('U'));
         self::assertNotNull($after->handedOverAt);
@@ -212,7 +213,7 @@ final class GuardianConsentTest extends TestCase
 
         $minor = $consent->minor($this->kid);
         self::assertNotNull($minor);
-        self::assertSame([null, null], [$minor->handoverNoticedAt, $minor->handedOverAt]);
+        self::assertSame([null, null, null], [$minor->handoverTriedAt, $minor->handoverNoticedAt, $minor->handedOverAt]);
 
         $this->clock->modify('2028-07-02 12:00:00');
         self::assertSame(ConsentStatus::HandoverRequired, $consent->status($this->kid, $this->messages));
@@ -953,6 +954,123 @@ final class GuardianConsentTest extends TestCase
         self::assertSame(['member-1'], $this->notifier->handoverNotices);
     }
 
+    public function testANoticeThatFailsStopsNoOtherAndIsTriedAgainByTheNextSweep(): void
+    {
+        $this->registerThree();
+        $this->notifier->onHandover = static fn (MemberId $member): bool => 'member-2' !== $member->value || throw new RuntimeException('No route to member-2@example.org.');
+        $this->events->events = [];
+
+        $report = $this->consent->sweep();
+
+        self::assertSame([2, 0, ['member-2' => RuntimeException::class]], [$report->handoverNotices, $report->handoverWithoutAddress, $report->handoverFailures]);
+        self::assertSame(['member-1', 'member-3'], $this->notifier->handoverNotices);
+        self::assertEquals([new HandoverDue('member-1'), new HandoverDue('member-2'), new HandoverDue('member-3')], $this->events->events);
+        $failed = $this->consent->minor(new MemberId('member-2'));
+        self::assertSame(['2026-11-20 17:00:00', null], [$failed?->handoverTriedAt?->format('Y-m-d H:i:s'), $failed?->handoverNoticedAt]);
+
+        $this->notifier->onHandover = null;
+        $this->events->events = [];
+        $this->clock->modify('+1 day');
+
+        self::assertEquals(new SweepReport(0, 1), $this->consent->sweep());
+        self::assertSame(['member-1', 'member-3', 'member-2'], $this->notifier->handoverNotices);
+        self::assertSame([], $this->events->events, 'The age of consent is announced once.');
+
+        $this->clock->modify('+1 day');
+        self::assertEquals(new SweepReport(0, 0), $this->consent->sweep());
+    }
+
+    public function testAMemberWhoseNoticeAlwaysFailsGivesWayToTheOthers(): void
+    {
+        $this->registerThree();
+        $this->notifier->onHandover = static fn (MemberId $member): bool => 'member-1' !== $member->value || throw new RuntimeException('Refused.');
+
+        foreach ([[], ['member-2'], ['member-2', 'member-3'], ['member-2', 'member-3']] as $told) {
+            $this->consent->sweep(1);
+            self::assertSame($told, $this->notifier->handoverNotices);
+            $this->clock->modify('+1 day');
+        }
+    }
+
+    public function testAMemberWithoutAnAddressIsTriedAgainUntilTheyHaveOne(): void
+    {
+        $this->register();
+        $this->clock->modify('2026-11-20 12:00:00');
+        $this->events->events = [];
+        $this->notifier->onHandover = static fn (): bool => false;
+
+        self::assertEquals(new SweepReport(0, 0, 1), $this->consent->sweep());
+        $this->clock->modify('+1 day');
+        self::assertEquals(new SweepReport(0, 0, 1), $this->consent->sweep());
+        self::assertNull($this->consent->minor($this->kid)?->handoverNoticedAt);
+        self::assertEquals([new HandoverDue('member-1')], $this->events->events);
+
+        $this->notifier->onHandover = null;
+        $this->clock->modify('+1 day');
+        self::assertEquals(new SweepReport(0, 1), $this->consent->sweep());
+        self::assertSame(['member-1'], $this->notifier->handoverNotices);
+    }
+
+    public function testAMemberWhoAlreadyConfirmedTheirChoicesIsNotTold(): void
+    {
+        $this->register();
+        $this->clock->modify('2026-11-20 12:00:00');
+        $this->consent->handOver($this->kid, [$this->messages], $this->notice);
+        $this->events->events = [];
+
+        self::assertEquals(new SweepReport(0, 0), $this->consent->sweep());
+        self::assertSame([[], []], [$this->notifier->handoverNotices, $this->events->events]);
+    }
+
+    public function testAMemberChangedWhileTheOthersAreToldIsLeftAsTheyAre(): void
+    {
+        $this->registerThree();
+        $this->notifier->onHandover = function (MemberId $member): bool {
+            $this->minors->remove(new MemberId('member-2'));
+            $this->consent->handOver(new MemberId('member-3'), [$this->messages], $this->notice);
+
+            return true;
+        };
+
+        self::assertEquals(new SweepReport(0, 1), $this->consent->sweep());
+        self::assertSame(['member-1'], $this->notifier->handoverNotices);
+        self::assertNull($this->consent->minor(new MemberId('member-2')), 'A record erased during the sweep does not come back.');
+        self::assertSame(ConsentStatus::Granted, $this->consent->status(new MemberId('member-3'), $this->messages));
+    }
+
+    public function testTwoSweepsAtOnceTellAMemberOnce(): void
+    {
+        $this->registerThree();
+        $this->notifier->onHandover = function (MemberId $member): bool {
+            if ('member-1' === $member->value) {
+                $this->clock->modify('+1 minute');
+                self::assertSame(1, $this->consent->sweep(1)->handoverNotices);
+            }
+
+            return true;
+        };
+
+        self::assertSame(2, $this->consent->sweep()->handoverNotices);
+        self::assertSame(['member-2', 'member-1', 'member-3'], $this->notifier->handoverNotices);
+    }
+
+    public function testADateCorrectedWhileTheNoticeLeavesKeepsTheRealHandoverToCome(): void
+    {
+        $this->register();
+        $this->clock->modify('2026-11-20 12:00:00');
+        $this->notifier->onHandover = function (): bool {
+            $this->consent->register($this->kid, CalendarDate::fromString('2014-06-01'));
+
+            return true;
+        };
+
+        $this->consent->sweep();
+
+        $corrected = $this->consent->minor($this->kid);
+        self::assertNotNull($corrected);
+        self::assertSame([null, null], [$corrected->handoverTriedAt, $corrected->handoverNoticedAt]);
+    }
+
     public function testTheSweepWaitsForTheBirthdayInTheMembersTimeZone(): void
     {
         $paris = new Jurisdiction('FR', 14, 18, new DateTimeZone('Europe/Paris'));
@@ -1138,6 +1256,18 @@ final class GuardianConsentTest extends TestCase
     private function bare(): GuardianConsent
     {
         return new GuardianConsent($this->minors, $this->requests, $this->proofs, $this->notifier, new TokenHasher(self::KEY), $this->clock);
+    }
+
+    /**
+     * Three members, the day they reach the age of consent.
+     */
+    private function registerThree(): void
+    {
+        foreach (range(1, 3) as $index) {
+            $this->consent->register(new MemberId('member-'.$index), CalendarDate::fromString('2012-11-20'));
+        }
+
+        $this->clock->modify('2026-11-20 12:00:00');
     }
 
     private function register(): void

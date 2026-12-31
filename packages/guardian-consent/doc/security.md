@@ -4,7 +4,7 @@
 
 | Data | Kept by | Personal |
 |---|---|---|
-| A minor: member, jurisdiction, the day of the age of consent, when registered, told and handed over | `MinorStore` | That the member is a minor, and roughly their age |
+| A minor: member, jurisdiction, the day of the age of consent, when registered, last tried, told and handed over | `MinorStore` | That the member is a minor, and roughly their age |
 | A request: member, guardian's identifier and address, features, version of the text, instants, token hash | `RequestStore` | The guardian's address, until the request is answered or erased |
 | A proof: member, feature, decision, actor, guardian's identifier, version of the text, request, instant | `ProofStore` | Who decided what for the member |
 

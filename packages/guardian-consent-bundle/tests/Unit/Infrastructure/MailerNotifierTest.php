@@ -57,7 +57,7 @@ final class MailerNotifierTest extends TestCase
 
     public function testTheMemberWhoReachedTheAgeOfConsentIsTold(): void
     {
-        $this->notifier()->sendHandoverNotice(new MemberId('member-1'));
+        self::assertTrue($this->notifier()->sendHandoverNotice(new MemberId('member-1')));
 
         self::assertCount(1, $this->transport->sent);
         $email = $this->transport->sent[0];
@@ -69,7 +69,7 @@ final class MailerNotifierTest extends TestCase
 
     public function testAMemberWithoutAnAddressIsToldNothing(): void
     {
-        $this->notifier(new FixedMembers(address: null))->sendHandoverNotice(new MemberId('member-1'));
+        self::assertFalse($this->notifier(new FixedMembers(address: null))->sendHandoverNotice(new MemberId('member-1')));
 
         self::assertSame([], $this->transport->sent);
     }

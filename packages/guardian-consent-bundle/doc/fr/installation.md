@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97111de6a57b42f586c6eac5ce58b2ad5cb2957ddb994586e5b2b168603ea8f4 -->
+<!-- phil-dev source-sha256=c741e1ec6c715b48fef84d14f09ca044cb5284b6d29c30e36a77cf59d570b096 -->
 # Installation
 
 ```sh
@@ -72,6 +72,29 @@ Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les a
 prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : l'âge et les consentements d'`Ann` ne sont jamais
 ceux d'`ann`. PostgreSQL et SQLite comparent déjà ces identifiants octet par octet.
 
+### Mise à niveau depuis 0.2
+
+La table `phil_guardian_consent_minor` gagne `handover_tried_at`, vide : `doctrine:migrations:diff` écrit la migration, à
+exécuter avant le nouveau code. Un `Notifier` ou un `MinorStore` propre à l'application suit les contrats de
+`phil/guardian-consent` 0.2.
+
+Si une date de naissance a été corrigée après qu'un membre a confirmé ses choix, l'inscrire de nouveau oublie la
+passation faite trop jeune. Pour réparer plutôt toutes les fiches d'un coup, exécutez ceci une fois :
+
+```sql
+-- MySQL et MariaDB
+UPDATE phil_guardian_consent_minor SET handover_noticed_at = NULL, handed_over_at = NULL
+WHERE DATE_FORMAT(handed_over_at, '%Y-%m-%d') < consent_age_on;
+-- PostgreSQL
+UPDATE phil_guardian_consent_minor SET handover_noticed_at = NULL, handed_over_at = NULL
+WHERE TO_CHAR(handed_over_at, 'YYYY-MM-DD') < consent_age_on;
+```
+
+La base compare en UTC. À l'est de Greenwich, un choix fait dans les premières heures du bon jour peut être redemandé,
+sans danger ; à l'ouest, un choix fait la veille au soir peut échapper à la requête.
+
+Un gabarit de courriel qui vous est propre demande les changements de [Pages et messages](pages.md#les-courriels).
+
 ### Mise à niveau depuis 0.1
 
 Jusqu'à la 0.2, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
@@ -88,7 +111,9 @@ pour l'une des deux a aussi enlevé l'âge et les preuves de l'autre, ce que les
 ## Le balayage
 
 Lancez le balayage une fois par jour, par cron ou Symfony Scheduler : il efface les demandes restées sans réponse au-delà
-de leur conservation et avise les membres qui ont atteint l'âge du consentement.
+de leur conservation et avise les membres qui ont atteint l'âge du consentement. Un avis en échec est réessayé à
+l'exécution suivante, de même que l'avis d'un membre sans adresse ; quand un avis a échoué, la commande nomme le membre
+et la classe de l'erreur, et finit en échec, pour que le planificateur le montre.
 
 ```sh
 php bin/console phil:guardian-consent:sweep

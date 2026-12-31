@@ -23,7 +23,9 @@ interface Notifier
 
     /**
      * Tells the member they have reached the age of consent: the consents their guardian gave no longer apply, and
-     * they confirm their own choices.
+     * they confirm their own choices. A throwable is recorded by the sweep, which tries again the next time.
+     *
+     * @return bool whether a message left; false when the member has no address
      */
-    public function sendHandoverNotice(MemberId $member): void;
+    public function sendHandoverNotice(MemberId $member): bool;
 }

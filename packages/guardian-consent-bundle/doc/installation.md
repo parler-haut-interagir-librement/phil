@@ -68,6 +68,29 @@ On MySQL and MariaDB, whose default collations fold case and accents, `member_id
 set on the mapping by `BinaryKeysListener`: the age and the consents of `Ann` are never those of `ann`. PostgreSQL and
 SQLite compare these identifiers byte by byte already.
 
+### Upgrading from 0.2
+
+The table `phil_guardian_consent_minor` gains `handover_tried_at`, empty: `doctrine:migrations:diff` writes the
+migration, to run before the new code. A `Notifier` or a `MinorStore` of the application's own follows the contracts of
+`phil/guardian-consent` 0.2.
+
+If a date of birth was corrected after a member had confirmed their choices, registering them again forgets the
+handover made too young. To repair every record at once instead, run this once:
+
+```sql
+-- MySQL and MariaDB
+UPDATE phil_guardian_consent_minor SET handover_noticed_at = NULL, handed_over_at = NULL
+WHERE DATE_FORMAT(handed_over_at, '%Y-%m-%d') < consent_age_on;
+-- PostgreSQL
+UPDATE phil_guardian_consent_minor SET handover_noticed_at = NULL, handed_over_at = NULL
+WHERE TO_CHAR(handed_over_at, 'YYYY-MM-DD') < consent_age_on;
+```
+
+The database compares in UTC. East of Greenwich, a choice made in the first hours of the right day may be asked again,
+which harms nothing; west of it, a choice made the evening before may escape the statement.
+
+An email template of your own needs the changes of [Pages and messages](pages.md#the-emails).
+
 ### Upgrading from 0.1
 
 Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
@@ -83,7 +106,9 @@ also removed the age and the proofs of the other, which cannot be undone from th
 ## The sweep
 
 Run the sweep once a day, from cron or Symfony Scheduler: it erases the requests left unanswered past their
-retention and tells the members who reached the age of consent.
+retention and tells the members who reached the age of consent. A notice that fails is tried again by the next run, and
+so is the notice of a member without an address; when one failed, the command names the member and the class of the
+error, and ends in failure, for the scheduler to show it.
 
 ```sh
 php bin/console phil:guardian-consent:sweep

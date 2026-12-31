@@ -31,6 +31,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Random\Randomizer;
 use SensitiveParameter;
+use Throwable;
 
 /**
  * The parental consent of members below the age of consent, feature by feature.
@@ -103,7 +104,7 @@ final readonly class GuardianConsent
 
         if ($known instanceof Minor) {
             $kept = static fn (?DateTimeImmutable $at): ?DateTimeImmutable => $at instanceof DateTimeImmutable && !CalendarDate::of($at, $rules->timeZone)->isBefore($assessment->consentAgeOn) ? $at : null;
-            $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $known->registeredAt, $kept($known->handoverNoticedAt), $kept($known->handedOverAt)));
+            $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $known->registeredAt, $kept($known->handoverNoticedAt), $kept($known->handedOverAt), $kept($known->handoverTriedAt)));
         } elseif ($assessment->needsGuardian()) {
             $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $this->now()));
         }
@@ -392,7 +393,8 @@ final readonly class GuardianConsent
     /**
      * The work to run once a day, from a scheduler: erases the requests left unanswered past their retention, and
      * tells the members who reached the age of consent. Each part handles at most `$limit` records; a larger backlog
-     * is handled by the next runs.
+     * is handled by the next runs. A notice that fails, or a member without an address, stops no other and is tried
+     * again by the next runs, after the members never tried; `HandoverDue` is dispatched at the first attempt alone.
      *
      * @throws InvalidConfiguration when the limit is not 1 to 1000
      * @throws UnknownJurisdiction  when a minor's jurisdiction is no longer configured
@@ -423,17 +425,33 @@ final readonly class GuardianConsent
         }
 
         $noticed = 0;
+        $withoutAddress = 0;
+        $failures = [];
 
         foreach ($this->minors->dueForHandover($latest, $limit) as $minor) {
-            if ($this->hasReachedConsentAge($minor)) {
-                $this->minors->save($minor->withHandoverNoticed($now));
-                $this->notifier->sendHandoverNotice($minor->member);
+            // Sending takes time: a record erased, corrected, handed over or tried by another sweep since the list was
+            // read is no longer this sweep's to tell, nor to write back.
+            if (!$this->hasReachedConsentAge($minor) || !$this->minors->claimHandover($minor, $now)) {
+                continue;
+            }
+
+            try {
+                if ($this->notifier->sendHandoverNotice($minor->member)) {
+                    $this->minors->markHandoverNoticed($minor->member, $now);
+                    ++$noticed;
+                } else {
+                    ++$withoutAddress;
+                }
+            } catch (Throwable $throwable) {
+                $failures[$minor->member->value] = get_debug_type($throwable);
+            }
+
+            if (!$minor->handoverTriedAt instanceof DateTimeImmutable) {
                 $this->events?->dispatch(new HandoverDue($minor->member->value));
-                ++$noticed;
             }
         }
 
-        return new SweepReport($erased, $noticed);
+        return new SweepReport($erased, $noticed, $withoutAddress, $failures);
     }
 
     /**

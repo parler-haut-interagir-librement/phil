@@ -99,6 +99,31 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         self::assertCount(1, $proofs->ofGuardian(new GuardianId('Pat')));
     }
 
+    public function testAnAttemptToTellAMemberIsClaimedOnce(): void
+    {
+        $entityManager = $this->entityManager(new BinaryKeysListener());
+        $this->createTables($entityManager);
+        $minors = new DoctrineMinorStore($entityManager);
+        $day = CalendarDate::fromString('2028-03-10');
+        $names = static fn (): array => array_map(static fn (Minor $minor): string => $minor->member->value, $minors->dueForHandover($day, 10));
+
+        foreach (['ann', 'bob', 'cat'] as $value) {
+            $minors->save(new Minor(new MemberId($value), 'CA-QC', $day, $this->at('2026-12-01')));
+        }
+
+        $ann = $minors->dueForHandover($day, 1)[0];
+        self::assertTrue($minors->claimHandover($ann, $this->at('2028-03-11')));
+        self::assertFalse($minors->claimHandover($ann, $this->at('2028-03-12')));
+        self::assertTrue($minors->claimHandover($minors->dueForHandover($day, 1)[0], $this->at('2028-03-10')));
+        self::assertSame(['cat', 'bob', 'ann'], $names());
+
+        self::assertTrue($minors->claimHandover($ann->withHandoverTried($this->at('2028-03-11')), $this->at('2028-03-12')));
+        $minors->markHandoverNoticed($ann->member, $this->at('2028-03-11'));
+        self::assertNull($minors->get($ann->member)?->handoverNoticedAt);
+        $minors->markHandoverNoticed($ann->member, $this->at('2028-03-12'));
+        self::assertSame(['cat', 'bob'], $names());
+    }
+
     /**
      * Rows written by the version before.
      */

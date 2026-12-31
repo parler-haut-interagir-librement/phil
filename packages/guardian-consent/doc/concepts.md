@@ -112,8 +112,13 @@ Neither a request, nor an answer, nor a withdrawal by a guardian is accepted fro
 
 `sweep($limit)` runs once a day, from a scheduler. It erases the requests left unanswered past their retention — 30
 days after they expire, by default — dispatching `RequestErased` for each, and tells the members who reached the age
-of consent: the notifier sends the notice, the record keeps when, and `HandoverDue` is dispatched. Each part handles
-at most `$limit` records, 100 by default and 1000 at most; a larger backlog is handled by the next runs.
+of consent: the notifier sends the notice, the record keeps when it left, and `HandoverDue` is dispatched. Each part
+handles at most `$limit` records, 100 by default and 1000 at most; a larger backlog is handled by the next runs.
+
+A notice that fails stops no other. It is tried again by each run until it leaves, and so is the notice of a member
+who has no address, after the members never tried. The `SweepReport` counts the notices sent and the members without
+an address, and names each member whose notice failed, with the class of the exception. If the process stops between
+the sending and the record, the member may get the notice twice.
 
 ## Events
 
@@ -123,7 +128,7 @@ at most `$limit` records, 100 by default and 1000 at most; a larger backlog is h
 | `ConsentDecided` | A guardian answered | The request, the member |
 | `ConsentRevoked` | A guardian withdrew a consent | The member, the feature |
 | `RequestErased` | An unanswered request was erased | The request, the member |
-| `HandoverDue` | A member reached the age of consent and was told | The member |
+| `HandoverDue` | A member reached the age of consent: dispatched once, at the first attempt to tell them, whether or not an e-mail left | The member |
 | `HandoverCompleted` | A member confirmed their own choices | The member |
 
 Events carry identifiers only, never an address or a date of birth: they can travel on a message queue as they are,

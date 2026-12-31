@@ -9,7 +9,8 @@ use DateTimeZone;
 
 /**
  * A member known to be below the age of consent: their jurisdiction and the day they reach the age of consent, never
- * their date of birth; when they were told of the handover, and when they confirmed their own choices.
+ * their date of birth; when the notice of the handover was last tried, when it left, and when they confirmed their own
+ * choices.
  */
 final readonly class Minor
 {
@@ -19,6 +20,8 @@ final readonly class Minor
 
     public ?DateTimeImmutable $handedOverAt;
 
+    public ?DateTimeImmutable $handoverTriedAt;
+
     public function __construct(
         public MemberId $member,
         public string $jurisdiction,
@@ -26,11 +29,13 @@ final readonly class Minor
         DateTimeImmutable $registeredAt,
         ?DateTimeImmutable $handoverNoticedAt = null,
         ?DateTimeImmutable $handedOverAt = null,
+        ?DateTimeImmutable $handoverTriedAt = null,
     ) {
         $utc = new DateTimeZone('UTC');
         $this->registeredAt = $registeredAt->setTimezone($utc);
         $this->handoverNoticedAt = $handoverNoticedAt?->setTimezone($utc);
         $this->handedOverAt = $handedOverAt?->setTimezone($utc);
+        $this->handoverTriedAt = $handoverTriedAt?->setTimezone($utc);
     }
 
     /**
@@ -46,13 +51,18 @@ final readonly class Minor
         return $this->handedOverAt instanceof DateTimeImmutable;
     }
 
+    public function withHandoverTried(DateTimeImmutable $at): self
+    {
+        return new self($this->member, $this->jurisdiction, $this->consentAgeOn, $this->registeredAt, $this->handoverNoticedAt, $this->handedOverAt, $at);
+    }
+
     public function withHandoverNoticed(DateTimeImmutable $at): self
     {
-        return new self($this->member, $this->jurisdiction, $this->consentAgeOn, $this->registeredAt, $at, $this->handedOverAt);
+        return new self($this->member, $this->jurisdiction, $this->consentAgeOn, $this->registeredAt, $at, $this->handedOverAt, $this->handoverTriedAt);
     }
 
     public function withHandedOver(DateTimeImmutable $at): self
     {
-        return new self($this->member, $this->jurisdiction, $this->consentAgeOn, $this->registeredAt, $this->handoverNoticedAt, $at);
+        return new self($this->member, $this->jurisdiction, $this->consentAgeOn, $this->registeredAt, $this->handoverNoticedAt, $at, $this->handoverTriedAt);
     }
 }
