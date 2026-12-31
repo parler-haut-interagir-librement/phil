@@ -185,6 +185,18 @@ final class GuestRequestControllerTest extends TestCase
         self::assertCount(2, $this->sender->sent);
     }
 
+    public function testAnIpv6ClientIsCountedByItsNetwork(): void
+    {
+        $controller = $this->controller(1);
+        $statuses = [];
+
+        foreach (['2001:db8:1:1::1', '2001:db8:1:1:ffff::2', '2001:db8:1:2::1', '::ffff:203.0.113.1', '::ffff:203.0.113.2'] as $i => $client) {
+            $statuses[] = $controller->request($this->post('/request', ['kind' => 'access', 'email' => $i.'@example.org'], $client))->getStatusCode();
+        }
+
+        self::assertSame([200, 429, 200, 200, 200], $statuses);
+    }
+
     public function testAnAccessLinkDownloadsTheArchive(): void
     {
         $controller = $this->controller();

@@ -23,6 +23,8 @@ The next version is 0.7.1-alpha.
 - `phil:privacy:anonymize` rewrites the binary columns of PostgreSQL. A `bytea` was skipped without a word, even under
   the rule `null`: the copy kept the personal data its report counted as gone, and a table with a binary key was not
   rewritten. A value no anonymizer reads now stops the run, and nothing is written.
+- The limit per client of the requests without an account counts an IPv6 client by its /64 network. Each address was
+  counted apart: one connection, which holds billions of them, could have the form send mail without a limit of its own.
 
 ## 0.7.0-alpha - 2026-12-26
 

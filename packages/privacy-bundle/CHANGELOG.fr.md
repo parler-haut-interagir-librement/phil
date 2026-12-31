@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=804e924baa7f93bc068e59a5555b16c8036f480212e5854f8130501a053456ca -->
+<!-- phil-dev source-sha256=1cadf06e1d07ddb4afa08daca599d54cf9c9f8d1f9bb9389f991e9b3cbd9fa84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,9 @@ La prochaine version est la 0.7.1-alpha.
 - `phil:privacy:anonymize` récrit les colonnes binaires de PostgreSQL. Un `bytea` était sauté sans un mot, même sous la
   règle `null` : la copie gardait les données personnelles que son rapport disait effacées, et une table à clé binaire
   n'était pas récrite. Une valeur qu'aucun anonymiseur ne lit arrête maintenant l'exécution, et rien n'est écrit.
+- La limite par client des demandes sans compte compte un client IPv6 par son réseau /64. Chaque adresse était comptée à
+  part : une seule connexion, qui en détient des milliards, pouvait faire envoyer des courriels par le formulaire sans
+  limite à elle.
 
 ## 0.7.0-alpha - 2026-12-26
 
