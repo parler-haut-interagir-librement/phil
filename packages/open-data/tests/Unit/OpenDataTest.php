@@ -483,6 +483,20 @@ final class OpenDataTest extends TestCase
         self::assertSame("region,members\r\n'=A,30\r\nEast,\r\nWest,\r\n", $openData->publish('members', '2026-12-15', $rows(30, 2, 20), $this->now)->csv);
     }
 
+    public function testAVersionIsComparedWithEachOfThoseStillPublished(): void
+    {
+        $openData = $this->openData();
+        $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
+        $rows = static fn (int $east, int $west): array => [['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => $west]];
+        $openData->publish('members', '2026-12-13', $rows(12, 30), $this->now);
+        $openData->publish('members', '2026-12-14', $rows(12, 20), $this->now);
+
+        $this->expectException(PublicationRefused::class);
+        $this->expectExceptionMessageIsOrContains('the one of 2026-12-14, still published');
+
+        $openData->publish('members', '2026-12-15', $rows(2, 20), $this->now);
+    }
+
     public function testAVersionOfOtherColumnsIsNotCompared(): void
     {
         $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);

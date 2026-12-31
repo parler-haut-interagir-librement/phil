@@ -124,10 +124,10 @@ final readonly class SmallCellSuppression
      *
      * @param non-empty-list<int> $line
      * @param list<int>           $order
-     * @param list<bool>          $suppressed
+     * @param array<int, bool>    $suppressed
      * @param array<int, string>  $shownBy
      *
-     * @return list<bool>
+     * @return array<int, bool>
      */
     private function covered(array $line, array $order, array $suppressed, array $shownBy): array
     {
@@ -145,18 +145,18 @@ final readonly class SmallCellSuppression
 
         $suppressed[$taken] = true;
 
-        return array_values($suppressed);
+        return $suppressed;
     }
 
     /**
      * Suppresses again the counts an earlier version suppresses in a line, when fewer than two of them would stay
      * hidden and no count shown in both versions differs: the reader would fill that version with this one.
      *
-     * @param list<string> $keys
-     * @param list<int>    $counts
-     * @param list<bool>   $suppressed
+     * @param list<string>     $keys
+     * @param list<int>        $counts
+     * @param array<int, bool> $suppressed
      *
-     * @return list<bool>
+     * @return array<int, bool>
      */
     private function kept(EarlierCounts $version, array $keys, array $counts, array $suppressed): array
     {
@@ -178,7 +178,7 @@ final readonly class SmallCellSuppression
             }
         }
 
-        return array_values($suppressed);
+        return $suppressed;
     }
 
     private function givenAway(string $day): PublicationRefused

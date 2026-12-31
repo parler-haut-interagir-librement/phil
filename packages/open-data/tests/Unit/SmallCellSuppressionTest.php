@@ -165,6 +165,24 @@ final class SmallCellSuppressionTest extends TestCase
         self::assertSame([null, 15, null], new SmallCellSuppression(5)->apply($table, [7, 15, 30], [$this->earlier(['A' => null, 'B' => null, 'C' => 15])])['counts']);
     }
 
+    public function testEachLineOfTheEarlierVersionIsChecked(): void
+    {
+        $table = [['A', '1'], ['B', '1'], ['C', '1'], ['D', '2'], ['E', '2'], ['F', '2']];
+        $earlier = new EarlierCounts('2025-12-31', $table, [null, null, 15, null, null, 15]);
+
+        self::assertSame([null, null, 15, null, null, 15], new SmallCellSuppression(5)->apply($table, [2, 3, 15, 6, 15, 15], [$earlier])['counts']);
+    }
+
+    public function testTheVersionToWithdrawIsOneThatShowsTheLine(): void
+    {
+        $earlier = [new EarlierCounts('2024-12-31', [['B', '1']], [15]), new EarlierCounts('2025-12-31', [['C', '2'], ['D', '2']], [20, 30])];
+
+        $this->expectException(PublicationRefused::class);
+        $this->expectExceptionMessageIsOrContains('the one of 2024-12-31, still published');
+
+        new SmallCellSuppression(5)->apply([['C', '2'], ['D', '2'], ['A', '1'], ['B', '1']], [20, 30, 2, 15], $earlier);
+    }
+
     public function testNoRowsGiveNoCounts(): void
     {
         self::assertSame(['counts' => [], 'primary' => 0, 'complementary' => 0], new SmallCellSuppression(5)->apply([], []));
