@@ -23,6 +23,14 @@ final class FigureTest extends KitTestCase
         );
     }
 
+    public function testTheLanguageOfTheTextsReachesTheImagesAndTheCaption(): void
+    {
+        self::assertSame(
+            '<figure><div lang="fr" class="isFigureGroup">x</div><figcaption><span lang="fr">Deux moments</span><small lang="fr">Ana</small><small data-digital-source-type="print">Digitised from a non-transparent medium</small></figcaption></figure>',
+            $this->render('<twig:Figure lang="fr" caption="Deux moments" credit="Ana" creation="print">x</twig:Figure>'),
+        );
+    }
+
     public function testWithoutACaptionTheGridStandsAloneInTheColumnsTheContainerAllows(): void
     {
         self::assertSame(

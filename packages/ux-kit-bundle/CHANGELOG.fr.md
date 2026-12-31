@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af03386841cc333a64fff6232bc7ac3fff6c399ec96212a227ecafa3915d2de4 -->
+<!-- phil-dev source-sha256=e8093bc9041e5be8af040a464fd9f2cfd9f6d0405de82eb1e934370b69fea46a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,6 +39,8 @@ La prochaine version est la 0.11.1-alpha.
 - `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
   ramené hors de dessous.
 - `image_check()` signale un texte de remplacement fait seulement d'espaces.
+- `Image`, `Picture` et `Figure` gardent le `lang` reçu : il va au texte de remplacement, à la légende, au crédit, à
+  la licence et à la description, mais pas aux mots des catalogues.
 
 ## 0.11.0-alpha - 2026-12-26
 

@@ -19,8 +19,8 @@
     ## int|null The number of columns, 2, 3 or 4, kept on every screen; as many as the container allows when null.
     columns = null
 -%}
-{%- set _root = {id: attributes.all.id ?? null, class: ['isFigureGroup', {2: 'hasTwoColumns', 3: 'hasThreeColumns', 4: 'hasFourColumns'}[columns] ?? null, attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
-<twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel">
+{%- set _root = {id: attributes.all.id ?? null, lang: attributes.all.lang ?? null, class: ['isFigureGroup', {2: 'hasTwoColumns', 3: 'hasThreeColumns', 4: 'hasFourColumns'}[columns] ?? null, attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
+<twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :lang="attributes.all.lang ?? null">
     <div {{ html_attr(_root) }}>
         {##- The images, each an Image or a Picture without a caption of its own. -#}
         {{- block(outerBlocks.content) -}}

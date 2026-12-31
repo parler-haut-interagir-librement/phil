@@ -96,6 +96,36 @@ final class ImageTest extends KitTestCase
         );
     }
 
+    public function testTheLanguageOfTheTextsReachesEachOfThem(): void
+    {
+        $figure = '<details><summary>Description</summary><p id="a-description" lang="fr">Long</p></details>'
+            .'<figcaption><span lang="fr">Un pont</span><small lang="fr">Ana</small><small lang="fr"><a href="/l" rel="license">CC</a></small><small data-digital-source-type="print">Digitised from a non-transparent medium</small></figcaption></figure>';
+        $props = 'src="/a.jpg" alt="Pont" :width="1" :height="1" lang="fr" id="a" caption="Un pont" credit="Ana" license="CC" licenseHref="/l" creation="print" description="Long"';
+
+        self::assertStringEndsWith($figure, $html = $this->render('<twig:Image '.$props.' />'));
+        self::assertMatchesRegularExpression('#^<figure><img [^>]*lang="fr"#', $html);
+        self::assertStringEndsWith('</picture>'.$figure, $html = $this->render('<twig:Picture :sources="[{srcset: \'/a.webp\'}]" '.$props.' />'));
+        self::assertMatchesRegularExpression('#<img [^>]*lang="fr"#', $html);
+        self::assertSame(5, substr_count($html, 'lang="fr"'), 'the words of the catalogs in the language of the page');
+        self::assertStringContainsString('lang="fr"', $this->render('<twig:Image src="/a.jpg" alt="Pont" :width="1" :height="1" lang="fr" />'));
+    }
+
+    public function testADecorativeImageLeavesItsLanguageToItsCaption(): void
+    {
+        self::assertSame(
+            '<figure><img src="/a.jpg" alt="" width="1" height="1" loading="lazy" decoding="async"><figcaption><span lang="fr">Un pont</span></figcaption></figure>',
+            $this->render('<twig:Image src="/a.jpg" alt="" :width="1" :height="1" lang="fr" caption="Un pont" />'),
+        );
+    }
+
+    public function testAHostileLanguageIsEscaped(): void
+    {
+        $html = $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :lang="lang" caption="C" credit="D" license="E" description="F" />', ['lang' => '"><script>']);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertSame(5, substr_count($html, ' lang="'));
+    }
+
     public function testACaptionPutsTheImageInAFigure(): void
     {
         self::assertSame(

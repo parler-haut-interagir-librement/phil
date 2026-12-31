@@ -117,7 +117,7 @@
     ]|filter(name => name is not empty)|join(' ') -%}
     {%- set _allowed = alt is same as('')
         ? '#^(id|crossorigin|referrerpolicy|itemprop|draggable|data-[a-z0-9-]+)$#'
-        : '#^(id|title|crossorigin|referrerpolicy|itemprop|draggable|(data|aria)-[a-z0-9-]+)$#' -%}
+        : '#^(id|lang|title|crossorigin|referrerpolicy|itemprop|draggable|(data|aria)-[a-z0-9-]+)$#' -%}
     {%- set _preview_attributes = _preview is null ? {} : {'data-controller': 'image-preview', 'data-image-preview-src-value': _preview} -%}
     {%- set _controllers = [attributes.all['data-controller'] ?? null, _preview_attributes['data-controller'] ?? null]|filter(name => name is not empty)|join(' ') -%}
     {%- set _attributes = attributes.all|filter((value, name) => name matches _allowed)
@@ -128,7 +128,7 @@
     {%- if structured -%}
         {{- image_json_ld({src: src, width: width, height: height, caption: caption, credit: credit, licenseHref: licenseHref, creation: creation}) -}}
     {%- endif -%}
-    <twig:Image:Figure :caption="caption" :captionPosition="captionPosition" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="description" :descriptionId="_described" :descriptionLabel="descriptionLabel">
+    <twig:Image:Figure :caption="caption" :captionPosition="captionPosition" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="description" :descriptionId="_described" :descriptionLabel="descriptionLabel" :lang="attributes.all.lang ?? null">
         <img {{ html_attr({
             class: _class is empty ? null : _class,
             src: src,

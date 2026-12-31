@@ -28,7 +28,7 @@ The content is the images, without a caption of their own. `caption`, `credit`, 
 `creation` and `creationLabel` are those of `Image`, written once under the grid. The grid has as many columns as the
 container allows, `--phil-figure-column` wide at least, 10rem by default; `columns`, `2`, `3` or `4`, keeps that number
 on every screen. Without a caption, a credit, a license or a creation, the grid stands alone. `id` and `class` reach
-the grid.
+the grid. `lang` says the language of the texts given with the images, when it is not that of the page.
 
 ## Accessibility
 

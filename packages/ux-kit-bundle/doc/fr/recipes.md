@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3011dba78f353928777332bd3927792242ca67425cd32741981bbc7c66ac527b -->
+<!-- phil-dev source-sha256=510ab00db62f7561a25e853fff9e59fcbcaa286f85df899b7e81d488a720c944 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -156,12 +156,15 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 que la suite navigateur applique.
 
 Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
-`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
-`twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
+`lang`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
+`twig/html-extra` ; une image décorative laisse aussi de côté `lang`, `title` et `aria-*`, inutiles sans nom. Une valeur de
 `loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
 `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
 ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
 côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
+
+`lang` dit la langue des textes donnés avec l'image, quand ce n'est pas celle de la page : il va à l'`img`, à la légende,
+au crédit, à la licence et à la description, pas aux mots des catalogues.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
@@ -310,7 +313,7 @@ une légende, un crédit, une licence et une création pour toutes ; le `div` se
 |---|---|
 | `content` | Les images, chacune une `Image` ou une `Picture` sans légende à elle |
 
-`id` et `class` vont au `div`.
+`id`, `class` et `lang` vont au `div` ; `lang` va aussi à la légende, au crédit et à la licence.
 
 ## ReactionButton
 
