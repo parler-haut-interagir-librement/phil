@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b96313c504aef85b5b1879703dab3cb61129682f5a68fd6378b8d7616b34578 -->
+<!-- phil-dev source-sha256=57f9b3d685335fec40036498be32bb8f4979e21a1bbc652a13ed21310e23fa01 -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -251,7 +251,7 @@ unitaires.
 | `ModuleErasureFailed` | `RuntimeException`, lancée vers Messenger par `EraseModuleHandler` ; nomme la demande et le module, sans exception précédente ; `of($requestId, $module)` | Implémenté |
 | `AccountDeletionBusy` | `RuntimeException` ; un autre processus détient le verrou de cette personne | Implémenté |
 | `LockLost` | `RuntimeException` ; le verrou d'un travail par étapes a expiré, a été pris, ou n'a pas pu être confirmé ; `create()` | Implémenté |
-| `AnonymizationRefused` | `RuntimeException` ; `inEnvironment()`, `protectedDatabase()`, `withoutKey()`, `keyColumn()` | Implémenté |
+| `AnonymizationRefused` | `RuntimeException` ; `inEnvironment()`, `protectedDatabase()`, `withoutKey()`, `keyColumn()`, `unreadable()` | Implémenté |
 | `TooManyGuestRequests` | `RuntimeException` ; un client au-delà de sa limite ; `retryIn()`, `retryAfter()` | Implémenté |
 | `NoticeRefused` | `RuntimeException` ; aucun brouillon écrit : `publicWithoutReason()`, `followUpWithoutNotice()`, `followUpWithoutHistory()`, `invalidSince()` | Implémenté |
 | `JournalRefused` | `RuntimeException` ; rien n'est ajouté au journal d'un incident : `withoutJournal()`, `unknownIncident()`, `beforeDiscovery()`, `nothingDeferred()` | Implémenté |

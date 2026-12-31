@@ -249,7 +249,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `ModuleErasureFailed` | `RuntimeException`, thrown to Messenger by `EraseModuleHandler`; names the request and the module, no previous exception; `of($requestId, $module)` | Implemented |
 | `AccountDeletionBusy` | `RuntimeException`; another process holds the lock of this person | Implemented |
 | `LockLost` | `RuntimeException`; the lock of a work in steps expired, was taken, or could not be confirmed; `create()` | Implemented |
-| `AnonymizationRefused` | `RuntimeException`; `inEnvironment()`, `protectedDatabase()`, `withoutKey()`, `keyColumn()` | Implemented |
+| `AnonymizationRefused` | `RuntimeException`; `inEnvironment()`, `protectedDatabase()`, `withoutKey()`, `keyColumn()`, `unreadable()` | Implemented |
 | `TooManyGuestRequests` | `RuntimeException`; a client over its limit; `retryIn()`, `retryAfter()` | Implemented |
 | `NoticeRefused` | `RuntimeException`; no draft written: `publicWithoutReason()`, `followUpWithoutNotice()`, `followUpWithoutHistory()`, `invalidSince()` | Implemented |
 | `JournalRefused` | `RuntimeException`; nothing added to the journal of an incident: `withoutJournal()`, `unknownIncident()`, `beforeDiscovery()`, `nothingDeferred()` | Implemented |

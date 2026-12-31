@@ -20,7 +20,8 @@ use Random\Randomizer;
  *
  * **Everything that can be refused is refused before a row is read**: an unknown anonymizer type, an unknown
  * locale, a table without a primary key, a rule on a key column. An option an anonymizer cannot read is found on
- * the first row, inside the transaction, which is rolled back.
+ * the first row, inside the transaction, which is rolled back; so is a value that is neither text nor a number, rather
+ * than left as it was.
  *
  * **The run draws from one random source.** Without a seed it is the system's; with one, the same plan on the same
  * data gives the same copy, which a test or a shared fixture can rely on. Derived values — hashed, emails — also
@@ -82,9 +83,15 @@ final readonly class AnonymizationRun
             foreach ($columns as $column => [$anonymizer, $context]) {
                 $value = $row[$column] ?? null;
 
-                if (\is_scalar($value)) {
-                    $values[$column] = $anonymizer->anonymize($value, $context);
+                if (null === $value) {
+                    continue;
                 }
+
+                if (!\is_scalar($value)) {
+                    throw AnonymizationRefused::unreadable($table, $column, get_debug_type($value));
+                }
+
+                $values[$column] = $anonymizer->anonymize($value, $context);
             }
 
             if ([] !== $values) {

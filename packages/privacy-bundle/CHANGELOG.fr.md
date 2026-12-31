@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71972b064e7197b496f7329a7c2a4ffe30c6d0a342920799220f7c9d2afdae86 -->
+<!-- phil-dev source-sha256=804e924baa7f93bc068e59a5555b16c8036f480212e5854f8130501a053456ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,9 @@ La prochaine version est la 0.7.1-alpha.
 - Les exports expirés sont supprimés d'abord, par le balayage et par `phil:privacy:deletions`. Ils l'étaient en
   dernier : une suppression en échec, ou un transport en panne, gardait les données d'autres personnes au-delà du délai
   promis. Une purge qui échoue ne retient pas les suppressions, et se signale avec elles.
+- `phil:privacy:anonymize` récrit les colonnes binaires de PostgreSQL. Un `bytea` était sauté sans un mot, même sous la
+  règle `null` : la copie gardait les données personnelles que son rapport disait effacées, et une table à clé binaire
+  n'était pas récrite. Une valeur qu'aucun anonymiseur ne lit arrête maintenant l'exécution, et rien n'est écrit.
 
 ## 0.7.0-alpha - 2026-12-26
 

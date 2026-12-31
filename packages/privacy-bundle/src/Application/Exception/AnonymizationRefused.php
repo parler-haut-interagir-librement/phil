@@ -33,4 +33,9 @@ final class AnonymizationRefused extends RuntimeException implements PrivacyErro
     {
         return new self(\sprintf('The column "%s" is part of the primary key of "%s": anonymizing it would break the rows that refer to it.', $column, $table));
     }
+
+    public static function unreadable(string $table, string $column, string $type): self
+    {
+        return new self(\sprintf('The column "%s" of "%s" gave a value of type %s, which no anonymizer reads: nothing was rewritten.', $column, $table, $type));
+    }
 }

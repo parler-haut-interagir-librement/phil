@@ -20,6 +20,9 @@ The next version is 0.7.1-alpha.
 - The exports that have expired are deleted first, by the sweep and by `phil:privacy:deletions`. They were deleted last:
   a deletion that failed, or a transport that was down, kept the personal data of others past the time they were
   promised. A purge that fails does not hold the deletions, and is reported with them.
+- `phil:privacy:anonymize` rewrites the binary columns of PostgreSQL. A `bytea` was skipped without a word, even under
+  the rule `null`: the copy kept the personal data its report counted as gone, and a table with a binary key was not
+  rewritten. A value no anonymizer reads now stops the run, and nothing is written.
 
 ## 0.7.0-alpha - 2026-12-26
 

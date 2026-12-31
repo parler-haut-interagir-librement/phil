@@ -50,7 +50,9 @@ final readonly class DbalAnonymizationTarget implements AnonymizationTarget
         for ($offset = 0;; $offset += $this->batchSize) {
             $rows = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($select, $this->batchSize, $offset));
 
-            yield from $rows;
+            foreach ($rows as $row) {
+                yield $this->read($row, $key);
+            }
 
             if (\count($rows) < $this->batchSize) {
                 return;
@@ -68,6 +70,26 @@ final readonly class DbalAnonymizationTarget implements AnonymizationTarget
     public function transactional(callable $work): mixed
     {
         return $this->connection->transactional(static fn (): mixed => $work());
+    }
+
+    /**
+     * PostgreSQL gives a `bytea` as a stream: its bytes, or, for a column of the key, the literal that finds the row again.
+     *
+     * @param array<string, mixed>   $row
+     * @param list<non-empty-string> $key
+     *
+     * @return array<string, mixed>
+     */
+    private function read(array $row, array $key): array
+    {
+        foreach ($row as $column => $value) {
+            if (\is_resource($value)) {
+                $bytes = (string) stream_get_contents($value);
+                $row[$column] = \in_array($column, $key, true) ? '\x'.sodium_bin2hex($bytes) : $bytes;
+            }
+        }
+
+        return $row;
     }
 
     /**
