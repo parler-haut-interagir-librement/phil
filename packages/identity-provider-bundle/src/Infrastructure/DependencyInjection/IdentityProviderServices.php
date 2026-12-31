@@ -131,6 +131,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Notifier\NotifierSmsSender;
 use Phil\IdentityProviderBundle\Infrastructure\Privacy\IdentityPrivacy;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouteLoader;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouterLinkOrigin;
+use Phil\IdentityProviderBundle\Infrastructure\Secret\RecoveryCodesFactory;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
@@ -757,8 +758,7 @@ final class IdentityProviderServices
         }
 
         if (\in_array(Modules::TOTP, $modules, true)) {
-            // The key of the recovery codes, derived from the secret under a label of its own.
-            $container->register(RecoveryCodes::class, RecoveryCodes::class)->setArguments([hash_hmac('sha256', 'phil_identity_provider.recovery_codes', $config['secret'])]); // @phpstan-ignore phil.hmacSecretKey (labelled derivation)
+            $container->register(RecoveryCodes::class, RecoveryCodes::class)->setFactory([RecoveryCodesFactory::class, 'create'])->setArguments([$config['secret']]);
             $container->register(SecondFactors::class, SecondFactors::class)
                 ->setArguments([new Reference(SecondFactorRepository::class), new Reference(SecretCipher::class), new Reference(RecoveryCodes::class), $journal, $clock, $config['totp']['issuer'] ?? $config['site_name'], $config['totp']['window']])
                 ->setPublic(true);

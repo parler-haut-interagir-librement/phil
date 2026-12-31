@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=387173c9cf7fc7aabb41d9fdcec0f2bb2661df60ad56af5b58188aee5d1c1baa -->
+<!-- phil-dev source-sha256=934888ca7e97dba741e87f7a1cb94729baa55cf9a0d8ce68e4dee603a635ebe2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,12 @@ prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde 
 
 ### Sécurité
 
+- Les codes de récupération ont pour clé le secret du site. Leur clé était dérivée pendant la construction du conteneur,
+  du texte `%kernel.secret%` ou du repère d'une variable d'environnement : par défaut la même clé, connue, sur tous les
+  sites, sous laquelle les codes pouvaient être cherchés dans une copie de la table, et une clé qui pouvait changer à un
+  déploiement. **Les codes faits sous une telle clé ne marchent plus** : demandez-en de nouveaux, voir
+  [Mise à niveau depuis 0.9.1](doc/fr/installation.md#mise-à-niveau-depuis-091). Ceux d'un site dont `secret` est écrit
+  en clair dans la configuration marchent encore.
 - L'accès d'une application dont l'identifiant a un point peut être retiré : la route le refusait, et la page des
   sessions tombait en erreur là où le routeur vérifie strictement les contraintes.
 

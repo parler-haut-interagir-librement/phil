@@ -16,6 +16,12 @@ The next version is 0.9.2-alpha.
 
 ### Security
 
+- The recovery codes are keyed with the secret of the site. Their key was derived while the container was built, from
+  the text `%kernel.secret%` or from the placeholder of an environment variable: the same known key on every site by
+  default, under which a copy of the table could be searched for the codes, and one that could change at a deployment.
+  **The codes made under such a key no longer work**: ask for new ones, see
+  [Upgrading from 0.9.1](doc/installation.md#upgrading-from-091). Those of a site whose `secret` is written in clear in
+  the configuration still do.
 - The access of an application whose identifier has a dot can be withdrawn: the route refused it, and the page of the
   sessions failed where the router checks the requirements strictly.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e5a18f79d16ee914d7691543b5571139b58a8484a57a4f21f688b692432e97a -->
+<!-- phil-dev source-sha256=af3e2b772d1e806819d6b5b8d89ffe2156006022c7bdfa6635590e559d3850bc -->
 # Installation
 
 ```sh
@@ -35,6 +35,11 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
 
 - `nonce` de `phil_identity_code` et `audience` de `phil_identity_token` passent de 255 à 2048 caractères : exécutez
   `bin/console doctrine:migrations:diff`, puis migrez. Aucune ligne ne change.
+- Avec le module `recovery_codes`, sauf si `secret` est écrit en clair dans la configuration, les codes de récupération
+  faits avant cette version ne marchent plus : leur clé était connue. Demandez à chaque personne d'en faire de nouveaux
+  depuis `/account/two-factor`, avec le code de son application d'authentification, avant d'en avoir besoin.
+  `SELECT COUNT(*) FROM phil_identity_recovery_codes WHERE created_at < '<date de la mise à niveau, en UTC>'` compte
+  ceux qui restent.
 
 ## Mise à niveau depuis 0.9.0
 
