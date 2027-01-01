@@ -44,6 +44,8 @@ The next version is 0.11.0-alpha.
 - Each proof of consent keeps the name its list had at that time, which the export gives as `list`; `list_name_now` is
   the present one. Proofs written before have none. The table of the proofs gains the column `list_name`: see
   [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+- The development requirements accept `phil/monitoring-bundle` 0.7, the minor version its main branch opens, as well
+  as 0.6.
 
 ### Fixed
 

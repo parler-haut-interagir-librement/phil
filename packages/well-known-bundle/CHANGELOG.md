@@ -14,6 +14,8 @@ The next version is 0.2.2-alpha.
 
 - The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
   earlier one.
+- The development requirements accept `phil/monitoring-bundle` 0.7, the minor version its main branch opens, as well
+  as 0.6.
 
 ## 0.2.1-alpha - 2026-12-16
 

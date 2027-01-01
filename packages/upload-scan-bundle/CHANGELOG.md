@@ -13,6 +13,8 @@ The next version is 0.2.5-alpha.
 ### Changed
 
 - The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- The development requirements accept `phil/monitoring-bundle` 0.7, the minor version its main branch opens, as well
+  as 0.6.
 
 ### Fixed
 

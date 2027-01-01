@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df220e5433c91bcade2490d0ff7d1dc6ef6d83f242cc23a75e9df69a3120b794 -->
+<!-- phil-dev source-sha256=ad46a874fd237de5ddbeb861e7f4d0917f7b2b53e3626ec57518ffb0e367ec7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,8 @@ La prochaine version est la 0.11.0-alpha.
 - Chaque preuve de consentement garde le nom que sa liste avait à ce moment, donné par l'export dans `list` ;
   `list_name_now` est le nom actuel. Les preuves déjà écrites n'en ont pas. La table des preuves gagne la colonne
   `list_name` : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 
