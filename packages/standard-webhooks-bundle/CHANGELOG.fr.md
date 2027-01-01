@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b416408757720d3cb3bec8636b0fac61917bdfcb5a23116b6a10599055090a3e -->
+<!-- phil-dev source-sha256=764cc11fb6231a33397b17247e4d750e3ef6223966bc66297dff311c978deb33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.8.1-alpha.
 
 - Les dépendances de développement acceptent `phil/secrets-rotation-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+
+### Corrigé
+
+- Avec `webhook_transport: true`, une livraison refusée pour de bon, par un `404`, un `410`, un autre `4xx` que `408` et
+  `429`, une redirection ou une URL que l'expéditeur refuse, n'est plus réessayée : le gestionnaire lève
+  `UnrecoverableMessageHandlingException` de Messenger, dont l'exception précédente est la `DeliveryFailed`, et le
+  message va au transport des échecs.
 
 ## 0.8.0-alpha - 2026-12-26
 

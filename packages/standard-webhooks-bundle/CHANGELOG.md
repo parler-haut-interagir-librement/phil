@@ -15,6 +15,13 @@ The next version is 0.8.1-alpha.
 - The development requirements accept `phil/secrets-rotation-bundle` 0.3, the minor version its main branch opens, as
   well as 0.2.
 
+### Fixed
+
+- With `webhook_transport: true`, a delivery refused for good, by a `404`, a `410`, another `4xx` than `408` and `429`,
+  a redirect or a URL the sender refuses, is no longer retried: the handler throws Messenger's
+  `UnrecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`, and the message goes to the
+  failure transport.
+
 ## 0.8.0-alpha - 2026-12-26
 
 ### Added

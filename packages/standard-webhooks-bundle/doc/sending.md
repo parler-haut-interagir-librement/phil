@@ -131,7 +131,11 @@ The component's own services are decorated, not replaced:
 - with `symfony/messenger` installed, its `webhook.messenger.send_handler` is wrapped in `RetryAfterSendWebhookHandler`:
   when the receiver asks for [a wait](#the-wait-a-receiver-asks-for), the retry of the message is delayed by it, in place
   of the delay of the retry strategy, whose `max_retries` still bounds the attempts. The handler then fails with
-  Messenger's `RecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`;
+  Messenger's `RecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`. A failure that
+  is not `retryable` is not retried: the handler fails with `UnrecoverableMessageHandlingException`, and the message
+  goes to the failure transport at once, from where `messenger:failed:retry` can send it again. Without a failure
+  transport, Messenger drops it and logs it as `critical`. A host that resolves to a private address is retried, since
+  its address may change;
 - unless `allow_private_networks: true`, the component's own guard is enabled, `webhook.no_private_network.enabled:
   true`: its `webhook.http_client` wraps the HTTP client of the transport in `NoPrivateNetworkHttpClient`, which refuses
   a host that resolves to a loopback, private, link-local or reserved address before anything is sent, a
@@ -166,7 +170,7 @@ The component records each delivery for tests before the guard sees it, so that 
 | Needs | `symfony/http-client` | `symfony/webhook`, `webhook_transport: true` |
 | Input | The exact bytes to sign and send | A `RemoteEvent`, serialized to JSON by the component |
 | Delivery id | Generated, or the first attempt's for a retry | The event's id |
-| Retries | The application's schedule, from `DeliveryFailed::$retryable` and `$retryAfter` | Messenger's retry strategy for `SendWebhookMessage`, its delay replaced by the wait the receiver asks for |
+| Retries | The application's schedule, from `DeliveryFailed::$retryable` and `$retryAfter` | Messenger's retry strategy for `SendWebhookMessage`, its delay replaced by the wait the receiver asks for; none for a permanent failure |
 | Test assertions | The HTTP client's | `WebhookAssertionsTrait` |
 
 Use `WebhookSender` when the application builds the body itself, needs other headers, or retries on a schedule of

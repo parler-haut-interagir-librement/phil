@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e18d6dfeb430535c9e6cf88ede50785426f86880f835accddd9a3d62a61d0e3 -->
+<!-- phil-dev source-sha256=9e393484818ee3c1f3692310a98d92c24a2e65a02ef40bb283e16faa29b94fcd -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -140,7 +140,11 @@ Les services du composant sont décorés, non remplacés :
   `RetryAfterSendWebhookHandler` : quand le récepteur demande [une attente](#lattente-que-demande-un-récepteur), la
   nouvelle tentative du message est retardée d'autant, au lieu du délai de la stratégie de nouvelles tentatives, dont
   `max_retries` borne toujours les tentatives. Le gestionnaire échoue alors avec la
-  `RecoverableMessageHandlingException` de Messenger, dont l'exception précédente est la `DeliveryFailed` ;
+  `RecoverableMessageHandlingException` de Messenger, dont l'exception précédente est la `DeliveryFailed`. Un échec qui
+  n'est pas `retryable` n'est pas réessayé : le gestionnaire échoue avec `UnrecoverableMessageHandlingException`, et le
+  message va tout de suite au transport des échecs, d'où `messenger:failed:retry` peut le renvoyer. Sans transport des
+  échecs, Messenger le retire et le journalise au niveau `critical`. Un hôte qui mène à une adresse privée est réessayé,
+  car son adresse peut changer ;
 - sauf avec `allow_private_networks: true`, la protection propre au composant est activée,
   `webhook.no_private_network.enabled: true` : son `webhook.http_client` enveloppe le client HTTP du transport dans
   `NoPrivateNetworkHttpClient`, qui refuse un hôte qui se résout en une adresse de bouclage, privée, de lien local ou
@@ -177,7 +181,7 @@ compris les refusées.
 | Requiert | `symfony/http-client` | `symfony/webhook`, `webhook_transport: true` |
 | Entrée | Les octets exacts à signer et à envoyer | Un `RemoteEvent`, sérialisé en JSON par le composant |
 | Identifiant de livraison | Généré, ou celui de la première tentative pour une nouvelle tentative | L'identifiant de l'événement |
-| Nouvelles tentatives | Le calendrier de l'application, d'après `DeliveryFailed::$retryable` et `$retryAfter` | La stratégie de nouvelles tentatives de Messenger pour `SendWebhookMessage`, son délai remplacé par l'attente que demande le récepteur |
+| Nouvelles tentatives | Le calendrier de l'application, d'après `DeliveryFailed::$retryable` et `$retryAfter` | La stratégie de nouvelles tentatives de Messenger pour `SendWebhookMessage`, son délai remplacé par l'attente que demande le récepteur ; aucune pour un échec permanent |
 | Assertions de test | Celles du client HTTP | `WebhookAssertionsTrait` |
 
 Utilisez `WebhookSender` quand l'application construit elle-même le corps, a besoin d'autres en-têtes, ou réessaie
