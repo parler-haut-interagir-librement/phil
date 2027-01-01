@@ -25,6 +25,8 @@ The next version is 0.4.2-alpha.
   `RenderingFailed`, instead of being sent with the images of both.
 - A table cell marked `hidden` or `data-text="skip"` is left out of the plain-text part, as any other element: its text
   came out.
+- The plain-text part keeps the blank lines of a `pre` block, and the indent of its first line at the start of an email:
+  several blank lines became one.
 
 ## 0.4.1-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39e1b4138b00976deeacc922c765324953c42e0eaf3af4e30c1fcbdc86b77633 -->
+<!-- phil-dev source-sha256=f815d245846d37768ca84b0d14fd50f85ef45e5c60322d5f13fb3779d6b52d55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.4.2-alpha.
   `RenderingFailed`, au lieu d'être envoyé avec les images des deux.
 - Une cellule de tableau marquée `hidden` ou `data-text="skip"` est omise de la partie en texte brut, comme tout autre
   élément : son texte ressortait.
+- La partie en texte brut garde les lignes vides d'un bloc `pre`, et le retrait de sa première ligne au début d'un
+  courriel : plusieurs lignes vides n'en faisaient plus qu'une.
 
 ## 0.4.1-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6790ebddd12739a7d0caacc5d9231cf1caaf6793edf7d6d8b5fa26150914a189 -->
+<!-- phil-dev source-sha256=6622db17aa74f09544b16463d45f20ee5e42006d5b9efa9e745bb742c87c36b2 -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -89,8 +89,8 @@ document tel quel : les composants écrivent déjà leurs styles en ligne.
 navigateur : paragraphes et titres séparés par une ligne vide, un saut de ligne conservé, un lien suivi de son adresse
 entre crochets, un élément de liste précédé d'un tiret ou de son numéro, les cellules d'une table de données séparées
 par `|`, celles d'une table de mise en page — `role="presentation"` — chacune sur sa ligne, une image par son texte
-de remplacement, un filet par `----`. L'en-tête, les styles, les scripts et chaque élément marqué `hidden` ou
-`data-text="skip"` sont omis. Un gabarit écrit la sienne dans `text`.
+de remplacement, un filet par `----`, un bloc `pre` tel quel, lignes vides comprises. L'en-tête, les styles, les
+scripts et chaque élément marqué `hidden` ou `data-text="skip"` sont omis. Un gabarit écrit la sienne dans `text`.
 
 ## Les images intégrées
 

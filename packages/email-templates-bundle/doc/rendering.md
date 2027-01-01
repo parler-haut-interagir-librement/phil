@@ -84,8 +84,9 @@ already write their styles inline.
 `HtmlToText` writes the plain-text part from the whole document, read by the HTML5 parser of PHP as a browser reads it:
 paragraphs and headings separated by a blank line, a line break kept, a link followed by its address in brackets, a list
 item by a dash or its number, the cells of a data table separated by `|`, those of a layout table — `role="presentation"`
-— on lines of their own, an image by its alternative text, a rule by `----`. The head, the styles, the scripts and every
-element marked `hidden` or `data-text="skip"` are left out. A template writes its own in `text`.
+— on lines of their own, an image by its alternative text, a rule by `----`, a `pre` block
+as written, its blank lines included. The head, the styles, the scripts and every element marked `hidden` or
+`data-text="skip"` are left out. A template writes its own in `text`.
 
 ## Embedded images
 
