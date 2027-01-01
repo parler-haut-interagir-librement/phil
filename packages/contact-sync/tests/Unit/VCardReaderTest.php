@@ -143,6 +143,7 @@ final class VCardReaderTest extends TestCase
     {
         yield 'six components' => ['N:García,Márquez;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
         yield 'one value for both family names' => ['N:García Márquez;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
+        yield 'one value for three family names' => ['N:García López Ruiz;Ana;;;;López,Ruiz', 'García', 'López Ruiz', null, null];
         yield 'a second family name not repeated' => ['N:García;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
         yield 'a second family name that ends the first' => ['N:Delgado;Ana;;;;gado', 'Delgado', 'gado', null, null];
         yield 'the last of two equal values' => ['N:García,Márquez,García;Ana;;;;García', 'García Márquez', 'García', null, null];
@@ -463,6 +464,14 @@ final class VCardReaderTest extends TestCase
     public function testTheFirstGroupOfAnAddressWrittenTwiceIsKept(): void
     {
         self::assertSame(['EMAIL:ada@example.com' => 'a'], VCardReader::read(self::card('a.EMAIL:ada@example.com', 'b.EMAIL:ada@example.com'))->groups);
+    }
+
+    public function testEachNumberHasItsOwnGroup(): void
+    {
+        self::assertSame(
+            ['TEL;VALUE=uri;TYPE=voice:tel:+1-514-555-0123' => 'a', 'TEL;VALUE=uri;TYPE=voice:tel:+1-514-555-0124' => 'b'],
+            VCardReader::read(self::card('a.TEL:+1 514 555 0123', 'b.TEL:+1 514 555 0124'))->groups,
+        );
     }
 
     public function testTheGroupOfALineThatIsKeptStaysOnThatLine(): void

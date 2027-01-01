@@ -126,6 +126,7 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([new Reference(FormRepository::class)], $container->getDefinition(RereadWebhooksCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(RereadWebhooksCommand::class)->hasTag('console.command'));
         self::assertEquals([new Definition(AddressRekeying::class, [new Reference(AddressDigests::class), new Reference(HmacEmailDigester::class), new Reference(SealedValues::class)])], $container->getDefinition(RekeyAddressesCommand::class)->getArguments());
+        self::assertSame(DoctrineFormRepository::class, (string) $container->getAlias(AddressDigests::class));
         self::assertTrue($container->getDefinition(RekeyAddressesCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getAutoconfiguredInstanceof()[EntryNotifier::class]->hasTag(PhilFormsBundle::NOTIFIER_TAG));
         self::assertSame(['phil_forms.notifier', 'phil_forms.webhook_client'], [PhilFormsBundle::NOTIFIER_TAG, PhilFormsBundle::WEBHOOK_CLIENT]);

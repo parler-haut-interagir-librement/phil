@@ -37,6 +37,9 @@ final class VCardReader
 
     public const int MAX_LINES = 5000;
 
+    /** Five in RFC 6350, seven since RFC 9554. */
+    private const int NAME_COMPONENTS = 7;
+
     private const array MAPPED = ['FN', 'N', 'ORG', 'TITLE', 'EMAIL', 'TEL'];
 
     /** The parameters a mapped line is read with, beyond `VALUE`. */
@@ -269,11 +272,11 @@ final class VCardReader
     {
         $components = self::components($value);
 
-        if ($structured instanceof PersonName || \count($components) > 7) {
+        if ($structured instanceof PersonName || \count($components) > self::NAME_COMPONENTS) {
             return false;
         }
 
-        $components += array_fill(0, 7, []);
+        $components = array_pad($components, self::NAME_COMPONENTS, []);
         $family = self::without($components[0], $components[5]);
         $second = $components[5];
 

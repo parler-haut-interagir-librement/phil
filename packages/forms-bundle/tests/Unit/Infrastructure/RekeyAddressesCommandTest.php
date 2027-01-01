@@ -103,6 +103,27 @@ final class RekeyAddressesCommandTest extends TestCase
         self::assertCount(1, $this->found('new'));
     }
 
+    public function testAnAddressInClearNeedsNoOtherValueToOpen(): void
+    {
+        $form = $this->repository->byKey('inscription');
+        self::assertNotNull($form);
+        $at = new DateTimeImmutable('2026-11-01 10:00 UTC');
+        $this->repository->save(Entry::of($form, ['name' => 'sealed'] + Forms::values(), $at, $at->modify('+30 days'), 'fr', null, new HmacEmailDigester('old')->digest('ada@example.com'), sealed: ['name']));
+
+        self::assertSame(Command::SUCCESS, $this->rekey(new HmacEmailDigester('new', ['old']), write: true)[0]);
+        self::assertCount(1, $this->found('new'));
+    }
+
+    public function testTheEntriesReadDoNotPileUpInMemory(): void
+    {
+        $this->entry('ada@example.com', 'old');
+        $this->entry('ada@example.com', 'old');
+        $this->entityManager->clear();
+
+        self::assertCount(2, iterator_to_array($this->repository->entriesWithDigest(), false));
+        self::assertSame([], $this->entityManager->getUnitOfWork()->getIdentityMap()[Entry::class] ?? []);
+    }
+
     public function testMoreEntriesThanABatchAreAllRead(): void
     {
         for ($i = 0; $i < 201; ++$i) {
@@ -110,7 +131,6 @@ final class RekeyAddressesCommandTest extends TestCase
         }
 
         self::assertSame("0 address(es) under the current key, 201 recomputed, 0 left under another key.\n", $this->rekey(new HmacEmailDigester('new', ['old']), write: true)[1]);
-        self::assertSame([], $this->entityManager->getUnitOfWork()->getIdentityMap()[Entry::class] ?? [], 'the entries read do not pile up in memory');
         self::assertCount(201, $this->found('new'));
     }
 
@@ -148,7 +168,7 @@ final class RekeyAddressesCommandTest extends TestCase
         $form = $this->repository->byKey('inscription');
         self::assertNotNull($form);
         $at = new DateTimeImmutable('2026-11-01 10:00 UTC')->modify(\sprintf('+%d seconds', ++$second));
-        $values = ['email' => $sealed ? strrev($address) : $address] + Forms::values();
+        $values = ['consent' => true, 'email' => $sealed ? strrev($address) : $address] + Forms::values();
         $entry = Entry::of($form, $values, $at, $at->modify('+30 days'), 'fr', $subject, null === $key ? null : new HmacEmailDigester($key)->digest($address), sealed: $sealed ? ['email'] : []);
         $this->repository->save($entry);
 
