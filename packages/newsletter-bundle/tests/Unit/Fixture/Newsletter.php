@@ -174,7 +174,7 @@ final class Newsletter
     {
         $routes = new RouteCollection();
 
-        foreach ([NewsletterUrls::CONFIRM => 'confirm', NewsletterUrls::UNSUBSCRIBE => 'unsubscribe', NewsletterUrls::PREFERENCES => 'preferences', NewsletterUrls::CLICK => 'c'] as $name => $path) {
+        foreach ([NewsletterUrls::CONFIRM => 'confirm', NewsletterUrls::UNSUBSCRIBE => 'unsubscribe', NewsletterUrls::PREFERENCES => 'preferences', NewsletterUrls::CLICK => 'c', NewsletterUrls::STAY => 'stay'] as $name => $path) {
             $routes->add($name, new Route('/newsletter/'.$path.'/{token}'));
         }
 

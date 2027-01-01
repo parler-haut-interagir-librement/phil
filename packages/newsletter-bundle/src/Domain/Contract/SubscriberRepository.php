@@ -107,4 +107,49 @@ interface SubscriberRepository
      * @return bool `false` when the person confirmed, left or asked again meanwhile, and it stays
      */
     public function removeUnconfirmed(Membership $membership, DateTimeImmutable $before): bool;
+
+    /**
+     * @return list<Membership> those left before a moment, the oldest first
+     */
+    public function ended(DateTimeImmutable $before, int $limit): array;
+
+    /**
+     * Removes a membership that `ended()` gave.
+     *
+     * @return bool `false` when the person subscribed again meanwhile, and it stays
+     */
+    public function removeEnded(Membership $membership, DateTimeImmutable $before): bool;
+
+    /**
+     * Keeps when the person last did something themselves, which answers the message that asked them to stay. Nothing
+     * else of the subscriber changes, and `save()` leaves both moments as they are.
+     */
+    public function recordAction(string $id, DateTimeImmutable $at): void;
+
+    /**
+     * The subscribers who may receive now, have an active list and did nothing since a moment: neither an action, nor,
+     * when none was kept yet, a subscription. Those already asked to stay are left out.
+     *
+     * @param DateTimeImmutable $queuedBefore leaves out, too, whoever has a message to stay queued since that moment
+     *
+     * @return list<string> their ids, in order
+     */
+    public function inactive(DateTimeImmutable $before, DateTimeImmutable $now, DateTimeImmutable $queuedBefore, int $limit): array;
+
+    /**
+     * Keeps that the message which asks to stay left.
+     */
+    public function markAskedToStay(string $id, DateTimeImmutable $at): void;
+
+    /**
+     * @return list<string> the ids of the subscribers asked to stay before a moment who did nothing since, the oldest first
+     */
+    public function unanswered(DateTimeImmutable $before, int $limit): array;
+
+    /**
+     * Takes a subscriber that `unanswered()` gave, to end their subscriptions.
+     *
+     * @return bool `false` when they answered meanwhile, or another process took them
+     */
+    public function claimUnanswered(string $id, DateTimeImmutable $before): bool;
 }

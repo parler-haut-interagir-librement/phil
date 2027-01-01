@@ -9,11 +9,13 @@ use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Content\RenderedMessage;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Exception\MailNotSent;
+use Phil\NewsletterBundle\Application\Inactivity;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
+use Phil\NewsletterBundle\Application\Sending\StayMessage;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
@@ -60,6 +62,9 @@ use Throwable;
  * transport is asked, the subscriber may leave, pause, be forgotten, or their bounce arrive: only what the message
  * changes is written afterwards.
  *
+ * The message that asks an inactive subscriber to stay goes out with the profile of their first list; it is skipped when
+ * they were asked already, or did something since it was queued.
+ *
  * A sender profile that does not say who sends stops the message with `SenderNotIdentified`, its delivery left queued.
  *
  * The delivery is claimed before anything else — `sending` until it is saved again —, so that of two workers handed
@@ -92,6 +97,7 @@ final readonly class SendDeliveryHandler
         private ClockInterface $clock,
         private ?SendRuns $runs = null,
         private ?AuthenticationWarning $authentication = null,
+        private ?StayMessage $stay = null,
     ) {
     }
 
@@ -134,7 +140,21 @@ final readonly class SendDeliveryHandler
             return;
         }
 
-        $profile = $this->profiles->get($run->senderProfile ?? $campaign->senderProfile ?? $list->senderProfile ?? null);
+        $asks = Inactivity::asks($delivery);
+        $kept = [];
+
+        if ($asks) {
+            $kept = $this->stay?->lists($delivery, $subscriber) ?? [];
+
+            if ([] === $kept) {
+                $this->skip($delivery);
+
+                return;
+            }
+        }
+
+        $from = $asks ? array_first($kept) : $list;
+        $profile = $this->profiles->get($run->senderProfile ?? $campaign->senderProfile ?? $from?->senderProfile);
         $sender = $profile->identified();
 
         if (!$profile->window->contains($now)) {
@@ -152,7 +172,7 @@ final readonly class SendDeliveryHandler
         }
 
         $unsubscribe = $this->urls->to(NewsletterUrls::UNSUBSCRIBE, $this->links->sign(LinkPurpose::Unsubscribe, $subscriber->id, $list->id ?? ''), $subscriber->site);
-        $rendered = $this->render($delivery, $subscriber, $campaign, $list, $unsubscribe, $sender);
+        $rendered = $this->render($delivery, $subscriber, $campaign, $list, $unsubscribe, $sender, $kept);
 
         if (!$rendered instanceof RenderedMessage) {
             $this->skip($delivery);
@@ -184,6 +204,10 @@ final readonly class SendDeliveryHandler
         $this->deliveries->save($delivery);
         $this->runs?->record($delivery->runId, SendRunCounter::Sent);
         $this->subscribers->messageAccepted($subscriber->id, $sentAt);
+
+        if ($asks) {
+            $this->subscribers->markAskedToStay($subscriber->id, $sentAt);
+        }
     }
 
     private function mayReceive(Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, DateTimeImmutable $now): bool
@@ -201,7 +225,10 @@ final readonly class SendDeliveryHandler
         return CampaignStatus::Cancelled !== $campaign->status && $membership instanceof Membership && $membership->isActive();
     }
 
-    private function render(Delivery $delivery, Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, string $unsubscribe, SenderIdentity $sender): ?RenderedMessage
+    /**
+     * @param list<MailingList> $kept the lists an inactive subscriber is asked to keep; none for another message
+     */
+    private function render(Delivery $delivery, Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, string $unsubscribe, SenderIdentity $sender, array $kept): ?RenderedMessage
     {
         $context = [
             'list_name' => $list->name ?? '',
@@ -214,6 +241,10 @@ final readonly class SendDeliveryHandler
             $track = ClickTracking::Off === $campaign->clickTracking ? null : fn (string $url): string => $this->urls->to(NewsletterUrls::CLICK, $this->clicks->token($campaign, $url, $delivery), $subscriber->site);
 
             return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $this->layout($campaign, $delivery->runId), $context, $track, $sender);
+        }
+
+        if ($this->stay instanceof StayMessage && [] !== $kept) {
+            return $this->stay->render($subscriber, $kept, $context, $sender);
         }
 
         $template = null === $delivery->template ? null : $this->templates->find($subscriber->site, $delivery->template);

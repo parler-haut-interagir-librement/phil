@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=826ab7720fd6110a0c64e75062cd10d206afdea7e584f5f00eab038741c0bdd0 -->
+<!-- phil-dev source-sha256=d0c463a29c55652709121cb2e9197f32502e23e1ce7f57e0e52341e11fbd64ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,10 +35,26 @@ La prochaine version est la 0.11.0-alpha.
 - Refuse `phil/standard-webhooks-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions d'avant ne sont plus acceptées.
 
+### Ajouté
+
+- `confirmation.link_lifetime`, sept jours par défaut, règle combien de temps le lien d'une confirmation marche, ce qui
+  peut être moins long que son inscription n'est gardée : trois jours et sept jours, par exemple.
+  `confirmation.expire_after` accepte maintenant moins de sept jours, jusqu'à cette durée.
+- `retention.ended` supprime un abonnement ce temps après que la personne a quitté la liste, et oublie son adresse quand
+  elle n'en a pas d'autre ; éteint par défaut. La preuve du consentement et les adresses supprimées restent. Voir
+  [Les listes et les abonnés](doc/fr/subscriptions.md#les-listes-et-les-abonnés).
+- `inactivity` demande à toute personne qui n'a rien fait depuis longtemps, douze mois par défaut, si elle veut rester,
+  une seule fois, puis met fin aux abonnements de celles qui n'ont pas répondu 30 jours après le départ du message ;
+  éteint par défaut. Un clic n'est pas une action. `Subscriptions::recordAction()` en garde une que le bundle ne voit
+  pas. La table des abonnés gagne deux colonnes et un index : voir
+  [Les abonnés silencieux](doc/fr/subscriptions.md#les-abonnés-silencieux) et
+  [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+
 ### Modifié
 
-- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()` et `removeUnconfirmed()`, et l'énum
-  `ConsentSource` gagne le cas `Expiry`.
+- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()`, `removeUnconfirmed()`, `ended()`,
+  `removeEnded()`, `recordAction()`, `inactive()`, `markAskedToStay()`, `unanswered()` et `claimUnanswered()`. L'énum
+  `ConsentSource` gagne les cas `Expiry`, `Renewal` et `Inactivity`, et `LinkPurpose` le cas `Stay`.
 - **Rupture** pour un dépôt à vous : `DeliveryRepository` déclare `purge()`, et `EngagementRepository`
   `purgeRecipientClicks()`.
 - **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
@@ -67,6 +83,9 @@ La prochaine version est la 0.11.0-alpha.
   avertissement, et son exécution se termine ; il restait `sending` pour toujours. Il ne repart pas de lui-même, car il
   est peut-être parti : `SendRuns::sendInterrupted()` le renvoie si vous le décidez. La table des envois gagne une
   colonne et un index : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+- Les tables de la brique sont dans le schéma que Doctrine compare : l'écouteur qui les y ajoute n'était jamais
+  enregistré, donc `doctrine:migrations:diff` n'écrivait rien pour elles, ou leur suppression une fois créées. Une
+  application qui enregistrait elle-même `NewsletterSchemaListener` retire ce service.
 
 ## 0.10.0-alpha - 2026-12-29
 

@@ -40,7 +40,7 @@ use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Twig\Environment;
 
 /**
- * Sends the confirmation of a double opt-in, with its signed link, valid seven days. The site's template
+ * Sends the confirmation of a double opt-in, with its signed link, valid seven days by default. The site's template
  * `confirmation`, or the shared one, is rendered in the sandbox; without one, the bundle's own template. A
  * subscription confirmed or left meanwhile gets nothing.
  *
@@ -71,6 +71,7 @@ final readonly class SendConfirmationHandler
 
     public const string BUILT_IN = '@PhilNewsletter/email/confirmation.html.twig';
 
+    /** How long the link works by default, in seconds: seven days. */
     public const int LIFETIME = 604_800;
 
     public const string LOCK = 'phil_newsletter.confirmation.';
@@ -95,6 +96,7 @@ final readonly class SendConfirmationHandler
         ?LoggerInterface $logger = null,
         private ?LockFactory $locks = null,
         private ?AuthenticationWarning $authentication = null,
+        private int $linkLifetime = self::LIFETIME,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -143,7 +145,7 @@ final readonly class SendConfirmationHandler
         $context = [
             'list_name' => $list->name,
             'site' => $list->site->key,
-            'confirm_url' => $this->urls->to(NewsletterUrls::CONFIRM, $this->links->sign(LinkPurpose::Confirm, $subscriber->id, $list->id, self::LIFETIME), $list->site),
+            'confirm_url' => $this->urls->to(NewsletterUrls::CONFIRM, $this->links->sign(LinkPurpose::Confirm, $subscriber->id, $list->id, $this->linkLifetime), $list->site),
         ];
         $template = $this->templates->find($list->site, self::TEMPLATE);
 

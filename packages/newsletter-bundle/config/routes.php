@@ -46,6 +46,11 @@ return static function (RoutingConfigurator $routes): void {
         ->requirements($token)
         ->methods(['GET', 'HEAD']);
 
+    $routes->add(NewsletterUrls::STAY, '/stay/{token}')
+        ->controller([SubscriptionController::class, 'stay'])
+        ->requirements($token)
+        ->methods(['GET', 'POST']);
+
     $routes->add('phil_newsletter_preview', '/preview')
         ->controller(PreviewController::class)
         ->methods(['POST']);

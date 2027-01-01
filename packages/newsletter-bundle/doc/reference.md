@@ -43,10 +43,11 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Asks again for the campaigns whose messages nobody queues, starts the scheduled ones whose time has come, then closes the messages whose worker stopped |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Reads the bounce mailbox |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | The schedule `newsletter` of Symfony Scheduler |
-| `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, a bounded share at a time |
+| `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, and asks the inactive subscribers whether they stay, a bounded share at a time |
 | `Phil\NewsletterBundle\Application\Handler\SendCampaignHandler` | `final readonly class` | Queues the messages of a campaign under its send run |
-| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Sends the confirmation of a double opt-in, with its signed link, valid seven days, after the domain check when a resolver is given |
+| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Sends the confirmation of a double opt-in, with its signed link, after the domain check when a resolver is given |
 | `Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler` | `final readonly class` | Sends one queued message, at its time |
+| `Phil\NewsletterBundle\Application\Inactivity` | `final readonly class` | Asks the subscribers silent for long whether they stay, then ends the subscriptions of those who do not answer |
 | `Phil\NewsletterBundle\Application\ListRecipients` | `final readonly class` | The bundle's own recipients |
 | `Phil\NewsletterBundle\Application\Message\DeliverAudienceWebhook` | `final readonly class` | Asks a worker to send one audience event to one configured receiver |
 | `Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns` | `final readonly class` | Asks a worker to start the scheduled campaigns whose time has come |
@@ -65,8 +66,9 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | The sender profiles of the configuration, by name, and the one a list or a campaign without its own uses |
 | `Phil\NewsletterBundle\Application\Sending\SendingCheck` | `final readonly class` | Whether a sender profile may start a campaign: its SPF, DKIM and DMARC, and the share of its recent messages reported as spam |
 | `Phil\NewsletterBundle\Application\Sending\SendingVerdict` | `final readonly class` | What the check before sending found for a sender profile |
+| `Phil\NewsletterBundle\Application\Sending\StayMessage` | `final readonly class` | The message that asks an inactive subscriber to stay |
 | `Phil\NewsletterBundle\Application\SignedLink` | `final readonly class` | What a signed link says, once its signature is checked |
-| `Phil\NewsletterBundle\Application\SignedLinks` | `final readonly class` | The links of the newsletter's messages and pages — confirm, unsubscribe, preferences, click —, signed so that nobody can make one for another subscriber |
+| `Phil\NewsletterBundle\Application\SignedLinks` | `final readonly class` | The links of the newsletter's messages and pages — confirm, unsubscribe, preferences, click, stay —, signed so that nobody can make one for another subscriber |
 | `Phil\NewsletterBundle\Application\SubscribeOutcome` | enum | What a subscription did |
 | `Phil\NewsletterBundle\Application\Subscriptions` | `final readonly class` | Subscribing, confirming, leaving, pausing and forgetting |
 | `Phil\NewsletterBundle\Application\Tracking\ClickTracker` | `final readonly class` | Follows the tracked link of a message |

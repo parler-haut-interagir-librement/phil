@@ -89,6 +89,7 @@ final class TestKernel extends Kernel
             'sites' => ['default' => ['base_url' => 'https://example.com']],
             'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example', 'identity' => ['name' => 'Example Inc.', 'mailing_address' => '1 Main Street, Montréal QC H2X 1Y4', 'contact' => 'https://example.com/contact'], 'authentication' => ['dkim_selectors' => ['s1']]], 'anonymous' => ['from' => 'news@example.com']],
             'bounces' => ['verp' => ['domain' => 'example.com'], 'remote_event_consumers' => ['mail_provider']],
+            'inactivity' => true,
             'approval' => ['four_eyes' => true],
         ]);
         $container->services()->set(TxtResolver::class, StaticTxtResolver::class)->args([SenderDns::records()]);

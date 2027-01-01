@@ -119,7 +119,8 @@ final class NewsletterSchema
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('email', 254, false, $binary), self::string('email_key', 254, false, $binary),
                 self::string('external_id', 191, true, $binary), self::string('status', 16, false, $binary), self::column('created_at', Types::BIGINT),
                 self::column('confirmed_at', Types::BIGINT, true), self::column('paused_until', Types::BIGINT, true), self::column('soft_bounces', Types::INTEGER),
-            ], ['id'], [['external_id']], [['site', 'email_key']]),
+                self::column('acted_at', Types::BIGINT, true), self::column('stay_asked_at', Types::BIGINT, true),
+            ], ['id'], [['external_id'], ['stay_asked_at']], [['site', 'email_key']]),
             self::table(self::MEMBERSHIPS, [
                 self::key('subscriber_id', 36, $binary), self::key('list_id', 36, $binary), self::string('status', 16, false, $binary), self::column('changed_at', Types::BIGINT),
                 self::column('confirmation_sent_at', Types::BIGINT, true), self::string('pending_external_id', 191, true, $binary),

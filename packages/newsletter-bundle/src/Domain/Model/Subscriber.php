@@ -26,6 +26,12 @@ final class Subscriber
 
     public private(set) int $softBounces = 0;
 
+    /** When the person last did something themselves; `null` for what was kept before version 0.11. */
+    public private(set) ?DateTimeImmutable $actedAt = null;
+
+    /** When the message that asks an inactive subscriber to stay left, until they answer. */
+    public private(set) ?DateTimeImmutable $stayAskedAt = null;
+
     public private(set) ?string $externalId;
 
     /**
@@ -58,12 +64,14 @@ final class Subscriber
     /**
      * Restores a subscriber as a store keeps it.
      */
-    public static function restore(string $id, Site $site, string $email, ?string $externalId, SubscriberStatus $status, DateTimeImmutable $createdAt, ?DateTimeImmutable $confirmedAt, ?DateTimeImmutable $pausedUntil, int $softBounces): self
+    public static function restore(string $id, Site $site, string $email, ?string $externalId, SubscriberStatus $status, DateTimeImmutable $createdAt, ?DateTimeImmutable $confirmedAt, ?DateTimeImmutable $pausedUntil, int $softBounces, ?DateTimeImmutable $actedAt = null, ?DateTimeImmutable $stayAskedAt = null): self
     {
         $subscriber = new self($id, $site, $email, $externalId, $status, $createdAt);
         $subscriber->confirmedAt = $confirmedAt;
         $subscriber->pausedUntil = $pausedUntil;
         $subscriber->softBounces = max(0, $softBounces);
+        $subscriber->actedAt = $actedAt;
+        $subscriber->stayAskedAt = $stayAskedAt;
 
         return $subscriber;
     }

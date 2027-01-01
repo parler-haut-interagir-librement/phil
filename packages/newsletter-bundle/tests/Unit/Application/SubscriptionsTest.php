@@ -461,6 +461,91 @@ final class SubscriptionsTest extends TestCase
         self::assertTrue($n->suppressions->isSuppressed(Site::default(), 'bob@example.com'));
     }
 
+    public function testAnEndedSubscriptionIsDeletedWithItsAddressAndItsProofStays(): void
+    {
+        $n = $this->newsletter;
+        $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
+        $ada = $this->subscriber('ada@example.com');
+        $n->deliveries->create(new Delivery('d1', $ada->id, null, 't', $n->clock->now()));
+        $n->clock->sleep(60);
+        $n->subscriptions->leave($ada->id);
+
+        $left = $n->clock->now();
+
+        self::assertSame(0, $n->subscriptions->deleteEnded($left, 10), 'At the very second of the limit, it stays.');
+        self::assertSame(1, $n->subscriptions->deleteEnded($left->add(new DateInterval('PT1S')), 10));
+        self::assertNull($n->subscribers->get($ada->id));
+        self::assertSame([], $n->subscribers->memberships($ada->id));
+        self::assertNull($n->deliveries->get('d1'));
+        self::assertSame([[ConsentAct::Given, ConsentSource::Application], [ConsentAct::Withdrawn, ConsentSource::Unsubscribe]], $this->proof('ada@example.com'));
+        self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed, AudienceEventType::Unsubscribed, AudienceEventType::Erased], $this->types());
+    }
+
+    public function testTheEndOfOneListLeavesTheOthersAndTheirSubscriber(): void
+    {
+        $n = $this->newsletter;
+        $news = $n->list('news', false);
+        $events = $n->list('events', false);
+
+        foreach (['ada@example.com', 'bob@example.com', 'eve@example.com'] as $email) {
+            $n->subscriptions->subscribe($news, $email, Newsletter::consent());
+            $n->subscriptions->subscribe($events, $email, Newsletter::consent());
+            $n->clock->sleep(1);
+            $n->subscriptions->leave($this->subscriber($email)->id, $news->id);
+        }
+
+        // Bob asks for another list after leaving both, and Eve pauses what she keeps.
+        $n->subscriptions->leave($this->subscriber('bob@example.com')->id, $events->id);
+        $n->subscriptions->subscribe($n->list('shop'), 'bob@example.com', Newsletter::consent());
+        $n->subscriptions->pause($this->subscriber('eve@example.com')->id, $n->clock->now()->modify('+4 weeks'));
+        $n->clock->sleep(1);
+
+        self::assertSame(1, $n->subscriptions->deleteEnded($n->clock->now(), 1), 'No more than the limit.');
+        self::assertSame(3, $n->subscriptions->deleteEnded($n->clock->now(), 10));
+
+        $left = [];
+
+        foreach (['ada@example.com', 'bob@example.com', 'eve@example.com'] as $email) {
+            $subscriber = $this->subscriber($email);
+            $left[$subscriber->status->value] = array_map(static fn (Membership $membership): string => $membership->listId, $n->subscribers->memberships($subscriber->id));
+        }
+
+        self::assertSame(['active' => ['list-events-default'], 'pending' => ['list-shop-default'], 'paused' => ['list-events-default']], $left);
+    }
+
+    public function testAnActiveSubscriberIsNotForgottenWithTheirLastEndedSubscription(): void
+    {
+        $n = $this->newsletter;
+        $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
+        $ada = $this->subscriber('ada@example.com');
+        $n->subscriptions->leave($ada->id);
+        // What a new subscription has written so far, a moment before it saves the membership.
+        $ada->activate($n->clock->now());
+        $n->subscribers->save($ada);
+        $n->clock->sleep(1);
+
+        self::assertSame(1, $n->subscriptions->deleteEnded($n->clock->now(), 10));
+        self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
+    }
+
+    public function testAnAddressThatComplainedStaysSuppressedOnceItsSubscriptionIsDeleted(): void
+    {
+        $n = $this->newsletter;
+        $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
+        $ada = $this->subscriber('ada@example.com');
+        $n->subscriptions->leave($ada->id);
+        $ada->complained();
+        $n->subscribers->saveSuppressed($ada);
+        $n->clock->sleep(1);
+
+        self::assertSame(1, $n->subscriptions->deleteEnded($n->clock->now(), 10));
+        self::assertNull($n->subscribers->get($ada->id));
+        self::assertTrue($n->suppressions->isSuppressed(Site::default(), 'ada@example.com'));
+    }
+
     public function testWhatIsNotThere(): void
     {
         $this->expectException(NotFound::class);

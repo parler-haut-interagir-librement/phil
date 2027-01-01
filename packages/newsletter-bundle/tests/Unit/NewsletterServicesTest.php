@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit;
 
 use ArrayObject;
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Phil\EmailAddress\EmailValidator;
 use Phil\MailAuthCheck\Contract\TxtResolver;
 use Phil\MailAuthCheck\Dns\StaticTxtResolver;
@@ -17,14 +18,17 @@ use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
 use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
+use Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
 use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
+use Phil\NewsletterBundle\Application\Inactivity;
 use Phil\NewsletterBundle\Application\NewsletterKey;
 use Phil\NewsletterBundle\Application\Retention;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
+use Phil\NewsletterBundle\Application\Sending\StayMessage;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
@@ -33,6 +37,7 @@ use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
+use Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchemaListener;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
 use Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController;
@@ -50,7 +55,6 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
-use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
@@ -99,7 +103,7 @@ final class NewsletterServicesTest extends TestCase
 
     public function testTheServicesOfAFullConfiguration(): void
     {
-        $container = $this->load(self::FULL, ['doctrine']);
+        $container = $this->load(self::FULL, builder: $this->withDoctrine());
 
         Snapshot::assertSame('services-full', DefinitionExporter::export($container));
     }
@@ -173,7 +177,7 @@ final class NewsletterServicesTest extends TestCase
         $builder = new ContainerBuilder();
         $builder->register(TxtResolver::class, StaticTxtResolver::class);
         $builder->register(MailAuthCheck::class, MailAuthCheck::class)->setArguments(['the-applications-own']);
-        $container = $this->load([], [], $builder);
+        $container = $this->load([], $builder);
 
         self::assertSame(StaticTxtResolver::class, $container->getDefinition(TxtResolver::class)->getClass());
         self::assertSame(['the-applications-own'], $container->getDefinition(MailAuthCheck::class)->getArguments());
@@ -246,31 +250,84 @@ final class NewsletterServicesTest extends TestCase
 
     public function testWhatIsKeptForEverIsNotPurged(): void
     {
-        $arguments = function (?string $unconfirmed, ?string $recipients): array {
-            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients]]);
+        $arguments = function (?string $unconfirmed, ?string $recipients, ?string $ended = null): array {
+            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients, 'ended' => $ended]]);
 
             return [...\array_slice($container->getDefinition(Retention::class)->getArguments(), 4), $container->getDefinition(NewsletterSchedule::class)->getArgument(3)];
         };
 
-        self::assertSame(['7 days', null, true], $arguments('7 days', null));
-        self::assertSame([null, '1 day', true], $arguments(null, '1 day'));
-        self::assertSame([null, null, false], $arguments(null, null));
+        self::assertSame(['7 days', null, null, true], $arguments('7 days', null));
+        self::assertSame([null, '1 day', null, true], $arguments(null, '1 day'));
+        self::assertSame([null, null, '30 days', true], $arguments(null, null, '30 days'));
+        self::assertSame([null, null, null, false], $arguments(null, null));
     }
 
-    #[TestWith(['6 days', '"phil_newsletter.confirmation.expire_after" is 7 days at least, not "6 days".'])]
-    #[TestWith(['later', '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
-    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(string $after, string $message): void
+    public function testTheInactiveSubscribersAreAskedToStayOnlyWhenItIsTurnedOn(): void
+    {
+        $nothingExpires = ['confirmation' => ['expire_after' => null], 'retention' => ['recipients' => null]];
+        $off = $this->load($nothingExpires);
+
+        self::assertFalse($off->hasDefinition(Inactivity::class));
+        self::assertFalse($off->hasDefinition(StayMessage::class));
+        self::assertNull($off->getDefinition(SendDeliveryHandler::class)->getArgument(18));
+        self::assertNull($off->getDefinition(PurgeExpiredHandler::class)->getArgument(1));
+
+        $on = $this->load([...$nothingExpires, 'inactivity' => ['ask_after' => '18 months']]);
+        self::assertSame(['18 months', '30 days'], \array_slice($on->getDefinition(Inactivity::class)->getArguments(), 5));
+        self::assertSame('30 days', $on->getDefinition(StayMessage::class)->getArgument(7));
+        self::assertEquals(new Reference(StayMessage::class), $on->getDefinition(SendDeliveryHandler::class)->getArgument(18));
+        self::assertEquals(new Reference(Inactivity::class), $on->getDefinition(PurgeExpiredHandler::class)->getArgument(1));
+        self::assertEquals(new Reference(Inactivity::class), $on->getDefinition(PurgeCommand::class)->getArgument(1));
+        self::assertTrue($on->getDefinition(NewsletterSchedule::class)->getArgument(3), 'The schedule asks, though nothing expires.');
+    }
+
+    #[TestWith(['ask_after'])]
+    #[TestWith(['stop_after'])]
+    public function testTheDelaysOfInactivityAreDurations(string $option): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('"phil_newsletter.inactivity.%s" is a duration, such as "15 minutes", not "later".', $option));
+
+        $this->load(['inactivity' => [$option => 'later']]);
+    }
+
+    public function testWhatIsKeptForATimeIsKeptForADuration(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_newsletter.retention.ended" is a duration, such as "15 minutes", not "later".');
+
+        $this->load(['retention' => ['ended' => 'later']]);
+    }
+
+    public function testTheLinkOfAConfirmationMayLastLessThanItsSubscription(): void
+    {
+        $lifetime = fn (array $confirmation): mixed => $this->load(['confirmation' => $confirmation])->getDefinition(SendConfirmationHandler::class)->getArgument(15);
+
+        self::assertSame(604_800, $lifetime([]));
+        self::assertSame(259_200, $lifetime(['link_lifetime' => '3 days', 'expire_after' => '7 days']));
+        self::assertSame(259_200, $lifetime(['link_lifetime' => '3 days', 'expire_after' => '3 days']));
+        self::assertSame(5_184_000, $lifetime(['link_lifetime' => '60 days', 'expire_after' => null]));
+    }
+
+    /**
+     * @param array<string, string> $confirmation
+     */
+    #[TestWith([['expire_after' => '6 days'], '"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "7 days", not "6 days".'])]
+    #[TestWith([['link_lifetime' => '31 days'], '"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "31 days", not "30 days".'])]
+    #[TestWith([['expire_after' => 'later'], '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
+    #[TestWith([['link_lifetime' => 'soon'], '"phil_newsletter.confirmation.link_lifetime" is a duration, such as "15 minutes", not "soon".'])]
+    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(array $confirmation, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        $this->load(['confirmation' => ['expire_after' => $after]]);
+        $this->load(['confirmation' => $confirmation]);
     }
 
-    public function testTheSchemaListenerNeedsTheDoctrineExtension(): void
+    public function testTheSchemaListenerNeedsDoctrineBundle(): void
     {
         self::assertFalse($this->load([])->hasDefinition(NewsletterSchemaListener::class));
-        self::assertTrue($this->load([], ['doctrine'])->hasDefinition(NewsletterSchemaListener::class));
+        self::assertTrue($this->load([], builder: $this->withDoctrine())->hasDefinition(NewsletterSchemaListener::class));
     }
 
     public function testTheValidatorAndTheMarkupOfTheApplicationAreKept(): void
@@ -279,7 +336,7 @@ final class NewsletterServicesTest extends TestCase
         $builder->setDefinition(Markup::class, new Definition('stdClass'));
         $builder->setDefinition(EmailValidator::class, new Definition('stdClass'));
 
-        $container = $this->load([], [], $builder);
+        $container = $this->load([], $builder);
 
         self::assertSame('stdClass', $container->getDefinition(Markup::class)->getClass());
         self::assertSame('stdClass', $container->getDefinition(EmailValidator::class)->getClass());
@@ -300,7 +357,7 @@ final class NewsletterServicesTest extends TestCase
             'webhooks' => ['crm' => ['url' => 'https://crm.example.com/hooks', 'events' => ['first' => 'subscribed', 'second' => 4]], 'odd' => ['url' => 5, 'events' => 'x']],
         ];
 
-        $container = $this->load($config, [], null, false);
+        $container = $this->load($config, null, false);
 
         self::assertSame(0, $container->getDefinition(ClickTracker::class)->getArgument(6));
         self::assertSame(0, $container->getDefinition(BounceHandler::class)->getArgument(9));
@@ -322,30 +379,11 @@ final class NewsletterServicesTest extends TestCase
 
     /**
      * @param array<array-key, mixed> $config
-     * @param list<string>            $extensions
      */
-    private function load(array $config, array $extensions = [], ?ContainerBuilder $builder = null, bool $processed = true): ContainerBuilder
+    private function load(array $config, ?ContainerBuilder $builder = null, bool $processed = true): ContainerBuilder
     {
         $builder ??= new ContainerBuilder();
         $builder->setParameter('kernel.secret', 'a-secret-of-sixteen-bytes');
-
-        foreach ($extensions as $alias) {
-            $builder->registerExtension(new class($alias) extends Extension {
-                public function __construct(
-                    private readonly string $alias,
-                ) {
-                }
-
-                public function load(array $configs, ContainerBuilder $container): void
-                {
-                }
-
-                public function getAlias(): string
-                {
-                    return $this->alias;
-                }
-            });
-        }
 
         $bundle = new PhilNewsletterBundle();
 
@@ -359,6 +397,17 @@ final class NewsletterServicesTest extends TestCase
 
         $instanceof = [];
         $bundle->loadExtension($config, new ContainerConfigurator($builder, new PhpFileLoader($builder, new FileLocator()), $instanceof, __FILE__, __FILE__), $builder);
+
+        return $builder;
+    }
+
+    /**
+     * As the kernel loads an extension: it names the bundles, and no other extension is registered.
+     */
+    private function withDoctrine(): ContainerBuilder
+    {
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.bundles', ['DoctrineBundle' => DoctrineBundle::class]);
 
         return $builder;
     }

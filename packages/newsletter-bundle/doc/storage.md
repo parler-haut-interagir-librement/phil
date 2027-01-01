@@ -6,7 +6,7 @@ are Unix timestamps.
 | Table | Holds |
 |---|---|
 | `phil_newsletter_list` | The lists, by site and key |
-| `phil_newsletter_subscriber` | The subscribers: address, external id, state, dates, soft bounces |
+| `phil_newsletter_subscriber` | The subscribers: address, external id, state, dates, soft bounces, last action and the message that asked them to stay |
 | `phil_newsletter_membership` | Each subscriber's place on each list |
 | `phil_newsletter_campaign` | The campaigns, with their author and approval |
 | `phil_newsletter_campaign_editor` | Who edited each campaign: one row per campaign and user identifier |
@@ -76,8 +76,10 @@ The tables `phil_newsletter_membership`, `phil_newsletter_delivery` and `phil_ne
 each, by which what expires is found. `phil_newsletter_delivery` also gains the column `claimed_at`, when a worker took
 the message, and the index `phil_newsletter_delivery_i4` (`status`, `claimed_at`). `phil_newsletter_consent` gains
 `list_name`, the name of the list at the time of each proof, null for the proofs already there.
-`doctrine:migrations:diff` writes the migration; no row changes. **Migrate before the workers run the new version**:
-they write the new columns. A delivery left `sending` by an older worker is closed a day after it was created. On a
+`phil_newsletter_subscriber` gains `acted_at`, when the person last did something themselves, null for those already
+there, `stay_asked_at`, and the index `phil_newsletter_subscriber_i1` (`stay_asked_at`).
+`doctrine:migrations:diff` writes the migration; no row changes. **Migrate before the new version runs**, on the web
+servers as in the workers: both read and write the new columns. A delivery left `sending` by an older worker is closed a day after it was created. On a
 large table of PostgreSQL, `CREATE INDEX` holds the writes: choose a quiet moment, or write it with `CONCURRENTLY`,
 outside a transaction.
 

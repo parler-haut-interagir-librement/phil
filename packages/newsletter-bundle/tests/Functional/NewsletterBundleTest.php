@@ -14,6 +14,7 @@ use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
+use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
@@ -370,6 +371,58 @@ final class NewsletterBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(400);
         $this->client->request('GET', '/newsletter/preferences/forged.AAAAAAAAAAAAAAAAAAAAAA');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnInactiveSubscriberSaysTheyStay(): void
+    {
+        $crawler = $this->client->request('GET', '/newsletter/subscribe/events');
+        $this->client->submit($crawler->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+        $ada = $this->subscriber('ada@example.com');
+        $this->service(SubscriberRepository::class)->markAskedToStay($ada->id, new DateTimeImmutable());
+        $page = '/newsletter/stay/'.$this->service(SignedLinks::class)->sign(LinkPurpose::Stay, $ada->id);
+
+        $crawler = $this->client->request('GET', $page);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Do you want to stay?');
+        self::assertSelectorTextSame('#phil-newsletter-consent', 'Please confirm that you want to keep receiving Events.');
+        self::assertNotNull($this->subscriber('ada@example.com')->stayAskedAt, 'Following the link alone answers nothing.');
+
+        $this->rename('l2', 'Meetings');
+        $crawler = $this->client->submit($crawler->selectButton('Yes, I am staying')->form());
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'Your lists have changed.');
+        self::assertNotNull($this->subscriber('ada@example.com')->stayAskedAt);
+
+        $this->client->submit($crawler->selectButton('Yes, I am staying')->form());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Thank you, you are staying subscribed.');
+        self::assertNull($this->subscriber('ada@example.com')->stayAskedAt);
+        $consents = $this->consents('ada@example.com');
+        self::assertSame(['l2', 'given', 'renewal', 'Please confirm that you want to keep receiving Meetings.', '1'], end($consents));
+
+        $this->service(Subscriptions::class)->leave($ada->id);
+        $this->client->request('GET', $page);
+        self::assertSelectorTextSame('h1', 'You have no subscription any more');
+        $this->service(Subscriptions::class)->forget($this->subscriber('ada@example.com'));
+        $this->client->request('GET', $page);
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/newsletter/stay/forged.AAAAAAAAAAAAAAAAAAAAAA');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testChoicesSavedAsTheyWereAnswerTheMessageToo(): void
+    {
+        $crawler = $this->client->request('GET', '/newsletter/subscribe/events');
+        $this->client->submit($crawler->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+        $ada = $this->subscriber('ada@example.com');
+        $this->service(SubscriberRepository::class)->markAskedToStay($ada->id, new DateTimeImmutable());
+
+        $crawler = $this->client->request('GET', '/newsletter/preferences/'.$this->service(SignedLinks::class)->sign(LinkPurpose::Preferences, $ada->id));
+        self::assertNotNull($this->subscriber('ada@example.com')->stayAskedAt);
+        $this->client->submit($crawler->selectButton('Save')->form());
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->subscriber('ada@example.com')->stayAskedAt);
+        self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
     }
 
     public function testThePreviewAnswersItsRoleOnly(): void

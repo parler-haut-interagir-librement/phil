@@ -91,6 +91,8 @@ final readonly class NewsletterPrivacy implements PersonalDataExporter, Personal
             'subscribed_at' => $subscriber->createdAt->format(DateTimeInterface::ATOM),
             'confirmed_at' => $subscriber->confirmedAt?->format(DateTimeInterface::ATOM),
             'paused_until' => $subscriber->pausedUntil?->format(DateTimeInterface::ATOM),
+            'last_action_at' => $subscriber->actedAt?->format(DateTimeInterface::ATOM),
+            'asked_to_stay_at' => $subscriber->stayAskedAt?->format(DateTimeInterface::ATOM),
             'lists' => array_map(fn (Membership $membership): array => ['list' => $this->listName($membership->listId), 'status' => $membership->status->value, 'since' => $membership->changedAt->format(DateTimeInterface::ATOM)], $this->subscribers->memberships($subscriber->id)),
             'consents' => array_map(fn (ConsentRecord $record): array => [
                 'list' => $record->listName,

@@ -737,6 +737,19 @@ final class SendingTest extends TestCase
         }
     }
 
+    public function testTheLinkOfAConfirmationWorksForTheTimeGiven(): void
+    {
+        $list = $this->newsletter->list();
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+
+        $this->confirmationHandler(linkLifetime: 259_200)(new SendConfirmation($ada->id, $list->id));
+        $token = $this->token('#/confirm/([A-Za-z0-9_.-]+)"#', (string) $this->newsletter->mailer->sent[0]->getHtmlBody());
+
+        self::assertSame($this->newsletter->clock->now()->getTimestamp() + 259_200, $this->newsletter->links->verify($token, LinkPurpose::Confirm)->expiresAt);
+    }
+
     public function testTheConfirmationOfADoubleOptIn(): void
     {
         $list = $this->newsletter->list();
@@ -1142,7 +1155,7 @@ final class SendingTest extends TestCase
         return $recipients;
     }
 
-    private function confirmationHandler(?MailDomainResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null, ?AuthenticationWarning $authentication = null): SendConfirmationHandler
+    private function confirmationHandler(?MailDomainResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null, ?AuthenticationWarning $authentication = null, int $linkLifetime = SendConfirmationHandler::LIFETIME): SendConfirmationHandler
     {
         return new SendConfirmationHandler(
             $this->newsletter->subscribers,
@@ -1160,6 +1173,7 @@ final class SendingTest extends TestCase
             $logger,
             $locks,
             $authentication,
+            $linkLifetime,
         );
     }
 

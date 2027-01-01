@@ -31,10 +31,25 @@ The next version is 0.11.0-alpha.
 - Refuses `phil/standard-webhooks-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.
 
+### Added
+
+- `confirmation.link_lifetime`, seven days by default, sets how long the link of a confirmation works, which may be
+  less than its subscription is kept: three days and seven days, for instance. `confirmation.expire_after` now accepts
+  less than seven days, down to that lifetime.
+- `retention.ended` deletes a subscription that long after the person left the list, and forgets their address when they
+  have no other; off by default. The proof of the consent and the suppressed addresses stay. See
+  [Lists and subscribers](doc/subscriptions.md#lists-and-subscribers).
+- `inactivity` asks whoever has done nothing for long, twelve months by default, whether they want to stay, once, then
+  ends the subscriptions of those who have not answered 30 days after the message left; off by default. A click is not
+  an action. `Subscriptions::recordAction()` keeps one the bundle does not see. The table of the subscribers gains two
+  columns and an index: see [Subscribers who go silent](doc/subscriptions.md#subscribers-who-go-silent) and
+  [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+
 ### Changed
 
-- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()` and `removeUnconfirmed()`,
-  and the enum `ConsentSource` gains the case `Expiry`.
+- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()`, `removeUnconfirmed()`, `ended()`,
+  `removeEnded()`, `recordAction()`, `inactive()`, `markAskedToStay()`, `unanswered()` and `claimUnanswered()`. The enum
+  `ConsentSource` gains the cases `Expiry`, `Renewal` and `Inactivity`, and `LinkPurpose` the case `Stay`.
 - **Breaking** for a repository of your own: `DeliveryRepository` declares `purge()`, and `EngagementRepository`
   `purgeRecipientClicks()`.
 - **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
@@ -61,6 +76,9 @@ The next version is 0.11.0-alpha.
   send run completes; it stayed `sending` for ever. It is not sent again by itself, since it may have left:
   `SendRuns::sendInterrupted()` does it when you decide so. The table of the deliveries gains a column and an index: see
   [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+- The tables of the bundle are in the schema Doctrine compares: the listener that adds them was never registered, so
+  `doctrine:migrations:diff` wrote nothing for them, or their removal once they existed. An application that registered
+  `NewsletterSchemaListener` itself removes that service.
 
 ## 0.10.0-alpha - 2026-12-29
 

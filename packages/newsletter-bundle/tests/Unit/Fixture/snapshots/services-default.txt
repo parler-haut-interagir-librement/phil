@@ -158,6 +158,7 @@ Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler
       0 => []
     ]
   argument 0: @Phil\NewsletterBundle\Application\Retention
+  argument 1: NULL
 Phil\NewsletterBundle\Application\Handler\SendCampaignHandler
   class: (none)
   public: no
@@ -193,6 +194,7 @@ Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   argument 12: @logger (null on invalid)
   argument 13: @lock.factory (null on invalid)
   argument 14: @Phil\NewsletterBundle\Application\Sending\AuthenticationWarning (null on invalid)
+  argument 15: 604800
 Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   class: (none)
   public: no
@@ -217,6 +219,7 @@ Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   argument 15: @clock
   argument 16: @Phil\NewsletterBundle\Application\SendRuns
   argument 17: @Phil\NewsletterBundle\Application\Sending\AuthenticationWarning (null on invalid)
+  argument 18: NULL
 Phil\NewsletterBundle\Application\NewsletterUrls
   class: (none)
   public: no
@@ -231,6 +234,7 @@ Phil\NewsletterBundle\Application\Retention
   argument 3: @clock
   argument 4: '30 days'
   argument 5: '13 months'
+  argument 6: NULL
 Phil\NewsletterBundle\Application\SendRuns
   class: (none)
   public: no
@@ -435,6 +439,7 @@ Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand
       ]
     ]
   argument 0: @Phil\NewsletterBundle\Application\Retention
+  argument 1: NULL
 Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand
   class: (none)
   public: no

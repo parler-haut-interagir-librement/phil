@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c135c65bc02829dbd6c5b062b1d5e69c82b3eeffe3aa8e17864c9ec06efb8cae -->
+<!-- phil-dev source-sha256=565ffd4164fa81d03f616421f284c65b6d03c2e3eb0a27d77d3328348d45d7f0 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -40,9 +40,14 @@ phil_newsletter:
             per_address: { limit: 5, interval: '1 hour' }
             resend_delay: '5 minutes'
     confirmation:
+        link_lifetime: '7 days'
         expire_after: '30 days'
     retention:
         recipients: '13 months'
+        ended: '30 days'
+    inactivity:          # off unless it is there
+        ask_after: '18 months'
+        stop_after: '30 days'
     consent:
         form_version: '2026-12'
         proof_years: 3
@@ -91,8 +96,13 @@ phil_newsletter:
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation de la même liste soit envoyée au même abonné. |
-| `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins les sept jours où son lien marche ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
+| `confirmation.link_lifetime` | `7 days` | Combien de temps le lien de la confirmation marche. |
+| `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins aussi longtemps que `link_lifetime` ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `retention.recipients` | `13 months` | Combien de temps les messages envoyés à chaque personne et ses clics sont gardés ; `null` pour toujours. Voir [Combien de temps c'est gardé](tracking.md#combien-de-temps-cest-gardé). |
+| `retention.ended` | `null` | Combien de temps un abonnement est gardé une fois la liste quittée, avec l'adresse de la personne quand elle n'en a pas d'autre ; `null` pour toujours. La preuve du consentement reste. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
+| `inactivity` | éteint | Demande une fois à toute personne qui n'a rien fait depuis longtemps si elle reste, puis met fin aux abonnements de celles qui ne répondent pas. Voir [Les abonnés silencieux](subscriptions.md#les-abonnés-silencieux). |
+| `inactivity.ask_after` | `12 months` | Combien de temps sans une action avant de le demander. |
+| `inactivity.stop_after` | `30 days` | Combien de temps la personne a pour répondre, une fois le message parti. |
 | `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |
 | `consent.proof_years` | `3` | Combien d'années la preuve d'un consentement est gardée après son retrait, de 3 à 10. |
 | `webhooks.<name>` | aucun | Les récepteurs des événements d'audience ; un `events` vide les envoie tous. Exige `phil/standard-webhooks-bundle`. |

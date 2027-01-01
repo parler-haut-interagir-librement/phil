@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=713a4a173138c03c9adb7905ff137951093b09a9eeccbe555ed2d706a491c482 -->
+<!-- phil-dev source-sha256=5e6a6fa5d369c701804ebd12c6f9e4b388811037c5f5f117ceb4b3509df9af31 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -7,7 +7,7 @@ Les instants sont des horodatages Unix.
 | Table | Contient |
 |---|---|
 | `phil_newsletter_list` | Les listes, par site et clé |
-| `phil_newsletter_subscriber` | Les abonnés : adresse, identifiant externe, état, dates, rebonds souples |
+| `phil_newsletter_subscriber` | Les abonnés : adresse, identifiant externe, état, dates, rebonds souples, dernière action et message qui lui a demandé de rester |
 | `phil_newsletter_membership` | La place de chaque abonné sur chaque liste |
 | `phil_newsletter_campaign` | Les campagnes, avec leur auteur et leur approbation |
 | `phil_newsletter_campaign_editor` | Qui a modifié chaque campagne : une ligne par campagne et identifiant d'utilisateur |
@@ -78,8 +78,10 @@ Les tables `phil_newsletter_membership`, `phil_newsletter_delivery` et `phil_new
 un index, par lequel se trouve ce qui expire. `phil_newsletter_delivery` gagne aussi la colonne `claimed_at`, le moment
 où un *worker* a pris le message, et l'index `phil_newsletter_delivery_i4` (`status`, `claimed_at`).
 `phil_newsletter_consent` gagne `list_name`, le nom de la liste au moment de chaque preuve, null pour les preuves déjà
-là. `doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. **Migrez avant que les *workers* prennent la
-nouvelle version** : ils écrivent les nouvelles colonnes. Un envoi laissé à `sending` par un ancien *worker* est clos un
+là. `phil_newsletter_subscriber` gagne `acted_at`, le moment où la personne a fait quelque chose elle-même pour la
+dernière fois, null pour celles déjà là, `stay_asked_at`, et l'index `phil_newsletter_subscriber_i1` (`stay_asked_at`).
+`doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. **Migrez avant que la nouvelle version tourne**,
+sur les serveurs web comme dans les *workers* : les deux lisent et écrivent les nouvelles colonnes. Un envoi laissé à `sending` par un ancien *worker* est clos un
 jour après sa création. Sur une grande table de PostgreSQL, `CREATE INDEX` retient les écritures : choisissez un moment
 calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
 

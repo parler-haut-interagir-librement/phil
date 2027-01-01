@@ -13,4 +13,5 @@ enum LinkPurpose: string
     case Unsubscribe = 'unsubscribe';
     case Preferences = 'preferences';
     case Click = 'click';
+    case Stay = 'stay';
 }

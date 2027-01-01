@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=278c82a93d2d2381b51f10763f07749918b50b0ffcfa3f54206d5d9591943cf3 -->
+<!-- phil-dev source-sha256=bfbd12646f1620438e7a9e746d664adf6969bc4b85c13e1aa617eaa07472c148 -->
 # phil/newsletter-bundle
 
 **L'infolettre d'un site dans Symfony : on s'abonne, on confirme, on choisit ses listes, on se met en pause ou on s'en va ; les éditeurs écrivent en Markdown ; les messages partent par Symfony Mailer à un rythme que les fournisseurs de courriel acceptent.**
@@ -44,6 +44,7 @@ durée.
 | Le contrôle avant envoi : le SPF, le DKIM et le DMARC du profil d'expéditeur, et ses plaintes récentes ; une exécution est retenue quand l'un d'eux échoue | Implémenté et testé |
 | L'expéditeur identifié dans chaque message, nom, adresse postale et moyen de contact ; rien ne part sans eux | Implémenté et testé |
 | La preuve du consentement : provenance, texte, version du formulaire et date, gardés le temps de la prescription | Implémenté et testé |
+| Ce qui expire : les abonnements jamais confirmés ou terminés, les messages et les clics par personne ; un abonné inactif à qui l'on demande une fois s'il reste | Implémenté et testé |
 | Une montée progressive du rythme après une pause, une reprise automatique, des essais sur une partie du public avant le reste | Hors du bundle : l'application les construit sur les exécutions d'envoi |
 | Le suivi des clics dans un total par défaut ou par destinataire, machines écartées | Implémenté et testé |
 | Rebonds d'une boîte IMAP et de `phil/bounce-parser`, VERP, webhooks de fournisseurs par RemoteEvent, suppression | Implémenté et testé |
