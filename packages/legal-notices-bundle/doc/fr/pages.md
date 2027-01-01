@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d85a67460f7c6e675283fb4de6bd85b642454566dc9172bd166f1a24143c6fb -->
+<!-- phil-dev source-sha256=bcfc9645dbab4ba3d886043f123ac602fe7bea048cef4f84c07a5e54b6d643ad -->
 # Pages
 
 ## Les routes
@@ -25,13 +25,14 @@ tableau, et les catégories de consentement avec leurs témoins, sauf si `pages.
 `${consent.<key>}`.
 
 L'historique liste les versions publiées et retirées, la plus récente d'abord, avec leurs dates d'entrée en vigueur et
-leurs résumés ; la version en vigueur est marquée comme page courante.
+leurs résumés ; la version en vigueur est marquée comme l'élément courant de la liste, `aria-current="true"`.
 
 Le corps est affiché dans la locale de la requête, sinon dans sa langue, sinon dans `default_locale` ; chaque texte des
 pages, ponctuation comprise, est dans le domaine `phil_legal_notices`, en anglais et en français, et un gabarit n'écrit aucun
 mot de lui-même : un site change un texte, ou ajoute une langue, avec un fichier de traduction de ce domaine. Chaque
 réponse porte un `Content-Language` ; la page en vigueur et l'historique sont mis en cache cinq minutes, une version une
-heure.
+heure, et chacun au plus jusqu'à la prise d'effet de la version suivante. Une version ajoutée ou retirée par un
+déploiement ne vide aucun cache : les pages le disent une fois leur temps écoulé.
 
 ## Les recettes du kit
 

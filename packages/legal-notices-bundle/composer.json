@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "phil/legal-notices": "^0.2.2@dev",
+        "phil/legal-notices": "^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
@@ -91,7 +91,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

@@ -75,7 +75,8 @@ The container build fails, naming the option, on:
 
 - a field of the identity that is unknown or refused;
 - a document other than `legal_notice` and `privacy_policy`, a version that breaks a rule, a date of another shape;
-- a body given twice for a locale, a file that is missing, unreadable or larger than 256 KiB;
+- a text given twice for a locale, `fr-CA` and `fr_CA` being the same one, a file that is missing,
+  unreadable or larger than 256 KiB;
 - a document with a published or withdrawn version whose identity lacks a field it requires;
 - a consent category that breaks a rule;
 - `source` together with `documents`, and `retention.source` without phil/privacy-bundle;

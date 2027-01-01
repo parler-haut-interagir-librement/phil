@@ -367,6 +367,14 @@ final class PhilLegalNoticesBundleTest extends TestCase
         }
     }
 
+    public function testABodyGivenAsATextAndAsAFileInTwoWritingsOfALocaleIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_legal_notices.documents: The body in "fr_CA" is given twice, written with "-" and with "_".');
+
+        $this->load(['documents' => ['legal_notice' => [['number' => 1, 'state' => 'draft', 'effective_at' => '2026-12-01', 'bodies' => ['fr_CA' => 'a'], 'files' => ['fr-CA' => $this->directory.'/notice.fr.md']]]]]);
+    }
+
     public function testABodyFileAtTheLimit(): void
     {
         file_put_contents($this->directory.'/limit.md', str_repeat('a', 262144));

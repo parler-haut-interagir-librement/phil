@@ -20,14 +20,22 @@ use Twig\Environment;
  * The public pages of a document: the version in force at its own address, each version the public sees at an address
  * that never changes, and the history of the versions. The privacy policy also lists the retention periods and the
  * consent categories, unless the configuration leaves them to its body.
+ *
+ * @phpstan-type Moments array{now: DateTimeImmutable, in_force: LegalDocumentVersion|null, upcoming: LegalDocumentVersion|null}
  */
 final readonly class DocumentController
 {
     public const string ROUTE_PREFIX = 'phil_legal_notices_';
 
+    /** The longest the page in force and the history are cached: until the next version takes effect when it is sooner. */
     public const string CURRENT_CACHE = 'max-age=300, public';
 
+    /** The longest the page of a version is cached, bounded the same way. */
     public const string VERSION_CACHE = 'max-age=3600, public';
+
+    private const int CURRENT_SECONDS = 300;
+
+    private const int VERSION_SECONDS = 3600;
 
     public function __construct(
         private LegalNotices $notices,
@@ -49,17 +57,18 @@ final readonly class DocumentController
 
     public function current(Request $request, string $type): Response
     {
-        $document = $this->type($type);
-        $version = $this->notices->inForce($document, $this->clock->now()) ?? throw new NotFoundHttpException('The document has no version in force.');
+        $moments = $this->moments($this->notices->history($this->type($type)));
+        $version = $moments['in_force'] ?? throw new NotFoundHttpException('The document has no version in force.');
 
-        return $this->show($request, $version, self::CURRENT_CACHE);
+        return $this->show($request, $version, $moments, self::CURRENT_SECONDS);
     }
 
     public function version(Request $request, string $type, int $number): Response
     {
-        $version = $this->notices->history($this->type($type))->find($number) ?? throw new NotFoundHttpException('No such version.');
+        $history = $this->notices->history($this->type($type));
+        $version = $history->find($number) ?? throw new NotFoundHttpException('No such version.');
 
-        return $this->show($request, $version, self::VERSION_CACHE);
+        return $this->show($request, $version, $this->moments($history), self::VERSION_SECONDS);
     }
 
     public function history(Request $request, string $type): Response
@@ -70,10 +79,13 @@ final readonly class DocumentController
             throw new NotFoundHttpException('The document has no version yet.');
         }
 
-        return $this->render($request, 'history', ['type' => $history->type, 'versions' => $history->publicVersions()] + $this->moments($history), self::CURRENT_CACHE);
+        return $this->render($request, 'history', ['type' => $history->type, 'versions' => $history->publicVersions()], $this->moments($history), self::CURRENT_SECONDS);
     }
 
-    private function show(Request $request, LegalDocumentVersion $version, string $cacheControl): Response
+    /**
+     * @param Moments $moments
+     */
+    private function show(Request $request, LegalDocumentVersion $version, array $moments, int $seconds): Response
     {
         $locale = $request->getLocale();
         $privacy = DocumentType::PrivacyPolicy === $version->type;
@@ -85,17 +97,29 @@ final readonly class DocumentController
             'summary' => $version->summary($locale, $request->getDefaultLocale()),
             'retention' => $privacy && $this->retentionSection ? $this->retention($locale) : [],
             'consent' => $privacy && $this->consentSection ? $this->consent($locale, $request->getDefaultLocale()) : [],
-        ] + $this->moments($this->notices->history($version->type)), $cacheControl);
+        ], $moments, $seconds);
     }
 
     /**
-     * @return array{now: DateTimeImmutable, in_force: LegalDocumentVersion|null, upcoming: LegalDocumentVersion|null}
+     * @return Moments
      */
     private function moments(DocumentHistory $history): array
     {
         $now = $this->clock->now();
 
         return ['now' => $now, 'in_force' => $history->inForce($now), 'upcoming' => $history->upcoming($now)];
+    }
+
+    /**
+     * How long a page is cached: until the next version takes effect at most, when what it says changes.
+     *
+     * @param Moments $moments
+     */
+    private function maxAge(int $seconds, array $moments): int
+    {
+        $upcoming = $moments['upcoming'];
+
+        return $upcoming instanceof LegalDocumentVersion ? min($seconds, $upcoming->effectiveAt->getTimestamp() - $moments['now']->getTimestamp()) : $seconds;
     }
 
     /**
@@ -128,13 +152,14 @@ final readonly class DocumentController
 
     /**
      * @param array<string, mixed> $context
+     * @param Moments              $moments
      */
-    private function render(Request $request, string $template, array $context, string $cacheControl): Response
+    private function render(Request $request, string $template, array $context, array $moments, int $seconds): Response
     {
         return new Response(
-            $this->twig->render('@PhilLegalNotices/'.$template.'.html.twig', $context + ['layout' => $this->layout]),
+            $this->twig->render('@PhilLegalNotices/'.$template.'.html.twig', $context + $moments + ['layout' => $this->layout]),
             Response::HTTP_OK,
-            ['Cache-Control' => $cacheControl, 'Content-Language' => str_replace('_', '-', $request->getLocale())],
+            ['Cache-Control' => \sprintf('max-age=%d, public', $this->maxAge($seconds, $moments)), 'Content-Language' => str_replace('_', '-', $request->getLocale())],
         );
     }
 

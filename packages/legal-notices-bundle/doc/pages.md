@@ -23,12 +23,14 @@ cookies, unless `pages.retention_section` or `pages.consent_section` is off — 
 `${retention.<id>}` and `${consent.<key>}`.
 
 The history lists the published and withdrawn versions, the newest first, with their effective dates and summaries,
-the version in force marked as the current page.
+the version in force marked as the current one of the list, `aria-current="true"`.
 
 The body is shown in the locale of the request, else in its language, else in `default_locale`; every text of the
 pages, its punctuation included, is in the `phil_legal_notices` domain, in English and French, and a template writes no
 word of its own: a site changes a text, or adds a language, with a translation file of that domain. Each response
-carries a `Content-Language`; the page in force and the history are cached for five minutes, a version for an hour.
+carries a `Content-Language`; the page in force and the history are cached for five minutes, a version for an hour, and
+each until the next version takes effect at most. A version added or withdrawn by a deployment empties no cache: the
+pages say so once their time is over.
 
 ## The recipes of the kit
 

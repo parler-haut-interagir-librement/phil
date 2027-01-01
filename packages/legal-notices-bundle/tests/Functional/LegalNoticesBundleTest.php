@@ -219,6 +219,8 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Versions of the Legal notice');
         self::assertSelectorCount(2, 'ol li');
+        self::assertSelectorCount(1, 'li a[aria-current="true"][href="/legal/v1"]');
+        self::assertSelectorNotExists('[aria-current="page"]');
         self::assertStringContainsString('A new host.', (string) $client->getResponse()->getContent());
 
         $client->request('GET', '/legal/v2');

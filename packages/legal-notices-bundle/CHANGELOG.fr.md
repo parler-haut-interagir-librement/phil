@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33ecdaa47cde8695393413b496901cdaaaa8cdb12d5953f5f722cc417e646f78 -->
+<!-- phil-dev source-sha256=e8262048875ae474b5771b6235fd5d436137a879bcf932a0747da4841d36a55f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+Gardez une seule écriture par locale dans la configuration, `fr_CA` ou `fr-CA` : avec les deux pour le même texte, le
+conteneur ne se construit plus.
+
+### Corrigé
+
+- Un corps, un résumé ou une catégorie de consentement donné deux fois pour une locale, en `fr-CA` et en `fr_CA`, fait
+  échouer la construction du conteneur, y compris un corps donné en texte et en fichier ; le dernier remplaçait l'autre
+  sans rien dire.
+- Les pages sont gardées en cache au plus jusqu'à la prise d'effet de la version suivante : la version remplacée était
+  montrée cinq minutes de plus, et la nouvelle annoncée comme à venir pendant une heure. L'horloge est lue une seule
+  fois par page.
+- L'historique marque la version en vigueur comme l'élément courant de la liste, `aria-current="true"`, et non plus
+  comme la page ouverte.
 
 ## 0.2.5-alpha - 2026-12-29
 

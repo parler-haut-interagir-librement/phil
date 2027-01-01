@@ -17,7 +17,9 @@ use Phil\LegalNoticesBundle\Tests\Unit\Fixture\FixedSchedule;
 use Phil\LegalNoticesBundle\Tests\Unit\Fixture\Kit;
 use Phil\LegalNoticesBundle\Tests\Unit\Fixture\ListedConsent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -76,6 +78,46 @@ final class DocumentControllerTest extends TestCase
         self::assertSame('privacy_policy|2,1,|2|-|2026-12-15|layout.html.twig', $response->getContent());
         self::assertSame(DocumentController::CURRENT_CACHE, $response->headers->get('Cache-Control'));
         self::assertSame('en', $response->headers->get('Content-Language'));
+    }
+
+    /**
+     * @return iterable<string, array{string, int, int}>
+     */
+    public static function cacheTimes(): iterable
+    {
+        yield 'no version is near' => ['2026-12-15 00:00:00', 300, 3600];
+        yield 'an hour and a second before' => ['2026-12-31 22:59:59', 300, 3600];
+        yield 'less than an hour before' => ['2026-12-31 23:30:00', 300, 1800];
+        yield 'a minute before' => ['2026-12-31 23:59:00', 60, 60];
+        yield 'when it takes effect' => ['2027-01-01 00:00:00', 300, 3600];
+    }
+
+    #[DataProvider('cacheTimes')]
+    public function testThePagesAreCachedUntilTheNextVersionTakesEffectAtMost(string $now, int $current, int $version): void
+    {
+        $controller = new DocumentController(Kit::notices(), $this->twig(), new MockClock(new DateTimeImmutable($now.' UTC')), 'layout.html.twig');
+
+        self::assertSame(\sprintf('max-age=%d, public', $current), $controller->current($this->request('en'), 'legal_notice')->headers->get('Cache-Control'));
+        self::assertSame(\sprintf('max-age=%d, public', $current), $controller->history($this->request('en'), 'legal_notice')->headers->get('Cache-Control'));
+        self::assertSame(\sprintf('max-age=%d, public', $version), $controller->version($this->request('en'), 'legal_notice', 1)->headers->get('Cache-Control'));
+        self::assertSame(\sprintf('max-age=%d, public', $version), $controller->version($this->request('en'), 'legal_notice', 2)->headers->get('Cache-Control'));
+    }
+
+    public function testTheClockIsReadOncePerPage(): void
+    {
+        $clock = new class implements ClockInterface {
+            public int $read = 0;
+
+            public function now(): DateTimeImmutable
+            {
+                return new DateTimeImmutable(0 === $this->read++ ? '2026-12-31 23:59:59 UTC' : '2027-01-01 00:00:00 UTC');
+            }
+        };
+        $response = new DocumentController(Kit::notices(), $this->twig(), $clock, 'layout.html.twig')->current($this->request('en'), 'legal_notice');
+
+        self::assertSame(1, $clock->read);
+        self::assertStringEndsWith('|1|2|2026-12-31|layout.html.twig', (string) $response->getContent());
+        self::assertSame('max-age=1, public', $response->headers->get('Cache-Control'));
     }
 
     public function testTheRouteNames(): void

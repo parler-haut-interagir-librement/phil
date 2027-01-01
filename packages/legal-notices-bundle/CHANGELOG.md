@@ -6,6 +6,22 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+Keep one writing per locale in the configuration, `fr_CA` or `fr-CA`: with both for the same text, the container no longer
+builds.
+
+### Fixed
+
+- A body, a summary or a consent category given twice for a locale, as `fr-CA` and `fr_CA`, fails the container build,
+  a body given as a text and as a file included; the last one replaced the other without a word.
+- The pages are cached until the next version takes effect at most: the version replaced was shown for five minutes
+  more, and the new one announced as still to come for an hour. The clock is read once per page.
+- The history marks the version in force as the current one of the list, `aria-current="true"`, no longer as the page
+  open.
+
 ## 0.2.5-alpha - 2026-12-29
 
 ### Security

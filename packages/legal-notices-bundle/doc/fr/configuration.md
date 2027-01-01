@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8630633423a16319259e1194a2d20c0ea539d47d2c5920e954a88ebdd7abd48e -->
+<!-- phil-dev source-sha256=7dd04a7d13a78762b42718ee9141dff3bd5173e635ed578ba9cc68c6906b94ce -->
 # Configuration
 
 ```yaml
@@ -78,7 +78,8 @@ La construction du conteneur échoue, en nommant l'option, sur :
 - un champ de l'identité inconnu ou refusé ;
 - un document autre que `legal_notice` et `privacy_policy`, une version qui enfreint une règle, une date d'une autre
   forme ;
-- un corps donné deux fois pour une locale, un fichier absent, illisible ou plus gros que 256 Kio ;
+- un texte donné deux fois pour une locale, `fr-CA` et `fr_CA` étant la même, un fichier absent, illisible
+  ou plus gros que 256 Kio ;
 - un document avec une version publiée ou retirée dont l'identité n'a pas un champ qu'il exige ;
 - une catégorie de consentement qui enfreint une règle ;
 - `source` en même temps que `documents`, et `retention.source` sans phil/privacy-bundle ;
