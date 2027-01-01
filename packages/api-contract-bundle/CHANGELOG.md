@@ -6,6 +6,15 @@ All notable changes to `phil/api-contract-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.11-alpha.
+
+### Changed
+
+- The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
+
 ## 0.3.10-alpha - 2026-12-26
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad46a874fd237de5ddbeb861e7f4d0917f7b2b53e3626ec57518ffb0e367ec7d -->
+<!-- phil-dev source-sha256=826ab7720fd6110a0c64e75062cd10d206afdea7e584f5f00eab038741c0bdd0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ La prochaine version est la 0.11.0-alpha.
   nouveau secret cassait tous les liens de désinscription, et laissait écrire de nouveau à une adresse effacée qui avait
   porté plainte. Avec `previous_links: false`, pour un secret qui a fui, les anciens liens et adresses de retour sont
   refusés et le reste est gardé. Voir [Changer le secret](doc/fr/configuration.md#changer-le-secret).
+- Refuse `phil/standard-webhooks-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions d'avant ne sont plus acceptées.
 
 ### Modifié
 

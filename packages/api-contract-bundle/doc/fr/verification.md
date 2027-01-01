@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=796fd82e5dfe09f01ebd498fa17c8785818484bb65c486c1f25dbd2bbe392a3d -->
+<!-- phil-dev source-sha256=f734e90dbd4344803b77d9ac14eb93918fbff75eae74c2ded923ff309ec17725 -->
 # Vérification
 
 `phil:api-contract:verify` vérifie le document OpenAPI de l'application selon un niveau de règles de

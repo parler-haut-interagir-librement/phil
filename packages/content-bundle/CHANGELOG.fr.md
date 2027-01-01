@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b40f0cff9b7af15328fcb88f4532e352b06caa16261104bd2503bbad72db76c2 -->
+<!-- phil-dev source-sha256=7a6ec6f447fd2061de01c6b2292d8bc4c6707e8dc840c0f99895931f45276c74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,8 @@ avant que le nouveau code serve des requêtes ([doc/storage.md](doc/fr/storage.m
   qui les construit passe `new SharedByAll()`.
 - L'identifiant d'un document de recherche d'un genre propre à un locataire commence par une empreinte de ce
   locataire. Une application qui y lisait le contenu prend le filtre `reference`.
+- Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ### Corrigé
 

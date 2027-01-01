@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76614114d125cebd9b78fb8c62b509ba6522f9ecab0b31de5a7b979511bfd16e -->
+<!-- phil-dev source-sha256=4723a5e6a5c1d4bef0361d68319007e65053fa7d7cc38addebc01603de80304a -->
 # Sites, brouillons et versions
 
 ## Les sites et la portée partagée
