@@ -78,6 +78,23 @@ final class DisposableDomainsImporterTest extends TestCase
         );
     }
 
+    public function testAnImportThatFailedWhileWritingRunsAgain(): void
+    {
+        mkdir($this->directory.'/VERSION');
+
+        try {
+            new DisposableDomainsImporter()->import('a.example', $this->directory, 'v2', 'https://example.org/list');
+            self::fail('The release was written over a directory.');
+        } catch (InvalidDomainList) {
+            self::assertSame(['a.example'], require $this->directory.'/disposable-domains.php');
+        }
+
+        rmdir($this->directory.'/VERSION');
+        new DisposableDomainsImporter()->import('a.example', $this->directory, 'v2', 'https://example.org/list');
+
+        self::assertSame("disposable-domains.php https://example.org/list v2\n", file_get_contents($this->directory.'/VERSION'));
+    }
+
     public function testAnEmptyListIsRefusedAndTheLastOneKeptWithItsRelease(): void
     {
         new DisposableDomainsImporter()->import('a.example', $this->directory, '2026-11-30');
