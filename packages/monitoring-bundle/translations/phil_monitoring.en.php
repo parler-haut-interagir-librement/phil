@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /*
- * The page of the Messenger queues and its link in an EasyAdmin menu, in English.
+ * The page of the Messenger queues, its link in an EasyAdmin menu and the summaries of the health
+ * checks, in English.
  */
 return [
     'menu.queues' => 'Messenger queues',
@@ -14,11 +15,13 @@ return [
     'queues.failure_transport' => '%transport% (failure)',
     'queues.not_counted' => 'not counted',
     'queues.not_measured' => 'not measured',
+    'queues.unavailable' => 'unavailable',
     'queues.none_due' => 'no message due',
     'queues.waited' => 'oldest sent %age% ago, most overdue late by %delay%',
     'queues.no_transport' => 'No transport.',
     'failed.title' => 'Failed messages in %transport%',
     'failed.none' => 'None.',
+    'failed.unavailable' => 'This transport could not be read; the log says why.',
     'failed.id' => 'Id',
     'failed.message' => 'Message',
     'failed.error' => 'Error',
@@ -28,4 +31,28 @@ return [
     'failed.actions' => 'Actions',
     'failed.retry' => 'Retry',
     'failed.remove' => 'Remove',
+    'check.answers' => 'Answers.',
+    'check.value_refused' => 'Refuses to save a value.',
+    'check.value_kept' => 'Keeps a value.',
+    'check.value_lost' => 'Loses the value it saved.',
+    'check.file_kept' => 'Keeps a file.',
+    'check.file_lost' => 'Loses the file it wrote.',
+    'check.directory_missing' => 'Missing.',
+    'check.directory_read_only' => 'Not writable.',
+    'check.directory_writable' => 'Writable.',
+    'check.directory_nearly_full' => 'Writable, %free% MB free, under %threshold%.',
+    'check.directory_free_space' => 'Writable, %free% MB free.',
+    'check.messages_not_counted' => 'Cannot count its messages.',
+    'check.messages_over' => '%count% messages waiting, over %threshold%.',
+    'check.messages_waiting' => '%count% messages waiting.',
+    'check.wait_none' => 'No message due.',
+    'check.wait' => 'Oldest message sent %age% s ago%too_old%, most overdue late by %delay% s%too_late%.',
+    'check.wait_over' => ', over %threshold% s',
+    'check.tasks_late' => 'Late: %tasks%.',
+    'check.tasks_ahead' => 'Ahead of the clock: %tasks%.',
+    'check.tasks_on_time' => '%count% tasks, none late.',
+    'check.failed' => 'The check failed with %exception%.',
+    'incident.failing' => 'Failing, %count% of %threshold%',
+    'incident.recovering' => 'Recovering, %count% of %threshold%',
+    'incident.with_summary' => '%state%: %summary%',
 ];

@@ -60,7 +60,7 @@
         "doctrine/orm": "^3.8",
         "phil/automations": "^0.1@dev || ^0.2@dev",
         "phil/bench": "^0.1@dev",
-        "phil/monitoring-bundle": "^0.5@dev || ^0.6@dev",
+        "phil/monitoring-bundle": "^0.5@dev || ^0.6@dev || ^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/standard-webhooks-bundle": "^0.7@dev || ^0.8@dev",
         "phpunit/phpunit": "^13.4",

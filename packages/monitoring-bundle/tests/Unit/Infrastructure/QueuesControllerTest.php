@@ -11,6 +11,7 @@ use Phil\MonitoringBundle\Application\Queue\Queues;
 use Phil\MonitoringBundle\Application\Queue\QueueWait;
 use Phil\MonitoringBundle\Infrastructure\EasyAdmin\MonitoringAdmin;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
+use Phil\MonitoringBundle\Tests\Unit\Support\BrokenReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FakeReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FixedCsrfTokens;
 use Phil\MonitoringBundle\Tests\Unit\Support\FixedQueueWait;
@@ -18,9 +19,12 @@ use Phil\MonitoringBundle\Tests\Unit\Support\Grants;
 use Phil\MonitoringBundle\Tests\Unit\Support\Pages;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
+use Phil\MonitoringBundle\Tests\Unit\Support\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -55,7 +59,7 @@ final class QueuesControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->failed = new FakeReceiver([
-            new Envelope(new stdClass(), [new TransportMessageIdStamp(7), new SentToFailureTransportStamp('async'), new RedeliveryStamp(2, new DateTimeImmutable('2026-11-08 09:30:00 UTC')), new ErrorDetailsStamp(LogicException::class, 0, 'jane@example.com')]),
+            new Envelope(new stdClass(), [new TransportMessageIdStamp(7), new SentToFailureTransportStamp('async'), new RedeliveryStamp(2, new DateTimeImmutable('2026-11-08 09:20:00 UTC')), new RedeliveryStamp(0, new DateTimeImmutable('2026-11-08 09:30:00 UTC')), new ErrorDetailsStamp(LogicException::class, 0, 'jane@example.com')]),
             new Envelope(new stdClass(), [new TransportMessageIdStamp(8)]),
         ]);
         $this->bus = new RecordingBus();
@@ -137,12 +141,28 @@ final class QueuesControllerTest extends TestCase
         $controller = new QueuesController($queues, new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
         $html = (string) $controller->index(new Request())->getContent();
 
-        self::assertStringContainsString('<td>oldest sent 1 h 25 min ago, most overdue late by 1 min</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 1 h 25 min 59 s ago, most overdue late by 1 min 1 s</td>', $html);
         self::assertStringContainsString('<td>oldest sent 59 s ago, most overdue late by 0 s</td>', $html);
-        self::assertStringContainsString('<td>oldest sent 59 min ago, most overdue late by 2 min</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 59 min 59 s ago, most overdue late by 2 min</td>', $html);
         self::assertStringContainsString('<td>no message due</td>', $html);
         self::assertStringContainsString('<td>not measured</td>', $html);
         self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index(new Request())->getContent());
+    }
+
+    #[TestWith([0, '0 s'])]
+    #[TestWith([59, '59 s'])]
+    #[TestWith([60, '1 min'])]
+    #[TestWith([119, '1 min 59 s'])]
+    #[TestWith([120, '2 min'])]
+    #[TestWith([3600, '1 h 0 min'])]
+    #[TestWith([3659, '1 h 0 min 59 s'])]
+    #[TestWith([7260, '2 h 1 min'])]
+    public function testADurationKeepsItsSeconds(int $seconds, string $shown): void
+    {
+        $readers = new ServiceLocator(['async' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait($seconds, 0))]);
+        $controller = new QueuesController(new Queues(new ServiceLocator([]), ['async'], [], $this->bus, $readers), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
+
+        self::assertStringContainsString('<td>oldest sent '.$shown.' ago, most overdue late by 0 s</td>', (string) $controller->index(new Request())->getContent());
     }
 
     public function testThePageIsTranslatedInTheMonitoringDomain(): void
@@ -156,10 +176,33 @@ final class QueuesControllerTest extends TestCase
         self::assertStringContainsString('<title>Files d’attente Messenger</title>', $html);
         self::assertStringContainsString('<th scope="col">Attente</th>', $html);
         self::assertStringContainsString('<td>failed (échecs)</td>', $html);
-        self::assertStringContainsString('<td>le plus ancien envoyé il y a 2 min, le plus en retard de 1 min</td>', $html);
+        self::assertStringContainsString('<td>le plus ancien envoyé il y a 2 min 5 s, le plus en retard de 1 min 1 s</td>', $html);
         self::assertStringContainsString('<td>non mesurée</td>', $html);
         self::assertStringContainsString('<h2>Messages en échec dans failed</h2>', $html);
         self::assertStringContainsString('<button type="submit">Réessayer</button>', $html);
+    }
+
+    #[TestWith(['en', 'unavailable', 'This transport could not be read; the log says why.'])]
+    #[TestWith(['fr', 'indisponible', 'Ce transport n’a pas pu être lu ; le journal dit pourquoi.'])]
+    public function testATransportThatCannotBeReadIsShownAsUnavailableBesideTheOthers(string $locale, string $unavailable, string $failed): void
+    {
+        $receivers = new ServiceLocator([
+            'broken' => static fn (): ReceiverInterface => new BrokenReceiver(),
+            'failed' => fn (): ReceiverInterface => $this->failed,
+        ]);
+        $readers = new ServiceLocator(['failed' => static fn (): QueueWaitReader => throw new RuntimeException(BrokenReceiver::ERROR)]);
+        $logger = new RecordingLogger();
+        $controller = new QueuesController(new Queues($receivers, ['broken', 'failed'], ['broken', 'failed'], $this->bus, $readers, $logger), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig($locale), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
+        $response = $controller->index(new Request());
+        $html = (string) $response->getContent();
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(2, substr_count($html, '<td>'.$unavailable.'</td>'), 'the count of one, the wait of the other');
+        self::assertSame(1, substr_count($html, '<p>'.$failed.'</p>'));
+        self::assertStringContainsString('<td>2</td>', $html);
+        self::assertStringContainsString('/failed/7/retry', $html);
+        self::assertStringNotContainsString('db.internal.example', $html);
+        self::assertCount(3, $logger->logs);
     }
 
     public function testThePageWithoutTransports(): void

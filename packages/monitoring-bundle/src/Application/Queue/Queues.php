@@ -6,6 +6,7 @@ namespace Phil\MonitoringBundle\Application\Queue;
 
 use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
@@ -13,11 +14,16 @@ use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
+use Throwable;
 
 /**
- * The Messenger transports of the application: how many messages each holds and, given a reader, how long its due
- * messages have waited, the failed messages of the failure transports, and their retry or removal. A retried message is dispatched again to the transport it failed on, then
- * removed from the failure transport; only a failure transport is read or changed message by message.
+ * The Messenger transports of the application: how many messages each counts and, given a reader, how long its due
+ * messages have waited, the failed messages of the failure transports, and their retry or removal. A retried message is
+ * dispatched again to the transport it failed on, then removed from the failure transport; only a failure transport is
+ * read or changed message by message.
+ *
+ * A transport that cannot be read is logged and told apart, so that the others are still shown; a retry or a removal
+ * that fails throws.
  */
 final readonly class Queues
 {
@@ -33,6 +39,7 @@ final readonly class Queues
         private array $failureTransports,
         private MessageBusInterface $bus,
         private ?ContainerInterface $waitReaders = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -44,17 +51,32 @@ final readonly class Queues
         $summaries = [];
 
         foreach ($this->transports as $transport) {
-            $receiver = $this->receiver($transport);
-            $reader = $this->waitReaders instanceof ContainerInterface && $this->waitReaders->has($transport) ? $this->waitReaders->get($transport) : null;
-            $measured = $reader instanceof QueueWaitReader;
+            $messages = null;
+            $wait = null;
+            $measured = false;
+            $countFailed = false;
+            $waitFailed = false;
+            try {
+                $receiver = $this->receiver($transport);
+                $messages = $receiver instanceof MessageCountAwareInterface ? $receiver->getMessageCount() : null;
+            } catch (Throwable $throwable) {
+                $countFailed = true;
+                $this->unread($transport, $throwable);
+            }
 
-            $summaries[] = new QueueSummary(
-                $transport,
-                $this->isFailureTransport($transport),
-                $receiver instanceof MessageCountAwareInterface ? $receiver->getMessageCount() : null,
-                $measured,
-                $measured ? $reader->wait() : null,
-            );
+            try {
+                $reader = true === $this->waitReaders?->has($transport) ? $this->waitReaders->get($transport) : null;
+
+                if ($reader instanceof QueueWaitReader) {
+                    $wait = $reader->wait();
+                    $measured = true;
+                }
+            } catch (Throwable $throwable) {
+                $waitFailed = true;
+                $this->unread($transport, $throwable);
+            }
+
+            $summaries[] = new QueueSummary($transport, $this->isFailureTransport($transport), $messages, $measured, $wait, $countFailed, $waitFailed);
         }
 
         return $summaries;
@@ -74,26 +96,33 @@ final readonly class Queues
     }
 
     /**
-     * The first `$limit` failed messages of a failure transport; none for another transport, or one that cannot list.
+     * The first `$limit` failed messages of a failure transport; none for another transport, or one that cannot list;
+     * null when the transport could not be read.
      *
-     * @return list<FailedMessage>
+     * @return list<FailedMessage>|null
      */
-    public function failed(string $transport, int $limit): array
+    public function failed(string $transport, int $limit): ?array
     {
-        $receiver = $this->isFailureTransport($transport) ? $this->receiver($transport) : null;
-
-        if (!$receiver instanceof ListableReceiverInterface) {
+        if (!$this->isFailureTransport($transport)) {
             return [];
         }
 
         $messages = [];
 
-        foreach ($receiver->all(max(1, $limit)) as $envelope) {
-            $message = FailedMessage::fromEnvelope($envelope);
+        try {
+            $receiver = $this->receiver($transport);
 
-            if ($message instanceof FailedMessage) {
-                $messages[] = $message;
+            foreach ($receiver instanceof ListableReceiverInterface ? $receiver->all(max(1, $limit)) : [] as $envelope) {
+                $message = FailedMessage::fromEnvelope($envelope);
+
+                if ($message instanceof FailedMessage) {
+                    $messages[] = $message;
+                }
             }
+        } catch (Throwable $throwable) {
+            $this->unread($transport, $throwable);
+
+            return null;
         }
 
         return $messages;
@@ -159,5 +188,10 @@ final readonly class Queues
         $receiver = $this->receivers->has($transport) ? $this->receivers->get($transport) : null;
 
         return $receiver instanceof ReceiverInterface ? $receiver : null;
+    }
+
+    private function unread(string $transport, Throwable $throwable): void
+    {
+        $this->logger?->error('The transport {transport} could not be read.', ['transport' => $transport, 'exception' => $throwable]);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73294ee62c8265d39db6132dbfb56c906415d7c9a0a90c94a42b2233e27eed5b -->
+<!-- phil-dev source-sha256=a57adcc44892c26cb65d02969e6feb7d8ea7d3647eba809149f363a873995ddc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.2-alpha.
 
 - Les dépendances de développement prennent `phil/monitoring-bundle` 0.5, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.2.1-alpha - 2026-12-16
 

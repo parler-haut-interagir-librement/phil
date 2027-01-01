@@ -117,6 +117,13 @@ final class CommandsTest extends TestCase
         self::assertSame([Command::FAILURE, "backup: late, last run 2026-11-08T10:00:00+00:00\nreport: on_time, last run 2026-11-08T10:00:30+00:00\n"], $this->watch());
     }
 
+    public function testTheWatchSaysWhichBeatIsAheadOfTheClock(): void
+    {
+        $this->beats->beat('backup', new DateTimeImmutable('2026-11-09 10:00:00 UTC'));
+
+        self::assertSame([Command::SUCCESS, "backup: on_time, last run 2026-11-09T10:00:00+00:00, ahead of the clock\nreport: never\n"], $this->watch());
+    }
+
     public function testTheWatchFailsWhenTheLateTaskIsNotTheLast(): void
     {
         $this->heartbeats->beat('backup');

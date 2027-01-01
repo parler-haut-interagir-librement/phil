@@ -16,6 +16,7 @@ use Phil\MonitoringBundle\Application\Maintenance;
 use Phil\MonitoringBundle\Application\Message\WatchHeartbeats;
 use Phil\MonitoringBundle\Application\Monitoring;
 use Phil\MonitoringBundle\Application\Queue\Queues;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\CheckStreakStore;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\Contract\HeartbeatStore;
@@ -84,13 +85,16 @@ final class WiringTest extends TestCase
 
         self::assertEquals([new Reference('cache.app')], $container->getDefinition(CacheHeartbeatStore::class)->getArguments());
         self::assertSame(CacheHeartbeatStore::class, (string) $container->getAlias(HeartbeatStore::class));
-        self::assertEquals([[], new Reference(HeartbeatStore::class), $clock], $container->getDefinition(Heartbeats::class)->getArguments());
+        self::assertEquals([[], new Reference(HeartbeatStore::class), $clock, $logger], $container->getDefinition(Heartbeats::class)->getArguments());
         self::assertEquals([new Reference(Heartbeats::class), new Reference(HeartbeatStore::class), new Reference('lock.factory'), new Reference('notifier', ContainerInterface::NULL_ON_INVALID_REFERENCE), ['chat'], 'urgent', $logger, 30.0, new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DeadManSwitch::class)->getArguments());
         self::assertEquals([new Reference(DeadManSwitch::class)], $container->getDefinition(WatchHeartbeatsHandler::class)->getArguments());
         self::assertSame([['handles' => WatchHeartbeats::class]], $container->getDefinition(WatchHeartbeatsHandler::class)->getTag('messenger.message_handler'));
         self::assertEquals([new Reference(Heartbeats::class), $logger], $container->getDefinition(HeartbeatOnScheduledRun::class)->getArguments());
         self::assertSame([['event' => PostRunEvent::class]], $container->getDefinition(HeartbeatOnScheduledRun::class)->getTag('kernel.event_listener'));
         self::assertFalse($container->hasDefinition(HeartbeatsCheck::class));
+
+        $summaries = new Reference(Summaries::class);
+        self::assertEquals([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE), '%kernel.default_locale%'], $container->getDefinition(Summaries::class)->getArguments());
 
         self::assertSame(['%kernel.project_dir%/var/maintenance.json', 300], $container->getDefinition(FileMaintenanceStore::class)->getArguments());
         self::assertSame(FileMaintenanceStore::class, (string) $container->getAlias(MaintenanceStore::class));
@@ -107,7 +111,7 @@ final class WiringTest extends TestCase
         ], $container->getDefinition(MaintenanceListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.request', 'priority' => 7]], $container->getDefinition(MaintenanceListener::class)->getTag('kernel.event_listener'));
 
-        self::assertEquals([new TaggedIteratorArgument('phil_monitoring.health_check'), $clock, $logger, null], $container->getDefinition(HealthChecker::class)->getArguments());
+        self::assertEquals([new TaggedIteratorArgument('phil_monitoring.health_check'), $clock, $logger, null, $summaries], $container->getDefinition(HealthChecker::class)->getArguments());
         self::assertFalse($container->hasDefinition(IncidentThresholds::class));
         self::assertFalse($container->hasDefinition(CacheCheckStreakStore::class));
         self::assertFalse($container->hasAlias(CheckStreakStore::class));
@@ -124,7 +128,7 @@ final class WiringTest extends TestCase
             self::assertTrue($container->getDefinition($command)->hasTag('console.command'));
         }
 
-        self::assertEquals([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument([])], $container->getDefinition(Queues::class)->getArguments());
+        self::assertEquals([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument([]), $logger], $container->getDefinition(Queues::class)->getArguments());
         self::assertEquals([
             new Reference(Queues::class),
             new Reference('security.authorization_checker'),
@@ -197,7 +201,7 @@ final class WiringTest extends TestCase
         foreach ($checks as $name => [$class, $arguments]) {
             $definition = $container->getDefinition('phil_monitoring.check.'.$name);
             self::assertSame($class, $definition->getClass());
-            self::assertEquals($arguments, $definition->getArguments());
+            self::assertEquals([...$arguments, '$summaries' => new Reference(Summaries::class)], $definition->getArguments());
         }
 
         self::assertEquals([new Reference(MonitoringStatus::class), 's3cret'], $container->getDefinition(HealthController::class)->getArguments());
@@ -212,7 +216,7 @@ final class WiringTest extends TestCase
 
             self::assertEquals([new Reference('cache.monitoring')], $container->getDefinition(CacheCheckStreakStore::class)->getArguments());
             self::assertSame(CacheCheckStreakStore::class, (string) $container->getAlias(CheckStreakStore::class));
-            self::assertEquals([new Reference(CheckStreakStore::class), $failures, $successes, $logger], $container->getDefinition(IncidentThresholds::class)->getArguments());
+            self::assertEquals([new Reference(CheckStreakStore::class), $failures, $successes, $logger, new Reference(Summaries::class)], $container->getDefinition(IncidentThresholds::class)->getArguments());
             self::assertEquals(new Reference(IncidentThresholds::class), $container->getDefinition(HealthChecker::class)->getArgument(3));
         }
 
@@ -232,12 +236,13 @@ final class WiringTest extends TestCase
             [new Definition(ExpectedTask::class, ['backup', 86_400, 3600]), new Definition(ExpectedTask::class, ['report', 60, 0])],
             new Reference(HeartbeatStore::class),
             new Reference('app.clock'),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(Heartbeats::class)->getArguments());
         $switch = $container->getDefinition(DeadManSwitch::class)->getArguments();
         self::assertEquals(new Reference('lock.factory'), $switch[2]);
         self::assertSame([['chat/slack', 'email'], 'high'], \array_slice($switch, 4, 2));
         self::assertSame(30.0, $switch[7]);
-        self::assertEquals([new Reference(Heartbeats::class)], $container->getDefinition(HeartbeatsCheck::class)->getArguments());
+        self::assertEquals([new Reference(Heartbeats::class), new Reference(Summaries::class)], $container->getDefinition(HeartbeatsCheck::class)->getArguments());
         self::assertTrue($container->getDefinition(HeartbeatsCheck::class)->hasTag('phil_monitoring.health_check'));
     }
 
@@ -308,10 +313,10 @@ final class WiringTest extends TestCase
 
         self::assertSame(['phil_monitoring.check.messenger_wait.async', 'phil_monitoring.check.messenger_wait.mails'], array_keys($container->findTaggedServiceIds('phil_monitoring.health_check')));
         self::assertSame(QueueWaitCheck::class, $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getClass());
-        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', 600, 1800], $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
-        self::assertEquals([new Reference('phil_monitoring.queue_wait.mails'), 'messenger_wait.mails', 0, 0], $container->getDefinition('phil_monitoring.check.messenger_wait.mails')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', 600, 1800, '$summaries' => new Reference(Summaries::class)], $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.mails'), 'messenger_wait.mails', 0, 0, '$summaries' => new Reference(Summaries::class)], $container->getDefinition('phil_monitoring.check.messenger_wait.mails')->getArguments());
         self::assertEquals(new ServiceLocatorArgument(['async' => new Reference('phil_monitoring.queue_wait.async'), 'mails' => new Reference('phil_monitoring.queue_wait.mails')]), $container->getDefinition(Queues::class)->getArgument(4));
-        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', null, null], $this->load(['queue_wait' => ['async' => []]])->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', null, null, '$summaries' => new Reference(Summaries::class)], $this->load(['queue_wait' => ['async' => []]])->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
         self::assertTrue($this->load(['queue_wait' => ['high-priority' => [], 'Q_2' => ['table' => '_t9']]])->hasDefinition('phil_monitoring.queue_wait.high-priority'));
     }
 

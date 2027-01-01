@@ -55,6 +55,10 @@ a pool shared by every server, and that does not evict. A lost streak forgets it
 after as many failures as the threshold. A pool that fails is logged, and the round reported as it ran. At 1 and 1, the
 defaults, nothing is kept and every round is reported as it ran.
 
+The summaries are for people, in the default language of the site, `kernel.default_locale`, in English or French, and in
+English for another: a monitor reads `status`, never `summary`. A check of your own writes its summary itself; only
+`Failing` and `Recovering` before it are translated.
+
 ## The endpoints of the monitors
 
 | Route | Path under the prefix | Answer |

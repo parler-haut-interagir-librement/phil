@@ -38,9 +38,29 @@ checks run in the order they are registered.
 ## The heartbeat store
 
 `heartbeats.store` names a service implementing `Phil\MonitoringBundle\Domain\Contract\HeartbeatStore`, which replaces
-`CacheHeartbeatStore`: a database table, a key-value store. `lastBeat()` answers `null` for a task that never beat;
-`beat()` records the moment and clears the alert; `isAlerted()` and `markAlerted()` keep whether the current lateness
-was alerted. The store is shared by every worker and server.
+`CacheHeartbeatStore`: a database table, a key-value store. The store is shared by every worker and server.
+
+| Method | What it does |
+|---|---|
+| `lastBeat()` | The last beat of a task; `null` for a task that never beat |
+| `beat()` | Records a beat, and touches no alert |
+| `isAlerted()`, `markAlerted()` | Whether the lateness that follows a beat was alerted in full |
+| `deliveries()`, `markDelivered()` | What was already sent of that alert, each part by a string of the switch, to keep as it is |
+
+The alert is kept with the beat it follows: for another beat, `isAlerted()` answers `false` and `deliveries()` an empty
+list. A table of MySQL, MariaDB or PostgreSQL may keep it so:
+
+```sql
+CREATE TABLE heartbeat_delivery (
+    task VARCHAR(100) NOT NULL,
+    beat_at VARCHAR(32) NOT NULL,   -- the beat in UTC, with its microseconds
+    delivery VARCHAR(191) NOT NULL, -- '' once the alert is complete
+    PRIMARY KEY (task, beat_at, delivery)
+);
+```
+
+On MySQL and MariaDB, add `CHARACTER SET utf8mb4 COLLATE utf8mb4_bin`: the tasks `Backup` and `backup` are otherwise
+one.
 
 ## The streak store
 
@@ -69,7 +89,7 @@ status page, a dashboard, a widget of a back office:
 | Method | Answer |
 |---|---|
 | `health()` | A `HealthReport`: its `results`, each a `CheckResult` with its `name`, `outcome` and `durationMilliseconds`, its `checkedAt`, and its overall `status()`. |
-| `heartbeats()` | A list of `HeartbeatStatus`: the `task`, its `state`, its `lastBeatAt`, its `dueBy`, and `lateSince()` while it is late. |
+| `heartbeats()` | A list of `HeartbeatStatus`: the `task`, its `state`, its `lastBeatAt`, its `dueBy`, `lateSince()` while it is late, and `aheadOfClock`. |
 | `maintenance()` | The `MaintenanceState` in force — `since`, `retryAfterSeconds` — or `null`. |
 
 Inject the interface, never `Monitoring`. Its methods and the value objects they answer keep their shape within a major
@@ -80,6 +100,7 @@ minute — rather than running the checks on every view.
 
 The maintenance page is `maintenance.template`; the page of the queues extends `queues.layout`. To change the page of
 the queues itself, override `@PhilMonitoring/queues.html.twig` in `templates/bundles/PhilMonitoringBundle/`. Its
-variables are `layout`, `queues` (a list of `QueueSummary`, each with its `waitMeasured` and `wait`), `failed` (the
-`FailedMessage` lists by failure transport), `routes` (the route name of each action, by `index`, `retry` and
-`remove`) and `csrf_token`.
+variables are `layout`, `queues` (a list of `QueueSummary`, each with its `waitMeasured` and `wait`, and with
+`countFailed` and `waitFailed` when they could not be read), `failed` (the `FailedMessage` lists by failure transport,
+`null` for one that could not be read), `routes` (the route name of each action, by `index`, `retry` and `remove`) and
+`csrf_token`.

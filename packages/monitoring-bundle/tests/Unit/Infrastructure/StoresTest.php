@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckStreak;
 use Phil\MonitoringBundle\Domain\ValueObject\MaintenanceState;
@@ -94,23 +95,45 @@ final class StoresTest extends TestCase
     {
         $pool = new ArrayAdapter(deepClone: false);
         $store = new CacheHeartbeatStore($pool);
-        $at = new DateTimeImmutable('2026-11-08 10:00:00.123456 UTC');
+        $at = new DateTimeImmutable('2026-11-08 05:00:00.123456 America/Toronto');
 
         self::assertNull($store->lastBeat('backup'));
-        self::assertFalse($store->isAlerted('backup'));
 
         $store->beat('backup', $at);
         self::assertEquals($at, $store->lastBeat('backup'));
-        self::assertFalse($store->isAlerted('backup'));
-        self::assertSame(['phil_monitoring.heartbeat.'.hash('xxh128', 'backup') => ['beat' => '2026-11-08T10:00:00.123456+00:00', 'alerted' => false]], $pool->getValues());
-
-        $store->markAlerted('backup');
-        self::assertTrue($store->isAlerted('backup'));
-        self::assertEquals($at, $store->lastBeat('backup'));
+        self::assertSame(['phil_monitoring.heartbeat.'.hash('xxh128', 'backup') => ['beat' => '2026-11-08T05:00:00.123456-05:00']], $pool->getValues());
         self::assertNull($store->lastBeat('report'));
+    }
 
+    public function testTheAlertOfABeatIsKeptApartFromIt(): void
+    {
+        $pool = new ArrayAdapter(deepClone: false);
+        $store = new CacheHeartbeatStore($pool);
+        $at = new DateTimeImmutable('2026-11-08 05:00:00.123456 America/Toronto');
+        $next = $at->modify('+1 microsecond');
         $store->beat('backup', $at);
-        self::assertFalse($store->isAlerted('backup'));
+
+        self::assertFalse($store->isAlerted('backup', $at));
+        self::assertSame([], $store->deliveries('backup', $at));
+
+        $store->markDelivered('backup', $at, 'chat');
+        $store->markDelivered('backup', $at->setTimezone(new DateTimeZone('UTC')), 'email');
+        self::assertSame(['chat', 'email'], $store->deliveries('backup', $at));
+        self::assertFalse($store->isAlerted('backup', $at));
+        self::assertEquals(['beat' => '2026-11-08T05:00:00.123456-05:00'], $pool->getItem('phil_monitoring.heartbeat.'.hash('xxh128', 'backup'))->get());
+        self::assertSame(['beat' => '2026-11-08T10:00:00.123456+00:00', 'deliveries' => ['chat', 'email'], 'complete' => false], $pool->getItem(CacheHeartbeatStore::ALERT_KEY_PREFIX.hash('xxh128', 'backup'))->get());
+
+        $store->markAlerted('backup', $at);
+        self::assertTrue($store->isAlerted('backup', $at));
+        self::assertSame(['chat', 'email'], $store->deliveries('backup', $at));
+        self::assertFalse($store->isAlerted('report', $at));
+
+        $store->beat('backup', $next);
+        self::assertFalse($store->isAlerted('backup', $next), 'The mark of a beat is not the one of the next.');
+        self::assertSame([], $store->deliveries('backup', $next));
+        $store->markDelivered('backup', $next, 'sms');
+        self::assertSame(['sms'], $store->deliveries('backup', $next));
+        self::assertFalse($store->isAlerted('backup', $next));
     }
 
     public function testAHeartbeatInAnotherShapeIsNoBeat(): void
@@ -119,15 +142,30 @@ final class StoresTest extends TestCase
         $store = new CacheHeartbeatStore($pool);
         $key = 'phil_monitoring.heartbeat.'.hash('xxh128', 'backup');
 
-        foreach (['yesterday', ['beat' => 'yesterday', 'alerted' => 1], ['beat' => 3]] as $value) {
+        foreach (['yesterday', ['beat' => 'yesterday'], ['beat' => 3]] as $value) {
             $pool->save($pool->getItem($key)->set($value));
             self::assertNull($store->lastBeat('backup'));
-            self::assertFalse($store->isAlerted('backup'));
         }
 
-        $store->markAlerted('report');
-        self::assertTrue($store->isAlerted('report'));
-        self::assertNull($store->lastBeat('report'));
+        $pool->save($pool->getItem($key)->set(['beat' => '2026-11-08T10:00:00.123456+00:00', 'alerted' => true]));
+        self::assertEquals(new DateTimeImmutable('2026-11-08 10:00:00.123456 UTC'), $store->lastBeat('backup'), 'The shape of the versions before 0.7.');
+    }
+
+    public function testAnAlertInAnotherShapeIsNoAlert(): void
+    {
+        $pool = new ArrayAdapter(deepClone: false);
+        $store = new CacheHeartbeatStore($pool);
+        $at = new DateTimeImmutable('2026-11-08 10:00:00 UTC');
+        $beat = ['beat' => '2026-11-08T10:00:00.000000+00:00'];
+
+        foreach (['yes', ['complete' => true], $beat, $beat + ['complete' => 1, 'deliveries' => 'chat']] as $value) {
+            $pool->save($pool->getItem(CacheHeartbeatStore::ALERT_KEY_PREFIX.hash('xxh128', 'backup'))->set($value));
+            self::assertFalse($store->isAlerted('backup', $at));
+            self::assertSame([], $store->deliveries('backup', $at));
+        }
+
+        $pool->save($pool->getItem(CacheHeartbeatStore::ALERT_KEY_PREFIX.hash('xxh128', 'backup'))->set($beat + ['deliveries' => [3, 'chat']]));
+        self::assertSame(['chat'], $store->deliveries('backup', $at));
     }
 
     public function testTheMaintenanceInACachePool(): void

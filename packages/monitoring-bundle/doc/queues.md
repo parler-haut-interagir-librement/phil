@@ -4,10 +4,17 @@
 
 Import `config/routes/queues.php` behind the application's firewall. The page shows:
 
-- every transport Messenger knows, with the messages it holds — `not counted` for a transport that cannot count —, the
-  failure transports marked, and how long its due messages have waited when it is under `queue_wait`;
+- every transport Messenger knows, with the number of its messages — `not counted` for a transport that cannot count —,
+  the failure transports marked, and how long its due messages have waited when it is under `queue_wait`;
 - for each failure transport, its first failed messages, up to `queues.failed_limit`: the id, the class of the message,
-  the class of the last error, the transport it failed on, its retries, and when it last failed.
+  the class of the last error, the transport it failed on, its retries on that transport, and when it
+  last failed.
+
+The number is the one the transport gives. The Doctrine transport counts the messages it would deliver now: neither
+those sent with a delay that has not passed, nor those a worker is handling.
+
+A transport that cannot be read is shown as `unavailable`, its error logged; the others are shown. Each is read in turn:
+keep the connection timeouts short.
 
 Neither the content of a message nor the text of its error is read: either may carry personal data. Use
 `bin/console messenger:failed:show <id>` to look into one message, where the console's access applies.
@@ -17,7 +24,7 @@ Neither the content of a message nor the text of its error is read: either may c
 A count lets a single message waiting for an hour pass. For a transport of Doctrine under `queue_wait`, the page also
 shows, among the messages due — those no worker holds whose `available_at` has passed —, two durations:
 
-- the **age** of the oldest, since it was sent: `oldest sent 18 min ago`;
+- the **age** of the oldest, since it was sent: `oldest sent 18 min 5 s ago`;
 - the **delay** of the most overdue, since its `available_at`: `most overdue late by 4 min`.
 
 A message sent with a `DelayStamp` for 18:00 is not due before: it waits without being late, and is counted from 18:00.
@@ -63,6 +70,14 @@ Each failed message has two forms, posted with a CSRF token of the id `phil_moni
 Both redirect to the page with `303 See Other`. A transport that is not a failure transport, or a message that is not
 there, answers `404`; a missing or wrong token, `400`. With stateless CSRF tokens, add the id to
 `framework.csrf_protection.stateless_token_ids`.
+
+From the console, `bin/console messenger:failed:remove <id>` removes one message. To keep the failures for a limited
+time, run the command below from a scheduler, for each failure transport with `--transport`. What is removed cannot be
+retried any more, and a message without a known failure time is never selected.
+
+```sh
+bin/console messenger:failed:remove --failed-before='-30 days' --force
+```
 
 ## Who sees it
 

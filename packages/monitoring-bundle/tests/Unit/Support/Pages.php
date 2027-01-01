@@ -55,6 +55,11 @@ final class Pages
 
     public static function translation(string $locale = 'en'): TranslationExtension
     {
+        return new TranslationExtension(self::translator($locale));
+    }
+
+    public static function translator(string $locale = 'en'): Translator
+    {
         $translator = new Translator($locale);
         $translator->addLoader('php', new CatalogLoader());
 
@@ -62,6 +67,6 @@ final class Pages
             $translator->addResource('php', \dirname(__DIR__, 3).'/translations/phil_monitoring.'.$catalog.'.php', $catalog, 'phil_monitoring');
         }
 
-        return new TranslationExtension($translator);
+        return $translator;
     }
 }

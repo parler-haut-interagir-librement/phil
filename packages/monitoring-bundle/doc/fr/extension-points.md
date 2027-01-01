@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=203821ea1660821ddba64cc976960b672250cfeb425fbe79e9009797f32176e8 -->
+<!-- phil-dev source-sha256=ba1d0ab4319f1f13005754691a6cbec525bc68b39d3d6cecfe6d143e0585e550 -->
 # Points d'extension
 
 ## Une vérification à vous
@@ -40,9 +40,30 @@ sans autoconfiguration porte l'étiquette lui-même ; les vérifications s'exéc
 ## Le stockage des battements
 
 `heartbeats.store` nomme un service qui implémente `Phil\MonitoringBundle\Domain\Contract\HeartbeatStore` et remplace
-`CacheHeartbeatStore` : une table de base de données, un stockage clé-valeur. `lastBeat()` répond `null` pour une tâche
-qui n'a jamais émis de battement ; `beat()` enregistre le moment et efface l'alerte ; `isAlerted()` et `markAlerted()`
-retiennent si le retard en cours a été signalé. Le stockage est partagé par chaque *worker* et chaque serveur.
+`CacheHeartbeatStore` : une table de base de données, un stockage clé-valeur. Le stockage est partagé par chaque
+*worker* et chaque serveur.
+
+| Méthode | Ce qu'elle fait |
+|---|---|
+| `lastBeat()` | Le dernier battement d'une tâche ; `null` pour une tâche qui n'en a jamais émis |
+| `beat()` | Enregistre un battement, sans toucher à aucune alerte |
+| `isAlerted()`, `markAlerted()` | Si le retard qui suit un battement a été signalé en entier |
+| `deliveries()`, `markDelivered()` | Ce qui a déjà été envoyé de cette alerte, chaque partie par un texte de l'interrupteur, à garder tel quel |
+
+L'alerte est gardée avec le battement qu'elle suit : pour un autre battement, `isAlerted()` répond `false` et
+`deliveries()` une liste vide. Une table de MySQL, de MariaDB ou de PostgreSQL peut la garder ainsi :
+
+```sql
+CREATE TABLE heartbeat_delivery (
+    task VARCHAR(100) NOT NULL,
+    beat_at VARCHAR(32) NOT NULL,   -- the beat in UTC, with its microseconds
+    delivery VARCHAR(191) NOT NULL, -- '' once the alert is complete
+    PRIMARY KEY (task, beat_at, delivery)
+);
+```
+
+Sur MySQL et MariaDB, ajoutez `CHARACTER SET utf8mb4 COLLATE utf8mb4_bin` : sinon, les tâches `Backup` et `backup` se
+confondent.
 
 ## Le stockage des séries
 
@@ -72,7 +93,7 @@ d'état publique, un tableau de bord, un *widget* d'administration :
 | Méthode | Réponse |
 |---|---|
 | `health()` | Un `HealthReport` : ses `results`, chacun un `CheckResult` avec son `name`, son `outcome` et sa `durationMilliseconds`, son `checkedAt`, et son `status()` global. |
-| `heartbeats()` | Une liste de `HeartbeatStatus` : la `task`, son `state`, son `lastBeatAt`, son `dueBy`, et `lateSince()` tant qu'elle est en retard. |
+| `heartbeats()` | Une liste de `HeartbeatStatus` : la `task`, son `state`, son `lastBeatAt`, son `dueBy`, `lateSince()` tant qu'elle est en retard, et `aheadOfClock`. |
 | `maintenance()` | Le `MaintenanceState` en vigueur — `since`, `retryAfterSeconds` — ou `null`. |
 
 Injectez l'interface, jamais `Monitoring`. Ses méthodes et les objets-valeurs qu'elles rendent gardent leur forme au
@@ -84,5 +105,6 @@ dans un pool de cache, pendant une minute — plutôt que d'exécuter les vérif
 La page de maintenance est `maintenance.template` ; la page des files d'attente étend `queues.layout`. Pour modifier la
 page des files d'attente elle-même, remplacez `@PhilMonitoring/queues.html.twig` dans
 `templates/bundles/PhilMonitoringBundle/`. Ses variables sont `layout`, `queues` (une liste de `QueueSummary`, chacun
-avec son `waitMeasured` et son `wait`), `failed` (les listes de `FailedMessage` par transport d'échec), `routes` (le nom
+avec son `waitMeasured` et son `wait`, et avec `countFailed` et `waitFailed` quand ils n'ont pas pu être lus), `failed`
+(les listes de `FailedMessage` par transport d'échec, `null` pour un transport qui n'a pas pu être lu), `routes` (le nom
 de route de chaque action, par `index`, `retry` et `remove`) et `csrf_token`.

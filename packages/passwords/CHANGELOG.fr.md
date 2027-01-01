@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a97ced8401b30aa103b25a1b5fdf8f2023262ab56211c04167217f054914d9f6 -->
+<!-- phil-dev source-sha256=2e3ba9d82b425c5bed6c9df5fa6f11a276c2d0a1a8bce74a90cf2251507c01bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/passwords` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Corrigé
+
+- `FeedbackMessages::forLocale()` lit une langue quelle que soit sa casse : `FR-CA` donnait les messages en anglais.
 
 ## 0.4.2-alpha - 2026-12-26
 

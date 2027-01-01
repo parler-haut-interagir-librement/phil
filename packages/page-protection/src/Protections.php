@@ -177,7 +177,7 @@ final readonly class Protections
 
     /**
      * Gives what a member set and did to a replacement identifier, in the store and the journal: the protections stay.
-     * Says how many protections and lines changed.
+     * Says how many protections and lines changed. The reasons are left as written: a name in one outlives the erasure.
      *
      * @throws InvalidProtection when an identifier is not one
      */

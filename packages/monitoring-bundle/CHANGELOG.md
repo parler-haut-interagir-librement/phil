@@ -6,6 +6,46 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+### Added
+
+- `HeartbeatStatus::$aheadOfClock` tells a last beat dated more than a minute ahead of the clock; the check
+  `heartbeats` is then degraded, for a server whose clock is wrong hid a late task.
+
+### Changed
+
+- `Queues::failed()` answers `null` for a transport that could not be read, and `QueueSummary` says so with
+  `countFailed` and `waitFailed`. A template of yours that replaces `queues.html.twig` is to test them.
+- **Break.** `HeartbeatStore` keeps the alert of a beat: `isAlerted()` and `markAlerted()` take the beat, and
+  `deliveries()` and `markDelivered()` are new. A store of your own is to be adapted: see [Extension
+  points](doc/extension-points.md#the-heartbeat-store). A lateness already alerted when you upgrade is alerted once
+  more.
+- The summaries of the health checks, and `Failing` and `Recovering` before them, are written in the default language
+  of the site, in English or French. A monitor that looks for one of these texts is to be adapted; the statuses do not
+  change.
+
+### Fixed
+
+- The page of the queues shows how many times a failed message was retried: it showed 0 for every message that
+  Messenger had moved to the failure transport.
+- The page of the queues shows the seconds of a wait: 60 and 119 seconds both read `1 min`, on either side of a
+  threshold.
+- The documentation says what the number of messages leaves out with Doctrine, what the alerts by email need, and how
+  to remove the failed messages from the console.
+- A transport that cannot be read no longer takes down the page of the queues: it is shown as unavailable and logged,
+  and the others are shown.
+- A channel that fails no longer has the alert of a late task sent again to the others at every round, nor keeps it
+  from them: each channel, and each recipient of an email or a text message, is sent to on its own, and only what
+  failed is tried again.
+- A task that ran while its alert was being sent is alerted at its next lateness: it stayed silent.
+- An "email" or "sms" channel without an admin recipient is logged once per lateness, as documented: the notifier of
+  Symfony refused it, and the alert failed at every round. A chat channel receives one message, whatever the number of
+  admin recipients.
+- A beat from a server whose clock is up to a minute behind no longer replaces a later one.
+
 ## 0.6.1-alpha - 2026-12-29
 
 ### Fixed

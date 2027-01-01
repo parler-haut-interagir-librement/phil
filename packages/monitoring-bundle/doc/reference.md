@@ -13,7 +13,7 @@
 | `…\Domain\ValueObject\CheckStreak` | The consecutive rounds of a check: `failures`, `successes`, `incidentSince`, `after()` |
 | `…\Domain\ValueObject\HealthReport` | A round of checks: `results`, `checkedAt`, `status()` |
 | `…\Domain\ValueObject\ExpectedTask` | A declared task: `name`, `periodSeconds`, `graceSeconds`, `dueBy()`, `stateAt()` |
-| `…\Domain\ValueObject\HeartbeatStatus` | A task as it stands: `task`, `state`, `lastBeatAt`, `dueBy`, `lateSince()` |
+| `…\Domain\ValueObject\HeartbeatStatus` | A task as it stands: `task`, `state`, `lastBeatAt`, `dueBy`, `aheadOfClock`, `lateSince()`, `CLOCK_TOLERANCE_SECONDS` |
 | `…\Domain\ValueObject\MaintenanceState` | `since`, `retryAfterSeconds` |
 | `…\Domain\Contract\HealthCheck` | A check: `name()`, `check()` |
 | `…\Domain\Contract\HeartbeatStore` | The store of the beats |
@@ -25,6 +25,7 @@
 | `…\Application\Contract\QueueWaitReader` | Reads the wait of one transport: `wait()` |
 | `…\Application\HealthChecker` | Runs and times the checks: `report()` |
 | `…\Application\IncidentThresholds` | Confirms a result against the streak of its check: `confirm()` |
+| `…\Application\Summaries` | The summaries of the checks of the bundle in a language: `say()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()`: the tasks alerted by a round; `LOCK_PREFIX`, the prefix of the name of the lock of a task |
 | `…\Application\Maintenance` | `enable()`, `disable()`, `current()` |
@@ -36,7 +37,7 @@
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | A transport, a failed message, as the page shows them |
 | `…\Application\Queue\QueueWait` | The wait of a transport: `oldestAge`, `longestDelay`, in seconds |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | The checks of the configuration |
-| `…\Infrastructure\Store\CacheHeartbeatStore` | The beats in a PSR-6 pool, under `KEY_PREFIX` |
+| `…\Infrastructure\Store\CacheHeartbeatStore` | The beats in a PSR-6 pool, under `KEY_PREFIX`, and their alerts, under `ALERT_KEY_PREFIX` |
 | `…\Infrastructure\Store\CacheCheckStreakStore` | The streaks in a PSR-6 pool, under `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | The maintenance as a flag file or a key, and their shared record |
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()`; the route names |
@@ -106,4 +107,4 @@ With EasyAdminBundle registered, `#[AdminRoute]` adds `<dashboard>_queues_index`
 
 | Domain | What it holds |
 |---|---|
-| `phil_monitoring` | The texts of the page of the queues and the label of its menu link, in English and French |
+| `phil_monitoring` | The texts of the page of the queues, the label of its menu link and the summaries of the health checks, in English and French |

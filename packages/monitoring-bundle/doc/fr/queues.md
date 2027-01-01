@@ -1,16 +1,22 @@
-<!-- phil-dev source-sha256=c848685be7da88b086489e4422a14f7b56a59d964285662d03c00a297aa1a024 -->
+<!-- phil-dev source-sha256=8ab8c10af3a7b3e8ca65755fa425b3beec368cd605d265345c64026827cc164d -->
 # Files d'attente Messenger
 
 ## La page
 
 Importez `config/routes/queues.php` derrière le pare-feu de l'application. La page montre :
 
-- chaque transport que Messenger connaît, avec les messages qu'il contient — `not counted` pour un transport qui ne sait
+- chaque transport que Messenger connaît, avec le nombre de ses messages — `not counted` pour un transport qui ne sait
   pas compter —, les transports d'échec étant marqués, et depuis combien de temps ses messages dus attendent quand il est
   sous `queue_wait` ;
 - pour chaque transport d'échec, ses premiers messages en échec, jusqu'à `queues.failed_limit` : l'identifiant, la
-  classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives, et
-  le moment de son dernier échec.
+  classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives
+  sur ce transport, et le moment de son dernier échec.
+
+Le nombre est celui que donne le transport. Le transport Doctrine compte les messages qu'il remettrait maintenant : ni
+ceux envoyés avec un délai qui n'est pas passé, ni ceux qu'un *worker* traite.
+
+Un transport illisible est montré `unavailable`, son erreur étant journalisée ; les autres sont montrés. Chacun est lu à
+son tour : gardez des délais de connexion courts.
 
 Ni le contenu d'un message ni le texte de son erreur ne sont lus : l'un comme l'autre peut contenir des renseignements
 personnels. Utilisez `bin/console messenger:failed:show <id>` pour examiner un message, là où s'appliquent les accès de
@@ -22,7 +28,7 @@ Un nombre laisse passer un seul message qui attend depuis une heure. Pour un tra
 page montre aussi, parmi les messages dus — ceux qu'aucun *worker* ne détient et dont l'`available_at` est passé —, deux
 durées :
 
-- l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min ago` ;
+- l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min 5 s ago` ;
 - le **retard** du plus en retard, depuis son `available_at` : `most overdue late by 4 min`.
 
 Un message envoyé avec un `DelayStamp` pour 18 h n'est pas dû avant : il attend sans être en retard, et compte à partir
@@ -71,6 +77,14 @@ Chaque message en échec a deux formulaires, envoyés avec un jeton CSRF d'ident
 Les deux redirigent vers la page avec `303 See Other`. Un transport qui n'est pas un transport d'échec, ou un message
 absent, répond `404` ; un jeton absent ou erroné, `400`. Avec des jetons CSRF sans état, ajoutez l'identifiant à
 `framework.csrf_protection.stateless_token_ids`.
+
+Depuis la console, `bin/console messenger:failed:remove <id>` retire un message. Pour garder les échecs un temps limité,
+lancez la commande ci-dessous depuis un planificateur, pour chaque transport d'échec avec `--transport`. Ce qui est
+retiré ne peut plus être relancé, et un message sans date d'échec connue n'est jamais choisi.
+
+```sh
+bin/console messenger:failed:remove --failed-before='-30 days' --force
+```
 
 ## Qui la voit
 

@@ -6,6 +6,7 @@ namespace Phil\MonitoringBundle\Infrastructure\Check;
 
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 
@@ -18,6 +19,7 @@ final readonly class DatabaseCheck implements HealthCheck
     public function __construct(
         private Connection $connection,
         private string $name = 'database',
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -32,6 +34,6 @@ final readonly class DatabaseCheck implements HealthCheck
     {
         $this->connection->executeQuery($this->connection->getDatabasePlatform()->getDummySelectSQL())->free();
 
-        return CheckOutcome::up('Answers.');
+        return CheckOutcome::up($this->summaries->say('check.answers'));
     }
 }

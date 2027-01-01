@@ -1,7 +1,6 @@
 {#
-    The Messenger queues: every transport with the messages it holds and, when measured, how long its due messages
-    have waited, then the failed messages of each failure
-    transport with the forms that retry or remove one. An application gives its own layout through
+    The Messenger queues: every transport with the number of its messages and, when measured, how long its due messages
+    have waited, then the failed messages of each failure transport with the forms that retry or remove one. An application gives its own layout through
     phil_monitoring.queues.layout; the layout defines the "title" and "content" blocks. The forms post to the routes of
     "routes", the bundle's or those of the EasyAdmin dashboard the page is shown in. Its texts are in the
     phil_monitoring domain.
@@ -10,9 +9,9 @@
 {% trans_default_domain 'phil_monitoring' %}
 
 {% macro duration(seconds) %}
-    {%- if seconds >= 3600 %}{{ (seconds / 3600)|round(0, 'floor') }} h {{ (seconds % 3600 / 60)|round(0, 'floor') }} min
-    {%- elseif seconds >= 60 %}{{ (seconds / 60)|round(0, 'floor') }} min
-    {%- else %}{{ seconds }} s{% endif -%}
+    {%- if seconds >= 3600 %}{{ seconds // 3600 }} h {% endif -%}
+    {%- if seconds >= 60 %}{{ seconds % 3600 // 60 }} min{% endif -%}
+    {%- if seconds < 60 or seconds % 60 > 0 %}{{ seconds >= 60 ? ' ' }}{{ seconds % 60 }} s{% endif -%}
 {% endmacro %}
 
 {% block title %}{{ 'queues.title'|trans }}{% endblock %}
@@ -29,9 +28,10 @@
                 {% for queue in queues %}
                     <tr>
                         <td>{% if queue.failure %}{{ 'queues.failure_transport'|trans({'%transport%': queue.transport}) }}{% else %}{{ queue.transport }}{% endif %}</td>
-                        <td>{{ queue.messages ?? 'queues.not_counted'|trans }}</td>
+                        <td>{{ queue.countFailed ? 'queues.unavailable'|trans : (queue.messages ?? 'queues.not_counted'|trans) }}</td>
                         <td>
-                            {%- if not queue.waitMeasured %}{{ 'queues.not_measured'|trans }}
+                            {%- if queue.waitFailed %}{{ 'queues.unavailable'|trans }}
+                            {%- elseif not queue.waitMeasured %}{{ 'queues.not_measured'|trans }}
                             {%- elseif queue.wait is null %}{{ 'queues.none_due'|trans }}
                             {%- else %}{{ 'queues.waited'|trans({'%age%': _self.duration(queue.wait.oldestAge), '%delay%': _self.duration(queue.wait.longestDelay)}) }}{% endif -%}
                         </td>
@@ -45,7 +45,9 @@
 
     {% for transport, messages in failed %}
         <h2>{{ 'failed.title'|trans({'%transport%': transport}) }}</h2>
-        {% if messages is empty %}
+        {% if messages is null %}
+            <p>{{ 'failed.unavailable'|trans }}</p>
+        {% elseif messages is empty %}
             <p>{{ 'failed.none'|trans }}</p>
         {% else %}
             <div class="phil-monitoring-table" role="region" aria-label="{{ 'failed.title'|trans({'%transport%': transport}) }}" tabindex="0">

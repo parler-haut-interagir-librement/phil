@@ -6,6 +6,7 @@ namespace Phil\MonitoringBundle\Infrastructure\Check;
 
 use League\Flysystem\FilesystemOperator;
 use Override;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 
@@ -23,6 +24,7 @@ final readonly class FlysystemCheck implements HealthCheck
     public function __construct(
         private FilesystemOperator $storage,
         private string $name,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -45,6 +47,6 @@ final readonly class FlysystemCheck implements HealthCheck
             $this->storage->delete($probe);
         }
 
-        return $token === $kept ? CheckOutcome::up('Keeps a file.') : CheckOutcome::down('Loses the file it wrote.');
+        return $token === $kept ? CheckOutcome::up($this->summaries->say('check.file_kept')) : CheckOutcome::down($this->summaries->say('check.file_lost'));
     }
 }

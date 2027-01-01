@@ -47,8 +47,20 @@ final readonly class FailedMessage
             $envelope->getMessage()::class,
             $envelope->last(ErrorDetailsStamp::class)?->getExceptionClass(),
             $envelope->last(SentToFailureTransportStamp::class)?->getOriginalReceiverName(),
-            RedeliveryStamp::getRetryCountFromEnvelope($envelope),
+            self::retries($envelope),
             null === $redelivery ? null : DateTimeImmutable::createFromInterface($redelivery),
         );
+    }
+
+    /**
+     * The retries on the transport the message failed on. Messenger adds a stamp at zero when it moves the message to
+     * the failure transport: the count is in the stamp before it.
+     */
+    private static function retries(Envelope $envelope): int
+    {
+        $counts = array_map(static fn (RedeliveryStamp $stamp): int => $stamp->getRetryCount(), $envelope->all(RedeliveryStamp::class));
+        $transfer = array_find_key(array_reverse($counts, true), static fn (int $count): bool => 0 === $count);
+
+        return null === $transfer ? (array_last($counts) ?? 0) : ($counts[$transfer - 1] ?? 0);
     }
 }

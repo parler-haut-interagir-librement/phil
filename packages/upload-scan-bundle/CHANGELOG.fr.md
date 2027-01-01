@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef3f13f787e6f0e7e8da8c6e67f7022f98537b8524947e40b0df84d925471036 -->
+<!-- phil-dev source-sha256=d05fbc7c78334adefbcdce926a0a35f137b56c067c74b633db13c08c91ac7131 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.5-alpha.
 
 - Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
   ainsi que 0.8.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

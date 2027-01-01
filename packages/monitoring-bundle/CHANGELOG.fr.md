@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22bb93ba82da51f211f5df6b187714e4403a32262e96e42de3dbbc12e0f66808 -->
+<!-- phil-dev source-sha256=f3e5b17cce05253e5771bf8bb41cd5f7aa3fcd7e0b2588608ad01acb1298fdb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,46 @@
 Tous les changements notables de `phil/monitoring-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `HeartbeatStatus::$aheadOfClock` signale un dernier battement daté de plus d'une minute en avance sur l'horloge ; la
+  vérification `heartbeats` est alors dégradée, car un serveur mal réglé cachait une tâche en retard.
+
+### Modifié
+
+- `Queues::failed()` répond `null` pour un transport qui n'a pas pu être lu, et `QueueSummary` le dit par
+  `countFailed` et `waitFailed`. Un gabarit à vous qui remplace `queues.html.twig` est à adapter pour les tester.
+- **Rupture.** `HeartbeatStore` garde l'alerte d'un battement : `isAlerted()` et `markAlerted()` prennent le
+  battement, et `deliveries()` et `markDelivered()` sont nouvelles. Un stockage à vous est à adapter : voir [Points
+  d'extension](doc/fr/extension-points.md#le-stockage-des-battements). Un retard déjà signalé au moment de la mise à
+  niveau l'est une fois de plus.
+- Les résumés des vérifications de santé, et `Failing` et `Recovering` devant eux, sont écrits dans la langue par
+  défaut du site, en anglais ou en français. Un moniteur qui cherche l'un de ces textes est à adapter ; les états ne
+  changent pas.
+
+### Corrigé
+
+- La page des files montre combien de fois un message en échec a été réessayé : elle montrait 0 pour chaque message
+  que Messenger avait déplacé dans le transport d'échec.
+- La page des files montre les secondes d'une attente : 60 et 119 secondes s'affichaient toutes deux `1 min`, de part
+  et d'autre d'un seuil.
+- La documentation dit ce que le nombre de messages laisse de côté avec Doctrine, ce que demandent les alertes par
+  courriel, et comment retirer les messages en échec depuis la console.
+- Un transport illisible ne fait plus tomber la page des files : il est montré comme indisponible et journalisé, et
+  les autres sont montrés.
+- Un canal en panne ne fait plus renvoyer l'alerte d'une tâche en retard aux autres à chaque ronde, et ne les en prive
+  plus : chaque canal, et chaque destinataire d'un courriel ou d'un texto, reçoit son propre envoi, et seul ce qui a
+  échoué est réessayé.
+- Une tâche qui s'est exécutée pendant l'envoi de son alerte est signalée à son retard suivant : elle restait muette.
+- Un canal « email » ou « sms » sans destinataire administrateur est journalisé une fois par retard, comme la doc le
+  dit : le notificateur de Symfony le refusait, et l'alerte échouait à chaque ronde. Un canal de clavardage reçoit un
+  seul message, quel que soit le nombre de destinataires administrateurs.
+- Un battement venu d'un serveur en retard d'une minute au plus ne remplace plus un battement plus récent.
 
 ## 0.6.1-alpha - 2026-12-29
 

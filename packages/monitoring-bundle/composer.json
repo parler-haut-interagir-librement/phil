@@ -82,7 +82,9 @@
         "symfony/scheduler": "To beat a task each time its scheduled message runs",
         "symfony/security-core": "For the roles of the maintenance mode and of the page of the queues",
         "symfony/security-csrf": "For the actions of the page of the queues",
-        "symfony/translation": "For the page of the queues in English and French",
+        "symfony/translation": "For the page of the queues and the summaries of the health checks in French",
+        "twig/cssinliner-extra": "For the alerts by email, with symfony/twig-bridge",
+        "twig/inky-extra": "For the alerts by email, with symfony/twig-bridge",
         "twig/twig": "For the maintenance page and the page of the queues"
     },
     "minimum-stability": "dev",
@@ -107,7 +109,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "0.6.x-dev"
+            "dev-main": "0.7.x-dev"
         }
     }
 }

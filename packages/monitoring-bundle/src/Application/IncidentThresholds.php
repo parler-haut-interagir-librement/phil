@@ -30,6 +30,7 @@ final readonly class IncidentThresholds
         private int $failures = 1,
         private int $successes = 1,
         private ?LoggerInterface $logger = null,
+        private Summaries $summaries = new Summaries(),
     ) {
         if ($failures < 1 || $successes < 1) {
             throw InvalidValue::because('An incident opens and closes after one round at least.');
@@ -50,16 +51,18 @@ final readonly class IncidentThresholds
         }
 
         $outcome = match (true) {
-            $streak->incidentSince instanceof DateTimeImmutable && !$failed => CheckOutcome::down($this->counted('Recovering', $streak->successes, $this->successes, $result->outcome->summary)),
-            !$streak->incidentSince instanceof DateTimeImmutable && $failed => CheckOutcome::degraded($this->counted('Failing', $streak->failures, $this->failures, $result->outcome->summary)),
+            $streak->incidentSince instanceof DateTimeImmutable && !$failed => CheckOutcome::down($this->counted('incident.recovering', $streak->successes, $this->successes, $result->outcome->summary)),
+            !$streak->incidentSince instanceof DateTimeImmutable && $failed => CheckOutcome::degraded($this->counted('incident.failing', $streak->failures, $this->failures, $result->outcome->summary)),
             default => $result->outcome,
         };
 
         return new CheckResult($result->name, $outcome, $result->durationMilliseconds, $streak->incidentSince);
     }
 
-    private function counted(string $state, int $count, int $threshold, string $summary): string
+    private function counted(string $key, int $count, int $threshold, string $summary): string
     {
-        return \sprintf('%s, %d of %d%s', $state, $count, $threshold, '' === $summary ? '' : ': '.$summary);
+        $state = $this->summaries->say($key, ['%count%' => $count, '%threshold%' => $threshold]);
+
+        return '' === $summary ? $state : $this->summaries->say('incident.with_summary', ['%state%' => $state, '%summary%' => $summary]);
     }
 }

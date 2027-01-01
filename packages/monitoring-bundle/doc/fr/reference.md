@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35f224070bf591ce3ba70e1c547568cd402e5449529768a49ca8578c84a18388 -->
+<!-- phil-dev source-sha256=e607ed3e977dd474bef21da23ea19528179f2dc7bea53a4869e9a9f9110f3b34 -->
 # Référence
 
 ## Classes
@@ -14,7 +14,7 @@
 | `…\Domain\ValueObject\CheckStreak` | Les rondes consécutives d'une vérification : `failures`, `successes`, `incidentSince`, `after()` |
 | `…\Domain\ValueObject\HealthReport` | Une ronde de vérifications : `results`, `checkedAt`, `status()` |
 | `…\Domain\ValueObject\ExpectedTask` | Une tâche déclarée : `name`, `periodSeconds`, `graceSeconds`, `dueBy()`, `stateAt()` |
-| `…\Domain\ValueObject\HeartbeatStatus` | Une tâche dans son état actuel : `task`, `state`, `lastBeatAt`, `dueBy`, `lateSince()` |
+| `…\Domain\ValueObject\HeartbeatStatus` | Une tâche dans son état actuel : `task`, `state`, `lastBeatAt`, `dueBy`, `aheadOfClock`, `lateSince()`, `CLOCK_TOLERANCE_SECONDS` |
 | `…\Domain\ValueObject\MaintenanceState` | `since`, `retryAfterSeconds` |
 | `…\Domain\Contract\HealthCheck` | Une vérification : `name()`, `check()` |
 | `…\Domain\Contract\HeartbeatStore` | Le stockage des battements |
@@ -26,6 +26,7 @@
 | `…\Application\Contract\QueueWaitReader` | Lit l'attente d'un transport : `wait()` |
 | `…\Application\HealthChecker` | Exécute et chronomètre les vérifications : `report()` |
 | `…\Application\IncidentThresholds` | Confirme un résultat d'après la série de sa vérification : `confirm()` |
+| `…\Application\Summaries` | Les résumés des vérifications du bundle dans une langue : `say()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()` : les tâches signalées par une ronde ; `LOCK_PREFIX`, le préfixe du nom du verrou d'une tâche |
 | `…\Application\Maintenance` | `enable()`, `disable()`, `current()` |
@@ -37,7 +38,7 @@
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | Un transport, un message en échec, tels que la page les montre |
 | `…\Application\Queue\QueueWait` | L'attente d'un transport : `oldestAge`, `longestDelay`, en secondes |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | Les vérifications de la configuration |
-| `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX` |
+| `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX`, et leurs alertes, sous `ALERT_KEY_PREFIX` |
 | `…\Infrastructure\Store\CacheCheckStreakStore` | Les séries dans un pool PSR-6, sous `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | La maintenance sous forme de fichier indicateur ou de clé, et leur enregistrement commun |
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()` ; les noms des routes |
@@ -107,4 +108,4 @@ Quand EasyAdminBundle est enregistré, `#[AdminRoute]` ajoute `<dashboard>_queue
 
 | Domaine | Ce qu'il contient |
 |---|---|
-| `phil_monitoring` | Les textes de la page des files d'attente et le libellé de son lien de menu, en anglais et en français |
+| `phil_monitoring` | Les textes de la page des files d'attente, l'étiquette de son lien de menu et les résumés des vérifications de santé, en anglais et en français |

@@ -81,3 +81,7 @@ line; run it from a scheduler until it returns 0. An ended protection no longer 
 
 `forgetMember('member-1', 'erased-1')` gives what a person set and did to a replacement identifier, in the store and the
 journal: the protections stay.
+
+The reasons stay as they were written, in the protections and in the journal: a name written in a reason outlives the
+erasure of the member. Ask the people who protect not to name anyone there; an application that must erase such a name
+does it in its own store and journal.

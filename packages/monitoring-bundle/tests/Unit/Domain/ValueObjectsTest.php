@@ -182,6 +182,11 @@ final class ValueObjectsTest extends TestCase
         new ExpectedTask('a b', 60);
     }
 
+    public function testASummaryKeepsItsNoBreakSpaces(): void
+    {
+        self::assertSame("En retard\u{A0}: a\u{202F}; b", CheckOutcome::up("En  retard\u{A0}:\n a\u{202F}; b ")->summary);
+    }
+
     public function testTheStatusOfATask(): void
     {
         $task = new ExpectedTask('backup', 60);
@@ -193,6 +198,9 @@ final class ValueObjectsTest extends TestCase
         self::assertEquals(new DateTimeImmutable('2026-11-08 10:01:00 UTC'), HeartbeatStatus::of($task, $beat, $now)->lateSince());
         self::assertNull(HeartbeatStatus::of($task, $beat, $beat)->lateSince());
         self::assertNull(HeartbeatStatus::of($task, null, $now)->lateSince());
+        self::assertFalse(HeartbeatStatus::of($task, null, $now)->aheadOfClock);
+        self::assertFalse(HeartbeatStatus::of($task, $now->setTime(10, 3), $now)->aheadOfClock);
+        self::assertTrue(HeartbeatStatus::of($task, $now->setTime(10, 3, 1), $now)->aheadOfClock);
     }
 
     public function testAMaintenanceHasNoNegativeDelay(): void

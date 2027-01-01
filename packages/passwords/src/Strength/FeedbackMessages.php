@@ -31,11 +31,11 @@ final readonly class FeedbackMessages
 
     /**
      * The messages of the locale, of its language when the library has no messages for the locale itself (`fr` for
-     * `fr_CA`), or else in English.
+     * `fr_CA`), or else in English. The case of the locale does not matter.
      */
     public static function forLocale(string $locale): self
     {
-        $locale = str_replace('-', '_', $locale);
+        $locale = strtolower(str_replace('-', '_', $locale));
         $language = explode('_', $locale)[0];
         $chosen = \in_array($locale, self::LOCALES, true) ? $locale : (\in_array($language, self::LOCALES, true) ? $language : self::DEFAULT_LOCALE);
 

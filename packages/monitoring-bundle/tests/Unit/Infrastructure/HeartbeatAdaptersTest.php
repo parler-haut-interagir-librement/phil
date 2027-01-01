@@ -84,7 +84,7 @@ final class HeartbeatAdaptersTest extends TestCase
 
         new WatchHeartbeatsHandler(new DeadManSwitch($this->heartbeats, $this->beats, new LockFactory(new InMemoryStore())))();
 
-        self::assertTrue($this->beats->isAlerted('backup'));
+        self::assertTrue($this->beats->isLastBeatAlerted('backup'));
     }
 
     private function task(string $name): HeartbeatTask
