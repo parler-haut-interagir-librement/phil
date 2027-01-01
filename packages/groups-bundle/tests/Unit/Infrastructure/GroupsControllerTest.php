@@ -7,6 +7,7 @@ namespace Phil\GroupsBundle\Tests\Unit\Infrastructure;
 use LogicException;
 use Override;
 use Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface;
+use Phil\GroupsBundle\Application\CreationRefusal;
 use Phil\GroupsBundle\Domain\Enum\GroupRole;
 use Phil\GroupsBundle\Domain\Enum\JoinPolicy;
 use Phil\GroupsBundle\Domain\Enum\MembershipStatus;
@@ -51,6 +52,8 @@ use Twig\Loader\FilesystemLoader;
 
 #[CoversClass(GroupsController::class)]
 #[CoversClass(GroupForm::class)]
+#[CoversClass(CreationRefusal::class)]
+#[CoversClass(TrustLevelCreationPolicy::class)]
 #[CoversClass(FormError::class)]
 final class GroupsControllerTest extends TestCase
 {

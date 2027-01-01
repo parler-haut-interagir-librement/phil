@@ -9,6 +9,7 @@ use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -31,6 +32,7 @@ use Phil\IdeasBundle\Domain\Model\Support;
 use Phil\IdeasBundle\Domain\ValueObject\ConsultationResult;
 use Phil\IdeasBundle\Infrastructure\Defaults\ConfiguredBoardRules;
 use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
+use Phil\IdeasBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\IdeasBundle\Tests\Unit\Fixture\Policy;
 use Phil\Ranking\Ranker;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +45,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(Consultation::class)]
 final class DoctrineIdeaRepositoryTest extends RepositoryContract
 {
+    use AssertsThrown;
+
     private EntityManager $entityManager;
 
     #[Override]
@@ -124,6 +128,32 @@ final class DoctrineIdeaRepositoryTest extends RepositoryContract
 
         $this->entityManager->persist(new Consultation(self::C1, 'product', 'poll', 'Which?', [self::I1, self::I2], ConsultationBallot::Single, 'mod', $this->at('2026-12-01 10:00')));
         self::assertTrue($this->store()->closeConsultation(self::C1, new ConsultationResult(0, []), null, $this->at('2026-12-02 10:00')));
+    }
+
+    /**
+     * SQLite has no FOR UPDATE: the lock is the write that comes first.
+     */
+    public function testAnotherRequestDoesNotWriteWhileTheLockIsHeld(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'phil-lock-');
+        self::assertIsString($file);
+
+        try {
+            [$first, $second] = array_map(function () use ($file): EntityManager {
+                $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $file]);
+                $connection->executeStatement('PRAGMA busy_timeout = 0');
+
+                return new EntityManager($connection, $this->entityManager->getConfiguration());
+            }, [1, 2]);
+            new SchemaTool($first)->createSchema($first->getMetadataFactory()->getAllMetadata());
+            new DoctrineIdeaRepository($first)->save(new Idea(self::I1, 'product', 'ana', 'A dark theme for the editor', 'Text.', $this->at('2026-12-01 10:00')));
+
+            new DoctrineIdeaRepository($first)->change(self::I1, static function () use ($second): void {
+                self::assertThrown(DriverException::class, 'database is locked', static fn () => new DoctrineIdeaRepository($second)->change(self::I1, static function (): void {}));
+            });
+        } finally {
+            unlink($file);
+        }
     }
 
     public function testACountChangedMeanwhileIsWritten(): void

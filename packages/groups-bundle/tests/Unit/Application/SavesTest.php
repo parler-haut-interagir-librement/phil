@@ -9,8 +9,10 @@ use DateTimeZone;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Override;
 use Phil\GroupsBundle\Application\GroupModules;
 use Phil\GroupsBundle\Application\GroupPages;
 use Phil\GroupsBundle\Application\Groups;
@@ -24,6 +26,7 @@ use Phil\GroupsBundle\Domain\Enum\Visibility;
 use Phil\GroupsBundle\Domain\Event\MembershipChanged;
 use Phil\GroupsBundle\Domain\Exception\ActionNotAllowed;
 use Phil\GroupsBundle\Domain\Exception\LastOrganizer;
+use Phil\GroupsBundle\Domain\Model\Group;
 use Phil\GroupsBundle\Domain\Model\Membership;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
@@ -37,7 +40,9 @@ use Phil\Spaces\InMemorySpaceStore;
 use Phil\Spaces\ModuleRegistry;
 use Phil\Spaces\Spaces;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Clock\MockClock;
 
 /**
@@ -73,9 +78,9 @@ final class SavesTest extends TestCase
     /**
      * @param list<string> $modules
      */
-    private function groupsOver(EntityManager $entityManager, array $modules = [GroupModules::MEETINGS]): Groups
+    private function groupsOver(EntityManager $entityManager, array $modules = [GroupModules::MEETINGS], ?EventDispatcherInterface $events = null): Groups
     {
-        return new Groups(new DoctrineGroupRepository($entityManager), new DoctrineMeetingRepository($entityManager), new Spaces(new ModuleRegistry([GroupModules::meetings()]), new InMemorySpaceStore()), new OpenCreationPolicy(), $this->clock, null, $modules);
+        return new Groups(new DoctrineGroupRepository($entityManager), new DoctrineMeetingRepository($entityManager), new Spaces(new ModuleRegistry([GroupModules::meetings()]), new InMemorySpaceStore()), new OpenCreationPolicy(), $this->clock, $events, $modules);
     }
 
     /** Another request: its own objects, over the same rows. */
@@ -220,13 +225,54 @@ final class SavesTest extends TestCase
         self::assertSame([1, 0, 0, 0], $this->rows());
     }
 
-    public function testAMembershipGoneBeforeItIsForgottenIsNotAnnouncedAndEndsTheListing(): void
+    public function testARoleIsSavedInAStoreThatKeepsNothingByItself(): void
+    {
+        $chess = new Group('01JKGRP0000000000000000001', 'chess', 'Chess', '', Visibility::Public, JoinPolicy::Open, 'bo', $this->at('2026-12-01 10:00'));
+        $member = new Membership($chess->id(), 'ana', GroupRole::Member, MembershipStatus::Active, $this->at('2026-12-01 10:00'));
+        $store = $this->createMock(GroupRepositoryInterface::class);
+        $store->method('transactional')->willReturnCallback(static fn (callable $work): mixed => $work());
+        $store->method('lock')->willReturn($chess);
+        $store->method('currentMembership')->willReturnMap([
+            [$chess->id(), 'bo', new Membership($chess->id(), 'bo', GroupRole::Organizer, MembershipStatus::Active, $this->at('2026-12-01 10:00'))],
+            [$chess->id(), 'ana', $member],
+        ]);
+        $store->expects(self::once())->method('saveMembership')->with($member);
+
+        $groups = new Groups($store, new InMemoryMeetingRepository(), new Spaces(new ModuleRegistry([]), new InMemorySpaceStore()), new OpenCreationPolicy(), $this->clock);
+        $groups->changeRole($chess->id(), 'bo', 'ana', GroupRole::CoOrganizer);
+    }
+
+    public function testAListenerThatClearsTheEntityManagerDoesNotStopTheForgetting(): void
+    {
+        $this->service->create('ana', 'chess', 'Chess');
+        $this->service->create('ana', 'go', 'Go');
+        $clearing = new readonly class($this->entityManager) implements EventDispatcherInterface {
+            public function __construct(private EntityManagerInterface $entityManager)
+            {
+            }
+
+            #[Override]
+            public function dispatch(object $event): object
+            {
+                $this->entityManager->clear();
+
+                return $event;
+            }
+        };
+
+        self::assertCount(2, $this->groupsOver($this->entityManager, events: $clearing)->forgetMember('ana'));
+        self::assertSame([2, 0, 0, 0], $this->rows());
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testAMembershipGoneBeforeItIsForgottenIsNotAnnouncedAndEndsTheListing(bool $groupLeft): void
     {
         $read = new Membership('01JKGRP0000000000000000001', 'ana', GroupRole::Organizer, MembershipStatus::Active, $this->at('2026-12-01 10:00'));
         $store = $this->createMock(GroupRepositoryInterface::class);
         $store->method('transactional')->willReturnCallback(static fn (callable $work): mixed => $work());
         $store->method('membershipsOf')->willReturnOnConsecutiveCalls([$read], []);
-        $store->method('lock')->willReturn(null);
+        $store->method('lock')->willReturn($groupLeft ? new Group('01JKGRP0000000000000000001', 'chess', 'Chess', '', Visibility::Public, JoinPolicy::Open, 'bo', $this->at('2026-12-01 10:00')) : null);
         $store->method('currentMembership')->willReturn(null);
         $store->expects(self::once())->method('removeMembership')->with($read);
         $events = new RecordingDispatcher();

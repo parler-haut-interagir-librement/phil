@@ -24,6 +24,8 @@ return [
             ]],
             // Only the order of the roles matters, and the organizer comes first whatever its rank below 1.
             'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*GroupRole::Organizer => 0,.*']],
+            // Doctrine asks whether the hint is set, never for its value.
+            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*setHint\\(Query::HINT_REFRESH, true\\).*']],
             // The format sets every field of the instant, so the reset of the others by "!" changes nothing.
             'ConcatOperandRemoval' => ['ignoreSourceCodeByRegex' => ['.*createFromFormat\\(\'!\'\\.self::KEY.*']],
             // The list is sorted by the callers, or only counted, which gives the same rows with or without new keys.

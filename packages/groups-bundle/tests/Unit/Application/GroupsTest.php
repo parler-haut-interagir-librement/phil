@@ -163,6 +163,20 @@ final class GroupsTest extends TestCase
         self::assertThrown(SlugTaken::class, 'Another group already goes by the slug "chess".', fn (): Group => $this->world->groups->create('bo', 'chess', 'Other'));
     }
 
+    public function testAGroupThatIsGoneIsNotChanged(): void
+    {
+        $id = '01JKGRP0000000000000000009';
+
+        foreach ([
+            fn () => $this->world->groups->leave($id, 'ana'),
+            fn () => $this->world->groups->remove($id, 'ana', 'bo'),
+            fn () => $this->world->groups->changeRole($id, 'ana', 'bo', GroupRole::Member),
+            fn () => $this->world->groups->delete($id, 'ana'),
+        ] as $change) {
+            self::assertThrown(GroupNotFound::class, $id, $change);
+        }
+    }
+
     public function testRevisingAGroup(): void
     {
         $group = $this->group();

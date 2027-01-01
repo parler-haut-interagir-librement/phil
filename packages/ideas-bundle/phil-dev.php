@@ -32,6 +32,8 @@ return [
                     '.*foreach \\(\\[\\.\\.\\.array_values\\(\\$this->ideas\\), \\.\\.\\.array_values\\(\\$this->updates\\), \\.\\.\\.array_values\\(\\$this->consultations\\)\\] as \\$row\\).*',
                 ],
             ],
+            // Doctrine asks whether the hint is set, never for its value.
+            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*setHint\\(Query::HINT_REFRESH, true\\).*']],
             // The members deleted by batches keep the query small; deleting them one by one deletes the same rows.
             'UnwrapArrayChunk' => ['ignoreSourceCodeByRegex' => ['.*foreach \\(array_chunk\\(\\$present, self::BATCH\\) as \\$members\\).*']],
             // The keys of the supports join a ULID of 26 characters and a member, which holds no null byte: the order of
