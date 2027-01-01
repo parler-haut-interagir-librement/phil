@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=accb6661f853505058935fe0566fe20d832f8628ba7286ce9ff2a41c69698f74 -->
+<!-- phil-dev source-sha256=47c8c4d8a8a160a8c5728aa5e43b834bea3536ced2dd3d34637c4d3bfc42cc46 -->
 # Routage
 
 Le contenu publié a des adresses : une **table de routes** contient le slug de chaque racine dans chaque locale, le
@@ -123,18 +123,21 @@ et la locale dans la requête, puis :
 1. **404** quand la route ne sert aucun genre sous `phil_content.routes`, ou que la locale de la requête est mal
    formée ou non servie ;
 2. résout le slug le long de la chaîne déclarée de la locale ; **404** pour un slug inconnu ;
-3. **301** vers le slug actuel pour un slug d'historique — sur la même route, ou sur la route de génération quand la
-   route qui a correspondu a une adresse fixe ;
-4. lit le contenu en ligne de la racine le long de la chaîne ; **404** quand la racine n'existe plus ou qu'aucune
-   locale de la chaîne ne la publie ;
-5. **un contenu, une adresse** : quand la locale servie n'est pas celle dont la route a correspondu — le slug `fr`
-   demandé en `fr_CA`, alors que la racine publie `fr_CA` sous son propre slug —, répond **301** vers le slug de la
-   locale servie. Une locale servie sans route propre n'a pas d'adresse : le contenu est alors lu à partir de la
-   locale de la route qui a correspondu, le long du reste de la chaîne ;
+3. lit le contenu en ligne de la racine le long de la chaîne ; **404** quand la racine n'existe plus ou qu'aucune
+   locale de la chaîne ne la publie, pour un ancien slug aussi ;
+4. **un contenu, une adresse** : répond **301** vers le slug actuel de la locale servie quand le slug demandé en est un
+   autre, un ancien slug ou le slug `fr` demandé en `fr_CA` alors que la racine publie `fr_CA` sous son propre slug. Une
+   locale servie sans route propre n'a pas d'adresse : le contenu est alors lu à partir de la locale de la route qui a
+   correspondu, le long du reste de la chaîne, et son adresse est le slug actuel de cette locale ;
+5. **une redirection mène au même contenu** : sur la même route, ou sur la route de génération quand la route qui a
+   correspondu a une adresse fixe. Quand un autre contenu a ce slug dans la locale demandée, elle va à la route de
+   génération dans la locale de l'adresse, et répond **404** quand les adresses du site ne disent pas leur locale ;
 6. **200** : produit le rendu du gabarit de la clé de gabarit de la ligne, ou du gabarit par défaut
    ([rendering.md](rendering.md)).
 
-Une redirection garde les autres paramètres de la route (`_locale`, …) et remplace `slug`.
+Une redirection garde les autres paramètres de la route (`_locale`, …) et remplace `slug`. Elle est permanente pour un
+moteur de recherche et revérifiée par un navigateur (`Cache-Control: no-cache`) : un slug remis en place ne tourne
+jamais en boucle.
 
 Une clé de gabarit que personne n'a déclarée, sans gabarit par défaut, est une erreur de configuration : la
 `LogicException` de `TemplateResolver` n'est pas transformée en 404.

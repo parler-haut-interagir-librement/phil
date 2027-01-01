@@ -23,6 +23,10 @@ The next version is 0.7.0-alpha.
 
 - An application with a bundle of its own named `PhilMarkupBundle` compiles again: the default compiler and purifier are
   left out only when their services exist, no longer when a bundle has the name of `phil/markup-bundle`'s.
+- An old slug found in a fallback locale redirects to its own content only: in the requested locale when the address
+  leads there, in the locale of the address otherwise. It could lead to another content, or to a page not found.
+- The permanent redirect of an old slug is revalidated (`Cache-Control: no-cache`): a slug put back no longer loops in
+  a browser that kept the redirect.
 
 ## 0.6.0-alpha - 2026-12-29
 

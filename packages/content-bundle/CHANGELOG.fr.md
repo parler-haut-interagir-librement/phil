@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f953419e6997c08c8783e1e6267d107a6334dca630b7c653db0ef251fad0c16f -->
+<!-- phil-dev source-sha256=5c2d1e225ebc4e29b7a7b45a35909b2fb022112d40702cb2fc5f6436421fe32f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ La prochaine version est la 0.7.0-alpha.
 - Une application qui a son propre bundle nommé `PhilMarkupBundle` compile de nouveau : le compilateur et le purificateur
   par défaut ne sont laissés de côté que si leurs services existent, et non plus quand un bundle porte le nom de celui de
   `phil/markup-bundle`.
+- Un ancien slug trouvé dans une langue de repli ne redirige que vers son propre contenu : dans la langue demandée
+  quand l'adresse y mène, sinon dans la langue de l'adresse. Il pouvait mener à un autre contenu, ou à une page
+  introuvable.
+- La redirection permanente d'un ancien slug est revérifiée (`Cache-Control: no-cache`) : un slug remis en place ne
+  tourne plus en boucle dans un navigateur qui avait gardé la redirection.
 
 ## 0.6.0-alpha - 2026-12-29
 

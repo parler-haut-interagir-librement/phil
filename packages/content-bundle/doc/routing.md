@@ -117,18 +117,20 @@ route) and the locale from the request, then:
 1. **404** when the route serves no kind under `phil_content.routes`, or the request's locale is malformed or not
    served;
 2. resolves the slug along the locale's declared chain; **404** for an unknown slug;
-3. **301** to the current slug for a history slug — on the same route, or on the generating route when the route
-   that matched has a fixed address;
-4. reads the live content of the root along the chain; **404** when the root no longer exists or no locale of the
-   chain publishes it;
-5. **one content, one address**: when the locale served is not the locale whose route matched — the `fr` slug
-   requested in `fr_CA`, where the root publishes `fr_CA` under a slug of its own — answers **301** to the slug of
-   the locale served. A locale served without a route of its own has no address: the content is then read from
-   the locale of the route that matched onward, along the rest of the chain;
+3. reads the live content of the root along the chain; **404** when the root no longer exists or no locale of the
+   chain publishes it, for an old slug too;
+4. **one content, one address**: answers **301** to the current slug of the locale served when the slug asked for is
+   another one, an old slug or the `fr` slug requested in `fr_CA` where the root publishes `fr_CA` under a slug of its
+   own. A locale served without a route of its own has no address: the content is then read from the locale of the
+   route that matched onward, along the rest of the chain, and its address is the current slug of that locale;
+5. **a redirect leads to the same content**: on the same route, or on the generating route when the route that matched
+   has a fixed address. When another content holds the slug in the requested locale, it goes to the generating route in
+   the locale of the address, and answers **404** when the addresses of the site do not say their locale;
 6. **200**: renders the template of the row's template key, or the default template
    ([rendering.md](rendering.md)).
 
-A redirect keeps the route's other parameters (`_locale`, …) and replaces `slug`.
+A redirect keeps the route's other parameters (`_locale`, …) and replaces `slug`. It is permanent for a search engine,
+and revalidated by a browser (`Cache-Control: no-cache`), so a slug put back never loops.
 
 A template key nobody declared, without a default template, is a mistake of the configuration: the
 `LogicException` of `TemplateResolver` is not turned into a 404.

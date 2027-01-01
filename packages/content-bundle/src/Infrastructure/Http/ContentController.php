@@ -7,6 +7,7 @@ namespace Phil\ContentBundle\Infrastructure\Http;
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Application\Publication\LiveContentReader;
 use Phil\ContentBundle\Application\Rendering\TemplateResolver;
+use Phil\ContentBundle\Application\Routing\RouteMatch;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Domain\Capability\TemplateCapable;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
@@ -23,6 +24,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
@@ -44,13 +47,15 @@ use Twig\Environment;
  *
  * 1. The request's locale must be served; its declared fallback chain is used throughout.
  * 2. The slug is looked up in each locale of the chain. An old slug answers `301 Moved Permanently` to the
- *    current one, on the same route.
+ *    current one of the locale served, on the same route.
  * 3. The live content is read along the chain and normalized; the template receives it as `content`, with
  *    `root`, `reference`, `locale` (requested), `resolved_locale` (served) and `left_language`.
  * 4. **One content, one address.** When the locale served is not the locale whose route matched — the slug
  *    of `fr` requested in `fr_CA`, where the root publishes `fr_CA` under a slug of its own — the request
  *    answers `301` to the current slug of the locale served. A locale served without a route of its own is
  *    not read: the content is read from the locale of the route that matched onward.
+ * 5. **A redirect leads to the same content.** When another content holds the slug in the requested locale, the
+ *    redirect goes to the address of the locale the slug belongs to, or answers 404 when no address names it.
  *
  * Anything not found — a locale not served, an unknown slug, a root no locale of the chain publishes —
  * answers 404.
@@ -88,15 +93,6 @@ final readonly class ContentController
         $match = $this->resolver->resolve($resourceKey, $chain, $slug)
             ?? throw new NotFoundHttpException(\sprintf('No content of "%s" has the slug "%s".', $resourceKey, $slug));
 
-        // A route of its own, with its slug as a default, cannot address another slug: a redirect goes to the
-        // route the kind's URLs are generated on.
-        $generating = $this->resourceRoutes->routeOf($resourceKey) ?? $canonicalRoute;
-        $redirectRoute = $canonicalRoute === $generating ? $route : $generating;
-
-        if ($match->redirect) {
-            return $this->redirect($request, $redirectRoute, $match->route);
-        }
-
         $reference = $match->route->content();
         $root = $this->roots->find($reference);
 
@@ -107,18 +103,21 @@ final readonly class ContentController
         $content = $this->read($root, $chain);
         $resolved = $content->dimension()->locale ?? $locale;
         $matched = $match->route->locale();
+        $address = $match->route;
 
         if (!$resolved->equals($matched)) {
             $own = $this->routes->findCurrent($reference, $resolved);
 
             if ($own instanceof Route) {
-                if (!$own->slug()->equals($match->route->slug())) {
-                    return $this->redirect($request, $redirectRoute, $own);
-                }
+                $address = $own;
             } else {
                 $content = $this->read($root, $this->chainFrom($chain, $matched));
                 $resolved = $content->dimension()->locale ?? $locale;
             }
+        }
+
+        if ($address->slug()->value !== $slug) {
+            return $this->redirect($request, $chain, $address);
         }
 
         $template = $this->templates->resolve($content instanceof TemplateCapable ? $content->getTemplateKey() : null);
@@ -160,11 +159,76 @@ final readonly class ContentController
         return FallbackChain::of($locales);
     }
 
-    private function redirect(Request $request, string $route, Route $target): RedirectResponse
+    /**
+     * @throws NotFoundHttpException when no address leads to the content of `$target`
+     */
+    private function redirect(Request $request, FallbackChain $chain, Route $target): RedirectResponse
+    {
+        $url = $this->leadsTo($target, $chain)
+            ? $this->addressInRequestedLocale($request, $target)
+            : $this->addressInLocaleOf($request, $target);
+
+        if (null === $url) {
+            throw new NotFoundHttpException(\sprintf('The content "%s" has no address to redirect to.', $target->content()->toString()));
+        }
+
+        // Without it, a browser keeps a 301 for as long as it likes, and a slug put back would loop.
+        return new RedirectResponse($url, Response::HTTP_MOVED_PERMANENTLY, ['Cache-Control' => 'no-cache']);
+    }
+
+    /**
+     * Whether the slug of `$target`, requested along `$chain`, finds the content of `$target` and not another one.
+     */
+    private function leadsTo(Route $target, FallbackChain $chain): bool
+    {
+        $arrival = $this->resolver->resolve($target->content()->resourceKey, $chain, $target->slug()->value);
+
+        return $arrival instanceof RouteMatch && $arrival->route->content()->equals($target->content());
+    }
+
+    private function addressInRequestedLocale(Request $request, Route $target): string
+    {
+        $route = $request->attributes->getString('_route');
+        $canonicalRoute = $request->attributes->getString('_canonical_route', $route);
+        $generating = $this->resourceRoutes->routeOf($target->content()->resourceKey) ?? $canonicalRoute;
+
+        // A route of its own, with its slug as a default, cannot address another slug.
+        return $this->urlGenerator->generate($canonicalRoute === $generating ? $route : $generating, $this->parametersFor($request, $target));
+    }
+
+    /**
+     * The address in the locale of `$target`, where its slug is looked up first; `null` when the addresses of the site
+     * do not say their locale, or not that one.
+     */
+    private function addressInLocaleOf(Request $request, Route $target): ?string
+    {
+        $parameters = $this->parametersFor($request, $target);
+        $generating = $this->resourceRoutes->routeOf($target->content()->resourceKey);
+
+        if (null === $generating || !isset($parameters['_locale'])) {
+            return null;
+        }
+
+        try {
+            $url = $this->urlGenerator->generate($generating, ['_locale' => $target->locale()->value] + $parameters);
+        } catch (InvalidParameterException|RouteNotFoundException) {
+            return null;
+        }
+
+        // A route that only has the locale as a default gets it as a query parameter, which changes nothing it serves.
+        return '' === $url || str_contains($url, '_locale=') ? null : $url;
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function parametersFor(Request $request, Route $target): array
     {
         $parameters = $request->attributes->all('_route_params');
         $parameters['slug'] = $target->slug()->value;
+        // The default of a localized route, which another route would write in the query.
+        unset($parameters['_canonical_route']);
 
-        return new RedirectResponse($this->urlGenerator->generate($route, $parameters), Response::HTTP_MOVED_PERMANENTLY);
+        return $parameters;
     }
 }
