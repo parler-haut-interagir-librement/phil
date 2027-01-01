@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e1647dd254f51395a1cf9fed73f46993ff433db6001c02c251b127610b9ebbe -->
+<!-- phil-dev source-sha256=265593388a5ce34f5416789c4ad5a499d44891d0212bc5399e6ec86399fc3f18 -->
 # Centre de notifications
 
 ## Les composants
@@ -11,7 +11,7 @@
 | `<twig:PhilNotifications:WebPush />` | Avec `web_push` activé, le bouton qui active les notifications dans ce navigateur ; voir [Canaux](channels.md#web-push) |
 
 Chaque notification est listée avec son titre (un lien vers son sujet quand son résolveur donne une URL), son corps, son
-heure et ses boutons : la marquer lue, l'archiver, et tout marquer lu. Chaque bouton est un formulaire envoyé aux points
+heure avec son fuseau et ses boutons : la marquer lue, l'archiver, et tout marquer lu. Chaque bouton est un formulaire envoyé aux points
 de terminaison du centre avec le jeton CSRF : il fonctionne sans JavaScript et revient à la page. Les gabarits se
 trouvent sous `@PhilNotifications/` et se redéfinissent comme ceux de tout bundle.
 

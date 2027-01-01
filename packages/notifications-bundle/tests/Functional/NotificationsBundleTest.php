@@ -27,6 +27,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 
 /**
  * The bundle in an application: a notification sent through the entry point lands in the centre, the bell and the list
@@ -179,6 +180,28 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertStringContainsString('<p>One more notification waits in your notification centre.</p>', $twig->render(MailerDigestSender::TEMPLATE, ['left' => 1] + $context));
         self::assertStringNotContainsString('·', $bare);
         self::assertStringNotContainsString('·', $twig->render(MailerDigestSender::TEMPLATE, ['unsubscribe_url' => null] + $context));
+    }
+
+    /**
+     * The night the clocks go back, half past one comes twice.
+     */
+    public function testTwoNotificationsAnHourApartNeverReadTheSame(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $core = $twig->getExtension(CoreExtension::class);
+        $zone = $core->getTimezone();
+        $core->setTimezone('America/Toronto');
+
+        try {
+            $items = array_map(static fn (string $at): RenderedNotification => new RenderedNotification(new Notification('n1', 'comment.replied', '42', null, new DateTimeImmutable($at)), 'Seats left', ''), ['2026-11-01 05:30 UTC', '2026-11-01 06:30 UTC']);
+            $list = $twig->render('@PhilNotifications/_list.html.twig', ['notifications' => $items, 'token' => 't']);
+        } finally {
+            $core->setTimezone($zone);
+        }
+
+        self::assertStringContainsString('<time datetime="2026-11-01T01:30:00-04:00">2026-11-01 01:30 EDT</time>', $list);
+        self::assertStringContainsString('<time datetime="2026-11-01T01:30:00-05:00">2026-11-01 01:30 EST</time>', $list);
     }
 
     /**

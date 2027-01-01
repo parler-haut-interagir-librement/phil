@@ -27,6 +27,8 @@ The next version is 0.10.0-alpha.
   correct, `framework.router.default_uri`.
 - A notification collapsed late, by a worker slower than another, no longer takes the date, the actor and the data of the
   group back in time: the group could miss the next digest. It still counts one more.
+- The notification centre names the time zone beside each time: on the night the clocks go back, two notifications an
+  hour apart read the same. A copy of `_list.html.twig` takes `date('Y-m-d H:i T')`.
 
 ## 0.9.0-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c2c2257cc004a2b04ab2470957cab930f0eee148c89600512a5ea3c907013b8 -->
+<!-- phil-dev source-sha256=628613f126c2887a8542bea11625cc47ab0e99c66848ab16e05951ca8d50ab8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,8 @@ La prochaine version est la 0.10.0-alpha.
   avertissement nomme le réglage à corriger, `framework.router.default_uri`.
 - Une notification regroupée en retard, par un *worker* plus lent qu'un autre, ne fait plus reculer la date, l'acteur et
   les données du groupe : le groupe pouvait manquer le résumé suivant. Elle compte toujours pour une de plus.
+- Le centre de notifications nomme le fuseau à côté de chaque heure : la nuit où l'heure recule, deux avis à une heure
+  d'écart se lisaient pareil. Une copie de `_list.html.twig` prend `date('Y-m-d H:i T')`.
 
 ## 0.9.0-alpha - 2026-12-29
 
