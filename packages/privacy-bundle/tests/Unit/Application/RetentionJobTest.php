@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Tests\Unit\Application;
 
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Phil\PrivacyBundle\Application\Contract\RetentionPurger;
 use Phil\PrivacyBundle\Application\Exception\MisconfiguredPrivacy;
 use Phil\PrivacyBundle\Application\Lock\HeldLock;
@@ -25,6 +26,7 @@ use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\RecordingPurger;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\ScriptedLockStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
@@ -41,6 +43,7 @@ final class RetentionJobTest extends TestCase
         $job = new RetentionJob($this->retentionRun([$purger]), new LockFactory(new InMemoryStore()), new MockClock('2026-03-31T00:00:00Z'), new Logger('privacy', [$log]));
 
         self::assertSame(['R-1' => 3], $job->run());
+        self::assertCount(1, $log->getRecords());
         self::assertSame('2026-03-01', $purger->orders[0]->cutoff->format('Y-m-d'));
         self::assertSame(['rule' => 'R-1', 'count' => 3], $log->getRecords()[0]->context);
         self::assertSame('Retention rule {rule}: {count} record(s) purged.', $log->getRecords()[0]->message);
@@ -153,8 +156,36 @@ final class RetentionJobTest extends TestCase
         self::assertSame(1, $first->calls);
         self::assertSame(0, $second->calls, 'The purge order after the loss is left to the run that holds the lock.');
         self::assertTrue($taker->isAcquired(), 'The lock of the other run is left alone.');
-        self::assertCount(1, $log->getRecords());
-        self::assertTrue($log->hasWarning('The retention run lost its lock and stopped before its next rule.'));
+        self::assertSame([
+            'Retention rule {rule}: {count} record(s) purged.',
+            'The retention run lost its lock and stopped before its next rule.',
+        ], array_column($log->getRecords(), 'message'));
+        self::assertSame('R-1', $log->getRecords()[0]->context['rule']);
+    }
+
+    public function testARuleThatFailsLeavesTheTraceOfThoseBeforeItAndItsOwnName(): void
+    {
+        $failure = new RuntimeException('jane@example.org could not be purged');
+        $locks = new LockFactory(new InMemoryStore());
+        $log = new TestHandler();
+        $job = new RetentionJob($this->retentionRun([
+            new RecordingPurger('trash', purged: 3),
+            new InterruptingModule('logs', static fn (): never => throw $failure),
+        ], withLogs: true), $locks, new MockClock('2026-03-31T00:00:00Z'), new Logger('privacy', [$log]));
+
+        try {
+            $job->run();
+            self::fail('The failure of a purger reaches the caller.');
+        } catch (RuntimeException $caught) {
+            self::assertSame($failure, $caught);
+        }
+
+        self::assertSame([
+            ['Retention rule {rule}: {count} record(s) purged.', ['rule' => 'R-1', 'count' => 3]],
+            ['Retention rule {rule} failed with {exception}: what it purged is unknown.', ['rule' => 'R-3', 'exception' => RuntimeException::class]],
+        ], array_map(static fn (LogRecord $record): array => [$record->message, $record->context], $log->getRecords()));
+        self::assertTrue($log->hasWarningRecords());
+        self::assertTrue($locks->createLock(RetentionJob::LOCK)->acquire(), 'The lock is released.');
     }
 
     /**

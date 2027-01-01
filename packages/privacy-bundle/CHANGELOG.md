@@ -15,6 +15,12 @@ The next version is 0.7.1-alpha.
 - The development requirements accept `phil/legal-notices` 0.3, the minor version its main branch opens, as well as 0.1
   and 0.2.
 
+### Fixed
+
+- A retention run logs each rule as soon as it ends. A run cut short, by a rule that failed or a lock that was lost,
+  left no trace of what it had already purged. A rule that fails leaves a warning with its name and the class of the
+  error.
+
 ### Security
 
 - An account deletion that fails no longer keeps the others from being run. Any error but an incomplete erasure, such
