@@ -38,7 +38,7 @@ $format->for($token);   // https://events.example/rsvp?lang=fr&token=…
 ```
 
 The parameter is 1 to 32 lowercase letters, digits and underscores; the page has no fragment; only a token is
-carried. Serve the page with `Referrer-Policy: no-referrer`, so that a link out of it does not carry the token to
+carried. A parameter of that name already in the page's address is replaced. Serve the page with `Referrer-Policy: no-referrer`, so that a link out of it does not carry the token to
 another site, and `Cache-Control: private, no-store`.
 
 ## Links issued again

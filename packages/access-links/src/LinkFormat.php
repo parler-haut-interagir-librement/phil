@@ -36,12 +36,25 @@ final readonly class LinkFormat
      */
     public function for(string $token): Url
     {
-        $query = (null === $this->page->query ? '' : $this->page->query.'&').$this->parameter.'='.LinkToken::parse($token);
+        $query = implode('&', [...$this->ownParameters(), $this->parameter.'='.LinkToken::parse($token)]);
 
         try {
             return Url::fromString($this->page->scheme.'://'.$this->page->host.(null === $this->page->port ? '' : ':'.$this->page->port).$this->page->path.'?'.$query, allowLocalhost: true);
         } catch (UrlException $urlException) {
             throw InvalidConfiguration::because($urlException->getMessage());
         }
+    }
+
+    /**
+     * The parameters of the page without the one the link fills in, so that no reader finds an older value first.
+     *
+     * @return list<string>
+     */
+    private function ownParameters(): array
+    {
+        return array_values(array_filter(
+            explode('&', $this->page->query ?? ''),
+            fn (string $pair): bool => '' !== $pair && $this->parameter !== urldecode(explode('=', $pair, 2)[0]),
+        ));
     }
 }
