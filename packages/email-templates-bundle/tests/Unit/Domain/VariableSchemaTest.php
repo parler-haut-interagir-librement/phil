@@ -133,6 +133,31 @@ final class VariableSchemaTest extends TestCase
         }
     }
 
+    /**
+     * At every depth, and for that validation alone: a sample on localhost is refused where the template is written.
+     */
+    public function testLocalhostIsAnAddressOnlyWhereItIsAllowed(): void
+    {
+        $schema = VariableSchema::fromArray([
+            'link' => ['type' => 'url'],
+            'links' => ['type' => 'list', 'items' => ['type' => 'url']],
+            'order' => ['type' => 'object', 'fields' => ['link' => ['type' => 'url']]],
+        ]);
+        $values = ['link' => 'http://localhost:8080/a', 'links' => ['https://shop.localhost/'], 'order' => ['link' => 'http://shop.localhost/b']];
+
+        self::assertSame($values, $schema->validate($values, allowLocalhost: true));
+
+        try {
+            $schema->validate($values);
+            self::fail('The addresses are refused.');
+        } catch (InvalidVariables $invalidVariables) {
+            self::assertSame(['link', 'links.0', 'order.link'], array_keys($invalidVariables->violations));
+        }
+
+        $this->expectExceptionMessageIsOrContains('The sample of "link" does not match its type');
+        VariableSchema::fromArray(['link' => ['type' => 'url', 'sample' => 'http://localhost/']]);
+    }
+
     public function testNestedViolationsAreReportedAtTheirPaths(): void
     {
         $schema = VariableSchema::fromArray([

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8235207bf827e491b362f17d4905a1f3a548ecae6b170b9559ef64803d2fdff5 -->
+<!-- phil-dev source-sha256=f7f14b3850612f0b31283c08322854b4c4a1c9693567f42a0867d31a60efcece -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.2-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- `locale_fallbacks` : les locales essayées après celle qui est demandée et sa langue, avant la locale par défaut, pour
+  qu'un courriel qui manque en `fr` parte en `fr_CA` plutôt qu'en anglais. Voir
+  [Quel gabarit est envoyé](doc/fr/sites-and-versions.md#quel-gabarit-est-envoyé).
+- `allow_localhost`, éteint par défaut : une variable `url` et l'adresse d'un bouton peuvent nommer `localhost` ou un
+  nom sous `.localhost`, pour le développement et les tests. `VariableSchema::validate()` le prend, en dernier et
+  facultatif.
 
 ### Modifié
 

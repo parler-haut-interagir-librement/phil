@@ -265,8 +265,15 @@ With DoctrineBundle, the keys are in the table `phil_idempotency` of `DbalIdempo
 `idempotency.connection`: scope, key, fingerprint, state, the kept response and when it expires, with a primary key on
 scope and key. The bundle adds the table to the schema of that connection, built for its platform: on MySQL and MariaDB,
 `scope` and `idempotency_key` take `utf8mb4_bin`, so that they compare byte for byte. A reservation is one atomic
-insert; an expired key is never read. `DbalIdempotencyStore::purge()` forgets the expired keys; run it from a scheduled
-task.
+insert; an expired key is never read, but its row stays, with the response it kept, until the purge. Schedule it once a
+day:
+
+```bash
+bin/console phil:api-contract:purge-idempotency
+```
+
+It calls `DbalIdempotencyStore::purge()` and says how many keys it deleted. Without the table, the command does not
+exist.
 
 With `idempotency.cache_pool`, the keys are in that pool instead, through `CacheIdempotencyStore`, each reservation
 under a lock of `idempotency.lock_factory`. The pool and the lock store must be shared by every server that answers

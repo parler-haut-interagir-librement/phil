@@ -9,6 +9,7 @@ use Phil\ApiContract\Contract\OpenApiRule;
 use Phil\ApiContract\Deprecation\ObservedDeprecations;
 use Phil\ApiContract\OpenApi\ContractVerifier;
 use Phil\ApiContractBundle\Infrastructure\Console\DeprecationsCommand;
+use Phil\ApiContractBundle\Infrastructure\Console\PurgeIdempotencyCommand;
 use Phil\ApiContractBundle\Infrastructure\Console\VerifyCommand;
 use Phil\ApiContractBundle\Infrastructure\DependencyInjection\AddTenantIdempotencyScopeMiddleware;
 use Phil\ApiContractBundle\Infrastructure\DependencyInjection\CheckDeprecatedEndpoints;
@@ -57,7 +58,7 @@ final class PhilApiContractBundleTest extends TestCase
         $clock = new Reference('clock');
 
         self::assertSame('phil_api_contract', $this->extension()->getAlias());
-        self::assertSame(['service_container', ProblemDetailsListener::class, ActiveTenantResolver::class, TokenAttributeClientResolver::class, CallerScopeResolver::class, IdempotencyListener::class, DeprecationListener::class, CacheObservedDeprecations::class, DeprecationObservingHttpClient::class, ContractVerifier::class, DeprecationsCommand::class, VerifyCommand::class, DbalIdempotencyStore::class, IdempotencySchemaListener::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', ProblemDetailsListener::class, ActiveTenantResolver::class, TokenAttributeClientResolver::class, CallerScopeResolver::class, IdempotencyListener::class, DeprecationListener::class, CacheObservedDeprecations::class, DeprecationObservingHttpClient::class, ContractVerifier::class, DeprecationsCommand::class, VerifyCommand::class, DbalIdempotencyStore::class, IdempotencySchemaListener::class, PurgeIdempotencyCommand::class], array_keys($container->getDefinitions()));
         self::assertSame([['^/api/'], '%kernel.debug%'], $container->getDefinition(ProblemDetailsListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.exception']], $container->getDefinition(ProblemDetailsListener::class)->getTag('kernel.event_listener'));
         $tokens = new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -86,6 +87,8 @@ final class PhilApiContractBundleTest extends TestCase
         self::assertTrue($container->getAlias(IdempotencyStore::class)->isPublic());
         self::assertEquals([$connection], $container->getDefinition(IdempotencySchemaListener::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'api']], $container->getDefinition(IdempotencySchemaListener::class)->getTag('doctrine.event_listener'));
+        self::assertEquals([new Reference(DbalIdempotencyStore::class)], $container->getDefinition(PurgeIdempotencyCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(PurgeIdempotencyCommand::class)->hasTag('console.command'));
     }
 
     public function testTheDefaults(): void
@@ -104,6 +107,7 @@ final class PhilApiContractBundleTest extends TestCase
         self::assertFalse($without->hasDefinition(DbalIdempotencyStore::class));
         self::assertFalse($without->hasAlias(IdempotencyStore::class));
         self::assertFalse($without->hasDefinition(IdempotencySchemaListener::class));
+        self::assertFalse($without->hasDefinition(PurgeIdempotencyCommand::class));
     }
 
     public function testTheVerifierAndItsCommandFollowTheConfiguration(): void
@@ -195,6 +199,7 @@ final class PhilApiContractBundleTest extends TestCase
         self::assertTrue($container->getAlias(IdempotencyStore::class)->isPublic());
         self::assertFalse($container->hasDefinition(DbalIdempotencyStore::class));
         self::assertFalse($container->hasDefinition(IdempotencySchemaListener::class));
+        self::assertFalse($container->hasDefinition(PurgeIdempotencyCommand::class));
 
         $locked = $this->load([['idempotency' => ['cache_pool' => 'cache.idempotency', 'lock_factory' => 'lock.idempotency.factory']]]);
         self::assertEquals(new Reference('lock.idempotency.factory'), $locked->getDefinition(CacheIdempotencyStore::class)->getArgument(1));

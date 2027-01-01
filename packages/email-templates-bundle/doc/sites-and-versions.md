@@ -43,6 +43,25 @@ shared scope wins over `fr` published by the site, and a site that published `fr
 published for `fr_CA`. A draft is never sent: until it is published, the next step of the chain answers. A version asked
 for by number is one the site — or the shared scope — published in exactly that locale.
 
+`locale_fallbacks` adds locales between the language and the default locale, for a locale or for every locale of a
+language; the key of the exact locale wins over that of its language. Each is tried as written, without its language:
+
+```yaml
+# config/packages/phil_email_templates.yaml
+phil_email_templates:
+    default_locale: fr_CA
+    locale_fallbacks:
+        fr: [fr_CA, en_CA]
+        en: [en_CA]
+```
+
+| Asked for | Tried in turn |
+|---|---|
+| `fr` | `fr`, `fr_CA`, `en_CA` |
+| `fr_BE` | `fr_BE`, `fr`, `fr_CA`, `en_CA` |
+| `en` | `en`, `en_CA`, `fr_CA`, `fr` |
+| `es` | `es`, `fr_CA`, `fr` |
+
 ## Keeping the templates
 
 `Application\EmailTemplates` keeps the templates of the sites:

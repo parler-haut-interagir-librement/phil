@@ -46,7 +46,7 @@
         "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/api-contract": "^0.2@dev",
-        "phil/api-contract-bundle": "^0.3@dev",
+        "phil/api-contract-bundle": "^0.3@dev || ^0.4@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/ip-anonymizer": "^0.1@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",

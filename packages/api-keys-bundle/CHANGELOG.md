@@ -23,6 +23,11 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 
 - The port `OwnerTokens`, which reads and deletes every token of an owner; both stores of the bundle implement it.
 
+### Changed
+
+- The development requirements accept `phil/api-contract-bundle` 0.4, the minor version its main branch opens, as well
+  as 0.3.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

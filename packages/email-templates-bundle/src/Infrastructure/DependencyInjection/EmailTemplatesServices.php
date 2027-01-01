@@ -75,7 +75,7 @@ use Twig\Loader\FilesystemLoader;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, locale_fallbacks: array<string, list<string>>, allow_localhost: bool, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
  */
 final readonly class EmailTemplatesServices
 {
@@ -111,8 +111,15 @@ final readonly class EmailTemplatesServices
 
         $container->register(YamlDefaultTemplates::class, YamlDefaultTemplates::class)->setArguments([[...$config['defaults_paths'], self::BUNDLE_DEFAULTS]]);
         $container->setAlias(DefaultTemplates::class, YamlDefaultTemplates::class)->setPublic(true);
+        $locale = static fn (string $value): Definition => new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$value]);
+        $fallbacks = [];
+
+        foreach ($config['locale_fallbacks'] as $asked => $locales) {
+            $fallbacks[$asked] = array_map($locale, $locales);
+        }
+
         $container->register(TemplateResolver::class, TemplateResolver::class)
-            ->setArguments([new Reference(TemplateStore::class), new Reference(DefaultTemplates::class), new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$config['default_locale']])])
+            ->setArguments([new Reference(TemplateStore::class), new Reference(DefaultTemplates::class), $locale($config['default_locale']), $fallbacks])
             ->setPublic(true);
         self::commercial($container, $config, $bundles);
         $container->register(EmailRenderer::class, EmailRenderer::class)
@@ -125,6 +132,7 @@ final readonly class EmailTemplatesServices
                 null === $config['embeds']['directory'] ? null : new Reference(EmbedLoader::class),
                 $config['max_html_bytes'],
                 new Reference(CommercialTemplates::class),
+                $config['allow_localhost'],
             ])
             ->setPublic(true);
         $container->register(TemplateValidator::class, TemplateValidator::class)->setArguments([new Reference(TemplateEngine::class), new Reference(EmailRenderer::class)])->setPublic(true);
@@ -267,6 +275,7 @@ final readonly class EmailTemplatesServices
                 $config['sandbox']['filters'],
                 $config['sandbox']['functions'],
                 $config['max_html_bytes'],
+                $config['allow_localhost'],
             ])
             ->addTag('kernel.reset', ['method' => 'reset']);
         $container->setAlias(TemplateEngine::class, SandboxedEngine::class)->setPublic(true);

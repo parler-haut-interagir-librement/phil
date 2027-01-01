@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3c1ce0402ad6537963ec0051b91e4fb86debe6ff87a7407d120c13d72e1b63e -->
+<!-- phil-dev source-sha256=6204a5b18d31d64d8dd7ed23eceb13442018e614dae48ba957ede6c3c456bb63 -->
 # Sécurité
 
 Les gabarits sont écrits par des gens à qui l'application confie ses courriels, non son serveur. Le bundle garde ce
@@ -21,7 +21,7 @@ qu'ils écrivent à l'intérieur du courriel.
   chaque attribut qu'ils écrivent. Un corps en Markdown est purifié par `phil/markup`.
 - **Les adresses.** Un bouton ne mène qu'à une adresse `http`, `https` ou `mailto`, une image qu'à une image intégrée ou
   à une adresse `https`, chacune lue par `phil/url` ou `phil/email-address` ; `javascript:` et les adresses relatives
-  sont refusés.
+  sont refusés, tout comme `localhost`, sauf si `allow_localhost` est allumé.
 - **Vérifié avant d'être enregistré, et de nouveau avant d'être publié.** Un gabarit est compilé, vérifié selon la
   politique et rendu dans chaque variante avant que son brouillon soit enregistré et avant qu'il soit publié : un gabarit
   qui échouerait à l'envoi est donc refusé à l'écriture. Le bac à sable s'applique aussi à chaque rendu : un gabarit

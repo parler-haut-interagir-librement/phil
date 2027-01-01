@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08a1bc805d3e01ae1f0f456ad3b3995496c59af937e2193778357d1f262fadbf -->
+<!-- phil-dev source-sha256=86c76fdff8b939976c044e447772c8c58d073991b382ab64dbb3139cdc14feff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.10.0-alpha.
 
 ### Modifié
 
+- Chaque bouton du centre est décrit par le titre de sa notification : un lecteur d'écran qui va de bouton en bouton dit
+  maintenant laquelle il archive ou marque comme lue.
 - Les dépendances de développement acceptent `phil/sms-bundle` 0.4, la version mineure qu'ouvre sa branche principale,
   ainsi que 0.3.
 

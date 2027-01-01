@@ -13,7 +13,7 @@
 | `symfony/http-client` | optional | The deprecations of the APIs the application calls |
 | `psr/cache`, `psr/log` | optional | The record of those deprecations, the warning |
 | `ext-uri` | `*` | The path of a URL the HTTP client calls, read by PHP's WHATWG URL parser |
-| `symfony/console` | optional | `phil:api-contract:deprecations` and `phil:api-contract:verify` |
+| `symfony/console` | optional | `phil:api-contract:deprecations`, `phil:api-contract:purge-idempotency` and `phil:api-contract:verify` |
 | `symfony/yaml` | optional | An OpenAPI document written in YAML |
 | `symfony/security-core` | optional | Idempotency keys scoped by user and API client; without it, every caller is anonymous |
 | `phil/tenancy-bundle` | optional | Idempotency keys scoped by the active tenant |

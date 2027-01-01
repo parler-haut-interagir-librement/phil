@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f955e05f5b5082a1d760b5525905035783aeec2ad5a6cc0908eb5f1225dc615 -->
+<!-- phil-dev source-sha256=feae179ad135076e52217c3b847cb3135cb658b14a56438cf34def3c05125c1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.11-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `phil:api-contract:purge-idempotency` supprime de la table les clés d'idempotence expirées, avec les réponses qu'elles
+  gardaient : à planifier, une fois par jour. Voir [Le stockage](doc/fr/idempotency.md#le-stockage).
 
 ### Modifié
 

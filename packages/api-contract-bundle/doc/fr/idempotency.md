@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=017eb8bc6efbb3c5338354ad481a55bcda2b1f21cd08872a64b0bbbfe81ac8fa -->
+<!-- phil-dev source-sha256=a372847fa76ee017c118098561b1695ec8b35513bba57cb87d1254a36bc19cc7 -->
 # Idempotence
 
 Un contrôleur marqué `#[Idempotent]` exige un en-tête `Idempotency-Key` et s'exécute une fois par clé : une nouvelle
@@ -278,8 +278,15 @@ Avec DoctrineBundle, les clés sont dans la table `phil_idempotency` de `DbalIde
 `idempotency.connection` : la portée, la clé, l'empreinte, l'état, la réponse conservée et son expiration, avec une
 clé primaire sur la portée et la clé. Le bundle ajoute la table au schéma de cette connexion, construite pour sa
 plateforme : sur MySQL et MariaDB, `scope` et `idempotency_key` prennent `utf8mb4_bin`, pour se comparer octet par octet.
-Une réservation est une insertion atomique ; une clé expirée n'est jamais lue. `DbalIdempotencyStore::purge()` oublie
-les clés expirées ; lancez-la depuis une tâche planifiée.
+Une réservation est une insertion atomique ; une clé expirée n'est jamais lue, mais sa ligne reste, avec la réponse
+qu'elle gardait, jusqu'à la purge. Planifiez-la une fois par jour :
+
+```bash
+bin/console phil:api-contract:purge-idempotency
+```
+
+Elle appelle `DbalIdempotencyStore::purge()` et dit combien de clés elle a supprimées. Sans la table, la commande
+n'existe pas.
 
 Avec `idempotency.cache_pool`, les clés sont plutôt dans ce pool, par `CacheIdempotencyStore`, chaque réservation sous
 un verrou de `idempotency.lock_factory`. Le pool et le stockage des verrous doivent être partagés par chaque serveur qui

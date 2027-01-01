@@ -36,7 +36,8 @@ use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 final readonly class EmailRenderer
 {
     /**
-     * @param int<1, max> $maxHtmlBytes the largest document rendered, in bytes
+     * @param int<1, max> $maxHtmlBytes   the largest document rendered, in bytes
+     * @param bool        $allowLocalhost whether a `url` value may name `localhost`; the engine has its own, for a button
      */
     public function __construct(
         private TemplateResolver $resolver,
@@ -47,6 +48,7 @@ final readonly class EmailRenderer
         private ?EmbedLoader $embeds = null,
         private int $maxHtmlBytes = 1_048_576,
         private CommercialTemplates $commercial = new CommercialTemplates(),
+        private bool $allowLocalhost = false,
     ) {
     }
 
@@ -70,7 +72,7 @@ final readonly class EmailRenderer
             throw SenderNotIdentified::of($key, $site);
         }
 
-        return $this->renderResolved($resolved, $resolved->definition->schema->validate($variables), $site, $options->segments);
+        return $this->renderResolved($resolved, $resolved->definition->schema->validate($variables, $this->allowLocalhost), $site, $options->segments);
     }
 
     /**

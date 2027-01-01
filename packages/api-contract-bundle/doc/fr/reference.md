@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13704369468e7d96d6771b16abd4aff92548ad0dce22999540b414b0b7fd29ae -->
+<!-- phil-dev source-sha256=66878269da00b8c6852c6fe8fef6233e1bddb0e9e28f3468c31841916471d124 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -29,6 +29,7 @@
 | `Infrastructure\Deprecation\CacheObservedDeprecations` | `ObservedDeprecations` | Les signaux, un élément par point de terminaison dans un *pool* de cache, conservés une semaine après leur dernière écriture |
 | `Infrastructure\Doctrine\IdempotencySchemaListener` | écouteur Doctrine | La table `phil_idempotency` de `phil/idempotency` dans le schéma de l'ORM, construite pour la plateforme de la connexion |
 | `Infrastructure\Console\DeprecationsCommand` | commande de console | `phil:api-contract:deprecations` |
+| `Infrastructure\Console\PurgeIdempotencyCommand` | commande de console | `phil:api-contract:purge-idempotency`, avec la table seulement |
 | `Infrastructure\Console\VerifyCommand` | commande de console | `phil:api-contract:verify` |
 | `Infrastructure\OpenApi\ContractVerifierFactory` | fabrique | Le vérificateur, à partir des règles de la bibliothèque, des règles étiquetées et de `verification.skip` |
 | `Infrastructure\OpenApi\DocumentReader` | lecteur | Un document OpenAPI depuis un fichier JSON ou YAML, borné avant d'être lu |

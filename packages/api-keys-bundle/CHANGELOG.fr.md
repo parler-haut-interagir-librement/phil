@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93cea43312ae4cba97decc99f6682ea357ffd8e68f436409810a42e445e3bbed -->
+<!-- phil-dev source-sha256=7a6952f2851e5d1fb999b10a4e893ec162fd8b2e345ec27b25710843dfb508c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ La prochaine version est la 0.6.0-alpha.
 
 - Le port `OwnerTokens`, qui lit et supprime tous les jetons d'un propriétaire ; les deux stockages du bundle
   l'implémentent.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/api-contract-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.
 
 ## 0.5.0-alpha - 2026-12-29
 

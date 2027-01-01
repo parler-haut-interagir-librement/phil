@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3c3bf6b458ec2dbd36a6e534934fa3d63c93f20bbaa4d641398a1a4ced3e112 -->
+<!-- phil-dev source-sha256=fce9bb9543e81d7de056a24e08a50734bcdf5d450c0aacb50f7f7ec16473bb8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.1.7-alpha.
 
 ### Sécurité
 
-- Exige `phil/email-templates-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+- Exige `phil/email-templates-bundle` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
   plus acceptées.
 - Un rapport ne nomme plus le destinataire du courriel. L'adresse d'un pixel de suivi, d'un lien absent de la partie en
   texte ou de `List-Unsubscribe` est citée sans sa requête, sans sa boîte aux lettres et sans les segments de son chemin

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8f68166d76a7783a5b04e24c7fe8358a321fdebe220c00a2ac92380cbf63bb6 -->
+<!-- phil-dev source-sha256=df6b2bb4960e857da2e7fd9f9ba39244844e6b2988780387a30458a59f8e253d -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_email_templates` :
@@ -33,6 +33,8 @@ phil_email_templates:
 | `entity_manager` | `doctrine.orm.entity_manager` | Le service du gestionnaire d'entités des contenus : celui que nomme `phil_content.entity_manager`. |
 | `clock` | `clock` | L'horloge PSR-20 qui date les enregistrements des brouillons et les publications du magasin `memory` ; `phil/content-bundle` date ses publications avec l'horloge `clock` du conteneur. |
 | `default_locale` | `en` | La locale produite quand aucune n'est donnée, et la dernière essayée. Avec le magasin `content`, chaque locale dans laquelle un site écrit des gabarits est une locale que sert `phil_content.locales`. |
+| `locale_fallbacks` | `{}` | Les locales essayées après celle qui est demandée et sa langue, avant la locale par défaut, par locale ou par langue : `fr: [fr_CA]`. Voir [Quel gabarit est envoyé](sites-and-versions.md#quel-gabarit-est-envoyé). |
+| `allow_localhost` | `false` | Si une variable `url` et l'adresse d'un bouton peuvent nommer `localhost` ou un nom sous `.localhost` : pour [le développement et les tests](#en-développement-et-dans-les-tests). |
 | `site` | `null` | Le site qu'est l'application, quand la multilocation ne le dit pas ; `null` pour la portée partagée. |
 | `site_scope` | `auto` | `tenancy`, le locataire actif de `phil/tenancy-bundle` ; `fixed`, l'option `site` ; `auto`, par locataire quand PhilTenancyBundle est activé et que `site` n'est pas défini. |
 | `defaults_paths` | `['%kernel.project_dir%/email_templates']` | Les répertoires des fichiers par défaut de l'application, cherchés avant ceux du bundle. |
@@ -60,11 +62,21 @@ phil_email_templates:
 
 Le bundle ajoute son jeton CSRF, `phil_email_templates_admin`, à `framework.csrf_protection.stateless_token_ids`.
 
-## Dans les tests
+## En développement et dans les tests
 
 ```yaml
-# config/packages/test/phil_email_templates.yaml
-phil_email_templates:
-    store: memory
-    sandbox: { cache: false }
+# config/packages/phil_email_templates.yaml
+when@dev:
+    phil_email_templates:
+        allow_localhost: true
+
+when@test:
+    phil_email_templates:
+        allow_localhost: true
+        store: memory
+        sandbox: { cache: false }
 ```
+
+Sans `allow_localhost`, un courriel dont le lien mène à l'application du poste, `http://localhost:8000/…`, est refusé.
+Le `sample` et le `default` d'une variable restent des adresses publiques : le même gabarit est vérifié partout. Le code
+qui valide lui-même les valeurs passe `allowLocalhost: true` à `VariableSchema::validate()`.

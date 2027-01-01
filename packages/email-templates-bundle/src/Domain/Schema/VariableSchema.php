@@ -111,15 +111,17 @@ final readonly class VariableSchema
      * The values checked and normalized: each declared variable present, its default or `null` when it was not given.
      *
      * @param array<array-key, mixed> $values
+     * @param bool                    $allowLocalhost whether an address may name `localhost` or a name under
+     *                                                `.localhost`, for development and tests
      *
      * @return array<string, mixed>
      *
      * @throws InvalidVariables listing each path that does not match
      */
-    public function validate(array $values): array
+    public function validate(array $values, bool $allowLocalhost = false): array
     {
         $violations = [];
-        $normalized = $this->normalize($values, '', $violations);
+        $normalized = $this->normalize($values, '', $violations, $allowLocalhost);
 
         if ([] !== $violations) {
             throw InvalidVariables::withViolations($violations);
@@ -136,7 +138,7 @@ final readonly class VariableSchema
      *
      * @internal what `validate()` and the objects of a schema share
      */
-    public function normalize(array $values, string $prefix, array &$violations): array
+    public function normalize(array $values, string $prefix, array &$violations, bool $allowLocalhost): array
     {
         foreach (array_keys($values) as $name) {
             if (!\is_string($name) || !isset($this->variables[$name])) {
@@ -163,7 +165,7 @@ final readonly class VariableSchema
                 continue;
             }
 
-            $normalized[$name] = $variable->normalize($value, $prefix.$name, $violations);
+            $normalized[$name] = $variable->normalize($value, $prefix.$name, $violations, $allowLocalhost);
         }
 
         return $normalized;

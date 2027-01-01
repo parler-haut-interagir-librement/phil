@@ -28,6 +28,7 @@
 | `Infrastructure\Deprecation\CacheObservedDeprecations` | `ObservedDeprecations` | The signals, an item per endpoint in a cache pool, kept a week past their last write |
 | `Infrastructure\Doctrine\IdempotencySchemaListener` | Doctrine listener | The table `phil_idempotency` of `phil/idempotency` in the ORM's schema, built for the connection's platform |
 | `Infrastructure\Console\DeprecationsCommand` | console command | `phil:api-contract:deprecations` |
+| `Infrastructure\Console\PurgeIdempotencyCommand` | console command | `phil:api-contract:purge-idempotency`, with the table alone |
 | `Infrastructure\Console\VerifyCommand` | console command | `phil:api-contract:verify` |
 | `Infrastructure\OpenApi\ContractVerifierFactory` | factory | The verifier from the library's rules, the tagged ones and `verification.skip` |
 | `Infrastructure\OpenApi\DocumentReader` | reader | An OpenAPI document from a JSON or YAML file, bounded before it is read |

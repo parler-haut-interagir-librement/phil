@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.2-alpha.
+The next version is 0.5.0-alpha.
+
+### Added
+
+- `locale_fallbacks`: the locales tried after the one asked for and its language, before the default locale, so that an
+  email missing in `fr` goes out in `fr_CA` rather than in English. See
+  [Which template is sent](doc/sites-and-versions.md#which-template-is-sent).
+- `allow_localhost`, off by default: a `url` variable and the address of a button may name `localhost` or a name under
+  `.localhost`, for development and tests. `VariableSchema::validate()` takes it, last and optional.
 
 ### Changed
 

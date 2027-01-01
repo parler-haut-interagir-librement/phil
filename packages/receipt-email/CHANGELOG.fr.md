@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d63a7ed5c1204d6fa0b78ae09f7595828fe59c23925be46a21122641bec07e6e -->
+<!-- phil-dev source-sha256=831842e6d8bde6bbab32ebfb610be9bc865bfd420567e49fbf74cb5153372543 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.3.3-alpha.
 
 ### Modifié
 
+- Les dépendances de développement acceptent `phil/email-templates-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.4.
 - Les dépendances de développement acceptent `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.8.
 

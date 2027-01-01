@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6784de3cb2e85a9d0a3b9cc63e0e0917da8f9298505cc9aa5d823cd56e43d9c8 -->
+<!-- phil-dev source-sha256=d5e8dc34b5d074c09fc59685b8879e97592d58a6b2203499951dd46fb4c5aece -->
 # Configuration
 
 ```yaml
@@ -75,6 +75,7 @@ que le bundle ne connaît pas, un `idempotency.anonymous` autre que `refuse` ou 
 | `DeprecationObservingHttpClient` | Décore `http_client`, s'il existe |
 | `Phil\ApiContract\OpenApi\ContractVerifier` | Public ; construit par `ContractVerifierFactory` à partir des règles de la bibliothèque, des services étiquetés `phil_api_contract.openapi_rule` et de `verification.skip` |
 | `DeprecationsCommand`, `VerifyCommand` | `phil:api-contract:deprecations` et `phil:api-contract:verify`, quand Symfony Console est installé |
+| `PurgeIdempotencyCommand` | `phil:api-contract:purge-idempotency`, avec une connexion et Symfony Console |
 
 Chaque service qui implémente `Phil\ApiContract\Contract\OpenApiRule` reçoit l'étiquette
 `phil_api_contract.openapi_rule` par autoconfiguration.

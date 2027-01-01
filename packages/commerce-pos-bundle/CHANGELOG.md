@@ -18,6 +18,7 @@ The next version is 0.7.0-alpha.
 
 ### Changed
 
+- Accepts `phil/api-contract-bundle` 0.4, the minor version its main branch opens, as well as 0.3.10.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 - **Breaking** for a `CashSessionRepository` of your own: it gives every cash movement of a payment, with

@@ -38,6 +38,7 @@ final readonly class EmailComponents
 
     public function __construct(
         private Theme $theme,
+        private bool $allowLocalhost = false,
     ) {
     }
 
@@ -252,7 +253,7 @@ final readonly class EmailComponents
         }
 
         try {
-            $url = Url::fromString($text);
+            $url = Url::fromString($text, $this->allowLocalhost);
         } catch (InvalidUrl) {
             $url = null;
         }

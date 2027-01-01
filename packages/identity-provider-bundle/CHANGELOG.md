@@ -27,6 +27,9 @@ The next version is 0.10.0-alpha.
 
 ### Added
 
+- The event `identity.account.renamed`, `IdentityEventType::AccountRenamed`, when the name of an account becomes another
+  one: an application that copies the name reads the new one from the account. It carries the account alone, and shows
+  on the recent activity page; a `match` over the types needs that case.
 - `previous_secrets`: the secrets `secret` replaced still open the links sent and the recovery codes made under them,
   and sign nothing, so that the secret may change without loss. See
   [Rotating the secret](doc/configuration.md#rotating-the-secret).

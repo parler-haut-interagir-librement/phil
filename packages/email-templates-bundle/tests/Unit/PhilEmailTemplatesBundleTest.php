@@ -22,6 +22,7 @@ use Phil\EmailTemplatesBundle\Application\Preview\SamplePreviews;
 use Phil\EmailTemplatesBundle\Application\Rendering\EmailRenderer;
 use Phil\EmailTemplatesBundle\Application\TemplateResolver;
 use Phil\EmailTemplatesBundle\Application\TemplateValidator;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Infrastructure\Audit\AuditTemplateChanges;
 use Phil\EmailTemplatesBundle\Infrastructure\Console\CheckTemplatesCommand;
@@ -84,6 +85,7 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         self::assertSame('%kernel.cache_dir%/phil_email_templates/twig', $engine->getArgument(2));
         self::assertEquals(new TaggedIteratorArgument(EmailTemplatesServices::SANDBOX_EXTENSION_TAG), $engine->getArgument(3));
         self::assertSame([[], [], 1_048_576], [$engine->getArgument(4), $engine->getArgument(5), $engine->getArgument(6)]);
+        self::assertSame([[], false, false], [$container->getDefinition(TemplateResolver::class)->getArgument(3), $engine->getArgument(7), $container->getDefinition(EmailRenderer::class)->getArgument(8)]);
         self::assertSame([['method' => 'reset']], $engine->getTag('kernel.reset'));
         self::assertSame(MarkupMarkdown::class, (string) $container->getAlias(MarkdownRenderer::class));
         self::assertSame(CssInlinerStyles::class, $container->getDefinition(StyleInliner::class)->getClass());
@@ -117,6 +119,8 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         $container = $this->load([[
             'store' => 'memory',
             'default_locale' => 'fr-CA',
+            'locale_fallbacks' => ['fr' => ['fr-CA', 'en'], 'en-GB' => ['en_IE']],
+            'allow_localhost' => true,
             'site' => 'main',
             'defaults_paths' => ['/app/mail'],
             'layout' => 'mail/layout.html.twig',
@@ -140,6 +144,10 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         self::assertSame(FixedSiteScope::class, (string) $container->getAlias(SiteScope::class), 'A fixed site wins over the tenancy.');
         self::assertSame(['main'], $this->factoryArguments($container->getDefinition(FixedSiteScope::class)->getArgument(0)));
         self::assertSame(['fr-CA'], $this->factoryArguments($container->getDefinition(TemplateResolver::class)->getArgument(2)));
+        $locale = static fn (string $value): Definition => new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$value]);
+        self::assertEquals(['fr' => [$locale('fr-CA'), $locale('en')], 'en_GB' => [$locale('en_IE')]], $container->getDefinition(TemplateResolver::class)->getArgument(3));
+        self::assertTrue($container->getDefinition(EmailRenderer::class)->getArgument(8));
+        self::assertTrue($container->getDefinition(SandboxedEngine::class)->getArgument(7));
         self::assertSame(['/app/mail', EmailTemplatesServices::BUNDLE_DEFAULTS], $container->getDefinition(YamlDefaultTemplates::class)->getArgument(0));
         self::assertSame(['mail/layout.html.twig', ['name' => 'Shop', 'logo' => 'https://example.com/l.png']], [$container->getDefinition(TwigLayout::class)->getArgument(2), $container->getDefinition(TwigLayout::class)->getArgument(3)]);
         self::assertSame([['primary' => '#000'], ['primary' => '#fff'], 'Georgia'], $container->getDefinition(EmailTemplatesServices::THEME)->getArguments());
@@ -285,6 +293,13 @@ final class PhilEmailTemplatesBundleTest extends TestCase
     public static function refusedConfigurations(): iterable
     {
         yield 'locale' => [['default_locale' => 'French'], 'The default locale is a language'];
+        yield 'locale with fallbacks' => [['locale_fallbacks' => ['French' => ['fr']]], 'A locale with fallbacks is a language'];
+        yield 'locale with fallbacks and a line break' => [['locale_fallbacks' => ["fr\n" => ['fr']]], 'A locale with fallbacks is a language'];
+        yield 'fallback' => [['locale_fallbacks' => ['fr' => ['French']]], 'A fallback is a language'];
+        yield 'fallback with a line break' => [['locale_fallbacks' => ['fr' => ["fr_CA\n"]]], 'A fallback is a language'];
+        yield 'fallback that is not a text' => [['locale_fallbacks' => ['fr' => [12]]], 'A fallback is a language'];
+        yield 'no fallback' => [['locale_fallbacks' => ['fr' => []]], 'should have at least 1 element'];
+        yield 'localhost' => [['allow_localhost' => 'yes'], 'Expected "bool"'];
         yield 'site' => [['site' => 'a b'], 'A site is 1 to 64 letters'];
         yield 'logo' => [['brand' => ['logo' => 'http://example.com/l.png']], 'The logo is an https address'];
         yield 'scope' => [['site_scope' => 'host'], 'The value "host" is not allowed'];

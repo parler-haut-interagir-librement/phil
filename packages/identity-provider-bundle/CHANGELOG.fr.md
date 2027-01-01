@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03865812431487f653e12bf8aff73532c044eeb7196e90128209151c79b645e6 -->
+<!-- phil-dev source-sha256=04bf487328726c0f6b67f36d09dc5aaff9c576be6658ea7677518e7b1ec7b41a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,9 @@ prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde 
 
 ### Ajouté
 
+- L'événement `identity.account.renamed`, `IdentityEventType::AccountRenamed`, quand le nom d'un compte en devient un
+  autre : une application qui copie le nom lit le nouveau dans le compte. Il ne porte que le compte, et paraît à la page
+  de l'activité récente ; un `match` sur les types doit prévoir ce cas.
 - `previous_secrets` : les secrets que `secret` a remplacés ouvrent encore les liens envoyés et les codes de
   récupération faits sous eux, et ne signent rien, si bien que le secret peut changer sans rien perdre. Voir
   [Changer le secret](doc/fr/configuration.md#changer-le-secret).

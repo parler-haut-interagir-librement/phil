@@ -12,6 +12,7 @@ use Phil\ApiContractBundle\Tests\Functional\App\ApiController;
 use Phil\ApiContractBundle\Tests\Functional\App\OrderVoter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -49,6 +50,20 @@ final class ApiContractFlowTest extends FunctionalTestCase
 
         self::assertSame(201, $this->post('/api/orders', '{"item":"a"}', 'key-2')->getStatusCode());
         self::assertSame(2, $this->controller()->orders);
+    }
+
+    public function testThePurgeDeletesTheExpiredKeysOfTheTable(): void
+    {
+        $this->post('/api/orders', '{"item":"a"}', 'old');
+        $this->post('/api/orders', '{"item":"a"}', 'new');
+        $connection = $this->service('doctrine.dbal.default_connection', Connection::class);
+        $connection->executeStatement("UPDATE phil_idempotency SET expires_at = '2020-01-01 00:00:00' WHERE idempotency_key = 'old'");
+
+        $tester = $this->command('phil:api-contract:purge-idempotency');
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame('Expired idempotency keys deleted: 1.', trim($tester->getDisplay()));
+        self::assertSame(['new'], $connection->fetchFirstColumn('SELECT idempotency_key FROM phil_idempotency'));
     }
 
     public function testAKeyIsRequiredAndAFailureIsForgotten(): void

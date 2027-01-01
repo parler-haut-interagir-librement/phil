@@ -78,6 +78,15 @@ final class EmailComponentsTest extends TestCase
         self::assertSame('y', $this->components->footer($this->context(), 'y'));
     }
 
+    public function testLocalhostIsAnAddressOnlyWhereItIsAllowed(): void
+    {
+        $local = new EmailComponents(Theme::create(), allowLocalhost: true);
+        self::assertStringContainsString('href="http://shop.localhost:8080/a"', $local->button($this->context(), 'a', 'http://shop.localhost:8080/a'));
+
+        $this->expectExceptionMessageIsOrContains('An address is an absolute http or https address.');
+        $this->components->button($this->context(), 'a', 'http://shop.localhost:8080/a');
+    }
+
     /**
      * @return iterable<string, array{mixed, string}>
      */

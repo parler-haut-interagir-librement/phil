@@ -398,3 +398,17 @@ trusted hosts refuse forged requests to every page, the origin fixes where the e
 `/account` shows the name, the address and whether it is verified, the address that waits for its link if any, the
 forms that change them and the password, and links to the pages of the modules turned on. Changing the address or the password needs a recent proof of the
 account's strongest method: see [Step-up](step-up.md).
+
+A name that becomes another one journals `identity.account.renamed` and dispatches its `IdentityEvent`, which never
+holds the name. An application that keeps a copy of it, in a search index or at another site, reads the new one from the
+account:
+
+```php
+#[AsEventListener]
+public function onIdentityEvent(IdentityEvent $event): void
+{
+    if (IdentityEventType::AccountRenamed === $event->type && null !== $event->accountId) {
+        $this->members->rename($event->accountId, $this->accounts->get($event->accountId)?->displayName());
+    }
+}
+```

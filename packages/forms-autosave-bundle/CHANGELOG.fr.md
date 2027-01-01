@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=442b816f0cf08d81e3616bf1f4fab704b576ff0e3e89115015bbb472b5a7fa53 -->
+<!-- phil-dev source-sha256=b54ab797a50f533e08d7b935575a50c1fc3803875806ab06ce58c49ef416a8db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,7 @@ implémente deux méthodes de plus, et avec `phil/privacy-bundle` le propriétai
 
 ### Modifié
 
+- Accepte `phil/api-contract-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.10.
 - **Rupture.** `DraftStore` a deux méthodes de plus, `ofOwner()` et `deleteOwner()`.
 - Un brouillon dans le navigateur tient son échéance, `expiresAt`, écrite à l'enregistrement : augmenter `ttl` ne ramène
   plus un brouillon expiré dont le formulaire n'avait pas été rouvert. Un `ttl` réduit s'applique toujours aussitôt.

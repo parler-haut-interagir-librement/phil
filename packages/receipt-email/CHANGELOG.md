@@ -12,6 +12,8 @@ The next version is 0.3.3-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/email-templates-bundle` 0.5, the minor version its main branch opens, as
+  well as 0.4.
 - The development requirements accept `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as
   0.8.
 
