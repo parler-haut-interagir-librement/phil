@@ -102,6 +102,7 @@ final class PhilTenancyBundleTest extends TestCase
         self::assertEquals(new Reference(TenantScope::class), $context->getArgument(1));
         self::assertSame(RouterTenantScope::class, (string) $container->getAlias(TenantScope::class));
         self::assertSame([['method' => 'close']], $container->getDefinition(RouterTenantScope::class)->getTag('kernel.reset'));
+        self::assertEquals([new ServiceLocatorArgument([TenantHosts::class => new Reference(TenantHosts::class, ContainerInterface::IGNORE_ON_INVALID_REFERENCE), 'router' => new Reference('router', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)])], $container->getDefinition(RouterTenantScope::class)->getArguments());
 
         self::assertSame([['before' => ['argument_resolver.request_attribute', 'doctrine.orm.entity_value_resolver']]], $container->getDefinition(CurrentTenantValueResolver::class)->getTag('controller.argument_value_resolver'));
         self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(CurrentTenantValueResolver::class)->getArguments());
