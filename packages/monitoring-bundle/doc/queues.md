@@ -7,7 +7,8 @@ Import `config/routes/queues.php` behind the application's firewall. The page sh
 - every transport Messenger knows, with the messages it holds — `not counted` for a transport that cannot count —, the
   failure transports marked, and how long its due messages have waited when it is under `queue_wait`;
 - for each failure transport, its first failed messages, up to `queues.failed_limit`: the id, the class of the message,
-  the class of the last error, the transport it failed on, its retries, and when it last failed.
+  the class of the last error, the transport it failed on, its retries on that transport, and when it
+  last failed.
 
 Neither the content of a message nor the text of its error is read: either may carry personal data. Use
 `bin/console messenger:failed:show <id>` to look into one message, where the console's access applies.
@@ -17,7 +18,7 @@ Neither the content of a message nor the text of its error is read: either may c
 A count lets a single message waiting for an hour pass. For a transport of Doctrine under `queue_wait`, the page also
 shows, among the messages due — those no worker holds whose `available_at` has passed —, two durations:
 
-- the **age** of the oldest, since it was sent: `oldest sent 18 min ago`;
+- the **age** of the oldest, since it was sent: `oldest sent 18 min 5 s ago`;
 - the **delay** of the most overdue, since its `available_at`: `most overdue late by 4 min`.
 
 A message sent with a `DelayStamp` for 18:00 is not due before: it waits without being late, and is counted from 18:00.

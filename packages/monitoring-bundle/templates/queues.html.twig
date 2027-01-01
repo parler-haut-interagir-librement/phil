@@ -10,9 +10,9 @@
 {% trans_default_domain 'phil_monitoring' %}
 
 {% macro duration(seconds) %}
-    {%- if seconds >= 3600 %}{{ (seconds / 3600)|round(0, 'floor') }} h {{ (seconds % 3600 / 60)|round(0, 'floor') }} min
-    {%- elseif seconds >= 60 %}{{ (seconds / 60)|round(0, 'floor') }} min
-    {%- else %}{{ seconds }} s{% endif -%}
+    {%- if seconds >= 3600 %}{{ seconds // 3600 }} h {% endif -%}
+    {%- if seconds >= 60 %}{{ seconds % 3600 // 60 }} min{% endif -%}
+    {%- if seconds < 60 or seconds % 60 > 0 %}{{ seconds >= 60 ? ' ' }}{{ seconds % 60 }} s{% endif -%}
 {% endmacro %}
 
 {% block title %}{{ 'queues.title'|trans }}{% endblock %}

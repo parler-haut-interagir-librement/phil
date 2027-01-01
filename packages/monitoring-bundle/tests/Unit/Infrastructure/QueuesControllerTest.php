@@ -19,6 +19,7 @@ use Phil\MonitoringBundle\Tests\Unit\Support\Pages;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -55,7 +56,7 @@ final class QueuesControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->failed = new FakeReceiver([
-            new Envelope(new stdClass(), [new TransportMessageIdStamp(7), new SentToFailureTransportStamp('async'), new RedeliveryStamp(2, new DateTimeImmutable('2026-11-08 09:30:00 UTC')), new ErrorDetailsStamp(LogicException::class, 0, 'jane@example.com')]),
+            new Envelope(new stdClass(), [new TransportMessageIdStamp(7), new SentToFailureTransportStamp('async'), new RedeliveryStamp(2, new DateTimeImmutable('2026-11-08 09:20:00 UTC')), new RedeliveryStamp(0, new DateTimeImmutable('2026-11-08 09:30:00 UTC')), new ErrorDetailsStamp(LogicException::class, 0, 'jane@example.com')]),
             new Envelope(new stdClass(), [new TransportMessageIdStamp(8)]),
         ]);
         $this->bus = new RecordingBus();
@@ -137,12 +138,28 @@ final class QueuesControllerTest extends TestCase
         $controller = new QueuesController($queues, new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
         $html = (string) $controller->index(new Request())->getContent();
 
-        self::assertStringContainsString('<td>oldest sent 1 h 25 min ago, most overdue late by 1 min</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 1 h 25 min 59 s ago, most overdue late by 1 min 1 s</td>', $html);
         self::assertStringContainsString('<td>oldest sent 59 s ago, most overdue late by 0 s</td>', $html);
-        self::assertStringContainsString('<td>oldest sent 59 min ago, most overdue late by 2 min</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 59 min 59 s ago, most overdue late by 2 min</td>', $html);
         self::assertStringContainsString('<td>no message due</td>', $html);
         self::assertStringContainsString('<td>not measured</td>', $html);
         self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index(new Request())->getContent());
+    }
+
+    #[TestWith([0, '0 s'])]
+    #[TestWith([59, '59 s'])]
+    #[TestWith([60, '1 min'])]
+    #[TestWith([119, '1 min 59 s'])]
+    #[TestWith([120, '2 min'])]
+    #[TestWith([3600, '1 h 0 min'])]
+    #[TestWith([3659, '1 h 0 min 59 s'])]
+    #[TestWith([7260, '2 h 1 min'])]
+    public function testADurationKeepsItsSeconds(int $seconds, string $shown): void
+    {
+        $readers = new ServiceLocator(['async' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait($seconds, 0))]);
+        $controller = new QueuesController(new Queues(new ServiceLocator([]), ['async'], [], $this->bus, $readers), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
+
+        self::assertStringContainsString('<td>oldest sent '.$shown.' ago, most overdue late by 0 s</td>', (string) $controller->index(new Request())->getContent());
     }
 
     public function testThePageIsTranslatedInTheMonitoringDomain(): void
@@ -156,7 +173,7 @@ final class QueuesControllerTest extends TestCase
         self::assertStringContainsString('<title>Files d’attente Messenger</title>', $html);
         self::assertStringContainsString('<th scope="col">Attente</th>', $html);
         self::assertStringContainsString('<td>failed (échecs)</td>', $html);
-        self::assertStringContainsString('<td>le plus ancien envoyé il y a 2 min, le plus en retard de 1 min</td>', $html);
+        self::assertStringContainsString('<td>le plus ancien envoyé il y a 2 min 5 s, le plus en retard de 1 min 1 s</td>', $html);
         self::assertStringContainsString('<td>non mesurée</td>', $html);
         self::assertStringContainsString('<h2>Messages en échec dans failed</h2>', $html);
         self::assertStringContainsString('<button type="submit">Réessayer</button>', $html);

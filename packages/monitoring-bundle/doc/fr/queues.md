@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c848685be7da88b086489e4422a14f7b56a59d964285662d03c00a297aa1a024 -->
+<!-- phil-dev source-sha256=4ecc3754f18af5732f2d6efb40d9ff28e1be6584bd371745f03757da759cff48 -->
 # Files d'attente Messenger
 
 ## La page
@@ -9,8 +9,8 @@ Importez `config/routes/queues.php` derrière le pare-feu de l'application. La p
   pas compter —, les transports d'échec étant marqués, et depuis combien de temps ses messages dus attendent quand il est
   sous `queue_wait` ;
 - pour chaque transport d'échec, ses premiers messages en échec, jusqu'à `queues.failed_limit` : l'identifiant, la
-  classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives, et
-  le moment de son dernier échec.
+  classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives
+  sur ce transport, et le moment de son dernier échec.
 
 Ni le contenu d'un message ni le texte de son erreur ne sont lus : l'un comme l'autre peut contenir des renseignements
 personnels. Utilisez `bin/console messenger:failed:show <id>` pour examiner un message, là où s'appliquent les accès de
@@ -22,7 +22,7 @@ Un nombre laisse passer un seul message qui attend depuis une heure. Pour un tra
 page montre aussi, parmi les messages dus — ceux qu'aucun *worker* ne détient et dont l'`available_at` est passé —, deux
 durées :
 
-- l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min ago` ;
+- l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min 5 s ago` ;
 - le **retard** du plus en retard, depuis son `available_at` : `most overdue late by 4 min`.
 
 Un message envoyé avec un `DelayStamp` pour 18 h n'est pas dû avant : il attend sans être en retard, et compte à partir

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22bb93ba82da51f211f5df6b187714e4403a32262e96e42de3dbbc12e0f66808 -->
+<!-- phil-dev source-sha256=b610ccda453c175ba06b444a405444433727ef248f5774474b30d9323afa0dc8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/monitoring-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+### Corrigé
+
+- La page des files montre combien de fois un message en échec a été réessayé : elle montrait 0 pour chaque message
+  que Messenger avait déplacé dans le transport d'échec.
+- La page des files montre les secondes d'une attente : 60 et 119 secondes s'affichaient toutes deux `1 min`, de part
+  et d'autre d'un seuil.
 
 ## 0.6.1-alpha - 2026-12-29
 

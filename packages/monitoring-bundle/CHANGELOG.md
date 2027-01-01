@@ -6,6 +6,17 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+### Fixed
+
+- The page of the queues shows how many times a failed message was retried: it showed 0 for every message that
+  Messenger had moved to the failure transport.
+- The page of the queues shows the seconds of a wait: 60 and 119 seconds both read `1 min`, on either side of a
+  threshold.
+
 ## 0.6.1-alpha - 2026-12-29
 
 ### Fixed

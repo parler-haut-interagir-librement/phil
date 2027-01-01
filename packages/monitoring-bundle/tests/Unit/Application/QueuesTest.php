@@ -16,6 +16,7 @@ use Phil\MonitoringBundle\Tests\Unit\Support\FixedQueueWait;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -106,6 +107,22 @@ final class QueuesTest extends TestCase
 
         $this->queues->failed('failed', 0);
         self::assertSame([50, 1], $this->failed->limits);
+    }
+
+    /**
+     * @param list<int> $counts the retry counts of the stamps, in their order
+     */
+    #[TestWith([[1, 2, 3, 0], 3], 'moved after three retries')]
+    #[TestWith([[1, 2, 0, 1], 2], 'retried once in the failure transport')]
+    #[TestWith([[1, 2, 0, 1, 0], 1], 'failed again and moved again')]
+    #[TestWith([[0], 0], 'moved without a retry')]
+    #[TestWith([[], 0], 'never redelivered')]
+    #[TestWith([[1, 2], 2], 'not moved')]
+    public function testTheRetriesAreThoseOfTheTransportTheMessageFailedOn(array $counts, int $retries): void
+    {
+        $envelope = new Envelope(new stdClass(), [new TransportMessageIdStamp(7), ...array_map(static fn (int $count): RedeliveryStamp => new RedeliveryStamp($count), $counts)]);
+
+        self::assertSame($retries, FailedMessage::fromEnvelope($envelope)?->retries);
     }
 
     public function testAMessageWithoutStampsIsListedBare(): void
