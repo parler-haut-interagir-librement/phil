@@ -49,7 +49,7 @@ final class CaptureDate
 
     /**
      * The instant of an EXIF date, `YYYY:MM:DD HH:MM:SS`, and its offset, `+HH:MM`; a date a camera left blank or
-     * zeroed is none.
+     * zeroed is none. Without an offset, a time the clock shows twice, when it goes back, is the first of the two.
      */
     public static function fromExif(mixed $date, mixed $offset, DateTimeZone $timezone): ?DateTimeImmutable
     {
@@ -62,6 +62,36 @@ final class CaptureDate
         $at = DateTimeImmutable::createFromFormat(self::EXIF_DATE, $date, $zone);
 
         // A date out of range, such as the zeroed one, rolls over and no longer reads the same.
-        return false === $at || $at->format(self::EXIF_DATE) !== $date ? null : $at->setTimezone(new DateTimeZone('UTC'));
+        return false === $at || $at->format(self::EXIF_DATE) !== $date ? null : self::firstPass($at)->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    /**
+     * The first of the two moments a repeated hour names; any other moment as it is. PHP gives the first in some time
+     * zones and the second in others.
+     */
+    private static function firstPass(DateTimeImmutable $moment): DateTimeImmutable
+    {
+        $zone = $moment->getTimezone();
+
+        // An offset such as +02:00 has no location, and getTransitions() would return false.
+        if (false === $zone->getLocation()) {
+            return $moment;
+        }
+
+        $wall = $moment->getTimestamp() + $moment->getOffset();
+        $first = $moment;
+
+        // A day and a half on each side covers every offset.
+        foreach ($zone->getTransitions($wall - 129_600, $wall + 129_600) as $change) {
+            $time = $wall - $change['offset'];
+            // Not setTimestamp(), which falls back on the second moment in Dublin.
+            $read = new DateTimeImmutable('@'.$time)->setTimezone($zone);
+
+            if ($time < $first->getTimestamp() && $read->getOffset() === $change['offset']) {
+                $first = $read;
+            }
+        }
+
+        return $first;
     }
 }

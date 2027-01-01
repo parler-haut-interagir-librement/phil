@@ -10,6 +10,7 @@ use Phil\GalleryBundle\Application\CaptureDate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ValueError;
 
@@ -28,6 +29,28 @@ final class CaptureDateTest extends TestCase
         self::assertSame('2026-07-01T12:30:00+00:00', CaptureDate::fromExif('2026:07:01 08:30:00', 'local', new DateTimeZone('America/Toronto'))?->format(\DATE_ATOM));
         self::assertSame('2026-07-01T12:30:00+00:00', CaptureDate::fromExif('2026:07:01 08:30:00', '+04:00x', new DateTimeZone('America/Toronto'))?->format(\DATE_ATOM));
         self::assertSame('2026-01-31T23:59:59+00:00', CaptureDate::fromExif('2026:01:31 23:59:59', 4, new DateTimeZone('UTC'))?->format(\DATE_ATOM));
+    }
+
+    #[TestWith(['2026:10:25 02:30:00', 'Europe/Paris', '2026-10-25T00:30:00+00:00'])]
+    #[TestWith(['2026:10:25 01:30:00', 'Europe/London', '2026-10-25T00:30:00+00:00'])]
+    #[TestWith(['2026:10:25 01:30:00', 'Europe/Dublin', '2026-10-25T00:30:00+00:00'])]
+    #[TestWith(['2027:04:04 01:45:00', 'Australia/Lord_Howe', '2027-04-03T14:45:00+00:00'])]
+    #[TestWith(['2026:11:01 01:30:00', 'America/Toronto', '2026-11-01T05:30:00+00:00'])]
+    public function testATimeTheClockShowsTwiceIsTheFirstOfTheTwo(string $date, string $timezone, string $instant): void
+    {
+        self::assertSame($instant, CaptureDate::fromExif($date, null, new DateTimeZone($timezone))?->format(\DATE_ATOM));
+    }
+
+    #[TestWith(['2026:10:25 01:59:59', '2026-10-24T23:59:59+00:00'])]
+    #[TestWith(['2026:10:25 03:00:00', '2026-10-25T02:00:00+00:00'])]
+    public function testATimeBesideTheRepeatedHourIsReadAsItIs(string $date, string $instant): void
+    {
+        self::assertSame($instant, CaptureDate::fromExif($date, null, new DateTimeZone('Europe/Paris'))?->format(\DATE_ATOM));
+    }
+
+    public function testTheOffsetOfTheCameraTellsTheTwoApart(): void
+    {
+        self::assertSame('2026-10-25T01:30:00+00:00', CaptureDate::fromExif('2026:10:25 02:30:00', '+01:00', new DateTimeZone('Europe/Paris'))?->format(\DATE_ATOM));
     }
 
     /**

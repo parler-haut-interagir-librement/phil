@@ -28,6 +28,8 @@ The next version is 0.3.1-alpha.
 
 - The export of a member gives the alternative text shown with each photo, its medium's when it has none of its own: it
   was empty.
+- A photo without an offset, taken in the hour a change of time repeats, is dated at the first of the two in every time
+  zone: in Paris or London it was the second. The dates already kept do not change.
 
 ## 0.3.0-alpha - 2026-12-29
 

@@ -49,7 +49,8 @@ $takenAt = CaptureDate::of($uploadedFile->getPathname(), new DateTimeZone('Ameri
 ```
 
 `DateTimeOriginal` is read in the offset of `OffsetTimeOriginal` when the camera wrote one, else in the time zone
-given; a date left blank or zeroed is none, as is any date without `ext-exif`.
+given; a date left blank or zeroed is none, as is any date without `ext-exif`. Without an offset, a time the clock shows
+twice, when it goes back, is the first of the two.
 
 ## Smart albums
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7f99ca107c0a35a8ad1e9968a2bc770f7ef348800395555b0609067064c6aee -->
+<!-- phil-dev source-sha256=3df65d37b08b4900799b136d8fb9d8b168adeb71532f2109c70df14ba31487be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,8 @@ depuis 0.3.0](doc/fr/installation.md#mise-à-niveau-depuis-030). Il n'y a aucune
 
 - L'export d'un membre donne le texte de remplacement affiché avec chaque photo, celui de son média quand elle n'en a
   pas : il était vide.
+- Une photo sans décalage, prise dans l'heure que le changement d'heure répète, est datée de la première des deux dans
+  tous les fuseaux : à Paris ou à Londres, c'était la seconde. Les dates déjà gardées ne changent pas.
 
 ## 0.3.0-alpha - 2026-12-29
 

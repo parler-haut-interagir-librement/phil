@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5743e5694568633af4bda7a23c9ac423330f022910d3d9a944747dc0f0f5e59b -->
+<!-- phil-dev source-sha256=cd2f71f426b783b89aaceab3748ab3b2bb1366bcc69db580c68f6cfee928eb62 -->
 # Utilisation
 
 Les services publics du bundle sont `Galleries`, ce que font les éditeurs ; `Contributions`, ce qu'ajoutent les
@@ -51,7 +51,8 @@ $takenAt = CaptureDate::of($uploadedFile->getPathname(), new DateTimeZone('Ameri
 ```
 
 `DateTimeOriginal` est lu dans le décalage de `OffsetTimeOriginal` quand l'appareil en a écrit un, sinon dans le fuseau
-donné ; une date laissée vide ou à zéro n'en est pas une, pas plus que toute date sans `ext-exif`.
+donné ; une date laissée vide ou à zéro n'en est pas une, pas plus que toute date sans `ext-exif`. Sans décalage, une
+heure que l'horloge montre deux fois, quand elle recule, est la première des deux.
 
 ## Albums intelligents
 
