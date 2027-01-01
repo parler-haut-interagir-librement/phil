@@ -132,8 +132,9 @@ final readonly class Variable
      * not match.
      *
      * @param array<string, string> $violations
+     * @param bool                  $allowLocalhost as for `VariableSchema::validate()`
      */
-    public function normalize(mixed $value, string $path, array &$violations): mixed
+    public function normalize(mixed $value, string $path, array &$violations, bool $allowLocalhost = false): mixed
     {
         $normalized = match ($this->type) {
             VariableType::String => $this->text($value),
@@ -141,10 +142,10 @@ final readonly class Variable
             VariableType::Number => $this->number($value),
             VariableType::Boolean => \is_bool($value) ? $value : null,
             VariableType::Datetime => $this->moment($value),
-            VariableType::Url => $this->url($value),
+            VariableType::Url => $this->url($value, $allowLocalhost),
             VariableType::Email => $this->email($value),
-            VariableType::List => $this->list($value, $path, $violations),
-            VariableType::Object => $this->object($value, $path, $violations),
+            VariableType::List => $this->list($value, $path, $violations, $allowLocalhost),
+            VariableType::Object => $this->object($value, $path, $violations, $allowLocalhost),
         };
 
         if (null === $normalized && !isset($violations[$path])) {
@@ -234,14 +235,14 @@ final readonly class Variable
         return null;
     }
 
-    private function url(mixed $value): ?string
+    private function url(mixed $value, bool $allowLocalhost): ?string
     {
         if (!\is_string($value) && !$value instanceof Stringable) {
             return null;
         }
 
         try {
-            $url = Url::fromString((string) $value);
+            $url = Url::fromString((string) $value, $allowLocalhost);
         } catch (InvalidUrl) {
             return null;
         }
@@ -267,7 +268,7 @@ final readonly class Variable
      *
      * @return list<mixed>|null
      */
-    private function list(mixed $value, string $path, array &$violations): ?array
+    private function list(mixed $value, string $path, array &$violations, bool $allowLocalhost): ?array
     {
         if (!\is_array($value) || !array_is_list($value) || \count($value) > $this->maxItems || !$this->items instanceof self) {
             return null;
@@ -276,7 +277,7 @@ final readonly class Variable
         $list = [];
 
         foreach ($value as $index => $item) {
-            $list[] = null === $item ? $this->missing($this->items, $path.'.'.$index, $violations) : $this->items->normalize($item, $path.'.'.$index, $violations);
+            $list[] = null === $item ? $this->missing($this->items, $path.'.'.$index, $violations) : $this->items->normalize($item, $path.'.'.$index, $violations, $allowLocalhost);
         }
 
         return $list;
@@ -287,13 +288,13 @@ final readonly class Variable
      *
      * @return array<string, mixed>|null
      */
-    private function object(mixed $value, string $path, array &$violations): ?array
+    private function object(mixed $value, string $path, array &$violations, bool $allowLocalhost): ?array
     {
         if (!\is_array($value) || ([] !== $value && array_is_list($value)) || !$this->fields instanceof VariableSchema) {
             return null;
         }
 
-        return $this->fields->normalize($value, $path.'.', $violations);
+        return $this->fields->normalize($value, $path.'.', $violations, $allowLocalhost);
     }
 
     /**

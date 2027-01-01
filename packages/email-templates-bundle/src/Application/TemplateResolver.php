@@ -17,16 +17,20 @@ use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateVersion;
 
 /**
  * Finds the template a site sends in a locale. The locales are tried in turn — the one asked for, its language, the
- * default locale —, and for each, the version the site published, then the shared one, then the default file: `fr_CA`
+ * fallbacks configured for it, or else for its language, the default locale —, and for each, the version the site published, then the shared one, then the default file: `fr_CA`
  * shared wins over `fr` of the site, and a site that published `fr` sends it for `fr_CA` when nothing is published for
  * `fr_CA`. A draft is never sent: until it is published, the next step of the chain answers.
  */
 final readonly class TemplateResolver
 {
+    /**
+     * @param array<string, list<Locale>> $fallbacks by locale or by language, tried before the default locale
+     */
     public function __construct(
         private TemplateStore $store,
         private DefaultTemplates $defaults,
         private Locale $defaultLocale,
+        private array $fallbacks = [],
     ) {
     }
 
@@ -101,8 +105,9 @@ final readonly class TemplateResolver
     public function chain(Locale $locale): array
     {
         $chain = [];
+        $fallbacks = $this->fallbacks[$locale->value] ?? $this->fallbacks[$locale->language()->value] ?? [];
 
-        foreach ([$locale, $locale->language(), $this->defaultLocale, $this->defaultLocale->language()] as $candidate) {
+        foreach ([$locale, $locale->language(), ...$fallbacks, $this->defaultLocale, $this->defaultLocale->language()] as $candidate) {
             $chain[$candidate->value] ??= $candidate;
         }
 

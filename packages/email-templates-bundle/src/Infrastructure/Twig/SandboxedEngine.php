@@ -51,11 +51,12 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
     private ?LimitsVisitor $limits = null;
 
     /**
-     * @param iterable<ExtensionInterface> $extensions extensions the application gives the sandbox, whose filters and
-     *                                                 functions are allowed when listed in `$filters` and `$functions`
+     * @param iterable<ExtensionInterface> $extensions     extensions the application gives the sandbox, whose filters and
+     *                                                     functions are allowed when listed in `$filters` and `$functions`
      * @param list<string>                 $filters
      * @param list<string>                 $functions
-     * @param int<1, max>                  $maxBytes   the largest body rendered, in bytes
+     * @param int<1, max>                  $maxBytes       the largest body rendered, in bytes
+     * @param bool                         $allowLocalhost whether the address of a component may name `localhost`
      */
     public function __construct(
         private readonly Theme $theme,
@@ -65,6 +66,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         private readonly array $filters = [],
         private readonly array $functions = [],
         private readonly int $maxBytes = 524_288,
+        private readonly bool $allowLocalhost = false,
     ) {
     }
 
@@ -175,8 +177,9 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
             'debug' => false,
         ]);
         $theme = $this->theme;
+        $allowLocalhost = $this->allowLocalhost;
         $environment->addExtension(new AttributeExtension(EmailComponents::class));
-        $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme)]));
+        $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme, $allowLocalhost)]));
         $environment->addNodeVisitor($this->limits);
 
         if (class_exists(IntlExtension::class)) {

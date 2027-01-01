@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4723a5e6a5c1d4bef0361d68319007e65053fa7d7cc38addebc01603de80304a -->
+<!-- phil-dev source-sha256=106c282a5942bdbeab9aff5e2408fbed39d0cc13a24ddec78995cb8e4fd0ec24 -->
 # Sites, brouillons et versions
 
 ## Les sites et la portée partagée
@@ -46,6 +46,26 @@ Ainsi, `fr_CA` publié dans la portée partagée l'emporte sur `fr` publié par 
 pour `fr_CA` quand rien n'est publié pour `fr_CA`. Un brouillon n'est jamais envoyé : tant qu'il n'est pas publié, c'est
 l'étape suivante de la chaîne qui répond. Une version demandée par son numéro est celle que le site — ou la portée
 partagée — a publiée exactement dans cette locale.
+
+`locale_fallbacks` ajoute des locales entre la langue et la locale par défaut, pour une locale ou pour toutes celles
+d'une langue ; la clé de la locale exacte l'emporte sur celle de sa langue. Chacune est essayée telle quelle, sans sa
+langue :
+
+```yaml
+# config/packages/phil_email_templates.yaml
+phil_email_templates:
+    default_locale: fr_CA
+    locale_fallbacks:
+        fr: [fr_CA, en_CA]
+        en: [en_CA]
+```
+
+| Demandée | Essayées tour à tour |
+|---|---|
+| `fr` | `fr`, `fr_CA`, `en_CA` |
+| `fr_BE` | `fr_BE`, `fr`, `fr_CA`, `en_CA` |
+| `en` | `en`, `en_CA`, `fr_CA`, `fr` |
+| `es` | `es`, `fr_CA`, `fr` |
 
 ## Gérer les gabarits
 

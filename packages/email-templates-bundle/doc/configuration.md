@@ -32,6 +32,8 @@ phil_email_templates:
 | `entity_manager` | `doctrine.orm.entity_manager` | The service of the entity manager of the contents: the one `phil_content.entity_manager` names. |
 | `clock` | `clock` | The PSR-20 clock that dates the saves of the drafts, and the publications of the `memory` store; `phil/content-bundle` dates its publications with the container's `clock`. |
 | `default_locale` | `en` | The locale rendered when none is given, and the last one tried. With the `content` store, every locale a site writes templates in is one `phil_content.locales` serves. |
+| `locale_fallbacks` | `{}` | The locales tried after the one asked for and its language, before the default locale, by locale or by language: `fr: [fr_CA]`. See [Which template is sent](sites-and-versions.md#which-template-is-sent). |
+| `allow_localhost` | `false` | Whether a `url` variable and the address of a button may name `localhost` or a name under `.localhost`: for [development and tests](#in-development-and-in-tests). |
 | `site` | `null` | The site the application is, when the tenancy does not say it; `null` for the shared scope. |
 | `site_scope` | `auto` | `tenancy`, the active tenant of `phil/tenancy-bundle`; `fixed`, the `site` option; `auto`, by tenant when PhilTenancyBundle is enabled and `site` is not set. |
 | `defaults_paths` | `['%kernel.project_dir%/email_templates']` | The directories of the application's default files, searched before the bundle's own. |
@@ -59,11 +61,21 @@ phil_email_templates:
 
 The bundle adds its CSRF token, `phil_email_templates_admin`, to `framework.csrf_protection.stateless_token_ids`.
 
-## In tests
+## In development and in tests
 
 ```yaml
-# config/packages/test/phil_email_templates.yaml
-phil_email_templates:
-    store: memory
-    sandbox: { cache: false }
+# config/packages/phil_email_templates.yaml
+when@dev:
+    phil_email_templates:
+        allow_localhost: true
+
+when@test:
+    phil_email_templates:
+        allow_localhost: true
+        store: memory
+        sandbox: { cache: false }
 ```
+
+Without `allow_localhost`, an email whose link leads to the application on the machine, `http://localhost:8000/…`, is
+refused. The `sample` and the `default` of a variable stay public addresses: the same template is checked everywhere.
+Code that validates the values itself passes `allowLocalhost: true` to `VariableSchema::validate()`.

@@ -33,6 +33,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 final class PhilEmailTemplatesBundle extends AbstractBundle
 {
+    private const string LOCALE = '/^[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})?$/D';
+
     #[Override]
     protected string $extensionAlias = 'phil_email_templates';
 
@@ -64,7 +66,23 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
                     ->info('The locale rendered when none is given, and the last one tried.')
                     ->cannotBeEmpty()
                     ->defaultValue('en')
-                    ->validate()->ifTrue(static fn (mixed $locale): bool => !\is_string($locale) || 1 !== preg_match('/^[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})?$/D', $locale))->thenInvalid('The default locale is a language, optionally followed by a region, as "en" or "fr_CA"; %s is not.')->end()
+                    ->validate()->ifTrue(static fn (mixed $locale): bool => !\is_string($locale) || 1 !== preg_match(self::LOCALE, $locale))->thenInvalid('The default locale is a language, optionally followed by a region, as "en" or "fr_CA"; %s is not.')->end()
+                ->end()
+                ->arrayNode('locale_fallbacks')
+                    ->info('The locales tried after the one asked for and its language, and before the default locale, by locale or by language: "fr: [fr_CA]".')
+                    ->useAttributeAsKey('locale')
+                    ->normalizeKeys(false)
+                    ->validate()->ifTrue(static fn (array $fallbacks): bool => [] !== array_filter(array_keys($fallbacks), static fn (int|string $locale): bool => 1 !== preg_match(self::LOCALE, (string) $locale)))->thenInvalid('A locale with fallbacks is a language, optionally followed by a region or a script, as "fr_CA"; %s has another key.')->end()
+                    ->arrayPrototype()
+                        ->requiresAtLeastOneElement()
+                        ->scalarPrototype()
+                            ->validate()->ifTrue(static fn (mixed $locale): bool => !\is_string($locale) || 1 !== preg_match(self::LOCALE, $locale))->thenInvalid('A fallback is a language, optionally followed by a region or a script, as "fr_CA"; %s is not.')->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->booleanNode('allow_localhost')
+                    ->info('Whether a "url" variable and the address of a button may name "localhost" or a name under ".localhost": for development and tests.')
+                    ->defaultFalse()
                 ->end()
                 ->scalarNode('site')
                     ->info('The site the application is, when phil/tenancy-bundle does not say it; null for the shared scope.')

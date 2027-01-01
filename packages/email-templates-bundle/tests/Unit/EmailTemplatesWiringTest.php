@@ -91,6 +91,7 @@ final class EmailTemplatesWiringTest extends TestCase
             new Reference(TemplateStore::class),
             new Reference(DefaultTemplates::class),
             new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments(['en']),
+            [],
         ], $container->getDefinition(TemplateResolver::class)->getArguments());
 
         self::assertCount(2, $container->getDefinition(TemplateValidator::class)->getArguments());

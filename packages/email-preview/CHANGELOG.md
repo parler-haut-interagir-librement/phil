@@ -21,6 +21,7 @@ The next version is 0.1.7-alpha.
 
 ### Changed
 
+- Accepts `phil/email-templates-bundle` 0.5, the minor version its main branch opens, as well as 0.4.1.
 - `text-part` reports a link whose address is relative, such as `/account`: it leads nowhere from an email, and the
   plain-text part left it out without a word.
 

@@ -41,6 +41,27 @@ final class TemplateResolverTest extends TestCase
         self::assertSame('en_GB', $this->resolver->defaultLocale()->value);
     }
 
+    public function testTheFallbacksOfALocaleOrOfItsLanguageComeBeforeTheDefaultLocale(): void
+    {
+        $resolver = new TemplateResolver($this->store, new YamlDefaultTemplates([Stage::DEFAULTS]), Locale::fromString('fr_CA'), [
+            'fr' => [Locale::fromString('fr_CA'), Locale::fromString('en_CA')],
+            'en' => [Locale::fromString('en_CA')],
+            'en_GB' => [Locale::fromString('en_IE')],
+        ]);
+        $chains = [
+            'fr' => ['fr', 'fr_CA', 'en_CA'],
+            'fr_CA' => ['fr_CA', 'fr', 'en_CA'],
+            'fr_BE' => ['fr_BE', 'fr', 'fr_CA', 'en_CA'],
+            'en' => ['en', 'en_CA', 'fr_CA', 'fr'],
+            'en_GB' => ['en_GB', 'en', 'en_IE', 'fr_CA', 'fr'],
+            'es' => ['es', 'fr_CA', 'fr'],
+        ];
+
+        foreach ($chains as $locale => $chain) {
+            self::assertSame($chain, array_map(static fn (Locale $candidate): string => $candidate->value, $resolver->chain(Locale::fromString($locale))), $locale);
+        }
+    }
+
     public function testForEachLocaleTheSiteThenTheSharedScopeThenTheDefaultFile(): void
     {
         $key = TemplateKey::fromString('welcome');

@@ -17,12 +17,15 @@ use Phil\EmailTemplatesBundle\Application\ResolvedTemplate;
 use Phil\EmailTemplatesBundle\Domain\Exception\InvalidVariables;
 use Phil\EmailTemplatesBundle\Domain\Exception\RenderingFailed;
 use Phil\EmailTemplatesBundle\Domain\Exception\UnknownTemplate;
+use Phil\EmailTemplatesBundle\Domain\Schema\VariableSchema;
 use Phil\EmailTemplatesBundle\Domain\Status\TemplateOrigin;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateDefinition;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
+use Phil\EmailTemplatesBundle\Infrastructure\Twig\CssInlinerStyles;
 use Phil\EmailTemplatesBundle\Infrastructure\Twig\NoStyleInliner;
+use Phil\EmailTemplatesBundle\Infrastructure\Twig\SandboxedEngine;
 use Phil\EmailTemplatesBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -92,6 +95,20 @@ final class EmailRendererTest extends TestCase
 
         self::assertSame('Plain 7', $email->subject);
         self::assertSame("Code: 7\n", $email->text);
+    }
+
+    public function testAnEmailOfDevelopmentLinksToLocalhostWhenItIsAllowed(): void
+    {
+        $stage = new Stage();
+        $stage->publish('plain', 'en', TemplateDefinition::create('s', "{{ button('Open', link) }}", schema: VariableSchema::fromArray(['link' => ['type' => 'url', 'required' => true]])));
+
+        $values = ['link' => 'http://shop.localhost:8080/a'];
+        $renderer = new EmailRenderer($stage->resolver, new SandboxedEngine($stage->theme, allowLocalhost: true), Stage::layout($stage->theme), new CssInlinerStyles(), new FixedSiteScope(Site::fromString('main')), allowLocalhost: true);
+
+        self::assertStringContainsString('href="http://shop.localhost:8080/a"', $renderer->render('plain', $values)->html);
+
+        $this->expectException(InvalidVariables::class);
+        $stage->renderer->render('plain', $values);
     }
 
     public function testTheValuesAreCheckedAgainstTheSchema(): void

@@ -18,7 +18,7 @@ they write inside the email.
   write. A Markdown body is purified by `phil/markup`.
 - **Addresses.** A button links to an `http`, `https` or `mailto` address only, an image to an embedded image or an
   `https` address only, each read by `phil/url` or `phil/email-address`; `javascript:` and relative addresses are
-  refused.
+  refused, and so is `localhost` unless `allow_localhost` is on.
 - **Checked before saved, and again before published.** A template is compiled, checked against the policy and
   rendered in every variant before its draft is saved and before it is published, so a template that would fail when
   sent is refused when written. The sandbox applies at every render too: a template written around the bundle — in the
