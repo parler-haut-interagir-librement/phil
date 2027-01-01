@@ -20,6 +20,7 @@ Every public type of the package, with its role.
 | `Exception\ContactSyncException` | What every exception of the package implements. |
 | `Exception\CardDavError` | The server is not reached, refuses, or answers with what cannot be read; names the operation and the status. |
 | `Exception\InvalidSyncToken` | The server no longer knows the token: pull again without one. |
+| `Exception\WeakEntityTag` | A card cannot be written nor deleted over a weak entity tag: nothing was sent. |
 | `Exception\UnreadableVCard` | A vCard that cannot be read. |
 
 `Multistatus` is internal: the client's reading of the server's answers.

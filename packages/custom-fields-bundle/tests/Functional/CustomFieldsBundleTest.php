@@ -125,7 +125,7 @@ final class CustomFieldsBundleTest extends KernelTestCase
     }
 
     /**
-     * The values of one text field per section given, in order: `v0`, `v1`….
+     * The values of one text field per section given, in order: `v0`, `v1`, and so on.
      */
     private function values(?string ...$sections): string
     {

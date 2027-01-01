@@ -24,6 +24,10 @@ chooses. Writing the chosen version again with `theirs->etag` then succeeds, unl
 When the server fails to give its version, `save()` throws `CardDavError`: nothing was written, and `theirs` is null
 only when the server no longer has the card.
 
+Some servers give weak entity tags, `W/"…"`, which no write can be conditioned on. Their cards can be read, not written:
+show them as read-only when `RemoteCard::hasStrongEtag()` is false. `save()` and `delete()` throw `WeakEntityTag` for
+such a tag, before any request.
+
 ## Writing back what was read
 
 To write a card read from the server, the application writes `VCardReading::toVCard()`, which adds the lines the card

@@ -7,6 +7,7 @@ namespace Phil\ContactSync;
 use InvalidArgumentException;
 use Phil\ContactSync\Exception\CardDavError;
 use Phil\ContactSync\Exception\InvalidSyncToken;
+use Phil\ContactSync\Exception\WeakEntityTag;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use UnexpectedValueException;
@@ -174,13 +175,14 @@ final readonly class CardDavClient
      * Writes a card: over the version of entity tag `etag`, or as a new card when `etag` is null. On a conflict,
      * nothing is written, and the server's version is read for review.
      *
-     * @throws CardDavError when the server refuses, fails, is not reached, or answers with something else
+     * @throws CardDavError  when the server refuses, fails, is not reached, or answers with something else
+     * @throws WeakEntityTag when `etag` is weak, before any request
      */
     public function save(AddressBook $book, string $href, string $vcard, ?string $etag = null): SaveOutcome
     {
         $operation = 'a card written';
         $href = self::own($book, $href);
-        $condition = null === $etag ? ['If-None-Match' => '*'] : ['If-Match' => $etag];
+        $condition = null === $etag ? ['If-None-Match' => '*'] : ['If-Match' => self::strong($etag)];
         [$status, , $headers] = $this->exchange($book, 'PUT', $href, $operation, ['Content-Type' => 'text/vcard; charset=utf-8', ...$condition], $vcard);
 
         if (412 === $status) {
@@ -199,12 +201,13 @@ final readonly class CardDavClient
     /**
      * Deletes a card, only if it is still at the version of entity tag `etag`.
      *
-     * @throws CardDavError when the server refuses, fails, is not reached, or answers with something else
+     * @throws CardDavError  when the server refuses, fails, is not reached, or answers with something else
+     * @throws WeakEntityTag when `etag` is weak, before any request
      */
     public function delete(AddressBook $book, string $href, string $etag): DeleteOutcome
     {
         $operation = 'a card deleted';
-        [$status] = $this->exchange($book, 'DELETE', self::own($book, $href), $operation, ['If-Match' => $etag]);
+        [$status] = $this->exchange($book, 'DELETE', self::own($book, $href), $operation, ['If-Match' => self::strong($etag)]);
 
         return match ($status) {
             200, 204 => DeleteOutcome::Deleted,
@@ -212,6 +215,11 @@ final readonly class CardDavClient
             412 => DeleteOutcome::Conflict,
             default => throw CardDavError::answered($operation, $status),
         };
+    }
+
+    private static function strong(string $etag): string
+    {
+        return str_starts_with($etag, 'W/') ? throw WeakEntityTag::given() : $etag;
     }
 
     /**

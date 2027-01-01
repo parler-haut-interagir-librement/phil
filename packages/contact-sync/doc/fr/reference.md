@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=545b8fff63054fcd6c66a4c54fd3de40b9c4d78cd75666413b1feffcb1dccd53 -->
+<!-- phil-dev source-sha256=9c6b6c06b8768cc235cd7d5ccd21e27e57a9e5a3f43e745da9c5a3f1eebd6b4e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,6 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\ContactSyncException` | Ce qu'implémente chaque exception du paquet. |
 | `Exception\CardDavError` | Le serveur n'est pas joint, refuse, ou répond par ce qui ne se lit pas ; nomme l'opération et le statut. |
 | `Exception\InvalidSyncToken` | Le serveur ne connaît plus le jeton : tirez de nouveau sans jeton. |
+| `Exception\WeakEntityTag` | Une fiche ne s'écrit ni ne s'efface sur une étiquette d'entité faible : rien n'a été envoyé. |
 | `Exception\UnreadableVCard` | Une vCard qui ne se lit pas. |
 
 `Multistatus` est interne : la lecture des réponses du serveur par le client.

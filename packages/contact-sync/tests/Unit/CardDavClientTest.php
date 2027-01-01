@@ -13,7 +13,9 @@ use Phil\ContactSync\Conflict;
 use Phil\ContactSync\Credentials;
 use Phil\ContactSync\DeleteOutcome;
 use Phil\ContactSync\Exception\CardDavError;
+use Phil\ContactSync\Exception\ContactSyncException;
 use Phil\ContactSync\Exception\InvalidSyncToken;
+use Phil\ContactSync\Exception\WeakEntityTag;
 use Phil\ContactSync\Multistatus;
 use Phil\ContactSync\Pull;
 use Phil\ContactSync\RemoteCard;
@@ -31,6 +33,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 #[CoversClass(CardDavClient::class)]
+#[CoversClass(WeakEntityTag::class)]
 #[CoversClass(Multistatus::class)]
 #[CoversClass(ChangePage::class)]
 #[CoversClass(Pull::class)]
@@ -641,6 +644,47 @@ final class CardDavClientTest extends TestCase
 
         self::assertEquals(new Saved('/books/ada/a.vcf', $etag), $outcome);
         self::assertContains('If-Match: "7"', $this->headers(0));
+    }
+
+    /**
+     * RFC 9110, 13.1.1: `If-Match` compares strongly, and a weak tag never matches. Sent, it gave a conflict without end.
+     */
+    public function testACardIsNeitherWrittenNorDeletedOverAWeakEntityTag(): void
+    {
+        $client = $this->client(new MockResponse('', ['http_code' => 412]));
+        $calls = [
+            fn (): mixed => $client->save($this->book(), '/books/ada/a.vcf', 'BEGIN:VCARD', 'W/"8"'),
+            fn (): mixed => $client->delete($this->book(), '/books/ada/a.vcf', 'W/"8"'),
+        ];
+
+        foreach ($calls as $call) {
+            try {
+                $call();
+                self::fail('A weak entity tag was accepted.');
+            } catch (ContactSyncException $exception) {
+                self::assertInstanceOf(WeakEntityTag::class, $exception);
+                self::assertSame('A card is written or deleted over a strong entity tag: the server gave a weak one, which matches no version.', $exception->getMessage());
+            }
+        }
+
+        self::assertSame([], $this->requests);
+    }
+
+    public function testATagWhoseValueStartsLikeAWeakOneIsStrong(): void
+    {
+        $this->client(new MockResponse('', ['http_code' => 204]))->save($this->book(), '/books/ada/a.vcf', 'BEGIN:VCARD', '"W/8"');
+
+        self::assertContains('If-Match: "W/8"', $this->headers(0));
+        self::assertTrue(new RemoteCard('/a.vcf', '"W/8"', '')->hasStrongEtag());
+        self::assertFalse(new RemoteCard('/a.vcf', 'W/"8"', '')->hasStrongEtag());
+    }
+
+    public function testAConflictWithAVersionOfAWeakEntityTagIsStillAConflict(): void
+    {
+        $outcome = $this->client(new MockResponse('', ['http_code' => 412]), $this->multistatus(self::card('a.vcf', 'W/"9"')))->save($this->book(), '/books/ada/a.vcf', 'OURS', '"7"');
+
+        self::assertInstanceOf(Conflict::class, $outcome);
+        self::assertFalse($outcome->theirs?->hasStrongEtag());
     }
 
     public function testAConflictKeepsBothVersions(): void

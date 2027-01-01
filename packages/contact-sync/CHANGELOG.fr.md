@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c5fe8f52108b3abaf54fe256b7880ffcd1adf27dbdcf23bfa38066ad229ebff -->
+<!-- phil-dev source-sha256=af84efe2246432f9b8653147087ee3a8cb1e495639a395d53653d3c14be82df5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,9 @@ La prochaine version est la 0.2.0-alpha.
 - Une fiche réécrite garde le groupe de ses lignes, `item1.EMAIL` : sans lui, le libellé qu'une personne a donné à un
   courriel ou à un téléphone, `item1.X-ABLabel`, ne nommait plus rien. `VCardReading::$groups` les porte : rangez-le
   avec `kept`. Une fiche déjà réécrite sans ses groupes ne se répare pas seule.
+- Une étiquette d'entité faible, `W/"…"`, n'est plus envoyée dans `If-Match`, qu'elle ne peut jamais satisfaire :
+  `save()` et `delete()` lancent `WeakEntityTag` avant toute requête, au lieu d'un conflit sans fin.
+  `RemoteCard::hasStrongEtag()` reconnaît une telle fiche, qui se lit mais ne s'écrit pas.
 
 ## 0.1.4-alpha - 2026-12-29
 
