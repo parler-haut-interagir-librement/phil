@@ -13,7 +13,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle, DoctrineBundle on an in-memory SQLite database, a
- * family level paid by a subscription offer, and the card's route under `/membership`.
+ * family level paid by a subscription offer, a personal one that ends on its anniversary, and the card's route under
+ * `/membership`.
  */
 final class TestKernel extends Kernel
 {
@@ -54,7 +55,10 @@ final class TestKernel extends Kernel
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
         $container->extension('phil_membership', [
             'timezone' => 'America/Toronto',
-            'levels' => ['family' => ['term' => 'fixed', 'grace_days' => 30, 'attached_members' => 2, 'offers' => ['family-yearly']]],
+            'levels' => [
+                'family' => ['term' => 'fixed', 'grace_days' => 30, 'attached_members' => 2, 'offers' => ['family-yearly']],
+                'personal' => ['term' => 'anniversary'],
+            ],
             'organizations' => true,
         ]);
 

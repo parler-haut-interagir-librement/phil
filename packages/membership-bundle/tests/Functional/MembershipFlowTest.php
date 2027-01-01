@@ -84,8 +84,8 @@ final class MembershipFlowTest extends KernelTestCase
         self::assertSame(MembershipStatus::Cancelled, $standing->statusOf('acme', $now->modify('+1 second')));
         self::assertSame(0, $standing->countMembers($now->modify('+1 second')));
 
-        // The command flushes on its own.
-        $memberships->grant('dee', 'family', Source::manual(), $now->modify('-1 year +10 days'));
+        // The command flushes on its own. An anniversary level ends in ten days whatever the day the test runs.
+        $memberships->grant('dee', 'personal', Source::manual(), $now->modify('-1 year +10 days'));
         $entityManager->flush();
         $command = new CommandTester(new Application($kernel)->find('phil:membership:remind-renewals'));
 
