@@ -375,6 +375,33 @@ final readonly class Subscriptions
         return $expired;
     }
 
+    /**
+     * Deletes the subscriptions left before a moment, and forgets whoever has no other. The proof keeps the consent and
+     * its withdrawal, and an address that bounced or complained stays suppressed.
+     *
+     * @return int how many subscriptions were deleted
+     */
+    public function deleteEnded(DateTimeImmutable $before, int $limit): int
+    {
+        $deleted = 0;
+
+        foreach ($this->subscribers->ended($before, $limit) as $membership) {
+            if (!$this->subscribers->removeEnded($membership, $before)) {
+                continue;
+            }
+
+            ++$deleted;
+            $subscriber = $this->subscribers->get($membership->subscriberId);
+
+            // Active or paused without a list: they are subscribing again just now.
+            if ($subscriber instanceof Subscriber && !\in_array($subscriber->status, [SubscriberStatus::Active, SubscriberStatus::Paused], true) && [] === $this->subscribers->memberships($subscriber->id)) {
+                $this->forget($subscriber);
+            }
+        }
+
+        return $deleted;
+    }
+
     public function list(string $listId): MailingList
     {
         return $this->lists->get($listId) ?? throw NotFound::of('list', $listId);

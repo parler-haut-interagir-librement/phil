@@ -529,22 +529,23 @@ final class NewsletterServices
         $unconfirmed = self::array($config['confirmation'])['expire_after'];
         $unconfirmed = null === $unconfirmed ? null : self::string($unconfirmed);
 
-        $recipients = self::array($config['retention'])['recipients'];
-        $recipients = null === $recipients ? null : self::string($recipients);
+        $kept = array_map(static fn (mixed $duration): ?string => null === $duration ? null : self::string($duration), self::array($config['retention']));
 
         if (null !== $unconfirmed && self::duration('phil_newsletter.confirmation.expire_after', $unconfirmed) < $linkSeconds) {
             throw new InvalidConfigurationException(\sprintf('"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "%s", not "%s".', $linkLifetime, $unconfirmed));
         }
 
-        if (null !== $recipients) {
-            self::duration('phil_newsletter.retention.recipients', $recipients);
+        foreach ($kept as $option => $duration) {
+            if (null !== $duration) {
+                self::duration('phil_newsletter.retention.'.$option, $duration);
+            }
         }
 
-        $services->set(Retention::class)->args([service(Subscriptions::class), service(DeliveryRepository::class), service(EngagementRepository::class), $clock, $unconfirmed, $recipients]);
+        $services->set(Retention::class)->args([service(Subscriptions::class), service(DeliveryRepository::class), service(EngagementRepository::class), $clock, $unconfirmed, $kept['recipients'], $kept['ended']]);
         $services->set(PurgeExpiredHandler::class)->args([service(Retention::class)])->tag('messenger.message_handler');
         $services->set(PurgeCommand::class)->args([service(Retention::class)])->tag('console.command', ['command' => 'phil:newsletter:purge']);
 
-        return null !== $unconfirmed || null !== $recipients;
+        return [] !== array_filter([$unconfirmed, ...array_values($kept)], is_string(...));
     }
 
     /**

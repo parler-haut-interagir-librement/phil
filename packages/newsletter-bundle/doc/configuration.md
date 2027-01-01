@@ -43,6 +43,7 @@ phil_newsletter:
         expire_after: '30 days'
     retention:
         recipients: '13 months'
+        ended: '30 days'
     consent:
         form_version: '2026-12'
         proof_years: 3
@@ -94,6 +95,7 @@ phil_newsletter:
 | `confirmation.link_lifetime` | `7 days` | How long the link of the confirmation works. |
 | `confirmation.expire_after` | `30 days` | How long a subscription nobody confirms is kept, no shorter than `link_lifetime`; `null` for ever. See [Lists and subscribers](subscriptions.md#lists-and-subscribers). |
 | `retention.recipients` | `13 months` | How long the messages sent to each person and their clicks are kept; `null` for ever. See [How long it is kept](tracking.md#how-long-it-is-kept). |
+| `retention.ended` | `null` | How long a subscription is kept once the person left the list, with their address when they have no other; `null` for ever. The proof of the consent stays. See [Lists and subscribers](subscriptions.md#lists-and-subscribers). |
 | `consent.form_version` | `1` | The version of the form kept with each consent, 64 characters at most: change it when the text or the template of a page changes. See [The proof of consent](subscriptions.md#the-proof-of-consent). |
 | `consent.proof_years` | `3` | How many years the proof of a consent is kept after its withdrawal, from 3 to 10. |
 | `webhooks.<name>` | none | Receivers of the audience events; `events` empty sends all. Needs `phil/standard-webhooks-bundle`. |

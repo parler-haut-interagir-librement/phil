@@ -107,4 +107,16 @@ interface SubscriberRepository
      * @return bool `false` when the person confirmed, left or asked again meanwhile, and it stays
      */
     public function removeUnconfirmed(Membership $membership, DateTimeImmutable $before): bool;
+
+    /**
+     * @return list<Membership> those left before a moment, the oldest first
+     */
+    public function ended(DateTimeImmutable $before, int $limit): array;
+
+    /**
+     * Removes a membership that `ended()` gave.
+     *
+     * @return bool `false` when the person subscribed again meanwhile, and it stays
+     */
+    public function removeEnded(Membership $membership, DateTimeImmutable $before): bool;
 }

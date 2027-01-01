@@ -795,6 +795,36 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame(['newer'], $ids(10));
     }
 
+    public function testTheSubscriptionsLeftAreReadAndRemovedOnlyWhileTheyStaySo(): void
+    {
+        $subscribers = $this->newsletter->subscribers;
+        $before = $this->newsletter->clock->now();
+        $save = static function (string $id, MembershipStatus $status, string $changed) use ($subscribers, $before): Membership {
+            $membership = new Membership($id, 'l1', $status, $before->modify($changed));
+            $subscribers->saveMembership($membership);
+
+            return $membership;
+        };
+
+        $save('newer', MembershipStatus::Unsubscribed, '-1 second');
+        $older = $save('older', MembershipStatus::Unsubscribed, '-9 days');
+        $save('limit', MembershipStatus::Unsubscribed, '+0 seconds');
+        $save('active', MembershipStatus::Active, '-9 days');
+        $save('pending', MembershipStatus::Pending, '-9 days');
+
+        $ids = static fn (int $limit): array => array_map(static fn (Membership $membership): string => $membership->subscriberId, $subscribers->ended($before, $limit));
+        self::assertSame(['older', 'newer'], $ids(10));
+        self::assertSame(['older'], $ids(1));
+        self::assertSame(['older'], $ids(0), 'One at least.');
+
+        $save('older', MembershipStatus::Active, '-1 second');
+        self::assertFalse($subscribers->removeEnded($older, $before), 'Subscribed again since it was read.');
+        $save('older', MembershipStatus::Unsubscribed, '-9 days');
+        self::assertTrue($subscribers->removeEnded($older, $before));
+        self::assertNull($subscribers->membership('older', 'l1'));
+        self::assertSame(['newer'], $ids(10));
+    }
+
     public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void
     {
         $consents = $this->newsletter->consents;

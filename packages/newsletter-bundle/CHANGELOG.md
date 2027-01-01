@@ -36,11 +36,14 @@ The next version is 0.11.0-alpha.
 - `confirmation.link_lifetime`, seven days by default, sets how long the link of a confirmation works, which may be
   less than its subscription is kept: three days and seven days, for instance. `confirmation.expire_after` now accepts
   less than seven days, down to that lifetime.
+- `retention.ended` deletes a subscription that long after the person left the list, and forgets their address when they
+  have no other; off by default. The proof of the consent and the suppressed addresses stay. See
+  [Lists and subscribers](doc/subscriptions.md#lists-and-subscribers).
 
 ### Changed
 
-- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()` and `removeUnconfirmed()`,
-  and the enum `ConsentSource` gains the case `Expiry`.
+- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()`, `removeUnconfirmed()`, `ended()`
+  and `removeEnded()`, and the enum `ConsentSource` gains the case `Expiry`.
 - **Breaking** for a repository of your own: `DeliveryRepository` declares `purge()`, and `EngagementRepository`
   `purgeRecipientClicks()`.
 - **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field

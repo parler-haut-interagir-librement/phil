@@ -10,6 +10,8 @@ use Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler;
 use Phil\NewsletterBundle\Application\Message\PurgeExpired;
 use Phil\NewsletterBundle\Application\Retention;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
+use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -59,10 +61,26 @@ final class RetentionTest extends TestCase
         $retention = $this->retention(null);
 
         $n->clock->modify('+13 months');
-        self::assertSame(['subscriptions' => 0, 'messages' => 0, 'clicks' => 0], $retention->purge(10));
+        self::assertSame(['subscriptions' => 0, 'ended' => 0, 'messages' => 0, 'clicks' => 0], $retention->purge(10));
         $n->clock->sleep(1);
-        self::assertSame(['subscriptions' => 0, 'messages' => 0, 'clicks' => 0], $this->retention(null, null)->purge(10));
-        self::assertSame(['subscriptions' => 0, 'messages' => 1, 'clicks' => 1], $retention->purge(10));
+        self::assertSame(['subscriptions' => 0, 'ended' => 0, 'messages' => 0, 'clicks' => 0], $this->retention(null, null)->purge(10));
+        self::assertSame(['subscriptions' => 0, 'ended' => 0, 'messages' => 1, 'clicks' => 1], $retention->purge(10));
+    }
+
+    public function testAnEndedSubscriptionIsDeletedOnlyWhenADurationIsGiven(): void
+    {
+        $n = $this->newsletter;
+        $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+        $ada = $n->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        $n->subscriptions->leave($ada->id);
+
+        $n->clock->modify('+30 days');
+        self::assertSame(0, $this->retention(ended: '30 days')->purge(10)['ended']);
+        $n->clock->sleep(1);
+        self::assertSame(0, $this->retention()->purge(10)['ended']);
+        self::assertSame(1, $this->retention(ended: '30 days')->purge(10)['ended']);
+        self::assertSame(0, $this->subscribers());
     }
 
     public function testNothingExpiresWhenItIsKeptForEver(): void
@@ -102,13 +120,13 @@ final class RetentionTest extends TestCase
         $tester = new CommandTester($command);
 
         self::assertSame(0, $tester->execute(['limit' => 1]));
-        self::assertStringContainsString('Deleted: 1 unconfirmed subscriptions, 0 messages, 0 clicks.', $tester->getDisplay());
+        self::assertStringContainsString('Deleted: 1 unconfirmed subscriptions, 0 ended subscriptions, 0 messages, 0 clicks.', $tester->getDisplay());
         self::assertSame(1, $this->subscribers());
     }
 
-    private function retention(?string $unconfirmed = '30 days', ?string $recipients = '13 months'): Retention
+    private function retention(?string $unconfirmed = '30 days', ?string $recipients = '13 months', ?string $ended = null): Retention
     {
-        return new Retention($this->newsletter->subscriptions, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->clock, $unconfirmed, $recipients);
+        return new Retention($this->newsletter->subscriptions, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->clock, $unconfirmed, $recipients, $ended);
     }
 
     private function subscribe(string $email): void

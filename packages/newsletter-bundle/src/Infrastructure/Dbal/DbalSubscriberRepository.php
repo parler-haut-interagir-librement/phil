@@ -24,6 +24,8 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
 
     private const string UNCONFIRMED = 'status IN (?, ?) AND changed_at < ? AND (confirmation_sent_at IS NULL OR confirmation_sent_at < ?)';
 
+    private const string ENDED = 'status = ? AND changed_at < ?';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -217,6 +219,26 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
             \sprintf('DELETE FROM %s WHERE %s AND subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS, self::UNCONFIRMED),
             [MembershipStatus::Pending->value, MembershipStatus::Refused->value, $before->getTimestamp(), $before->getTimestamp(), $membership->subscriberId, $membership->listId],
             [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING],
+        );
+    }
+
+    #[Override]
+    public function ended(DateTimeImmutable $before, int $limit): array
+    {
+        return array_map($this->membershipOf(...), $this->connection->fetchAllAssociative(
+            \sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at, pending_external_id FROM %s WHERE %s ORDER BY changed_at, subscriber_id, list_id LIMIT %d', NewsletterSchema::MEMBERSHIPS, self::ENDED, max(1, $limit)),
+            [MembershipStatus::Unsubscribed->value, $before->getTimestamp()],
+            [ParameterType::STRING, ParameterType::INTEGER],
+        ));
+    }
+
+    #[Override]
+    public function removeEnded(Membership $membership, DateTimeImmutable $before): bool
+    {
+        return 0 < $this->connection->executeStatement(
+            \sprintf('DELETE FROM %s WHERE %s AND subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS, self::ENDED),
+            [MembershipStatus::Unsubscribed->value, $before->getTimestamp(), $membership->subscriberId, $membership->listId],
+            [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING],
         );
     }
 

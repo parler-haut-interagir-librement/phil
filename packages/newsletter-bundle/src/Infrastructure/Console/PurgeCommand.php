@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Does what the schedule `newsletter` does each hour, for an application without the Scheduler: to run each day.
  */
-#[AsCommand('phil:newsletter:purge', 'Deletes the subscriptions nobody confirmed, and the messages and clicks of each person kept long enough')]
+#[AsCommand('phil:newsletter:purge', 'Deletes the subscriptions nobody confirmed or left long enough ago, and the messages and clicks of each person kept long enough')]
 final readonly class PurgeCommand
 {
     public function __construct(
@@ -25,7 +25,7 @@ final readonly class PurgeCommand
     public function __invoke(SymfonyStyle $io, #[Argument('What is deleted at most, of each kind')] int $limit = PurgeExpiredHandler::LIMIT): int
     {
         $deleted = $this->retention->purge($limit);
-        $io->success(\sprintf('Deleted: %d unconfirmed subscriptions, %d messages, %d clicks.', $deleted['subscriptions'], $deleted['messages'], $deleted['clicks']));
+        $io->success(\sprintf('Deleted: %d unconfirmed subscriptions, %d ended subscriptions, %d messages, %d clicks.', $deleted['subscriptions'], $deleted['ended'], $deleted['messages'], $deleted['clicks']));
 
         return Command::SUCCESS;
     }

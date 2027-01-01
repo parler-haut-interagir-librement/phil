@@ -188,6 +188,7 @@ final class PhilNewsletterBundle extends AbstractBundle
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode('recipients')->info('How long the messages sent to each person and their clicks are kept; null for ever. The totals stay.')->defaultValue('13 months')->end()
+                        ->scalarNode('ended')->info('How long a subscription is kept once the person left the list, with their address when they have no other; null for ever. The proof of the consent stays.')->defaultNull()->end()
                     ->end()
                 ->end()
                 ->arrayNode('consent')

@@ -232,6 +232,7 @@ Phil\NewsletterBundle\Application\Retention
   argument 3: @clock
   argument 4: '30 days'
   argument 5: '13 months'
+  argument 6: NULL
 Phil\NewsletterBundle\Application\SendRuns
   class: (none)
   public: no

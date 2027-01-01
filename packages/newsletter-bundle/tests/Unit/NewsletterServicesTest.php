@@ -246,15 +246,24 @@ final class NewsletterServicesTest extends TestCase
 
     public function testWhatIsKeptForEverIsNotPurged(): void
     {
-        $arguments = function (?string $unconfirmed, ?string $recipients): array {
-            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients]]);
+        $arguments = function (?string $unconfirmed, ?string $recipients, ?string $ended = null): array {
+            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients, 'ended' => $ended]]);
 
             return [...\array_slice($container->getDefinition(Retention::class)->getArguments(), 4), $container->getDefinition(NewsletterSchedule::class)->getArgument(3)];
         };
 
-        self::assertSame(['7 days', null, true], $arguments('7 days', null));
-        self::assertSame([null, '1 day', true], $arguments(null, '1 day'));
-        self::assertSame([null, null, false], $arguments(null, null));
+        self::assertSame(['7 days', null, null, true], $arguments('7 days', null));
+        self::assertSame([null, '1 day', null, true], $arguments(null, '1 day'));
+        self::assertSame([null, null, '30 days', true], $arguments(null, null, '30 days'));
+        self::assertSame([null, null, null, false], $arguments(null, null));
+    }
+
+    public function testWhatIsKeptForATimeIsKeptForADuration(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_newsletter.retention.ended" is a duration, such as "15 minutes", not "later".');
+
+        $this->load(['retention' => ['ended' => 'later']]);
     }
 
     public function testTheLinkOfAConfirmationMayLastLessThanItsSubscription(): void

@@ -49,6 +49,12 @@ and its end, under a keyed hash. `confirmation.expire_after` sets the delay, nev
 than the link works, and `null` keeps them all. The schedule
 `newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day.
 
+**A subscription the person left is kept until you say for how long.** With `retention.ended`, `'30 days'` for instance,
+the same schedule and command delete it that long after they left the list, and forget the person once they have no
+other subscription: their address, the messages sent to them and their clicks. What must outlive it is kept apart,
+under a keyed hash: [the proof of the consent](#the-proof-of-consent) with its withdrawal, and the suppression of an
+address that bounced or complained. An automation undone later than that no longer finds the person.
+
 ## The identifier of the application
 
 `externalId` ties a subscriber to a person of the application: their access and erasure requests, the triggers of the

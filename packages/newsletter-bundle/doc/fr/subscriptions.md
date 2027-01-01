@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee0996545cad7b0c36eba04d6e07805df0cb1ccae4940938c1cd1d19e2ac50e4 -->
+<!-- phil-dev source-sha256=2fc20bf0929b8e6e845156bfabfd4bf27543dadbd339e91506753778d245938f -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -50,6 +50,13 @@ son domaine ne reçoit pas de courrier, elle est supprimée, avec l'adresse si l
 liste. La preuve garde la demande et sa fin, sous une empreinte à clé. `confirmation.expire_after` règle le délai,
 jamais plus court que celui du lien, et `null` les garde toutes. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
 `phil:newsletter:purge` chaque jour.
+
+**Un abonnement que la personne a quitté est gardé tant que vous ne dites pas combien de temps.** Avec
+`retention.ended`, `'30 days'` par exemple, la même planification et la même commande le suppriment ce temps après le
+départ de la liste, et oublient la personne quand elle n'a plus d'autre abonnement : son adresse, les messages qu'elle a
+reçus et ses clics. Ce qui doit y survivre est gardé à part, sous une empreinte à clé :
+[la preuve du consentement](#la-preuve-du-consentement) avec son retrait, et la suppression d'une adresse qui a rebondi
+ou s'est plainte. Une automatisation annulée plus tard que cela ne retrouve plus la personne.
 
 ## L'identifiant de l'application
 

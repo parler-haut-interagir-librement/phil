@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8c6353b922a7ac2b7acfd7a9d8da3896f46f3e9c5119eecfdfbbf6afe6e6aaa -->
+<!-- phil-dev source-sha256=24ce27aa3799150b1cd49b74fbdac00be57e0968f06e8d689977f1a7ebdc65d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -40,10 +40,14 @@ La prochaine version est la 0.11.0-alpha.
 - `confirmation.link_lifetime`, sept jours par défaut, règle combien de temps le lien d'une confirmation marche, ce qui
   peut être moins long que son inscription n'est gardée : trois jours et sept jours, par exemple.
   `confirmation.expire_after` accepte maintenant moins de sept jours, jusqu'à cette durée.
+- `retention.ended` supprime un abonnement ce temps après que la personne a quitté la liste, et oublie son adresse quand
+  elle n'en a pas d'autre ; éteint par défaut. La preuve du consentement et les adresses supprimées restent. Voir
+  [Les listes et les abonnés](doc/fr/subscriptions.md#les-listes-et-les-abonnés).
 
 ### Modifié
 
-- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()` et `removeUnconfirmed()`, et l'énum
+- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()`, `removeUnconfirmed()`, `ended()`
+  et `removeEnded()`, et l'énum
   `ConsentSource` gagne le cas `Expiry`.
 - **Rupture** pour un dépôt à vous : `DeliveryRepository` déclare `purge()`, et `EngagementRepository`
   `purgeRecipientClicks()`.

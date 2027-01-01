@@ -39,7 +39,7 @@ final class ConfigurationTest extends TestCase
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],
             'confirmation' => ['link_lifetime' => '7 days', 'expire_after' => '30 days'],
-            'retention' => ['recipients' => '13 months'],
+            'retention' => ['recipients' => '13 months', 'ended' => null],
             'consent' => ['form_version' => '1', 'proof_years' => 3],
             'webhooks' => [],
             'render_budget' => ['max_value_bytes' => 1_048_576, 'max_total_bytes' => 16_777_216, 'max_loop_items' => 10_000],

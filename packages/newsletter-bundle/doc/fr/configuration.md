@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5df8e40aaaca12d0d2016f81dd0547d7b08f41650c4d9b581352cd62dfd53b0 -->
+<!-- phil-dev source-sha256=5f4eb45280f6833da35446af3a733bf95b664a421b392ac595ff54131a012d7e -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -44,6 +44,7 @@ phil_newsletter:
         expire_after: '30 days'
     retention:
         recipients: '13 months'
+        ended: '30 days'
     consent:
         form_version: '2026-12'
         proof_years: 3
@@ -95,6 +96,7 @@ phil_newsletter:
 | `confirmation.link_lifetime` | `7 days` | Combien de temps le lien de la confirmation marche. |
 | `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins aussi longtemps que `link_lifetime` ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `retention.recipients` | `13 months` | Combien de temps les messages envoyés à chaque personne et ses clics sont gardés ; `null` pour toujours. Voir [Combien de temps c'est gardé](tracking.md#combien-de-temps-cest-gardé). |
+| `retention.ended` | `null` | Combien de temps un abonnement est gardé une fois la liste quittée, avec l'adresse de la personne quand elle n'en a pas d'autre ; `null` pour toujours. La preuve du consentement reste. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |
 | `consent.proof_years` | `3` | Combien d'années la preuve d'un consentement est gardée après son retrait, de 3 à 10. |
 | `webhooks.<name>` | aucun | Les récepteurs des événements d'audience ; un `events` vide les envoie tous. Exige `phil/standard-webhooks-bundle`. |
