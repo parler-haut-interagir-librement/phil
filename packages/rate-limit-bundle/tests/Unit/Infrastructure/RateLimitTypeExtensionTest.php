@@ -122,6 +122,18 @@ final class RateLimitTypeExtensionTest extends TestCase
         self::assertSame('Ce formulaire a été envoyé trop souvent. Réessayez dans 60 secondes.', $form->getErrors()[0]->getMessage());
     }
 
+    public function testADelayOfOneSecondIsWrittenInTheSingular(): void
+    {
+        $factory = $this->factory(['forms' => new ScriptedLimiter(1, 1)]);
+        $this->submit($factory->createNamed('contact', FormType::class, null, ['rate_limit' => 'forms']));
+        $error = $this->submit($factory->createNamed('contact', FormType::class, null, ['rate_limit' => 'forms']))->getErrors()[0];
+
+        self::assertInstanceOf(FormError::class, $error);
+        self::assertSame('Too many submissions of this form. Try again in 1 second.', $error->getMessage());
+        self::assertSame(['%seconds%' => '1'], $error->getMessageParameters());
+        self::assertSame(1, $error->getMessagePluralization());
+    }
+
     public function testTheOptionIsTyped(): void
     {
         $this->expectException(InvalidOptionsException::class);

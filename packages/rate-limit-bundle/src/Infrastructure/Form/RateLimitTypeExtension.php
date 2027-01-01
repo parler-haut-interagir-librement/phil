@@ -11,6 +11,7 @@ use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Application\RateLimitRules;
 use Phil\RateLimitBundle\Domain\Exception\RateLimitException;
 use Phil\RateLimitBundle\Domain\ValueObject\Rule;
+use Phil\RateLimitBundle\Infrastructure\RefusalMessage;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -108,8 +109,6 @@ final class RateLimitTypeExtension extends AbstractTypeExtension
      */
     private function refuse(FormInterface $form, string $template, int $seconds, RateLimitException $cause): void
     {
-        $parameters = ['%seconds%' => (string) $seconds];
-        $message = $this->translator?->trans($template, $parameters, 'phil_rate_limit') ?? strtr($template, $parameters);
-        $form->addError(new FormError($message, $template, $parameters, cause: $cause));
+        $form->addError(new FormError(RefusalMessage::of($this->translator, $template, $seconds), $template, ['%seconds%' => (string) $seconds], $seconds, $cause));
     }
 }

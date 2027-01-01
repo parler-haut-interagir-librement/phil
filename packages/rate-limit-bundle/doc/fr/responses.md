@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=703647f86926a8afe09da14aaa5aaa7df3d6f0841cdcbb8aaab595c4c4a3af0f -->
+<!-- phil-dev source-sha256=15445f2503e481d9e3521403b6731134e2f5f2e5f5a2f2eaa7448a9e70c985f5 -->
 # Réponses
 
 ## Une requête acceptée
@@ -41,7 +41,8 @@ Un refus de l'attribut de Symfony sur un limiteur de la configuration `rate_limi
 À une autre requête, avec Twig, le corps est `error_template`, rendu avec `locale`, `title`, `detail`, `retry_after`,
 `limiter` et `status`. Sans Twig, la page d'erreur de Symfony répond, avec les mêmes en-têtes. Le problème et la
 page du bundle portent `Vary: Accept`, pour qu'un cache les garde à part. Le titre et le détail sont traduits dans le
-domaine `phil_rate_limit` ; le bundle fournit l'anglais et le français.
+domaine `phil_rate_limit` ; le bundle fournit l'anglais et le français. Une traduction à vous peut donner un
+singulier et un pluriel, séparés par `|` : le nombre de secondes choisit.
 
 Redéfinissez la page dans `templates/bundles/PhilRateLimitBundle/too_many_requests.html.twig`, ou nommez un autre
 gabarit.

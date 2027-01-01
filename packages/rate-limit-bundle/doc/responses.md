@@ -38,7 +38,8 @@ To a request whose format is JSON â€” `json`, `jsonld`, `jsonapi` or `problem` â
 To another request, with Twig, the body is `error_template`, rendered with `locale`, `title`, `detail`, `retry_after`,
 `limiter` and `status`. Without Twig, Symfony's error page answers, with the same headers. The problem and
 the bundle's page carry `Vary: Accept`, so that a cache keeps them apart. The title and the detail are translated in the
-`phil_rate_limit` domain; the bundle gives English and French.
+`phil_rate_limit` domain; the bundle gives English and French. A translation of your own may give a singular and
+a plural, separated by `|`: the number of seconds chooses.
 
 Override the page in `templates/bundles/PhilRateLimitBundle/too_many_requests.html.twig`, or name another template.
 
