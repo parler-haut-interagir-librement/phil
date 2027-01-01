@@ -63,11 +63,10 @@ final class RouterTenantScope implements TenantScope
 
     public function close(): void
     {
-        if (null === $this->hostBefore) {
-            return;
+        if (null !== $this->hostBefore && ($context = $this->routing()) instanceof RequestContext) {
+            $context->setHost($this->hostBefore);
         }
 
-        $this->routing()?->setHost($this->hostBefore);
         $this->hostBefore = null;
     }
 

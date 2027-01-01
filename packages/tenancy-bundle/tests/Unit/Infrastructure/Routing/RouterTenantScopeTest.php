@@ -38,6 +38,7 @@ final class RouterTenantScopeTest extends TestCase
     {
         $routes = new RouteCollection();
         $routes->add('cart', new Route('/cart'));
+
         $this->router = new UrlGenerator($routes, new RequestContext(host: 'platform.example', scheme: 'https', httpsPort: 8443));
         $this->scope = $this->scope(['router' => fn (): UrlGenerator => $this->router, TenantHosts::class => static fn (): TenantHosts => new ConfiguredHostTenants(['rose.example' => 'rose', 'tavern.example' => 'tavern'])]);
         $this->tenants = new TenantContext([], $this->scope);
@@ -106,6 +107,7 @@ final class RouterTenantScopeTest extends TestCase
         $this->scope->open(TenantId::fromString('meadow'));
         self::assertSame(self::DEFAULT, $this->link());
 
+        $this->scope->open(TenantId::fromString('rose'));
         $this->scope->close();
         self::assertSame(self::DEFAULT, $this->link());
         $this->router->getContext()->setHost('other.example');

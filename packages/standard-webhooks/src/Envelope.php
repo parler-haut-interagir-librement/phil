@@ -25,6 +25,8 @@ use Phil\StandardWebhooks\Exception\WebhookRejected;
  */
 final readonly class Envelope
 {
+    private const int MAX_DEPTH = 64;
+
     /**
      * @param array<mixed> $data a JSON object; an empty one decodes the same as an empty list
      */
@@ -39,7 +41,7 @@ final readonly class Envelope
     public static function fromJson(string $rawBody): self
     {
         try {
-            $decoded = json_decode($rawBody, true, 64, \JSON_THROW_ON_ERROR);
+            $decoded = json_decode($rawBody, true, self::MAX_DEPTH, \JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
             throw InvalidWebhookValue::because(\sprintf('The webhook body is not JSON: %s.', $jsonException->getMessage()));
         }
@@ -87,7 +89,7 @@ final readonly class Envelope
     private static function exactData(string $rawBody): array
     {
         /** @var array{data?: array<mixed>|null} $decoded */
-        $decoded = json_decode($rawBody, true, 64, \JSON_THROW_ON_ERROR | \JSON_BIGINT_AS_STRING);
+        $decoded = json_decode($rawBody, true, self::MAX_DEPTH, \JSON_THROW_ON_ERROR | \JSON_BIGINT_AS_STRING);
 
         return $decoded['data'] ?? [];
     }
