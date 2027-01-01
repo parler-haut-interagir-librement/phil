@@ -28,6 +28,8 @@ The next version is 0.11.0-alpha.
   unsubscription link, and let the bundle write again to an erased address that had complained. With
   `previous_links: false`, for a secret that leaked, the former links and return paths are refused and the rest is kept.
   See [Changing the secret](doc/configuration.md#changing-the-secret).
+- Refuses `phil/standard-webhooks-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Changed
 

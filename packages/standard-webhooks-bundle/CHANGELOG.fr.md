@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b416408757720d3cb3bec8636b0fac61917bdfcb5a23116b6a10599055090a3e -->
+<!-- phil-dev source-sha256=e96faa64ee8a9c2520b10dd5441664a0ab747a6db9a17c298827381d430bfae9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.8.1-alpha.
+La prochaine version est la 0.9.0-alpha.
+
+### Sécurité
+
+- `WebhookSender::send()` prend les clés d'un récepteur, `$keys`, à la place des clés communes : des récepteurs qui
+  partageaient un secret `whsec_` pouvaient signer de fausses livraisons les uns aux autres. La documentation le dit
+  ([plusieurs récepteurs](doc/fr/sending.md#plusieurs-récepteurs)).
+- **Rupture.** Les livraisons ne vont qu'aux ports 80 et 443 : l'URL d'un tiers pouvait atteindre un autre service d'un
+  hôte public. Donnez les autres dans `allowed_ports`. `localhost`, quand il est permis, garde tout port.
 
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/secrets-rotation-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+- La mise à niveau depuis la 0.1 conseille une sauvegarde, et dit quand le retour arrière échoue.
+
+### Corrigé
+
+- Avec `webhook_transport: true`, une livraison refusée pour de bon, par un `404`, un `410`, un autre `4xx` que `408` et
+  `429`, une redirection ou une URL que l'expéditeur refuse, n'est plus réessayée : le gestionnaire lève
+  `UnrecoverableMessageHandlingException` de Messenger, dont l'exception précédente est la `DeliveryFailed`, et le
+  message va au transport des échecs.
+- Un `Retry-After` dont la date n'existe pas, ou dont le jour de la semaine est faux, est ignoré, comme le dit la
+  documentation : il était déplacé à un autre jour, et pouvait retenir une livraison jusqu'à un jour.
 
 ## 0.8.0-alpha - 2026-12-26
 

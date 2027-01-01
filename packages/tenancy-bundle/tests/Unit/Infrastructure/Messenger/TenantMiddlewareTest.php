@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Messenger;
 
 use Closure;
+use Phil\TenancyBundle\Application\Contract\TenantScope;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
@@ -120,6 +121,34 @@ final class TenantMiddlewareTest extends TestCase
         self::assertSame(['retail'], $this->seen);
         // A unit of work of its own: the next message of the process starts in no tenant, not in the worker's.
         self::assertNull($context->current());
+    }
+
+    public function testAMessageAWorkerConsumedIsHandledInTheScopeOfItsTenant(): void
+    {
+        $context = new TenantContext();
+        $scope = new class($context) implements TenantScope {
+            /** @var list<array{string, ?string}> the tenant of each work, and the one active when it starts */
+            public array $ran = [];
+
+            public function __construct(
+                private readonly TenantContext $context,
+            ) {
+            }
+
+            public function run(TenantId $tenant, callable $work): mixed
+            {
+                $this->ran[] = [$tenant->value, $this->context->current()?->value];
+
+                return $work();
+            }
+        };
+        $middleware = new TenantMiddleware($context, $scope);
+
+        $middleware->handle($this->consumed(new TenantStamp('retail')), $this->stack($context));
+        $middleware->handle($this->consumed(), $this->stack($context));
+
+        self::assertSame([['retail', 'retail']], $scope->ran, 'A message without a stamp has no scope.');
+        self::assertSame(['retail', null], $this->seen);
     }
 
     public function testAMessageAWorkerConsumedEndsInNoTenantWhateverItsHandlersEntered(): void

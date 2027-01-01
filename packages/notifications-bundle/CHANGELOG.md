@@ -16,6 +16,11 @@ The next version is 0.10.0-alpha.
   delivered. A refused one ends as `DeliveryStatus::Withdrawn`, with nothing kept nor sent; a `match` over the statuses
   needs that case.
 
+### Security
+
+- Refuses `phil/standard-webhooks-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - The development requirements accept `phil/sms-bundle` 0.4, the minor version its main branch opens, as well as 0.3.

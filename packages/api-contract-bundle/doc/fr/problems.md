@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac2ecf9a095cb365a96a3266cdbe9d78cd8bbe70b8c340109bf6ad7fcdb15782 -->
+<!-- phil-dev source-sha256=ade9afbfbb098f2d8c73c11c00e36fc47ad94e5b08b40383b589afbed891fde6 -->
 # Problèmes
 
 `ProblemDetailsListener` répond aux exceptions par des détails de problème RFC 9457, `application/problem+json`.

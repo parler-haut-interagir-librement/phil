@@ -42,7 +42,7 @@
     "require-dev": {
         "doctrine/orm": "^3.8",
         "easycorp/easyadmin-bundle": "^5.11.2",
-        "phil/tenancy-bundle": "^0.4@dev",
+        "phil/tenancy-bundle": "^0.4@dev || ^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",
         "symfony/clock": "^8.2",

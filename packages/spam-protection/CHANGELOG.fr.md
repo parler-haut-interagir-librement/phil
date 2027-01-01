@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94b750c451c35d1dca5c2cbc2eb90c9dad9ecda4a73e8d801b7fee83326d65ec -->
+<!-- phil-dev source-sha256=5f57f75d32cd345ad33a75475ca3045da6b688527291f9a32c2143d3c384a9fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/spam-protection` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- La documentation dit qu'une adresse écrite deux fois compte pour deux liens.
 
 ## 0.2.0-alpha - 2026-12-08
 

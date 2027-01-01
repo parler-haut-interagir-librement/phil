@@ -59,7 +59,7 @@
         "phil/phone": "^0.1.2@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/sms-bundle": "^0.3@dev || ^0.4@dev",
-        "phil/standard-webhooks-bundle": "^0.7@dev || ^0.8@dev",
+        "phil/standard-webhooks-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
@@ -96,6 +96,7 @@
     "conflict": {
         "phil/privacy-bundle": "<0.6.4",
         "phil/sms-bundle": "<0.3",
+        "phil/standard-webhooks-bundle": "<0.9",
         "symfony/http-client": "<8.2.2",
         "symfony/mailer": "<8.2.2",
         "symfony/messenger": "<8.2",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df779bf7cce18b3848ac6d4fe9e30406e5d20fe9dba7988ea5570e6626d6e0b8 -->
+<!-- phil-dev source-sha256=afc773ece031304c089f6ee8545e09b2f4f1f3e733a895b45588297d6590147f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.2-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- `TenantHosts`, `TenantScope` et `link_hosts` : l'hôte d'un locataire, pour les liens faits hors d'une requête.
 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- La documentation dit ce que garde le bundle : des références de locataires, et aucune donnée personnelle.
 
 ### Corrigé
 
+- Un lien fait dans un worker, avec `--tenant` ou dans `within()`, pour un locataire qui a son propre hôte, porte cet
+  hôte : il portait celui de `default_uri`, le même pour toutes les boutiques. Voyez la
+  [mise à niveau](doc/fr/upgrading.md#de-la-04-à-la-05).
 - Entrer dans un locataire et en sortir fonctionne de nouveau en mode débogage avec le profileur de Symfony, comme dans
   l'environnement `dev` : l'appel échouait avec « Call to undefined method
   Symfony\Component\Cache\Adapter\TraceableAdapter::activate() ». Le profileur suit chaque pool de cache par un service à

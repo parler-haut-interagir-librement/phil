@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Http;
 
 use Phil\Ddd\Exception\InvalidValue;
+use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Http\ConfiguredHostTenants;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -99,5 +100,40 @@ final class ConfiguredHostTenantsTest extends TestCase
         yield 'of an alias' => [['www.rose.example' => 'rose.example', 'w3.rose.example' => 'www.rose.example'], 'stands for "www.rose.example", which is not a host of a tenant.'];
         yield 'a malformed alias' => [['www.rose.example:80' => 'rose.example'], 'is not a host alone'];
         yield 'a malformed host' => [['www.rose.example' => 'rose.example/'], 'is not a host alone'];
+    }
+
+    public function testTheLinksToATenantNameItsFirstHostOrTheOneChosen(): void
+    {
+        $hosts = ['Rose.Example' => 'rose', 'rose-bud.example' => 'rose', 'shop.example' => '42', 'shop-two.example' => '42'];
+        $first = new ConfiguredHostTenants($hosts, ['www.rose.example' => 'rose.example']);
+
+        self::assertSame('rose.example', $first->hostOf(TenantId::fromString('rose')));
+        self::assertSame('shop.example', $first->hostOf(TenantId::fromString('42')));
+        self::assertNull($first->hostOf(TenantId::fromString('tavern')));
+
+        $chosen = new ConfiguredHostTenants($hosts, linkHosts: ['rose' => 'ROSE-bud.example', '42' => 'shop-two.example']);
+        self::assertSame('rose-bud.example', $chosen->hostOf(TenantId::fromString('rose')));
+        self::assertSame('shop-two.example', $chosen->hostOf(TenantId::fromString('42')));
+    }
+
+    #[DataProvider('linkHostRefusals')]
+    public function testTheHostOfTheLinksIsOneOfTheTenants(string $tenant, string $host, string $message): void
+    {
+        $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new ConfiguredHostTenants(['rose.example' => 'rose', 'shop.example' => 'general'], ['www.rose.example' => 'rose.example'], [$tenant => $host]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function linkHostRefusals(): iterable
+    {
+        yield 'the host of another tenant' => ['rose', 'Shop.example', 'The links to the tenant "rose" name "shop.example", which is not one of its hosts.'];
+        yield 'an alias' => ['rose', 'www.rose.example', 'name "www.rose.example", which is not one of its hosts.'];
+        yield 'no host' => ['rose', 'tavern.example', 'name "tavern.example", which is not one of its hosts.'];
+        yield 'a tenant without a host' => ['tavern', 'rose.example', 'The links to the tenant "tavern" name "rose.example", which is not one of its hosts.'];
+        yield 'a malformed host' => ['rose', 'rose.example:80', 'is not a host alone'];
     }
 }

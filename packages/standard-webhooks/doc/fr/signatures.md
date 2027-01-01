@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e08d5ab197dead71ddb1f2000acad23e6bd72022bdeb4d12ce8309a493ab3921 -->
+<!-- phil-dev source-sha256=bea91693e9a377675afa47e348f0daab22b1423694282d80f454fd7d9a1a1cbe -->
 # Signatures
 
 **État : implémenté et testé.** Les deux schémas de Standard Webhooks 1.0.0, Ed25519 (RFC 8032) par libsodium et
@@ -38,6 +38,10 @@ ci-dessus.
   falsifier une livraison : rien de secret n'est donc remis, renouvelé ni révoqué de son côté.
 - **`v1` pour les récepteurs à qui on ne peut pas demander de chercher une clé**, avec **un secret par destination,
   jamais partagé**, pour qu'une fuite chez un récepteur ne permette de rien falsifier chez un autre.
+
+Employez une paire de clés par récepteur, ou une `audience` que chaque récepteur exige : `v1a` ne signe pas le
+destinataire, et une livraison transmise à un autre qui se fie à la même clé s'y vérifie pendant la tolérance. Standard
+Webhooks 1.4.0 déprécie `v1a` au profit de `v2a`, qui signe le point de réception et que cette version ne lit pas.
 
 ## Les clés
 

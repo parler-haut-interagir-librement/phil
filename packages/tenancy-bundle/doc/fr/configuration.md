@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81e327d22027531a6a0cba1c35e5bd40f932b6049b23bb068219fb55ea9c195b -->
+<!-- phil-dev source-sha256=9a15701a8765cf6211590fc8f454c34516a00fac3f3a579b9db7499c8ffeafdd -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
@@ -30,6 +30,9 @@ phil_tenancy:
         www.rose.example: rose.example
     # Whether a request for an alias is sent to its canonical host.
     redirect_host_aliases: true
+    # The host the links to a tenant name outside a request; the first one listed when left out.
+    link_hosts:
+        rose: rose.example
     # The shops among the tenants, and the shops each one includes.
     shops:
         general: { includes: [rose] }
@@ -86,6 +89,7 @@ phil_tenancy:
 | `hosts` | `{}` | La référence du locataire de chaque hôte ; enregistre `ResolveHostTenant` avant le pare-feu ([hosts-and-shops.md](hosts-and-shops.md)). Un hôte mal formé arrête la compilation |
 | `host_aliases` | `{}` | L'hôte canonique de chaque alias, l'un des `hosts` ; un alias sert le locataire de son hôte. Un alias qui est un hôte, listé deux fois ou d'aucun hôte arrête la compilation |
 | `redirect_host_aliases` | `true` | Enregistre `RedirectHostAlias`, qui envoie une requête pour un alias vers son hôte canonique, de façon permanente, avant qu'aucun locataire ne soit entré |
+| `link_hosts` | `{}` | L'hôte que portent les liens vers un locataire hors d'une requête, l'un de ses hôtes ([hosts-and-shops.md](hosts-and-shops.md#les-liens-hors-dune-requête)) ; tout autre arrête la compilation |
 | `shops.<shop>.includes` | `[]` | Les boutiques dont la boutique inclut les catalogues et dont elle encaisse le paiement ; un réseau mal formé arrête la compilation |
 | `authentication.enabled` | `false` | Limite les sessions et les témoins « se souvenir de moi » de `user_providers` et des fournisseurs de `tenant_user_providers`, quand `symfony/security-bundle` est installé ([authentication.md](authentication.md)) |
 | `authentication.user_providers` | `[]` | Les identifiants de service des fournisseurs d'utilisateurs à limiter, en plus de ceux de `tenant_user_providers` |
@@ -122,6 +126,7 @@ phil_tenancy:
 | `Application\Shop\ShopContext` | toujours ; public | La boutique de la requête, ses catalogues et l'origine d'une commande |
 | `Infrastructure\Http\ConfiguredHostTenants`, `ResolveHostTenant` | `hosts` ou `host_aliases` réglé | Le locataire de chaque hôte et de chaque alias, entré avant le pare-feu ; `HostTenants` et `HostAliases` en alias de `ConfiguredHostTenants` |
 | `Infrastructure\Http\RedirectHostAlias` | `host_aliases` réglé, `redirect_host_aliases` | Chaque alias envoyé vers son hôte canonique, avant `ResolveHostTenant` et le pare-feu |
+| `Infrastructure\Routing\RouterTenantScope` | toujours | L'hôte des liens faits dans un locataire ; ne fait rien sans `TenantHosts` ni routeur ; `TenantScope` en est l'alias |
 | `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-bundle` installé | Les comptes partagés ; le locataire de chaque connexion, dans la session |
 | `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, un par fournisseur d'utilisateurs de `user_providers` et de `tenant_user_providers` | `TenantScopedUserProvider`, qui décore le fournisseur |
 | `security.authenticator.remember_me_handler.<firewall>` | `authentication.enabled`, un par pare-feu avec `remember_me` dont les comptes sont limités | `TenantRememberMeHandler`, par-dessus le gestionnaire du pare-feu |

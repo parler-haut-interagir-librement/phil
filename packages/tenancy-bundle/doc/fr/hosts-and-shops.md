@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8856e43f6b9f231934b6c6cbc96c9455e1288a49d79e051736fe116a6c952715 -->
+<!-- phil-dev source-sha256=da0dae3f4d74e4080f85ef02fbd926b4c80f132649b7d4ae5a95083427f5c9f0 -->
 # Hôtes et boutiques
 
 Une application peut servir plusieurs locataires, chacun sur son propre domaine : plusieurs boutiques, un sous-site par
@@ -88,6 +88,35 @@ elle-même l'adresse canonique aux moteurs de recherche. Listez les alias dans `
 
 Une application dont les alias vivent dans une base de données implémente `Application\Contract\HostAliases` à côté de
 `HostTenants` et enregistre elle-même `RedirectHostAlias`, comme le montre [extension-points.md](extension-points.md).
+
+## Les liens hors d'une requête
+
+Hors d'une requête, un lien prend le premier hôte de son locataire, ou celui que nomme `link_hosts`, l'un de ses hôtes ;
+`framework.router.default_uri` donne toujours le schéma et le port :
+
+```yaml
+phil_tenancy:
+    hosts:
+        rose.example: rose
+        rose-bud.example: rose
+    link_hosts:
+        rose: rose-bud.example
+```
+
+| Où le lien est fait | Son hôte |
+|---|---|
+| Dans le gestionnaire d'un message envoyé dans un locataire, une fois pris par un *worker* | Celui du locataire |
+| Dans une commande lancée avec `--tenant` | Celui du locataire |
+| Dans `TenantContext::within()`, même pendant une requête | Celui du locataire |
+| Pour un locataire qui n'a pas son propre hôte | Celui d'avant l'entrée dans un premier locataire : de `default_uri`, ou de la requête |
+| Dans une requête, hors de `within()` | Celui de la requête |
+
+`enter()` seul ne change pas l'hôte : employez `within()`. Un `public_origin` réglé dans phil/identity-provider-bundle ou
+phil/privacy-bundle est une seule valeur pour tous les locataires, et l'emporte : laissez-le vide quand chaque boutique a
+son hôte, et donnez les hôtes dans `framework.trusted_hosts`.
+
+Une application qui a son propre `HostTenants` écrit `Application\Contract\TenantHosts` à côté, comme le montre
+[extension-points.md](extension-points.md#tenanthosts) ; sans lui, aucun lien ne change.
 
 ## Les boutiques
 

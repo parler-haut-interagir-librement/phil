@@ -12,6 +12,8 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ### Fixed
 

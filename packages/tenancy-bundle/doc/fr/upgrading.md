@@ -1,5 +1,12 @@
-<!-- phil-dev source-sha256=48f7ae528d885037c1241ff679113426c389155f7a9fac6e9678f99172bb3e25 -->
+<!-- phil-dev source-sha256=f0466f1a6c42a2e1bc2e6781b48e41b2015d1208b2b77fb5a37bbbcb6af46db3 -->
 # Mise à niveau
+
+## De la 0.4 à la 0.5
+
+Un lien fait dans un *worker*, avec `--tenant` ou dans `within()`, porte l'hôte de son locataire, le premier de `hosts`
+([hosts-and-shops.md](hosts-and-shops.md#les-liens-hors-dune-requête)). Réglez `framework.router.default_uri` pour le
+schéma et le port, vérifiez le premier hôte d'un locataire qui en a plusieurs, ou nommez-en un autre dans `link_hosts`,
+et redémarrez les *workers*. Un code qui réglait lui-même l'hôte du routeur peut partir.
 
 ## De la 0.4.0 à la 0.4.1
 

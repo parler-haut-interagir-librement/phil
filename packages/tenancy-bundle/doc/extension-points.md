@@ -11,6 +11,7 @@ activations.
 | `Application\Contract\GuardedActivation` | port | an activation that can refuse a tenant, asked before anything changes: the bundle (`DoctrineTenantActivation`), a database bundle, or the application | as `TenantActivation`, which it extends |
 | `Application\Contract\HostTenants` | port | the bundle (`ConfiguredHostTenants`), or the application | `phil_tenancy.hosts`, or an alias of the port to the adapter |
 | `Application\Contract\HostAliases` | port | the bundle (`ConfiguredHostTenants`), or the application | `phil_tenancy.host_aliases`, or an alias of the port to the adapter |
+| `Application\Contract\TenantHosts` | port | the bundle (`ConfiguredHostTenants`), or the application | `phil_tenancy.hosts`, or an alias of the port to the adapter |
 | `Application\Contract\AccountSharing` | port | the bundle (`ConfiguredAccountSharing`), or the application | `phil_tenancy.authentication.account_sharing` |
 | `Application\Contract\TenantPlacement` | port | a database bundle, or the application | the bundle that moves the connection reads it; the bundle itself never does |
 | `Infrastructure\Mailer\Contract\TenantMailSettings` | port | the bundle (`ConfiguredTenantMailSettings`), or the application | `phil_tenancy.mailer.settings` |
@@ -55,6 +56,16 @@ $services->alias(HostAliases::class, StoredHostTenants::class);
 $services->set(RedirectHostAlias::class)
     ->args([service(HostAliases::class)])
     ->tag('kernel.event_listener', ['event' => 'kernel.request', 'before' => [ResolveHostTenant::class, 'security.firewall', 'debug.security.firewall']]);
+```
+
+## `TenantHosts`
+
+An application that implements `HostTenants` also gives the host of the links made for a tenant
+[outside a request](hosts-and-shops.md#links-outside-a-request): `hostOf(TenantId $tenant): ?string` returns the host
+alone, never an alias, or `null` for a tenant without one. It is called in that tenant.
+
+```php
+$services->alias(TenantHosts::class, StoredHostTenants::class);
 ```
 
 ## `TenantPlacement`

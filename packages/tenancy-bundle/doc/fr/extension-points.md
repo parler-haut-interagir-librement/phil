@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=865b51c40b4958b8186eecbdf1e10af6c9825b20c413f605a800fec6557a814f -->
+<!-- phil-dev source-sha256=e3ea448b537cab30f994cbcceb5ecb6ac2c6d00ce017ebb94449aa684e8a5f90 -->
 # Points d'extension
 
 L'application implémente les locataires atteignables et marque ses entités ; elle peut remplacer le stockage et
@@ -12,6 +12,7 @@ ajouter des activations.
 | `Application\Contract\GuardedActivation` | port | une activation qui peut refuser un locataire, interrogée avant que rien ne change : le bundle (`DoctrineTenantActivation`), un bundle de base de données, ou l'application | comme `TenantActivation`, qu'elle étend |
 | `Application\Contract\HostTenants` | port | le bundle (`ConfiguredHostTenants`), ou l'application | `phil_tenancy.hosts`, ou un alias du port vers l'adaptateur |
 | `Application\Contract\HostAliases` | port | le bundle (`ConfiguredHostTenants`), ou l'application | `phil_tenancy.host_aliases`, ou un alias du port vers l'adaptateur |
+| `Application\Contract\TenantHosts` | port | le bundle (`ConfiguredHostTenants`), ou l'application | `phil_tenancy.hosts`, ou un alias du port vers l'adaptateur |
 | `Application\Contract\AccountSharing` | port | le bundle (`ConfiguredAccountSharing`), ou l'application | `phil_tenancy.authentication.account_sharing` |
 | `Application\Contract\TenantPlacement` | port | un bundle de base de données, ou l'application | le bundle qui déplace la connexion le lit ; le bundle lui-même ne le lit jamais |
 | `Infrastructure\Mailer\Contract\TenantMailSettings` | port | le bundle (`ConfiguredTenantMailSettings`), ou l'application | `phil_tenancy.mailer.settings` |
@@ -56,6 +57,16 @@ $services->alias(HostAliases::class, StoredHostTenants::class);
 $services->set(RedirectHostAlias::class)
     ->args([service(HostAliases::class)])
     ->tag('kernel.event_listener', ['event' => 'kernel.request', 'before' => [ResolveHostTenant::class, 'security.firewall', 'debug.security.firewall']]);
+```
+
+## `TenantHosts`
+
+Une application qui implémente `HostTenants` donne aussi l'hôte des liens faits pour un locataire
+[hors d'une requête](hosts-and-shops.md#les-liens-hors-dune-requête) : `hostOf(TenantId $tenant): ?string` rend l'hôte
+seul, jamais un alias, ou `null` pour un locataire qui n'en a pas. Il est appelé dans ce locataire.
+
+```php
+$services->alias(TenantHosts::class, StoredHostTenants::class);
 ```
 
 ## `TenantPlacement`

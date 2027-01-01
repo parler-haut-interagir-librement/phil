@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0846e930543e3dde4e20238b7d78c0cae20e9e0b2a7bbbcc32523bb9129bbcbc -->
+<!-- phil-dev source-sha256=9a7e90bad6301f08ff2e07271272c010ebc9c6528e8661360470e11f1694e4e9 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -31,6 +31,8 @@ Chaque type public du bundle, par couche.
 | `Contract\GuardedActivation` | port, étend `TenantActivation` | Refuse un locataire avant que rien ne change | `DoctrineTenantActivation` dans le bundle, et celles de l'application |
 | `Contract\HostTenants` | port | Le locataire qu'un hôte sert | `ConfiguredHostTenants` dans le bundle, ou celui de l'application |
 | `Contract\HostAliases` | port | L'hôte canonique qu'un alias représente | `ConfiguredHostTenants` dans le bundle, ou celui de l'application |
+| `Contract\TenantHosts` | port | L'hôte des liens faits pour un locataire | `ConfiguredHostTenants` dans le bundle, ou celui de l'application |
+| `Contract\TenantScope` | port | Ce qui entoure le travail fait dans un locataire et finit avec lui | `RouterTenantScope` dans le bundle |
 | `Contract\AccountSharing` | port | Si un compte connecté sur un locataire l'est sur un autre | `ConfiguredAccountSharing` dans le bundle, ou celui de l'application |
 | `Contract\TenantPlacement` | port | Si un locataire vit dans la base partagée ou dans une base à lui | Un bundle de base de données, ou l'application ; le bundle n'enregistre aucune implémentation |
 | `Shop\ShopContext` | `final readonly class` | La boutique de la requête : ses catalogues, ce qu'elle vend, l'origine d'une commande | Implémenté et testé ; enregistré |
@@ -60,7 +62,8 @@ Chaque type public du bundle, par couche.
 | `Http\SwitchActiveTenant` | `final readonly class`, contrôleur | La route `phil_tenancy_switch` ; même origine seulement | Implémenté et testé |
 | `Attribute\CurrentTenant` | attribut de paramètre | Demande le locataire actif comme argument de contrôleur | Implémenté et testé |
 | `Http\CurrentTenantValueResolver` | `final readonly class`, `ValueResolverInterface` | Résout `#[CurrentTenant]` | Implémenté et testé |
-| `Http\ConfiguredHostTenants` | `final readonly class`, `HostTenants`, `HostAliases` | Les hôtes de `phil_tenancy.hosts` et les alias de `host_aliases`, lus par `phil/url` | Implémenté et testé |
+| `Http\ConfiguredHostTenants` | `final readonly class`, `HostTenants`, `HostAliases`, `TenantHosts` | Les hôtes de `phil_tenancy.hosts` et les alias de `host_aliases`, lus par `phil/url` | Implémenté et testé |
+| `Routing\RouterTenantScope` | `final class`, `TenantScope` | L'hôte du locataire sur le routeur, pendant `within()`, un message pris par un *worker* ou une commande | Implémenté et testé |
 | `Http\RedirectHostAlias` | `final readonly class`, écouteur de requêtes | Envoie un alias vers son hôte canonique : `301`, ou `308` pour une méthode autre que `GET` et `HEAD` | Implémenté et testé |
 | `Http\ResolveHostTenant` | `final class`, écouteur de requêtes | Entre le locataire de l'hôte avant le pare-feu ; avertit une fois par processus sans hôtes de confiance | Implémenté et testé |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuse le compte d'une session sur un autre locataire que le sien | Implémenté et testé |
@@ -109,3 +112,12 @@ Chaque type public du bundle, par couche.
 | Un adaptateur de locataires atteignables | Sa source (revendications, table d'appartenance, API) appartient à l'application ([extension-points.md](extension-points.md)) |
 | La page de sélection | Son rendu, et toute nouvelle authentification, appartiennent à l'application ([resolution.md](resolution.md)) |
 | Catalogues, paniers et commandes | Ceux d'un bundle de commerce ; il lit le réseau de boutiques ([hosts-and-shops.md](hosts-and-shops.md)) |
+
+## Données personnelles
+
+Le bundle ne garde aucun compte ni aucune donnée personnelle : il n'a ni exporteur ni effaceur, car il n'aurait rien à
+donner. Il écrit la référence d'un locataire, et rien d'autre, dans la session, dans le témoin « se souvenir de moi »
+d'un pare-feu cloisonné et dans le timbre d'un message. Ne composez pas cette référence avec un nom ou une adresse
+courriel. Les lignes de vos entités `#[TenantScoped]` sont à votre application : exportez-les et effacez-les là, dans le
+locataire de la personne. Les expéditeurs sous `mailer.tenants` sont dans votre configuration : retirez-les là. Pour un
+locataire qui part, voyez les [clés de données par locataire](tenant-keys.md).

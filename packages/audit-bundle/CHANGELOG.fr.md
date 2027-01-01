@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ea36f14181a5a9597aa8fe928259513dafcffd54b999c2c3832f37d97843747 -->
+<!-- phil-dev source-sha256=b2a18b9339ce5525f721290e4704de409c04c5978dd035c189e72d78eba9f1f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.4.4-alpha.
 
 - N'exige plus que `phil/ddd`, et non `phil/ddd-bundle`, dont il ne se servait pas. Une application qui emploie
   elle-même `phil/ddd-bundle` l'exige dans son propre `composer.json`.
+- Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## 0.4.3-alpha - 2026-12-29
 

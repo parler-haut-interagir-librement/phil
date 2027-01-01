@@ -37,6 +37,10 @@ Both schemes sign the same bytes:
 - **`v1` for receivers that cannot be asked to fetch a key**, with **one secret per destination, never shared**,
   so that a leak at one receiver forges nothing at another.
 
+Use one key pair per receiver, or an `audience` that each receiver requires: `v1a` does not sign the receiver, and a
+delivery passed on to another one that trusts the same key verifies there within the tolerance. Standard Webhooks 1.4.0
+deprecates `v1a` in favour of `v2a`, which signs the receiver's endpoint and which this version does not read.
+
 ## The keys
 
 All three key types are `final readonly` classes with private constructors. The two

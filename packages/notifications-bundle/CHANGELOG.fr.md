@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50e994bf34782de9acb0c1400a4423906b2fc2bccaf02e76169ba68885ae0a0c -->
+<!-- phil-dev source-sha256=08a1bc805d3e01ae1f0f456ad3b3995496c59af937e2193778357d1f262fadbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.10.0-alpha.
 - `DeliveryGuard` : un service de l'application ou d'un bundle dit si une notification en file tient encore à sa
   livraison. Une notification refusée finit en `DeliveryStatus::Withdrawn`, sans que rien soit gardé ni envoyé ; un
   `match` sur les statuts doit prévoir ce cas.
+
+### Sécurité
+
+- Refuse `phil/standard-webhooks-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions d'avant ne sont plus acceptées.
 
 ### Modifié
 

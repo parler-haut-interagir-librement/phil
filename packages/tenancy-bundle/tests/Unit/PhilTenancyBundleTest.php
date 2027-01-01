@@ -13,6 +13,8 @@ use Phil\TenancyBundle\Application\Contract\HostAliases;
 use Phil\TenancyBundle\Application\Contract\HostTenants;
 use Phil\TenancyBundle\Application\Contract\ReachableTenantsProvider;
 use Phil\TenancyBundle\Application\Contract\TenantActivation;
+use Phil\TenancyBundle\Application\Contract\TenantHosts;
+use Phil\TenancyBundle\Application\Contract\TenantScope;
 use Phil\TenancyBundle\Application\Shop\ShopContext;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\Shop\ShopNetwork;
@@ -39,6 +41,7 @@ use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware;
+use Phil\TenancyBundle\Infrastructure\Routing\RouterTenantScope;
 use Phil\TenancyBundle\Infrastructure\Security\ConfiguredAccountSharing;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
 use Phil\TenancyBundle\Infrastructure\Security\ScopedUserProvidersPass;
@@ -78,6 +81,7 @@ final class PhilTenancyBundleTest extends TestCase
         self::assertSame([
             'service_container',
             TenantContext::class,
+            RouterTenantScope::class,
             CurrentTenantValueResolver::class,
             DoctrineTenantActivation::class,
             TenantWriteGuard::class,
@@ -95,6 +99,10 @@ final class PhilTenancyBundleTest extends TestCase
         self::assertSame(PhilTenancyBundle::ACTIVATION_TAG, $iterator->getTag());
         self::assertSame([['method' => 'leave']], $context->getTag('kernel.reset'));
         self::assertTrue($context->isPublic());
+        self::assertEquals(new Reference(TenantScope::class), $context->getArgument(1));
+        self::assertSame(RouterTenantScope::class, (string) $container->getAlias(TenantScope::class));
+        self::assertSame([['method' => 'close']], $container->getDefinition(RouterTenantScope::class)->getTag('kernel.reset'));
+        self::assertEquals([new ServiceLocatorArgument([TenantHosts::class => new Reference(TenantHosts::class, ContainerInterface::IGNORE_ON_INVALID_REFERENCE), 'router' => new Reference('router', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)])], $container->getDefinition(RouterTenantScope::class)->getArguments());
 
         self::assertSame([['before' => ['argument_resolver.request_attribute', 'doctrine.orm.entity_value_resolver']]], $container->getDefinition(CurrentTenantValueResolver::class)->getTag('controller.argument_value_resolver'));
         self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(CurrentTenantValueResolver::class)->getArguments());
@@ -106,9 +114,9 @@ final class PhilTenancyBundleTest extends TestCase
 
         self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantStampMiddleware::class)->getArguments());
         self::assertTrue($container->getDefinition(TenantStampMiddleware::class)->isAutoconfigured(), 'Its #[AsMessageMiddleware] puts it on every bus.');
-        self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantMiddleware::class)->getArguments());
+        self::assertEquals([new Reference(TenantContext::class), new Reference(TenantScope::class)], $container->getDefinition(TenantMiddleware::class)->getArguments());
         self::assertTrue($container->getDefinition(TenantMiddleware::class)->isAutoconfigured(), 'Its #[AsMessageMiddleware] puts it on every bus.');
-        self::assertEquals([new Reference(TenantContext::class)], $container->getDefinition(TenantOption::class)->getArguments());
+        self::assertEquals([new Reference(TenantContext::class), new Reference(RouterTenantScope::class)], $container->getDefinition(TenantOption::class)->getArguments());
         self::assertSame([
             ['event' => 'console.command', 'method' => 'onCommand'],
             ['event' => 'console.terminate', 'method' => 'onTerminate'],
@@ -273,9 +281,25 @@ final class PhilTenancyBundleTest extends TestCase
     {
         $container = $this->load([['hosts' => ['rose.example' => 'rose'], 'host_aliases' => ['www.rose.example' => 'rose.example']]]);
 
-        self::assertSame([['rose.example' => 'rose'], ['www.rose.example' => 'rose.example']], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
+        self::assertSame([['rose.example' => 'rose'], ['www.rose.example' => 'rose.example'], []], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
         self::assertEquals([new Reference(HostAliases::class)], $container->getDefinition(RedirectHostAlias::class)->getArguments());
         self::assertSame([['event' => 'kernel.request', 'before' => [ResolveHostTenant::class, 'security.firewall', 'debug.security.firewall']]], $container->getDefinition(RedirectHostAlias::class)->getTag('kernel.event_listener'));
+    }
+
+    public function testTheLinksOfATenantNameTheHostChosenForIt(): void
+    {
+        $container = $this->load([['hosts' => ['rose.example' => 'rose-bud', 'two.example' => 'rose-bud'], 'link_hosts' => ['rose-bud' => 'two.example']]]);
+
+        self::assertSame([['rose.example' => 'rose-bud', 'two.example' => 'rose-bud'], [], ['rose-bud' => 'two.example']], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
+        self::assertSame(ConfiguredHostTenants::class, (string) $container->getAlias(TenantHosts::class));
+    }
+
+    public function testALinkHostOfNoTenantStopsTheCompilation(): void
+    {
+        $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIsOrContains('which is not one of its hosts');
+
+        $this->load([['link_hosts' => ['rose' => 'rose.example']]]);
     }
 
     public function testTheAliasesServeTheirTenantWithoutARedirect(): void
@@ -297,7 +321,7 @@ final class PhilTenancyBundleTest extends TestCase
             ],
         ]]);
 
-        self::assertSame([['rose-bud.example' => 'rose'], ['www-rose-bud.example' => 'rose-bud.example']], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
+        self::assertSame([['rose-bud.example' => 'rose'], ['www-rose-bud.example' => 'rose-bud.example'], []], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
         self::assertTrue($container->hasDefinition(PhilTenancyBundle::REQUEST_MATCHER_PREFIX.'club-b'));
         self::assertTrue($container->hasDefinition(PhilTenancyBundle::USER_PROVIDER_PREFIX.'club-members'));
     }
@@ -363,7 +387,7 @@ final class PhilTenancyBundleTest extends TestCase
     {
         $container = $this->load([['hosts' => ['Rose.Example' => 'rose', 'shop-general.example' => 'general']]]);
 
-        self::assertSame([['Rose.Example' => 'rose', 'shop-general.example' => 'general'], []], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
+        self::assertSame([['Rose.Example' => 'rose', 'shop-general.example' => 'general'], [], []], $container->getDefinition(ConfiguredHostTenants::class)->getArguments());
         self::assertSame(ConfiguredHostTenants::class, (string) $container->getAlias(HostTenants::class));
         self::assertSame(ConfiguredHostTenants::class, (string) $container->getAlias(HostAliases::class));
         self::assertFalse($container->hasDefinition(RedirectHostAlias::class), 'No alias to redirect.');

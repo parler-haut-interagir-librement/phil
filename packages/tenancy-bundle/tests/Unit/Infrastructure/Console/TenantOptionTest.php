@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Unit\Infrastructure\Console;
 
 use Phil\Ddd\Exception\InvalidValue;
+use Phil\TenancyBundle\Application\Contract\TenantHosts;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Infrastructure\Console\TenantOption;
+use Phil\TenancyBundle\Infrastructure\Http\ConfiguredHostTenants;
+use Phil\TenancyBundle\Infrastructure\Routing\RouterTenantScope;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\RecordingActivation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -19,6 +22,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouteCollection;
 
 #[CoversClass(TenantOption::class)]
 final class TenantOptionTest extends TestCase
@@ -44,6 +51,20 @@ final class TenantOptionTest extends TestCase
         $option->onTerminate();
         self::assertNull($context->current());
         self::assertSame(['retail', '-'], $activation->calls);
+    }
+
+    public function testTheLinksOfTheCommandNameTheHostOfItsTenantUntilItEnds(): void
+    {
+        $router = new UrlGenerator(new RouteCollection(), new RequestContext(host: 'platform.example'));
+        $scope = new RouterTenantScope(new ServiceLocator(['router' => static fn (): UrlGenerator => $router, TenantHosts::class => static fn (): TenantHosts => new ConfiguredHostTenants(['retail.example' => 'retail'])]));
+        $option = new TenantOption(new TenantContext(), $scope);
+
+        $option->onCommand($this->event($this->command(), ['--tenant' => 'retail']));
+
+        $during = $router->getContext()->getHost();
+        $option->onTerminate();
+
+        self::assertSame(['retail.example', 'platform.example'], [$during, $router->getContext()->getHost()]);
     }
 
     public function testWithoutTheOptionTheCommandRunsInNoTenant(): void

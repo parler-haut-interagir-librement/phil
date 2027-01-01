@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c85eb5beb7a711dd833dd8d08689720c56f719fc7b74bebdca0d6ab217e8614e -->
+<!-- phil-dev source-sha256=8235207bf827e491b362f17d4905a1f3a548ecae6b170b9559ef64803d2fdff5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Modifié
 
+- Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ### Corrigé
 

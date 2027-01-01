@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed1fb9beabec02d55e87e0f6a46929c8b5981356dd60bd7007e2d2cb87131687 -->
+<!-- phil-dev source-sha256=e4594ed6036809d7ed3b1929bd44b2aa198a27535a58555a91f676dc517f23a5 -->
 # Signaux
 
 | Vérification | Type | Signaux |
@@ -54,9 +54,10 @@ comporte que des chiffres décimaux, au plus 12. Une difficulté de 0 n'exige ri
   `maximumLength` premiers caractères sont lus pour les liens, les termes et le charabia : le coût d'une inspection
   est ainsi borné, quoi qu'on envoie. La valeur par défaut est `ContentRules::DEFAULT_MAXIMUM_LENGTH`, 20 000, et
   `null` ne fixe aucune borne ;
-- **les liens** sont les adresses `http://`, `https://` et `www.`, chacune comptée une fois : une adresse commence là
-  où aucune lettre, aucun chiffre, aucun point ni aucune barre oblique ne la précède. Ainsi `https://www.a.example`
-  est un seul lien et `https://a.example,https://b.example` en est deux ; `null` n'en compte aucun ;
+- **les liens** sont les adresses `http://`, `https://` et `www.`. Chaque apparition compte : la même adresse écrite
+  deux fois fait deux liens. Une adresse commence là où aucune lettre, aucun chiffre, aucun point ni aucune barre
+  oblique ne la précède. Ainsi `https://www.a.example` est un seul lien et `https://a.example,https://b.example` en
+  est deux ; `null` n'en compte aucun ;
 - **les termes** correspondent comme mots entiers, ou suites entières de mots, sans égard à la casse, aux accents ni à
   ce qui sépare les mots : `casino` correspond à `Casino` et à `CASÍNO`, pas à `casinos` ; `free money` correspond à
   `free money` et à `Free, money!`, pas à `free moneys`. Un terme est stocké comme ses mots joints par une espace

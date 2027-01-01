@@ -13,6 +13,8 @@ use Phil\TenancyBundle\Application\Contract\HostAliases;
 use Phil\TenancyBundle\Application\Contract\HostTenants;
 use Phil\TenancyBundle\Application\Contract\ReachableTenantsProvider;
 use Phil\TenancyBundle\Application\Contract\TenantActivation;
+use Phil\TenancyBundle\Application\Contract\TenantHosts;
+use Phil\TenancyBundle\Application\Contract\TenantScope;
 use Phil\TenancyBundle\Application\Shop\ShopContext;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\Shop\ShopNetwork;
@@ -41,6 +43,7 @@ use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantStampMiddleware;
+use Phil\TenancyBundle\Infrastructure\Routing\RouterTenantScope;
 use Phil\TenancyBundle\Infrastructure\Security\ConfiguredAccountSharing;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
 use Phil\TenancyBundle\Infrastructure\Security\ScopedUserProvidersPass;
@@ -174,6 +177,12 @@ final class PhilTenancyBundle extends AbstractBundle
                 ->booleanNode('redirect_host_aliases')
                     ->info('Whether a request for an alias is sent to its canonical host, permanently, before any tenant is entered.')
                     ->defaultTrue()
+                ->end()
+                ->arrayNode('link_hosts')
+                    ->info('The host the links to a tenant name outside a request, one of its hosts; the first one listed when left out.')
+                    ->useAttributeAsKey('tenant')
+                    ->normalizeKeys(false)
+                    ->scalarPrototype()->cannotBeEmpty()->end()
                 ->end()
                 ->arrayNode('shops')
                     ->info('The shops among the tenants, and the shops whose catalogues each one includes and takes payment for at its checkout.')
@@ -339,14 +348,18 @@ final class PhilTenancyBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, storage: array{filesystems: list<string>}, tenant_keys: array{enabled: bool}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
+        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, link_hosts: array<string, string>, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, storage: array{filesystems: list<string>}, tenant_keys: array{enabled: bool}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
         $services = $container->services();
 
         $builder->registerForAutoconfiguration(TenantActivation::class)->addTag(self::ACTIVATION_TAG);
         $services->set(TenantContext::class)
-            ->args([tagged_iterator(self::ACTIVATION_TAG)])
+            ->args([tagged_iterator(self::ACTIVATION_TAG), service(TenantScope::class)])
             ->tag('kernel.reset', ['method' => 'leave'])
             ->public();
+        $services->set(RouterTenantScope::class)
+            ->args([service_locator([TenantHosts::class => service(TenantHosts::class)->ignoreOnInvalid(), 'router' => service('router')->ignoreOnInvalid()])])
+            ->tag('kernel.reset', ['method' => 'close']);
+        $services->alias(TenantScope::class, RouterTenantScope::class);
         // Before the resolvers that would give a `#[CurrentTenant]` argument another value: the request attribute of
         // the same name, the entity Doctrine would look up.
         $services->set(CurrentTenantValueResolver::class)
@@ -363,12 +376,12 @@ final class PhilTenancyBundle extends AbstractBundle
         if (interface_exists(MiddlewareInterface::class)) {
             // Autoconfigured: their #[AsMessageMiddleware] puts them on every bus.
             $services->set(TenantStampMiddleware::class)->args([service(TenantContext::class)])->autoconfigure();
-            $services->set(TenantMiddleware::class)->args([service(TenantContext::class)])->autoconfigure();
+            $services->set(TenantMiddleware::class)->args([service(TenantContext::class), service(TenantScope::class)])->autoconfigure();
         }
 
         if ($config['console'] && class_exists(ConsoleEvents::class)) {
             $services->set(TenantOption::class)
-                ->args([service(TenantContext::class)])
+                ->args([service(TenantContext::class), service(RouterTenantScope::class)])
                 ->tag('kernel.event_listener', ['event' => ConsoleEvents::COMMAND, 'method' => 'onCommand'])
                 ->tag('kernel.event_listener', ['event' => ConsoleEvents::TERMINATE, 'method' => 'onTerminate']);
         }
@@ -389,7 +402,7 @@ final class PhilTenancyBundle extends AbstractBundle
             $this->loadRowLevelSecurity($config['row_level_security'], $container);
         }
 
-        $this->loadHosts($config['hosts'], $config['host_aliases'], $config['redirect_host_aliases'], $container);
+        $this->loadHosts($config['hosts'], $config['host_aliases'], $config['redirect_host_aliases'], $config['link_hosts'], $container);
         $this->loadSites($config['shops'], $config['authentication'], $config['mailer'], $container, null !== $config['reachable_tenants'] && $config['request']['enabled']);
 
         if ('session' === $config['store']) {
@@ -520,18 +533,20 @@ final class PhilTenancyBundle extends AbstractBundle
      *
      * @param array<string, string> $hosts
      * @param array<string, string> $aliases
+     * @param array<string, string> $linkHosts
      */
-    private function loadHosts(array $hosts, array $aliases, bool $redirect, ContainerConfigurator $container): void
+    private function loadHosts(array $hosts, array $aliases, bool $redirect, array $linkHosts, ContainerConfigurator $container): void
     {
-        if ([] === $hosts && [] === $aliases) {
+        if ([] === $hosts && [] === $aliases && [] === $linkHosts) {
             return;
         }
 
         $services = $container->services();
-        new ConfiguredHostTenants($hosts, $aliases);
-        $services->set(ConfiguredHostTenants::class)->args([$hosts, $aliases]);
+        new ConfiguredHostTenants($hosts, $aliases, $linkHosts);
+        $services->set(ConfiguredHostTenants::class)->args([$hosts, $aliases, $linkHosts]);
         $services->alias(HostTenants::class, ConfiguredHostTenants::class);
         $services->alias(HostAliases::class, ConfiguredHostTenants::class);
+        $services->alias(TenantHosts::class, ConfiguredHostTenants::class);
         // Before the firewall, so that authentication acts in the host's tenant; the debug container replaces the
         // firewall listener by its traceable one, under another id.
         $services->set(ResolveHostTenant::class)

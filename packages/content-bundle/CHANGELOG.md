@@ -27,6 +27,8 @@ the new code serves requests ([doc/storage.md](doc/storage.md#upgrading-from-06)
   builds them passes `new SharedByAll()`.
 - The identifier of a search document of a tenant-scoped kind starts with a digest of its tenant. An application that
   read the content from it takes the filter `reference`.
+- The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ### Fixed
 

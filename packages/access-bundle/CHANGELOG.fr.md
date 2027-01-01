@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2376a7b09a823499de934e46f033df841bec782568960700799cbe74e015f46 -->
+<!-- phil-dev source-sha256=f1e4bf94bf24442e6dfef03494472c311320e3cd72e4c5506d30905a66de7069 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## 0.5.0-alpha - 2026-12-29
 

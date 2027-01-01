@@ -22,6 +22,7 @@ try {
 | `$body` | The exact bytes signed and sent |
 | `$id` | `null` for a new delivery, which gets `WebhookId::generate()`; **the first attempt's id for a retry**, so that the receiver's deduplication absorbs it |
 | `$headers` | More headers; `Content-Type` replaces `application/json`, the three signature headers cannot be replaced |
+| `$keys` | The receiver's own `SigningKeys`, in place of the common ones: see [Several receivers](#several-receivers) |
 
 It returns the delivery's id; it throws `DeliveryFailed` when the receiver answers outside `2xx`, does not answer, or
 has a URL the sender refuses, or when the store of the signing keys fails past their grace. `DeliveryFailed::$retryable`
@@ -34,7 +35,8 @@ schedule — a Messenger retry strategy, an outbox and a scheduler —, within t
 A receiver that limits its rate, or is down for a while, may say when to come back with `Retry-After`, as a number of
 seconds or an HTTP date. `DeliveryFailed::$retryAfter` gives it in seconds for an answer worth retrying: do not retry
 sooner. It is null when the header is absent or unreadable, or asks for no wait, and a day at most, so that a receiver
-cannot park its deliveries in a queue for years.
+cannot park its deliveries in a queue for years. A date that does not exist, or whose day of the week is wrong, is
+unreadable.
 
 ```php
 $delay = max($schedule->delay($attempt), $failed->retryAfter ?? 0);
@@ -64,6 +66,9 @@ The sender therefore:
   the internal network by a host name, `hooks.internal.example`. `localhost` and the names under `.localhost` are
   refused too unless `allow_localhost: true`, for a receiver of the development machine, which then also needs
   `allow_private_networks: true`;
+- sends to ports 80 and 443 only, so that the URL cannot reach another service of a public host;
+  `allowed_ports: [443, 8443]` replaces the list. Another port is refused the same way, `the receiver's URL names a port
+  that is not allowed`. `localhost`, when allowed, keeps any port;
 - wraps the HTTP client in Symfony's `NoPrivateNetworkHttpClient`, which refuses a host that resolves to a loopback,
   private, link-local or reserved address, before anything is sent: a `DeliveryFailed` without a status, whose
   message says the host `is blocked`. `allow_private_networks: true` removes the guard; it needs
@@ -75,6 +80,23 @@ the URL: it names the status or the transport error, which is what an internal s
 Without the `http_client` service (`framework.http_client`), `send()` throws a `LogicException`; without a signing
 key, too. The signing keys may come from a remote store, or a secret of Symfony's vault, rather than
 `signing_keys`: see [Configuration](configuration.md#signing-keys-from-a-remote-store).
+
+## Several receivers
+
+Every delivery is signed with the same `signing_keys`, whoever receives it, unless `send()` is given other ones. **Never
+give one `whsec_` secret to two receivers**: each could sign a false delivery to the other. Give each receiver its own
+key with `$keys`. Read it from your secret store when you send, never from the message:
+
+```php
+use Phil\StandardWebhooksBundle\Application\SigningKeys;
+
+$sender->send($receiverUrl, $body, $id, keys: SigningKeys::fromStrings([$receiverKey]));
+```
+
+With a `whsk_` key shared by several, a receiver cannot sign, but it can pass on a delivery it received, as it is, and
+the other accepts it while its timestamp is within the tolerance. Put an `audience` in the body, a different one for each
+receiver, and have each receiver require its own. `webhook.transport` always signs with the common keys: a key in a
+`Subscriber` would travel with each queued message. Use a `whsk_` key and an `audience` there.
 
 ## Through the Webhook component
 
@@ -96,7 +118,7 @@ use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Symfony\Component\Webhook\Subscriber;
 
 $subscriber = new Subscriber('https://shop.example/webhooks', StandardWebhooksRequestSigner::SUBSCRIBER_SECRET);
-$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1']]);
+$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1'], 'audience' => 'shop']);
 
 $bus->dispatch(new SendWebhookMessage($subscriber, $event));   // or $transport->send($subscriber, $event)
 ```
@@ -125,13 +147,17 @@ The component's own services are decorated, not replaced:
   attempt of one event, which the receiver's deduplication absorbs. The three signature headers replace any header of
   the same name, whatever its case; the request follows no redirect and waits ten seconds at most;
 - its `webhook.transport` is wrapped, closest to the HTTP client, in `GuardedWebhookTransport`, which refuses the URLs
-  `WebhookSender` refuses, under the same `allow_plain_http` and `allow_localhost`, and fails with the same
+  `WebhookSender` refuses, under the same `allow_plain_http`, `allow_localhost` and `allowed_ports`, and fails with the same
   `DeliveryFailed`: an answer outside `2xx` gives its status, no answer the transport error with each URL cut to its
   origin;
 - with `symfony/messenger` installed, its `webhook.messenger.send_handler` is wrapped in `RetryAfterSendWebhookHandler`:
   when the receiver asks for [a wait](#the-wait-a-receiver-asks-for), the retry of the message is delayed by it, in place
   of the delay of the retry strategy, whose `max_retries` still bounds the attempts. The handler then fails with
-  Messenger's `RecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`;
+  Messenger's `RecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`. A failure that
+  is not `retryable` is not retried: the handler fails with `UnrecoverableMessageHandlingException`, and the message
+  goes to the failure transport at once, from where `messenger:failed:retry` can send it again. Without a failure
+  transport, Messenger drops it and logs it as `critical`. A host that resolves to a private address is retried, since
+  its address may change;
 - unless `allow_private_networks: true`, the component's own guard is enabled, `webhook.no_private_network.enabled:
   true`: its `webhook.http_client` wraps the HTTP client of the transport in `NoPrivateNetworkHttpClient`, which refuses
   a host that resolves to a loopback, private, link-local or reserved address before anything is sent, a
@@ -166,7 +192,7 @@ The component records each delivery for tests before the guard sees it, so that 
 | Needs | `symfony/http-client` | `symfony/webhook`, `webhook_transport: true` |
 | Input | The exact bytes to sign and send | A `RemoteEvent`, serialized to JSON by the component |
 | Delivery id | Generated, or the first attempt's for a retry | The event's id |
-| Retries | The application's schedule, from `DeliveryFailed::$retryable` and `$retryAfter` | Messenger's retry strategy for `SendWebhookMessage`, its delay replaced by the wait the receiver asks for |
+| Retries | The application's schedule, from `DeliveryFailed::$retryable` and `$retryAfter` | Messenger's retry strategy for `SendWebhookMessage`, its delay replaced by the wait the receiver asks for; none for a permanent failure |
 | Test assertions | The HTTP client's | `WebhookAssertionsTrait` |
 
 Use `WebhookSender` when the application builds the body itself, needs other headers, or retries on a schedule of

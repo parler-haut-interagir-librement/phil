@@ -86,6 +86,35 @@ tells search engines the canonical address itself. List the aliases in `framewor
 An application whose aliases live in a database implements `Application\Contract\HostAliases` beside `HostTenants`
 and registers `RedirectHostAlias` itself, as [extension-points.md](extension-points.md) shows.
 
+## Links outside a request
+
+Outside a request, a link takes the first host listed for its tenant, or the one `link_hosts` names, one of its hosts;
+`framework.router.default_uri` still gives the scheme and the port:
+
+```yaml
+phil_tenancy:
+    hosts:
+        rose.example: rose
+        rose-bud.example: rose
+    link_hosts:
+        rose: rose-bud.example
+```
+
+| Where the link is made | Its host |
+|---|---|
+| In the handler of a message dispatched in a tenant, once a worker consumed it | The tenant's |
+| In a command run with `--tenant` | The tenant's |
+| In `TenantContext::within()`, in a request too | The tenant's |
+| For a tenant that has no host of its own | The one from before any tenant was entered: of `default_uri`, or of the request |
+| In a request, outside `within()` | The request's |
+
+`enter()` alone does not change the host: use `within()`. A `public_origin` set in phil/identity-provider-bundle or
+phil/privacy-bundle is one value for every tenant, and wins: leave it empty when each shop has its own host, and list the
+hosts in `framework.trusted_hosts`.
+
+An application that has its own `HostTenants` writes `Application\Contract\TenantHosts` beside it, as
+[extension-points.md](extension-points.md#tenanthosts) shows; without it, no link changes.
+
 ## Shops
 
 ```yaml

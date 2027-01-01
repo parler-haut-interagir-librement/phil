@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f721e46c79918179fa2a0efa4db542437f25c0ad236306c91eccddefa2885e4b -->
+<!-- phil-dev source-sha256=43e6a9f174a165ae78d4054e798f3c83ed29a4263911ab82d979aa0cc54ad4e1 -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -322,6 +322,9 @@ Une ligne de commande appartient à un opérateur, pas à un compte : le locatai
 locataires atteignables. Sans l'option, la commande s'exécute hors de tout locataire. Une commande qui déclare son
 propre `--tenant` le garde, et le bundle ne s'en mêle pas. Une référence mal formée arrête la commande avec
 `InvalidValue`. `console: false` désactive l'option.
+
+Les liens que fait la commande, comme ceux du gestionnaire d'un message, portent
+[l'hôte du locataire](hosts-and-shops.md#les-liens-hors-dune-requête).
 
 ## Twig
 
