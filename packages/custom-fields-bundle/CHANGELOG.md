@@ -6,6 +6,15 @@ All notable changes to `phil/custom-fields-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- `values.html.twig` shows a section named by a number, `2026`, under its name, its values together: it was split under
+  the headings `0` and `1`. An application that copied the template copies the fix too.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Added

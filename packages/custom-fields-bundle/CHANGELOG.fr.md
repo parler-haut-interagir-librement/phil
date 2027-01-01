@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7f3373151c6bebf28d5f8c9aa234a582661eaf0a866fa680f60efde0ebaa56d -->
+<!-- phil-dev source-sha256=2f8ec36db631129db9a8fcd21ebdd1b9b9b68022b6cb6a8ff638e0f35f306d66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/custom-fields-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- `values.html.twig` montre une section nommée par un nombre, `2026`, sous son nom, ses valeurs ensemble : elle était
+  coupée sous les titres `0` et `1`. Une application qui a copié le gabarit y porte aussi la correction.
 
 ## 0.2.0-alpha - 2026-12-29
 
