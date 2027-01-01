@@ -32,6 +32,8 @@ final readonly class GalleryMaintenance
     public function export(string $member): array
     {
         $member = Values::member($member);
+        $photos = $this->desk->repository->contributedBy($member);
+        $media = $this->desk->mediaOf($photos);
 
         return [
             'albums' => array_map(static fn (Album $album): array => [
@@ -43,11 +45,11 @@ final readonly class GalleryMaintenance
             'photos' => array_map(static fn (Photo $photo): array => [
                 'media' => (string) $photo->media(),
                 'caption' => $photo->caption(),
-                'alt' => $photo->alt(),
+                'alt' => $photo->altFor(($media[$photo->media()->value] ?? null)?->alt()),
                 'taken_at' => $photo->takenAt()?->format(\DATE_ATOM),
                 'status' => $photo->status()->value,
                 'added_at' => $photo->addedAt()->format(\DATE_ATOM),
-            ], $this->desk->repository->contributedBy($member)),
+            ], $photos),
         ];
     }
 

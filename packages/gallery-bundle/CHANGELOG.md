@@ -24,6 +24,11 @@ The next version is 0.3.1-alpha.
   0.5.
 - Accepts `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
+### Fixed
+
+- The export of a member gives the alternative text shown with each photo, its medium's when it has none of its own: it
+  was empty.
+
 ## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

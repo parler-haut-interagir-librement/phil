@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bd6c588e9baf10e02e970df29520467444b7f6c22588e89cd704b0c3530504f -->
+<!-- phil-dev source-sha256=b7f99ca107c0a35a8ad1e9968a2bc770f7ef348800395555b0609067064c6aee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,11 @@ depuis 0.3.0](doc/fr/installation.md#mise-à-niveau-depuis-030). Il n'y a aucune
 - Les exigences de développement acceptent `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, en plus de 0.5.
 - Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+
+### Corrigé
+
+- L'export d'un membre donne le texte de remplacement affiché avec chaque photo, celui de son média quand elle n'en a
+  pas : il était vide.
 
 ## 0.3.0-alpha - 2026-12-29
 

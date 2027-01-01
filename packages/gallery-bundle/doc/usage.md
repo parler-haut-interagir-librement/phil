@@ -126,9 +126,11 @@ $maintenance->export($member);
 $maintenance->forgetMember($member);
 ```
 
-The export holds the member's albums and the photos they contributed. Their contributions still waiting are removed,
-those shown or hidden forget who added them, and their albums go to the `stand_in`. The share links of those albums are
-revoked; an editor may share them again.
+The export holds the member's albums and the photos they contributed. The alternative text of a photo is the one its
+page shows.
+
+The erasure removes their contributions still waiting; those shown or hidden forget who added them, and their albums go
+to the `stand_in`. The share links of those albums are revoked; an editor may share them again.
 
 With phil/privacy-bundle installed, `GalleryPrivacy` does both in a person's access and erasure requests, as the module
 `gallery`, with nothing to configure. The image itself belongs to phil/media-bundle: the export names it by its
