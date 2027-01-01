@@ -245,6 +245,7 @@ final class LegalNoticesBundleTest extends WebTestCase
         $client = self::createClient();
 
         $client->request('GET', '/privacy/v2');
+
         $page = (string) $client->getResponse()->getContent();
         self::assertStringContainsString('Write to 50 % &lt;old&gt;@example.com, at Example Inc.', $page);
         self::assertStringContainsString('<a href="/privacy">The retention periods and the cookies in use today are on the page of the version in force.</a>', $page);

@@ -237,7 +237,7 @@ final readonly class LegalNotices
     {
         $names = Placeholders::names($version->body($locale, $locale));
 
-        return $this->placeholders($version, $locale)->values(array_values(array_diff($names, LegalDocumentVersion::OWN_PLACEHOLDERS, array_keys($this->kept($version, $locale)))));
+        return $this->placeholders($version, $locale)->values(array_diff($names, LegalDocumentVersion::OWN_PLACEHOLDERS, array_keys($this->kept($version, $locale))));
     }
 
     private function placeholders(LegalDocumentVersion $version, string $locale): Placeholders

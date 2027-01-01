@@ -142,10 +142,10 @@ final readonly class DocumentController
      */
     private function otherLanguage(?string $kept, string $locale): ?string
     {
-        return null === $kept || Locales::covers($kept, $locale) ? null : self::languageTag($kept);
+        return null === $kept || Locales::covers($kept, $locale) ? null : $this->languageTag($kept);
     }
 
-    private static function languageTag(string $locale): string
+    private function languageTag(string $locale): string
     {
         return str_replace('_', '-', $locale);
     }
@@ -217,7 +217,7 @@ final readonly class DocumentController
         return new Response(
             $this->twig->render('@PhilLegalNotices/'.$template.'.html.twig', $context + $moments + ['layout' => $this->layout]),
             Response::HTTP_OK,
-            ['Cache-Control' => \sprintf('max-age=%d, public', $this->maxAge($seconds, $moments)), 'Content-Language' => self::languageTag($request->getLocale()).(null === $bodyLanguage ? '' : ', '.$bodyLanguage)],
+            ['Cache-Control' => \sprintf('max-age=%d, public', $this->maxAge($seconds, $moments)), 'Content-Language' => $this->languageTag($request->getLocale()).(null === $bodyLanguage ? '' : ', '.$bodyLanguage)],
         );
     }
 

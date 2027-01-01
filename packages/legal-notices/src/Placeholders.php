@@ -74,7 +74,7 @@ final readonly class Placeholders
     /**
      * The values of the names given that have one.
      *
-     * @param list<string> $names
+     * @param array<string> $names
      *
      * @return array<string, string>
      */

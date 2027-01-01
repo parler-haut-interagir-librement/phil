@@ -51,7 +51,8 @@ final readonly class Menus
             }
         }
 
-        $precision = self::precision($menu->items, $context);
+        $precisions = self::precisions($menu->items, $context);
+        $precision = [] === $precisions ? null : max($precisions);
 
         return $menu->map(static fn (MenuItem $item): MenuItem => match (true) {
             self::isCurrent($item, $context, $precision) => $item->markCurrent(),
@@ -80,19 +81,25 @@ final readonly class Menus
     }
 
     /**
-     * The most parameters an item of the visitor's route has; -1 when no item is of that route.
+     * How many parameters each item of the visitor's route has.
      *
      * @param list<MenuItem> $items
+     *
+     * @return list<int>
      */
-    private static function precision(array $items, MenuContext $context): int
+    private static function precisions(array $items, MenuContext $context): array
     {
-        $precision = -1;
+        $precisions = [];
 
         foreach ($items as $item) {
-            $precision = max($precision, self::matches($item, $context) ? self::parameters($item) : -1, self::precision($item->children, $context));
+            if (self::matches($item, $context)) {
+                $precisions[] = self::parameters($item);
+            }
+
+            array_push($precisions, ...self::precisions($item->children, $context));
         }
 
-        return $precision;
+        return $precisions;
     }
 
     private static function matches(MenuItem $item, MenuContext $context): bool
@@ -111,7 +118,7 @@ final readonly class Menus
         return \count(array_filter(array_keys($item->routeParameters), static fn (string $name): bool => !str_starts_with($name, '_')));
     }
 
-    private static function isCurrent(MenuItem $item, MenuContext $context, int $precision): bool
+    private static function isCurrent(MenuItem $item, MenuContext $context, ?int $precision): bool
     {
         if (null !== $item->route) {
             return self::matches($item, $context) && self::parameters($item) === $precision;

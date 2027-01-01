@@ -72,6 +72,7 @@ final class DocumentHistoryTest extends TestCase
         self::assertSame([false, false, false, true, false], $past('2026-01-01'));
         self::assertSame([true, false, false, true, false], $past('2026-06-01'));
         self::assertSame([true, true, false, true, false], $past('2027-01-01'));
+        self::assertTrue(new DocumentHistory(DocumentType::LegalNotice, [])->isPast(self::version(1, '2026-01-01'), new DateTimeImmutable('2026-01-01')), 'A version the history no longer has.');
     }
 
     public function testAnEmptyHistory(): void

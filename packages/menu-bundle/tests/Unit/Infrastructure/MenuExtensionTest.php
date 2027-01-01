@@ -195,6 +195,7 @@ final class MenuExtensionTest extends TestCase
 
         $requests->pop();
         $requests->push(Request::create('/games/chess'));
+
         $extension->menu('main');
         self::assertSame(2, $builder->built);
 

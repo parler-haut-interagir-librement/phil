@@ -82,6 +82,7 @@ final class LegalDocumentVersionTest extends TestCase
         $others = $published->withValues(['en' => ['site_name' => 'Example']]);
         self::assertSame(['en' => ['site_name' => 'Example']], $others->values);
         self::assertEquals($published, $others->withValues($values));
+        self::assertSame($both = ['en' => ['site_name' => 'Example'], 'fr_CA' => ['site_name' => 'Exemple']], $draft->withValues($both)->values);
         self::assertCount(200, $draft->withValues(['en' => self::names(200)])->values['en']);
     }
 

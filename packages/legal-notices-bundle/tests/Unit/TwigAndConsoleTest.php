@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandCompletionTester;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -138,12 +139,14 @@ final class TwigAndConsoleTest extends TestCase
 
         self::assertSame('phil:legal-notices:freeze', $command->getName());
         self::assertSame(Command::SUCCESS, $tester->execute(['document' => 'legal_notice', 'number' => '1']));
-        self::assertStringStartsWith("# legal_notice, version 1\nvalues:\n    en:\n        publisher_address: \"<info>50 %% ", $tester->getDisplay());
+        self::assertStringStartsWith("# legal_notice, version 1\nvalues:\n    en:\n        publisher_address: \"<info>50 %% \\\"d'été\\\"</info>\\nc:\\\\x\"\n", $tester->getDisplay());
         $escaped = str_replace('%', '%%', $name);
         self::assertSame(['values' => ['en' => ['publisher_address' => $escaped], 'fr_CA' => ['publisher_address' => $escaped]]], Yaml::parse($tester->getDisplay()));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['document' => 'legal_notice', 'number' => '2']));
         self::assertStringContainsString('Version 2 of the legal_notice names no value that may change.', $tester->getDisplay());
+        self::assertStringNotContainsString('values:', $tester->getDisplay());
+        self::assertSame(['legal_notice', 'privacy_policy'], new CommandCompletionTester($command)->complete(['']));
     }
 
     public function testAVersionThatIsNoneOrCannotKeepItsValuesIsRefused(): void
@@ -165,9 +168,9 @@ final class TwigAndConsoleTest extends TestCase
      */
     private function named(string $site, array $versions, array $identity = [], ?RetentionDuration $retention = null): LegalNotices
     {
-        $periods = new class($retention) implements RetentionDurations {
+        $periods = new readonly class($retention) implements RetentionDurations {
             public function __construct(
-                private readonly ?RetentionDuration $retention,
+                private ?RetentionDuration $retention,
             ) {
             }
 

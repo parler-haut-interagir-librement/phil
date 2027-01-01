@@ -32,6 +32,8 @@ final class ConfigDocumentSourceTest extends TestCase
         self::assertNull($legal->versions[2]->publishedAt);
         self::assertSame('UTC', $legal->versions[2]->effectiveAt->getTimezone()->getName());
         self::assertSame(PublicationState::Withdrawn, $source->history(DocumentType::PrivacyPolicy)->versions[0]->state);
+        self::assertSame([], $legal->versions[0]->values);
+        self::assertSame($values = ['en' => ['site_name' => 'Example']], new ConfigDocumentSource(['legal_notice' => [Kit::version(1, 'draft', null, '2026-12-01', ['en' => 'a']) + ['values' => $values]]])->history(DocumentType::LegalNotice)->versions[0]->values);
         self::assertSame([], new ConfigDocumentSource([])->history(DocumentType::PrivacyPolicy)->versions);
     }
 

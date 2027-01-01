@@ -77,7 +77,8 @@ final class AdaptersTest extends TestCase
         self::assertSame('<p>a</p>', $body->toHtml('text', 'a'));
         self::assertSame('<p>a</p>', $body->toHtml('markdown', 'a'));
         self::assertSame('<p>b</p>', $body->toHtml('markdown', 'b'));
-        self::assertSame(['text: broken', 'text: broken', 'text: a', 'markdown: a', 'markdown: b'], $inner->rendered);
+        self::assertNotSame($body->toHtml('text', 'xa'), $body->toHtml('textx', 'a'));
+        self::assertSame(['text: broken', 'text: broken', 'text: a', 'markdown: a', 'markdown: b', 'text: xa', 'textx: a'], $inner->rendered);
     }
 
     public function testTheRetentionPeriodsOfTheSchedule(): void
