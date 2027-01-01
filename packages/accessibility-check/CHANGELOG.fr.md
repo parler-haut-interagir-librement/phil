@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5331f5beb4e439f7bfdcd6ffff16ae5132a512d01ec7a565c53aefef2ae80261 -->
+<!-- phil-dev source-sha256=5edf372bfca47f0a53e01168ed3f6b77610e5a46d9fae6dd645d11e6901b3743 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,7 @@ La prochaine version est la 0.1.4-alpha.
   que 0.3.
 - Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
-### Corrigé
+### Sécurité
 
 - Les messages et l'extrait d'un constat ne citent plus ce qui peut être propre à une personne dans une adresse : la
   requête, les informations d'utilisateur, ce qui suit `mailto:` ou un autre schéma sans hôte, et les segments du chemin

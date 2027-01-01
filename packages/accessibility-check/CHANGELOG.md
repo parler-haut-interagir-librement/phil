@@ -16,7 +16,7 @@ The next version is 0.1.4-alpha.
 - The development requirements accept `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
 - The development requirements name `phil/bench`, which runs the benchmarks.
 
-### Fixed
+### Security
 
 - The messages and the snippet of a finding no longer quote what may be proper to one person in an address: the query,
   the user information, what follows `mailto:` or another scheme without a host, and the segments of the path that do
