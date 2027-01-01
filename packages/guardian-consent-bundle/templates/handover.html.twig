@@ -2,7 +2,7 @@
  # The member's own choices, from the age of consent: the guardian's consents no longer apply, and every feature
  # waits for the member's answer.
  #
- # Variables: features, done, refusal, notice, notice_url, token.
+ # Variables: features, done, refusal, notice, notice_url, notice_former, token.
  #}
 {% extends guardian_consent_layout %}
 {%- set domain = 'phil_guardian_consent' -%}
@@ -14,6 +14,7 @@
     {{ include('@PhilGuardianConsent/_messages.html.twig') }}
     <form method="post" action="{{ path('phil_guardian_consent_handover_save') }}" class="isStack">
         <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="notice" value="{{ notice }}">
         <fieldset>
             <legend>{{ 'handover.features'|trans({}, domain) }}</legend>
             {%- for feature in features %}

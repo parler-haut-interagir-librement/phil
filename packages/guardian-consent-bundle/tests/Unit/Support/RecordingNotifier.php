@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\GuardianConsentBundle\Tests\Unit\Support;
 
+use Closure;
 use Override;
 use Phil\GuardianConsent\ConfirmationToken;
 use Phil\GuardianConsent\ConsentRequest;
@@ -21,6 +22,9 @@ final class RecordingNotifier implements Notifier
     /** @var list<string> */
     public array $handovers = [];
 
+    /** @var (Closure(MemberId): bool)|null what sending a handover notice does before it leaves; false when it does not */
+    public ?Closure $onHandover = null;
+
     #[Override]
     public function sendConfirmation(ConsentRequest $request, ConfirmationToken $token): void
     {
@@ -28,9 +32,15 @@ final class RecordingNotifier implements Notifier
     }
 
     #[Override]
-    public function sendHandoverNotice(MemberId $member): void
+    public function sendHandoverNotice(MemberId $member): bool
     {
+        if ($this->onHandover instanceof Closure && !($this->onHandover)($member)) {
+            return false;
+        }
+
         $this->handovers[] = $member->value;
+
+        return true;
     }
 
     public function lastToken(): string

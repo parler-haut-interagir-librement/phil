@@ -48,6 +48,7 @@ final class RecordsTest extends TestCase
             'registeredAt' => ['registered_at', null, false],
             'handoverNoticedAt' => ['handover_noticed_at', null, true],
             'handedOverAt' => ['handed_over_at', null, true],
+            'handoverTriedAt' => ['handover_tried_at', null, true],
         ], $this->columns(MinorRecord::class));
         self::assertSame([
             'id' => ['id', 22, false],
@@ -79,7 +80,7 @@ final class RecordsTest extends TestCase
 
     public function testAMinorReadsBackAsItWasKept(): void
     {
-        $minor = new Minor(new MemberId('member-1'), 'CA-QC', CalendarDate::fromString('2028-03-10'), new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2028-03-10 05:00:00 UTC'), new DateTimeImmutable('2028-03-11 05:00:00 UTC'));
+        $minor = new Minor(new MemberId('member-1'), 'CA-QC', CalendarDate::fromString('2028-03-10'), new DateTimeImmutable('2026-06-01 10:00:00 UTC'), new DateTimeImmutable('2028-03-10 05:00:00 UTC'), new DateTimeImmutable('2028-03-11 05:00:00 UTC'), new DateTimeImmutable('2028-03-10 04:00:00 UTC'));
 
         self::assertEquals($minor, MinorRecord::of($minor)->toMinor());
     }
@@ -87,7 +88,7 @@ final class RecordsTest extends TestCase
     public function testAMinorRecordTakesTheStateOfTheSameMember(): void
     {
         $record = MinorRecord::of(new Minor(new MemberId('member-1'), 'CA-QC', CalendarDate::fromString('2028-03-10'), new DateTimeImmutable('2026-06-01 10:00:00 UTC')));
-        $later = new Minor(new MemberId('member-1'), 'FR', CalendarDate::fromString('2029-01-02'), new DateTimeImmutable('2026-06-02 10:00:00 UTC'), new DateTimeImmutable('2029-01-02 05:00:00 UTC'), new DateTimeImmutable('2029-01-03 05:00:00 UTC'));
+        $later = new Minor(new MemberId('member-1'), 'FR', CalendarDate::fromString('2029-01-02'), new DateTimeImmutable('2026-06-02 10:00:00 UTC'), new DateTimeImmutable('2029-01-02 05:00:00 UTC'), new DateTimeImmutable('2029-01-03 05:00:00 UTC'), new DateTimeImmutable('2029-01-02 04:00:00 UTC'));
 
         $record->update($later);
 

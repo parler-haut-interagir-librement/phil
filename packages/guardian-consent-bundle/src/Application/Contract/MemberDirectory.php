@@ -18,7 +18,8 @@ interface MemberDirectory
     public function nameOf(MemberId $member): ?string;
 
     /**
-     * @return string|null null when the member has no address: no notice is mailed, `HandoverDue` is still dispatched
+     * @return string|null null when the member has no address: no notice is mailed, `HandoverDue` is still dispatched, and
+     *                     the sweep asks again at each run
      */
     public function addressOf(MemberId $member): ?string;
 }

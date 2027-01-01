@@ -35,6 +35,17 @@ scheduled. A service implementing it is tagged `phil_http_cache_tags.schedule` b
 |---|---|
 | `changedBetween(DateTimeImmutable $since, DateTimeImmutable $until): iterable<object>` | The entities published or withdrawn after `$since`, up to `$until` included |
 
+### `PurgeCursor`
+
+`Phil\HttpCacheTagsBundle\Application\Contract\PurgeCursor` — where the purge of the scheduled changes stopped.
+`CachePurgeCursor`, on `cache.app`, by default; a service of the application's own, aliased to the port, keeps it where
+clearing the cache does not forget it.
+
+| Method | Contract |
+|---|---|
+| `last(): ?DateTimeImmutable` | The end of the last window whose purge the cache accepted; `null` when it is not known |
+| `advance(DateTimeImmutable $until): void` | Keeps that moment |
+
 ### `CacheTagPurger`
 
 `Phil\HttpCacheTagsBundle\Application\CacheTagPurger` — the cache in front. `VarnishPurger` or `CloudflarePurger`, by
@@ -60,7 +71,7 @@ See [Tagging](tagging.md).
 | From | How |
 |---|---|
 | A template | `cache_max_age()`, `cache_changes_at()`, `cache_vary()` |
-| Code | `ResponseTags::maxAge()`, `changesAt()`, `varyBy()` |
+| Code | `ResponseTags::maxAge()`, `lifetimes()`, `neverStore()`, `changesAt()`, `varyBy()` |
 | A fragment rendered inline | Its `Cache-Control` and its `Vary` |
 
 See [Lifetime and variants](variants.md).

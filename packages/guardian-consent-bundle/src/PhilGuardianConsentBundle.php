@@ -106,7 +106,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
                     ->isRequired()
                     ->children()
                         ->scalarNode('version')->info('The version of the text the consent is given on, kept in every proof.')->isRequired()->cannotBeEmpty()->end()
-                        ->scalarNode('url')->info('Where the pages link to that text; none when null.')->defaultNull()->end()
+                        ->scalarNode('url')->info('Where the pages link to that text; none when null. {version} stands for the version shown.')->defaultNull()->end()
                     ->end()
                 ->end()
                 ->integerNode('request_lifetime_days')->info('The days a request may be answered.')->defaultValue(7)->min(1)->max(GuardianConsent::MAX_REQUEST_LIFETIME_DAYS)->end()
@@ -251,7 +251,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
         $services->set(GuardianConsentRights::class)->args([service(MinorStore::class), service(RequestStore::class), service(ProofStore::class)]);
         $services->alias(SubjectRights::class, GuardianConsentRights::class)->public();
 
-        $services->set(Pages::class)->args([service('twig'), $config['layout'], $config['notice']['url']]);
+        $services->set(Pages::class)->args([service('twig'), $config['layout'], $config['notice']['url'], $config['notice']['version']]);
         $services->set(FormGuard::class)->args([service('security.csrf.token_manager')]);
         $services->set(MemberController::class)
             ->args([service(GuardianConsent::class), service(FeatureCatalog::class), service(NoticeVersion::class), service(CurrentMember::class), service(GuardianIdentifiers::class), service(FormGuard::class), service(Pages::class), service('router')])

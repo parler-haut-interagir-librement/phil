@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbb1a122b872d5aadb80bddc7d58fea1d6c0bb346f0ce19a836e6285024b892c -->
+<!-- phil-dev source-sha256=fe7234d2635b6ebdb69b050f4aaa7520a6ca7bd065ae26a9322214e677f0fe5f -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, configure ou utilise.
@@ -37,6 +37,17 @@ automatique. Voir [Purge](purging.md#quand-une-publication-ou-un-retrait-était-
 |---|---|
 | `changedBetween(DateTimeImmutable $since, DateTimeImmutable $until): iterable<object>` | Les entités publiées ou retirées après `$since`, jusqu'à `$until` compris |
 
+### `PurgeCursor`
+
+`Phil\HttpCacheTagsBundle\Application\Contract\PurgeCursor` : où s'est arrêtée la purge des changements planifiés.
+`CachePurgeCursor`, sur `cache.app`, par défaut ; un service propre à l'application, déclaré comme alias du port, le
+garde là où vider le cache ne l'oublie pas.
+
+| Méthode | Contrat |
+|---|---|
+| `last(): ?DateTimeImmutable` | La fin de la dernière fenêtre dont le cache a accepté la purge ; `null` quand elle n'est pas connue |
+| `advance(DateTimeImmutable $until): void` | Garde ce moment |
+
 ### `CacheTagPurger`
 
 `Phil\HttpCacheTagsBundle\Application\CacheTagPurger` : le cache placé devant. `VarnishPurger` ou `CloudflarePurger`,
@@ -62,7 +73,7 @@ Voir [Étiquetage](tagging.md).
 | Depuis | Comment |
 |---|---|
 | Un gabarit | `cache_max_age()`, `cache_changes_at()`, `cache_vary()` |
-| Le code | `ResponseTags::maxAge()`, `changesAt()`, `varyBy()` |
+| Le code | `ResponseTags::maxAge()`, `lifetimes()`, `neverStore()`, `changesAt()`, `varyBy()` |
 | Un fragment rendu en ligne | Son `Cache-Control` et son `Vary` |
 
 Voir [Durée et variantes](variants.md).

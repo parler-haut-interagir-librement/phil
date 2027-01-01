@@ -14,14 +14,18 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 /**
  * Adds the tags of a controller's `#[CacheTag]`, and writes what the fragments gathered into the main response: the
  * tags into the header the cache in front reads — `xkey` for Varnish, `Cache-Tag` for Cloudflare, `Surrogate-Key` for
- * Fastly —, the shortest lifetime into its `Cache-Control`, the headers they vary by into its `Vary`. A sub-request's
- * response — a fragment rendered inline — gives its own lifetime and `Vary` to the main one.
+ * Fastly —, the shortest lifetimes into its `Cache-Control`, the headers they vary by into its `Vary`. A sub-request's
+ * response — a fragment rendered inline — gives its own lifetimes, less its `Age`, and its `Vary` to the main one, and
+ * keeps it `private` or `no-store` when it is.
  *
  * A placeholder takes the value of a request attribute, which comes from the URL: a tag whose attribute is missing, or
  * whose value makes it no tag — an accent, a space —, is left out, so that a visitor's URL never turns into an error.
  */
 final readonly class ResponseTagsListener
 {
+    /** What Symfony writes for a response that says nothing of its caching, with a validator or without. */
+    private const array UNSAID = ['no-cache, private', 'private, must-revalidate'];
+
     public function __construct(
         private ResponseTags $tags,
         private string $header = 'xkey',
@@ -73,61 +77,115 @@ final readonly class ResponseTagsListener
             $response->headers->set($this->header, implode($this->separator, $tags));
         }
 
-        $this->shorten($response);
+        $this->limit($response);
         $this->vary($response);
-
-        if ($this->tags->isPrivate()) {
-            $response->setPrivate();
-            $response->headers->removeCacheControlDirective('s-maxage');
-        }
-
         $this->tags->reset();
     }
 
     private function gatherFragment(Response $fragment): void
     {
-        $lifetime = $fragment->getMaxAge();
+        $this->tags->varyBy(...$this->varyOf($fragment));
+        $headers = $fragment->headers;
 
-        // A fragment without a lifetime says nothing; Symfony marks it private by default all the same. With one, a
-        // private fragment — Symfony's default for a max-age alone — is the visitor's own.
-        if (null !== $lifetime && $fragment->headers->hasCacheControlDirective('private')) {
-            $this->tags->makePrivate();
-        } elseif (null !== $lifetime) {
-            $this->tags->maxAge($lifetime);
+        if ($headers->hasCacheControlDirective('no-store')) {
+            $this->tags->neverStore();
         }
 
-        $this->tags->varyBy(...$this->varyOf($fragment));
-    }
+        // The first a cache reads, for each kind of cache (RFC 9111, 4.2.1); a browser ignores s-maxage, but nothing
+        // else then says how long the fragment lasts.
+        $browser = $this->seconds($fragment, 'max-age') ?? $this->untilExpiry($fragment) ?? $this->seconds($fragment, 's-maxage');
+        $shared = $this->seconds($fragment, 's-maxage') ?? $browser;
 
-    /**
-     * Lowers each lifetime the response declares to the shortest of its fragments' and to the next change of its
-     * content; a response that declares none is not cached, and keeps it so. Only the lifetime changes: a `private`
-     * response stays private.
-     */
-    private function shorten(Response $response): void
-    {
-        $lifetime = $this->lifetime($response);
-
-        if (null === $lifetime) {
+        if (null === $browser && \in_array($headers->get('Cache-Control'), self::UNSAID, true)) {
             return;
         }
 
-        $declared = array_filter(['s-maxage' => $response->headers->getCacheControlDirective('s-maxage'), 'max-age' => $response->headers->getCacheControlDirective('max-age')], \is_string(...));
+        if ($headers->hasCacheControlDirective('private')) {
+            $this->tags->makePrivate();
+        }
+
+        if ($headers->hasCacheControlDirective('no-cache')) {
+            $this->tags->lifetimes(0, 0);
+        }
+
+        // The time a cache already kept the fragment, by its header alone: Response::getAge() makes one up without it.
+        $age = $this->number($headers->get('Age'));
+        $this->tags->lifetimes(null === $browser ? null : $browser - $age, null === $shared ? null : $shared - $age);
+    }
+
+    /**
+     * The seconds a directive gives, 0 when it is no number: invalid freshness is stale (RFC 9111, 4.2.1).
+     */
+    private function seconds(Response $response, string $directive): ?int
+    {
+        return $response->headers->hasCacheControlDirective($directive) ? $this->number($response->headers->getCacheControlDirective($directive)) : null;
+    }
+
+    private function number(bool|string|null $value): int
+    {
+        return \is_string($value) && ctype_digit($value) ? (int) $value : 0;
+    }
+
+    private function untilExpiry(Response $response): ?int
+    {
+        $expires = $response->getExpires();
+
+        return $expires instanceof DateTimeImmutable ? $expires->getTimestamp() - ($response->getDate() ?? $expires)->getTimestamp() : null;
+    }
+
+    /**
+     * Keeps the response no longer, and in no more caches, than its fragments and the next change of its content allow.
+     * A response that declares no lifetime is not cached, and stays so.
+     */
+    private function limit(Response $response): void
+    {
+        $headers = $response->headers;
+
+        if ($this->tags->isNeverStored()) {
+            $headers->remove('Expires');
+            $headers->set('Cache-Control', 'no-store, private');
+        }
+
+        if ($this->tags->isPrivate()) {
+            $response->setPrivate();
+            $headers->removeCacheControlDirective('s-maxage');
+        }
+
+        $change = $this->untilNextChange($response);
+        $browser = $this->shortest($this->tags->shortestBrowserMaxAge(), $change);
+        $shared = $this->shortest($this->tags->shortestSharedMaxAge(), $change);
+
+        // A shared cache reads the max-age of a public response that gives no s-maxage.
+        if (!$headers->hasCacheControlDirective('private') && !$headers->hasCacheControlDirective('s-maxage')) {
+            $browser = $this->shortest($browser, $shared);
+        }
+
+        $declared = array_filter(['s-maxage' => $headers->getCacheControlDirective('s-maxage'), 'max-age' => $headers->getCacheControlDirective('max-age')], \is_string(...));
 
         // A response fresh by its `Expires` only gets a max-age, which takes precedence over it (RFC 9111, 5.3).
-        if ([] === $declared && $response->getMaxAge() > $lifetime) {
-            $response->setMaxAge($lifetime);
+        if ([] === $declared && null !== $browser && $response->getMaxAge() > $browser) {
+            $response->setMaxAge($browser);
         }
 
         foreach ($declared as $directive => $seconds) {
-            // A value that is no number reads as 0: invalid freshness is stale (RFC 9111, 4.2.1).
-            $response->headers->addCacheControlDirective($directive, (string) min((int) $seconds, $lifetime));
+            $longest = 's-maxage' === $directive ? $shared : $browser;
+
+            if (null !== $longest) {
+                $headers->addCacheControlDirective($directive, (string) min($this->number($seconds), $longest));
+            }
         }
     }
 
-    private function lifetime(Response $response): ?int
+    private function shortest(?int ...$lifetimes): ?int
     {
-        $lifetime = $this->tags->shortestMaxAge();
+        $known = array_filter($lifetimes, \is_int(...));
+
+        return [] === $known ? null : min($known);
+    }
+
+    private function untilNextChange(Response $response): ?int
+    {
+        $lifetime = null;
         $date = $response->getDate();
 
         foreach ($this->tags->changes() as $change) {
@@ -135,7 +193,7 @@ final readonly class ResponseTagsListener
             $until = $date instanceof DateTimeImmutable ? $change->getTimestamp() - $date->getTimestamp() : 0;
 
             if (!$date instanceof DateTimeImmutable || $until > 0) {
-                $lifetime = min($lifetime ?? $until, $until);
+                $lifetime = $this->shortest($lifetime, $until);
             }
         }
 

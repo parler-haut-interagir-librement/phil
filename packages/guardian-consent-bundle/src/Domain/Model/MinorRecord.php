@@ -37,12 +37,14 @@ final class MinorRecord
         private ?DateTimeImmutable $handoverNoticedAt,
         #[ORM\Column(name: 'handed_over_at', type: 'datetime_utc_immutable', nullable: true)]
         private ?DateTimeImmutable $handedOverAt,
+        #[ORM\Column(name: 'handover_tried_at', type: 'datetime_utc_immutable', nullable: true)]
+        private ?DateTimeImmutable $handoverTriedAt,
     ) {
     }
 
     public static function of(Minor $minor): self
     {
-        return new self($minor->member->value, $minor->jurisdiction, $minor->consentAgeOn->toString(), $minor->registeredAt, $minor->handoverNoticedAt, $minor->handedOverAt);
+        return new self($minor->member->value, $minor->jurisdiction, $minor->consentAgeOn->toString(), $minor->registeredAt, $minor->handoverNoticedAt, $minor->handedOverAt, $minor->handoverTriedAt);
     }
 
     /**
@@ -55,6 +57,7 @@ final class MinorRecord
         $this->registeredAt = $minor->registeredAt;
         $this->handoverNoticedAt = $minor->handoverNoticedAt;
         $this->handedOverAt = $minor->handedOverAt;
+        $this->handoverTriedAt = $minor->handoverTriedAt;
     }
 
     /**
@@ -63,7 +66,7 @@ final class MinorRecord
     public function toMinor(): Minor
     {
         try {
-            return new Minor(new MemberId($this->member), $this->jurisdiction, CalendarDate::fromString($this->consentAgeOn), $this->registeredAt, $this->handoverNoticedAt, $this->handedOverAt);
+            return new Minor(new MemberId($this->member), $this->jurisdiction, CalendarDate::fromString($this->consentAgeOn), $this->registeredAt, $this->handoverNoticedAt, $this->handedOverAt, $this->handoverTriedAt);
         } catch (GuardianConsentException $guardianConsentException) {
             throw UnreadableRecord::in(self::TABLE, $guardianConsentException);
         }

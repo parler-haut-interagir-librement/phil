@@ -153,6 +153,12 @@ final class RecordsTest extends TestCase
         self::assertSame('2026-01-01 15:00:00', $noticed->registeredAt->format('Y-m-d H:i:s'));
         self::assertSame('m-1', $noticed->member->value);
 
+        self::assertNull($minor->handoverTriedAt);
+        $tried = $minor->withHandoverTried(new DateTimeImmutable('2026-11-14 00:30:00-05:00'));
+        self::assertSame('2026-11-14 05:30:00 +00:00', $tried->handoverTriedAt?->format('Y-m-d H:i:s P'));
+        self::assertEquals($tried->handoverTriedAt, $tried->withHandoverNoticed(new DateTimeImmutable())->withHandedOver(new DateTimeImmutable())->handoverTriedAt);
+        self::assertEquals($noticed->handoverNoticedAt, $noticed->withHandoverTried(new DateTimeImmutable())->handoverNoticedAt);
+
         $handedOver = $noticed->withHandedOver(new DateTimeImmutable('2026-11-15 01:00:00-05:00'));
         self::assertTrue($handedOver->isHandedOver());
         self::assertSame('2026-11-15 06:00:00 +00:00', $handedOver->handedOverAt?->format('Y-m-d H:i:s P'));

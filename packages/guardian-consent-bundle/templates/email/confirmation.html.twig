@@ -2,9 +2,11 @@
  # The message to the holder of parental authority, with the link to the request. Following the link decides nothing.
  #
  # Variables: link, member_name, features, expires_at. Each block is rendered on its own, in the translation domain phil_guardian_consent.
+ # The subject and the text are not HTML: only the block `html` escapes.
  #}
-{% block subject %}{{ 'email.confirmation.subject'|trans({}, 'phil_guardian_consent') }}{% endblock %}
+{% block subject %}{% autoescape false %}{{ 'email.confirmation.subject'|trans({}, 'phil_guardian_consent') }}{% endautoescape %}{% endblock %}
 {% block text -%}
+{% autoescape false %}
 {{ (member_name is null ? 'email.confirmation.intro' : 'email.confirmation.intro_named')|trans({'%name%': member_name}, 'phil_guardian_consent') }}
 
 {% for feature in features %}- {{ feature|trans({}, 'phil_guardian_consent') }}
@@ -13,8 +15,9 @@
 {{ 'email.confirmation.open'|trans({}, 'phil_guardian_consent') }}
 {{ link }}
 
-{{ 'email.confirmation.expires'|trans({'%date%': expires_at|date('Y-m-d H:i e')}, 'phil_guardian_consent') }}
+{{ 'email.confirmation.expires'|trans({'%date%': expires_at|date('Y-m-d H:i T')}, 'phil_guardian_consent') }}
 {{ 'email.confirmation.ignore'|trans({}, 'phil_guardian_consent') }}
+{% endautoescape %}
 {% endblock %}
 {% block html -%}
 <p>{{ (member_name is null ? 'email.confirmation.intro' : 'email.confirmation.intro_named')|trans({'%name%': member_name}, 'phil_guardian_consent') }}</p>
@@ -24,6 +27,6 @@
 {%- endfor %}
 </ul>
 <p><a href="{{ link }}">{{ 'email.confirmation.open'|trans({}, 'phil_guardian_consent') }}</a></p>
-<p>{{ 'email.confirmation.expires'|trans({'%date%': expires_at|date('Y-m-d H:i e')}, 'phil_guardian_consent') }}</p>
+<p>{{ 'email.confirmation.expires'|trans({'%date%': expires_at|date('Y-m-d H:i T')}, 'phil_guardian_consent') }}</p>
 <p>{{ 'email.confirmation.ignore'|trans({}, 'phil_guardian_consent') }}</p>
 {% endblock %}

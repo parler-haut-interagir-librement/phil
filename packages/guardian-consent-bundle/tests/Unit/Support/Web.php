@@ -53,9 +53,9 @@ final class Web
         return $twig;
     }
 
-    public static function pages(?string $noticeUrl = 'https://example.org/privacy'): Pages
+    public static function pages(?string $noticeUrl = 'https://example.org/privacy', ?string $noticeVersion = '2026-01', ?Environment $twig = null): Pages
     {
-        return new Pages(self::twig(), Pages::DEFAULT_LAYOUT, $noticeUrl);
+        return new Pages($twig ?? self::twig(), Pages::DEFAULT_LAYOUT, $noticeUrl, $noticeVersion);
     }
 
     public static function guard(): FormGuard

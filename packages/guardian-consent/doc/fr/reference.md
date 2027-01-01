@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=362c0d0889900fc89bc682e4b1473c8318901d5bebffc3f29f5e0889cfb858c2 -->
+<!-- phil-dev source-sha256=7a795b3e4c5acb0eaba505a8e1131d73cb5b472c88d26500f94d6748d8fd288c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -25,7 +25,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GuardianConsent\Decision` | enum | `Granted`, `Refused`, `Revoked` |
 | `Phil\GuardianConsent\Actor` | enum | `Guardian`, `Member` |
 | `Phil\GuardianConsent\ConsentStatus` | enum | `NotRequired`, `Granted`, `Pending`, `Refused`, `HandoverRequired` ; `allows()` |
-| `Phil\GuardianConsent\SweepReport` | `final readonly class` | Ce qu'un balayage a effacé et communiqué |
+| `Phil\GuardianConsent\SweepReport` | `final readonly class` | Ce qu'un balayage a effacé et informé, les membres sans adresse, et les avis en échec |
 | `Phil\GuardianConsent\NoGuardianLink` | `final readonly class` | Le lien de tuteur qui ne nomme personne |
 | `Phil\GuardianConsent\NoTransactions` | `final readonly class` | Exécute le travail sans transaction, pour les dépôts en mémoire |
 | `Phil\GuardianConsent\Contract\MinorStore` | interface | Où les mineurs sont gardés |

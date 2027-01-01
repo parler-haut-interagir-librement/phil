@@ -10,6 +10,7 @@
 | `psr/log` | optional | A refused purge logged rather than thrown; the container's `logger` |
 | `symfony/messenger` | optional | Tags gathered in a worker's message purged once it is handled |
 | `symfony/console`, `symfony/clock` | optional | `phil:http-cache-tags:purge-scheduled`, which reads the time from the PSR-20 clock |
+| `symfony/cache` | optional | The last successful run of that command, kept in `cache.app` |
 
 ```sh
 composer require phil/http-cache-tags-bundle
@@ -30,7 +31,7 @@ phil_http_cache_tags:
     purger: varnish              # none, varnish or cloudflare
     varnish:
         urls: ['http://varnish']
-        header: xkey-purge       # xkey-softpurge for a soft purge
+        header: xkey-purge       # xkey-softpurge serves withdrawn content for a while: see Purging
     cloudflare:
         zone: '%env(CLOUDFLARE_ZONE)%'
         token: '%env(CLOUDFLARE_TOKEN)%'

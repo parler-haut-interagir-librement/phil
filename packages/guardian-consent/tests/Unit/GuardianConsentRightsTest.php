@@ -71,6 +71,7 @@ final class GuardianConsentRightsTest extends TestCase
                 'jurisdiction' => 'CA-QC',
                 'consent_age_on' => '2026-11-20',
                 'registered_at' => '2026-11-14T17:00:00+00:00',
+                'handover_tried_at' => null,
                 'handover_noticed_at' => null,
                 'handed_over_at' => null,
             ],
@@ -115,6 +116,7 @@ final class GuardianConsentRightsTest extends TestCase
         $handedOver = $this->rights->export('member-1')['member'];
         self::assertIsArray($handedOver);
         self::assertIsArray($handedOver['minor']);
+        self::assertSame('2026-11-20T17:00:00+00:00', $handedOver['minor']['handover_tried_at']);
         self::assertSame('2026-11-20T17:00:00+00:00', $handedOver['minor']['handover_noticed_at']);
         self::assertSame('2026-11-20T17:00:00+00:00', $handedOver['minor']['handed_over_at']);
         self::assertArrayNotHasKey('requests', $handedOver);

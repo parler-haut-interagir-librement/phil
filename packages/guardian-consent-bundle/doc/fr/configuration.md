@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be95f8623bfb2fce111bdaf9cd58e5d9f994c75882fba6e9548f5de01a7da190 -->
+<!-- phil-dev source-sha256=0efd76039aa89c5e469db07350cbe83ee4be171dc689ce7a72f66e5ac411055d -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_guardian_consent` :
@@ -14,7 +14,7 @@ phil_guardian_consent:
         classifieds: Classifieds
     notice:
         version: '2026-01'
-        url: 'https://example.org/privacy#minors'
+        url: 'https://example.org/privacy/{version}#minors'
     request_lifetime_days: 7
     retention_days: 30
     default_jurisdiction: CA-QC
@@ -37,7 +37,7 @@ phil_guardian_consent:
 | `guardian_key` | requise | La clé qui nomme un parent à partir de son adresse, d'au moins 32 octets ; ne change jamais. |
 | `features` | requise | Les fonctionnalités auxquelles un parent consent une à une, de 1 à 64, par nom, chacune avec le libellé que montrent les pages et les courriels. |
 | `notice.version` | requise | La version du texte sur lequel le consentement est donné, gardée dans chaque preuve : lettres, chiffres, `.`, `_`, `+`, `-`. |
-| `notice.url` | `null` | Où les pages mènent vers ce texte ; aucun lien quand null. |
+| `notice.url` | `null` | Où les pages mènent vers ce texte ; aucun lien quand null. `{version}` y tient la place de la version affichée. |
 | `request_lifetime_days` | `7` | Les jours pendant lesquels une demande peut recevoir une réponse, de 1 à 30. |
 | `retention_days` | `30` | Les jours pendant lesquels une demande sans réponse est gardée après son expiration, de 0 à 365, avant que le balayage l'efface. |
 | `default_jurisdiction` | `CA-QC` | La juridiction d'un membre inscrit sans juridiction ; elle doit faire partie de `jurisdictions`. |
@@ -49,6 +49,10 @@ phil_guardian_consent:
 | `guardian_link` | `null` | L'identifiant de service d'un `GuardianLink`, qui nomme les adultes qui gèrent le compte d'un membre et peuvent retirer un consentement. |
 | `member_directory` | `null` | L'identifiant de service d'un `MemberDirectory`, qui donne le nom d'un membre au parent et son adresse pour l'avis de passation. |
 | `current_member` | `null` | L'identifiant de service d'un `CurrentMember` ; par défaut, l'identifiant de l'utilisateur Symfony connecté. |
+
+Gardez chaque version en ligne et mettez `{version}` dans l'adresse : le parent lit alors le texte sur lequel on le
+consulte. Sans ce repère, une demande envoyée sur une ancienne version montre cette version sans lien et dit que le
+texte a changé ; elle peut encore recevoir une réponse.
 
 Le nom d'une fonctionnalité compte de 1 à 64 lettres minuscules, chiffres, `.`, `_` ou `-`, commence par une lettre ou
 un chiffre, et reste tel qu'écrit : `public-profile` reste `public-profile`. Un libellé passe par le traducteur, dans le

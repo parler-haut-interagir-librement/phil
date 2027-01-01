@@ -24,7 +24,7 @@ Every public type of the package, with its role.
 | `Phil\GuardianConsent\Decision` | enum | `Granted`, `Refused`, `Revoked` |
 | `Phil\GuardianConsent\Actor` | enum | `Guardian`, `Member` |
 | `Phil\GuardianConsent\ConsentStatus` | enum | `NotRequired`, `Granted`, `Pending`, `Refused`, `HandoverRequired`; `allows()` |
-| `Phil\GuardianConsent\SweepReport` | `final readonly class` | What a sweep erased and told |
+| `Phil\GuardianConsent\SweepReport` | `final readonly class` | What a sweep erased and told, the members without an address, and the notices that failed |
 | `Phil\GuardianConsent\NoGuardianLink` | `final readonly class` | The guardian link that names nobody |
 | `Phil\GuardianConsent\NoTransactions` | `final readonly class` | Runs the work without a transaction, for the stores in memory |
 | `Phil\GuardianConsent\Contract\MinorStore` | interface | Where minors are kept |

@@ -8,11 +8,40 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `handover_tried_at` to
+`phil_guardian_consent_minor`, before the new code. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
+
+### Added
+
+- `notice.url` accepts `{version}`, replaced by the version shown.
 
 ### Changed
 
+- **Breaking:** requires `phil/guardian-consent` 0.2, whose `Notifier::sendHandoverNotice()` returns whether a message
+  left and whose `MinorStore` gains two methods: a notifier or a store of the application's own follows them.
+- `phil:guardian-consent:sweep` counts the members without an address, and ends in failure when a notice failed, naming
+  the member and the class of the error.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- The page of a link that opens nothing says that a later answer may have replaced it: a refusal now closes the older
+  links that ask the same feature.
+
+### Fixed
+
+- The handover notice is recorded once it has left, no longer before. A notice that fails is tried again by the next
+  sweep, and no longer stops the others.
+- A member without an address is no longer counted as told; the notice leaves when they have one.
+- A member who has already confirmed their choices is no longer asked to confirm them by the sweep.
+- A request sent on a former version of the text no longer links to the current text. The choices a member posts from a
+  page opened before the text changed are asked again.
+- The text of the emails no longer shows HTML entities in names, labels and links.
+- The time a request expires says whether it is daylight saving time.
+
+### Security
+
+- Requires `phil/guardian-consent` 0.2.0-alpha: a refusal closes the older links that ask the same feature, and a date
+  of birth corrected forgets the choices a member made too young. Earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-29
 

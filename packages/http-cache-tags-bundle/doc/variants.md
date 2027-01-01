@@ -15,8 +15,10 @@ rendered, like its tags, and writes it into the main response when it leaves.
 
 The main response keeps the shortest lifetime of its fragments and of the time left until the next change of its
 content, counted from its `Date`. A moment already past when the response leaves has happened, and shortens nothing.
-The bundle only lowers: each of `s-maxage` and `max-age` the response declares is brought down to that lifetime, and a
-response fresh by its `Expires` only gets a `max-age`, which takes precedence over it. A response that declares no
+Browsers and shared caches are counted apart: the bundle brings the `max-age` the response declares down to the
+shortest lifetime in a browser, its `s-maxage` to the shortest in a shared cache. It only lowers. A public response
+with a `max-age` alone, which a shared cache reads too, takes the shorter of the two; so does a response fresh by its
+`Expires` only, which gets a `max-age` that takes precedence over it. A response that declares no
 lifetime is not cached, and stays so: the application still says whether a page is cached, and for how long at most.
 
 ```twig
@@ -25,11 +27,20 @@ lifetime is not cached, and stays so: the application still says whether a page 
 {{ cache_changes_at(page.unpublishAt) }}
 ```
 
-A fragment rendered inline with `render(controller(…))` gives its own `Cache-Control`. A fragment with a lifetime and
-marked `private` is the visitor's own, so the page it is part of is made `private`, without `s-maxage`. Symfony marks
-a response `private` when it sets a `max-age` without `public`: give a shared fragment `public` or an `s-maxage`. A
-fragment that declares no lifetime shortens nothing, though Symfony marks it `private` too. A fragment the cache in front includes by ESI is a request of its own, which that cache
-keeps on its own terms.
+A fragment rendered inline with `render(controller(…))` gives its own `Cache-Control`:
+
+| The fragment | The page |
+|---|---|
+| `max-age`, `s-maxage` or `Expires` | Brought down to them, less the `Age` of the fragment |
+| `private` | `private`, without `s-maxage`; a `max-age` is lowered as above |
+| `no-cache` | Its lifetimes fall to 0: asked again each time |
+| `no-store` | `no-store, private` |
+| Nothing said, or `public` alone | Left as it is |
+
+A fragment marked `no-store` makes the whole page `no-store, private`. Symfony's own default, `no-cache, private`, says
+nothing: write `no-store` when a fragment must never be kept. Symfony also marks a response `private` when it sets a
+`max-age` without `public`: give a shared fragment `public` or an `s-maxage`. A fragment the cache in front includes by
+ESI is a request of its own, which that cache keeps on its own terms.
 
 ## The headers a page varies by
 

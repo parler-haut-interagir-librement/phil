@@ -94,6 +94,11 @@ final readonly class MemberController
             return $this->handoverPage($member, null, 'refused.untrusted', $chosen);
         }
 
+        // A template of the application's own may post no version: the choices are then taken as they come.
+        if ($request->request->has('notice') && $this->notice->value !== ($request->request->all()['notice'] ?? null)) {
+            return $this->handoverPage($member, null, 'refused.notice_changed', $chosen);
+        }
+
         try {
             $this->consent->handOver($member, $this->catalog->pick($chosen), $this->notice);
         } catch (ConsentNotRequired) {

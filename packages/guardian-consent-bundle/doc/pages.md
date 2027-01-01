@@ -20,6 +20,7 @@ and French.
 | A form whose CSRF token is not the session's | `422` | The page is shown again, nothing recorded. |
 | A member who is not a minor below the age of consent | `409` | No consent of a guardian is needed. |
 | An address or a feature the library refuses | `422` | The page is shown again with what was typed. |
+| Choices posted on a former version of the text | `422` | The page is shown again: the text has changed, to read before saving again. |
 | A handover asked before the age of consent | `409` | Not yet. |
 | A link unknown, already used, or of a former key | `404` | The link no longer opens. |
 | A link past its lifetime | `410` | The link expired: the member asks again. |
@@ -36,10 +37,21 @@ secret only the guardian received, is its own protection.
 | Template | Sent when | To |
 |---|---|---|
 | `@PhilGuardianConsent/email/confirmation.html.twig` | The member asks | The guardian's address, with the link to `/confirm/{token}` |
-| `@PhilGuardianConsent/email/handover.html.twig` | The sweep finds a member who reached the age of consent | The member's address, from the `MemberDirectory`; none when it gives none |
+| `@PhilGuardianConsent/email/handover.html.twig` | The sweep finds a member who reached the age of consent | The member's address, from the `MemberDirectory`; without one, asked again at each sweep |
 
 Each template defines three blocks, `subject`, `text` and `html`. The emails go through Mailer's transports at once,
 never through Messenger: a queue would keep the token of the link where anyone reading it could answer.
+
+In a template of your own, wrap the content of the `subject` and `text` blocks in `{% autoescape false %}`; never the
+`html` block. Write the expiry with `date('Y-m-d H:i T')`: `T` tells daylight saving time from standard time, the night
+the clocks go back.
+
+## The version of the text
+
+A page names the version of the text the consent is given on. It links to it at `notice.url` when that is the current
+version, or when the address holds `{version}`; a former version is otherwise named without a link, with a sentence
+saying the text has changed. A `handover.html.twig` of your own posts the version it showed, `<input type="hidden"
+name="notice" value="{{ notice }}">`, so that choices made on a former text are asked again.
 
 ## The templates
 

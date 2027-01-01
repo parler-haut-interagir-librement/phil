@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd1dd1a30ce1a6da797f8cd4eaef22149feac6efa3e036d7e49ee645b5b29d51 -->
+<!-- phil-dev source-sha256=91eff9cc7e2797f9a847fcd833a35d771f0f77e0cf47666fdcbfad8850cad099 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,42 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : exécutez, avant le nouveau code, la migration que le prochain `doctrine:migrations:diff` écrit,
+qui ajoute `handover_tried_at` à `phil_guardian_consent_minor`. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `notice.url` accepte `{version}`, remplacé par la version affichée.
 
 ### Modifié
 
+- **Rupture :** exige `phil/guardian-consent` 0.2, dont `Notifier::sendHandoverNotice()` dit si un message est parti et
+  dont `MinorStore` gagne deux méthodes : un `Notifier` ou un dépôt propre à l'application les suit.
+- `phil:guardian-consent:sweep` compte les membres sans adresse, et finit en échec quand un avis a échoué, en nommant le
+  membre et la classe de l'erreur.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- La page d'un lien qui n'ouvre rien dit qu'une réponse plus récente a pu le remplacer : un refus ferme désormais les
+  liens plus anciens qui portent sur la même fonctionnalité.
+
+### Corrigé
+
+- L'avis de passation est noté une fois parti, et non plus avant. Un avis en échec est réessayé au balayage suivant, et
+  n'arrête plus les autres.
+- Un membre sans adresse n'est plus compté comme avisé ; l'avis part quand il en a une.
+- Le balayage ne demande plus à un membre de confirmer des choix qu'il a déjà confirmés.
+- Une demande envoyée sur une ancienne version du texte ne mène plus au texte actuel. Les choix qu'un membre envoie
+  depuis une page ouverte avant le changement du texte sont redemandés.
+- Le texte des courriels ne montre plus de code HTML dans les noms, les libellés et les liens.
+- L'heure d'expiration d'une demande dit si elle est à l'heure d'été.
+
+### Sécurité
+
+- Exige `phil/guardian-consent` 0.2.0-alpha : un refus ferme les liens plus anciens qui portent sur la même
+  fonctionnalité, et une date de naissance corrigée oublie les choix qu'un membre a faits trop jeune. Les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-29
 

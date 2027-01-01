@@ -31,6 +31,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Random\Randomizer;
 use SensitiveParameter;
+use Throwable;
 
 /**
  * The parental consent of members below the age of consent, feature by feature.
@@ -87,7 +88,8 @@ final readonly class GuardianConsent
 
     /**
      * Reads a member's age from their date of birth, which is not kept. A member below the age of consent is kept as a
-     * minor, with the day they reach it; a member already kept has that day corrected.
+     * minor, with the day they reach it; a member already kept has that day corrected, and a handover made before the
+     * corrected day is forgotten: the member was too young to choose.
      *
      * @param ?string $jurisdiction the code of the member's jurisdiction; the default one when none is given
      *
@@ -101,7 +103,8 @@ final readonly class GuardianConsent
         $known = $this->minors->get($member);
 
         if ($known instanceof Minor) {
-            $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $known->registeredAt, $known->handoverNoticedAt, $known->handedOverAt));
+            $kept = static fn (?DateTimeImmutable $at): ?DateTimeImmutable => $at instanceof DateTimeImmutable && !CalendarDate::of($at, $rules->timeZone)->isBefore($assessment->consentAgeOn) ? $at : null;
+            $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $known->registeredAt, $kept($known->handoverNoticedAt), $kept($known->handedOverAt), $kept($known->handoverTriedAt)));
         } elseif ($assessment->needsGuardian()) {
             $this->minors->save(new Minor($member, $rules->code, $assessment->consentAgeOn, $this->now()));
         }
@@ -226,14 +229,15 @@ final readonly class GuardianConsent
     /**
      * The guardian's answer to a request: the features granted, the others of the request refused. The token is used
      * up, and a proof recorded for every feature of the request, in one transaction: when a write fails, the token
-     * answers again.
+     * answers again. A refusal drops the other waiting requests that ask the feature refused, whole, whichever guardian
+     * they were sent to: a yes to an older link would otherwise open it.
      *
      * @param list<Feature> $granted
      *
      * @return non-empty-list<ConsentProof>
      *
      * @throws InvalidToken       when the token is malformed, unknown, used, or not the one issued, or the request was sent
-     *                            before a guardian withdrew one of its features
+     *                            before a guardian refused or withdrew one of its features
      * @throws ExpiredRequest     when the request may no longer be answered
      * @throws InvalidConsent     when a feature granted is not one the request asks, or is given twice
      * @throws ConsentNotRequired when the member is no longer kept as a minor, or has reached the age of consent
@@ -266,11 +270,18 @@ final readonly class GuardianConsent
                 throw InvalidToken::rejected();
             }
 
-            // A withdrawal drops the waiting requests, but one written concurrently may have escaped it: a link sent
-            // before the withdrawal of any of its features never answers. Returned, not thrown, so that its removal
+            // A refusal or a withdrawal drops the waiting requests, but one written concurrently may have escaped it: a
+            // link sent before any of its features was refused never answers. Returned, not thrown, so that its removal
             // commits.
-            if ($this->isWithdrawnSince($request)) {
+            if ($this->isRefusedSince($request)) {
                 return null;
+            }
+
+            // Before the proofs: removing a request waits for an answer to it under way, which this refusal supersedes.
+            foreach ($request->features as $feature) {
+                if (!\in_array($feature->name, $grantedNames, true)) {
+                    $this->dropRequests($request->member, $feature);
+                }
             }
 
             $proofs = [];
@@ -312,11 +323,7 @@ final readonly class GuardianConsent
         // Removing a request races an answer on its atomic `consume()`: either the answer is refused, or its proofs are
         // written before the withdrawal's, which supersedes them.
         $proof = $this->transactions->run(function () use ($member, $feature, $guardian, $now): ConsentProof {
-            foreach ($this->requests->ofMember($member) as $request) {
-                if ($request->covers($feature)) {
-                    $this->requests->consume($request->id);
-                }
-            }
+            $this->dropRequests($member, $feature);
 
             return $this->record($member, $feature, Decision::Revoked, Actor::Guardian, $guardian, null, null, $now);
         });
@@ -386,7 +393,8 @@ final readonly class GuardianConsent
     /**
      * The work to run once a day, from a scheduler: erases the requests left unanswered past their retention, and
      * tells the members who reached the age of consent. Each part handles at most `$limit` records; a larger backlog
-     * is handled by the next runs.
+     * is handled by the next runs. A notice that fails, or a member without an address, stops no other and is tried
+     * again by the next runs, after the members never tried; `HandoverDue` is dispatched at the first attempt alone.
      *
      * @throws InvalidConfiguration when the limit is not 1 to 1000
      * @throws UnknownJurisdiction  when a minor's jurisdiction is no longer configured
@@ -417,17 +425,33 @@ final readonly class GuardianConsent
         }
 
         $noticed = 0;
+        $withoutAddress = 0;
+        $failures = [];
 
         foreach ($this->minors->dueForHandover($latest, $limit) as $minor) {
-            if ($this->hasReachedConsentAge($minor)) {
-                $this->minors->save($minor->withHandoverNoticed($now));
-                $this->notifier->sendHandoverNotice($minor->member);
+            // Sending takes time: a record erased, corrected, handed over or tried by another sweep since the list was
+            // read is no longer this sweep's to tell, nor to write back.
+            if (!$this->hasReachedConsentAge($minor) || !$this->minors->claimHandover($minor, $now)) {
+                continue;
+            }
+
+            try {
+                if ($this->notifier->sendHandoverNotice($minor->member)) {
+                    $this->minors->markHandoverNoticed($minor->member, $now);
+                    ++$noticed;
+                } else {
+                    ++$withoutAddress;
+                }
+            } catch (Throwable $throwable) {
+                $failures[$minor->member->value] = get_debug_type($throwable);
+            }
+
+            if (!$minor->handoverTriedAt instanceof DateTimeImmutable) {
                 $this->events?->dispatch(new HandoverDue($minor->member->value));
-                ++$noticed;
             }
         }
 
-        return new SweepReport($erased, $noticed);
+        return new SweepReport($erased, $noticed, $withoutAddress, $failures);
     }
 
     /**
@@ -454,15 +478,24 @@ final readonly class GuardianConsent
         return array_any($this->proofs->ofGuardian($guardian), static fn (ConsentProof $proof): bool => $proof->member->equals($member));
     }
 
+    private function dropRequests(MemberId $member, Feature $feature): void
+    {
+        foreach ($this->requests->ofMember($member) as $request) {
+            if ($request->covers($feature)) {
+                $this->requests->consume($request->id);
+            }
+        }
+    }
+
     /**
-     * Whether a guardian withdrew one of the request's features at or after the instant it was sent: the same instant
-     * counts, since the order within it is unknown.
+     * Whether a guardian refused or withdrew one of the request's features at or after the instant it was sent: the
+     * same instant counts, since the order within it is unknown.
      */
-    private function isWithdrawnSince(ConsentRequest $request): bool
+    private function isRefusedSince(ConsentRequest $request): bool
     {
         return array_any(
             $this->proofs->ofMember($request->member),
-            static fn (ConsentProof $proof): bool => Decision::Revoked === $proof->decision
+            static fn (ConsentProof $proof): bool => Decision::Granted !== $proof->decision
                 && Actor::Guardian === $proof->actor
                 && $proof->recordedAt >= $request->requestedAt
                 && $request->covers($proof->feature),

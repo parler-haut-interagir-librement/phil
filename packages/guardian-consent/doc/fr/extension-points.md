@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73967d6a04128459df4a94640fed74e95e38b75667e58850c981924e64b9e086 -->
+<!-- phil-dev source-sha256=0f995d1ba27796483c09aa06f080e6e938ad69d48cc7b34bc6c3219fd082b99b -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de la version 1.0. D'ici là, une version
@@ -17,9 +17,16 @@ mineure peut les modifier, et son CHANGELOG explique comment.
 ## Les dépôts
 
 `MinorStore::dueForHandover($date, $limit)` liste les mineurs qui atteignent l'âge du consentement à la date `$date` ou
-avant et qui n'ont pas encore été informés, les plus anciens d'abord ; `RequestStore::expiredBy($instant, $limit)`
-liste les demandes expirées à cet instant, les plus anciennes d'abord. Un dépôt en base de données les sert à partir
-d'un index sur le jour de l'âge du consentement et sur l'expiration.
+avant, qui n'ont pas encore été informés et n'ont pas confirmé leurs choix : ceux jamais essayés d'abord, puis l'essai
+le plus ancien, puis les premiers à atteindre l'âge. `RequestStore::expiredBy($instant, $limit)` liste les demandes
+expirées à cet instant, les plus anciennes d'abord. Un dépôt en base de données les sert à partir d'un index sur le
+jour de l'âge du consentement et sur l'expiration.
+
+`MinorStore::claimHandover($minor, $at)` note un essai d'informer le membre et dit s'il revient à l'appelant : seulement
+tant que l'enregistrement a le jour et le dernier essai de `$minor`, aucun avis et aucun passage de relais. Un dépôt
+partagé entre plusieurs processus le fait en un seul `UPDATE` dont il lit le nombre de lignes touchées.
+`markHandoverNoticed($member, $at)` note que l'avis de cet essai est parti. Aucune des deux n'ajoute d'enregistrement :
+un membre effacé pendant le balayage ne revient pas.
 
 `RequestStore::consume($id)` retire une demande et dit si elle s'y trouvait encore : un dépôt partagé entre plusieurs
 processus le fait de façon atomique — un `DELETE` dont il lit le nombre de lignes touchées —, de sorte que deux
@@ -48,7 +55,9 @@ l'application, avec un lien construit à partir de `$token->toString()` : la bib
 site ni son service de courriel. Un notificateur qui met le message en file d'attente porte l'identifiant de la
 demande, non le jeton ni l'adresse, et les relit à l'envoi — ou envoie aussitôt.
 
-`Notifier::sendHandoverNotice($member)` informe le membre, à l'adresse que l'application connaît pour lui.
+`Notifier::sendHandoverNotice($member)` informe le membre, à l'adresse que l'application connaît pour lui, et rend si un
+message est parti : `false` quand le membre n'a pas d'adresse, pour que les balayages suivants réessaient. Une exception
+qu'elle lève est comptée par le balayage, qui continue avec les autres.
 
 ## Le lien de tuteur
 

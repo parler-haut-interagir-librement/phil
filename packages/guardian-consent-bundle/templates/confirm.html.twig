@@ -2,7 +2,7 @@
  # The request, as the holder of parental authority reads it from the emailed link, and the form of their answer:
  # the features ticked are granted, the others refused.
  #
- # Variables: token, member_name, features, notice, notice_url, expires_at, refusal.
+ # Variables: token, member_name, features, notice, notice_url, notice_former, expires_at, refusal.
  #}
 {% extends guardian_consent_layout %}
 {%- set domain = 'phil_guardian_consent' -%}
@@ -27,7 +27,7 @@
             {%- endfor %}
         </fieldset>
         {{ include('@PhilGuardianConsent/_notice.html.twig') }}
-        <p>{{ 'confirm.expires'|trans({'%date%': expires_at|date('Y-m-d H:i e')}, domain) }}</p>
+        <p>{{ 'confirm.expires'|trans({'%date%': expires_at|date('Y-m-d H:i T')}, domain) }}</p>
         <button type="submit">{{ 'confirm.answer'|trans({}, domain) }}</button>
     </form>
 </section>

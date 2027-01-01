@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d4d0c75ed564d1e203b78c93f561c2645db40c06ca37e66abd248a4de9f7fc4 -->
+<!-- phil-dev source-sha256=f263e213017bfe1415ef6a7fef07b169647d79d15dd0b4e7c9ea31365941a887 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -11,6 +11,7 @@
 | `psr/log` | facultatif | Une purge refusée journalisée plutôt que lancée ; le `logger` du conteneur |
 | `symfony/messenger` | facultatif | Les étiquettes recueillies dans le message d'un worker, purgées une fois qu'il est traité |
 | `symfony/console`, `symfony/clock` | facultatif | `phil:http-cache-tags:purge-scheduled`, qui lit l'heure de l'horloge PSR-20 |
+| `symfony/cache` | facultatif | La dernière réussite de cette commande, gardée dans `cache.app` |
 
 ```sh
 composer require phil/http-cache-tags-bundle
@@ -31,7 +32,7 @@ phil_http_cache_tags:
     purger: varnish              # none, varnish or cloudflare
     varnish:
         urls: ['http://varnish']
-        header: xkey-purge       # xkey-softpurge for a soft purge
+        header: xkey-purge       # xkey-softpurge serves withdrawn content for a while: see Purging
     cloudflare:
         zone: '%env(CLOUDFLARE_ZONE)%'
         token: '%env(CLOUDFLARE_TOKEN)%'

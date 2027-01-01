@@ -125,7 +125,7 @@ final class PhilGuardianConsentBundleTest extends TestCase
         self::assertSame([['messages' => 'Private messages', 'public-profile' => 'Public profile']], $container->getDefinition(FeatureCatalog::class)->getArguments());
         self::assertSame(['2026-01'], $container->getDefinition(NoticeVersion::class)->getArguments());
         self::assertSame(['a key of the guardians, long enough for the test'], $container->getDefinition(KeyedGuardianIdentifiers::class)->getArguments());
-        self::assertEquals([new Reference('twig'), Pages::DEFAULT_LAYOUT, null], $container->getDefinition(Pages::class)->getArguments());
+        self::assertEquals([new Reference('twig'), Pages::DEFAULT_LAYOUT, null, '2026-01'], $container->getDefinition(Pages::class)->getArguments());
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(FormGuard::class)->getArguments());
         self::assertEquals([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(TokenCurrentMember::class)->getArguments());
 
@@ -238,7 +238,7 @@ final class PhilGuardianConsentBundleTest extends TestCase
         self::assertSame('app.members', (string) $container->getAlias(MemberDirectory::class));
         self::assertSame('app.current_member', (string) $container->getAlias(CurrentMember::class));
         self::assertFalse($container->hasDefinition(MailerNotifier::class));
-        self::assertEquals([new Reference('twig'), 'base.html.twig', 'https://example.org/privacy'], $container->getDefinition(Pages::class)->getArguments());
+        self::assertEquals([new Reference('twig'), 'base.html.twig', 'https://example.org/privacy', '2026-02'], $container->getDefinition(Pages::class)->getArguments());
         self::assertSame(3, $container->getDefinition(GuardianConsent::class)->getArgument('$requestLifetimeDays'));
         self::assertSame(0, $container->getDefinition(GuardianConsent::class)->getArgument('$retentionDays'));
         self::assertSame([

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97b2c4c550ca33a443ba9c562d5214b9dd870cdeafeea27a2d9b02d3019b706e -->
+<!-- phil-dev source-sha256=2a02ce28ebcff63332eaa77db92763f08b654ab0bf216ad12cd29e5d061bde47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/http-cache-tags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `ResponseTags::lifetimes()`, `neverStore()` et les deux durées les plus courtes.
+- `PurgeCursor`, où la purge planifiée garde sa dernière réussite, dans `cache.app` par défaut.
+
+### Modifié
+
+- La documentation dit qu'une purge douce peut encore montrer un moment un contenu retiré.
+
+### Corrigé
+
+- `phil:http-cache-tags:purge-scheduled` reprend depuis sa dernière réussite : un retrait tombé pendant un arrêt est
+  purgé, jusqu'à un jour en arrière. Elle avertit quand aucun service `ScheduledChanges` n'est trouvé.
+
+### Sécurité
+
+- Un fragment marqué `no-store`, ou `private` sans durée, ne laisse plus la page dans un cache partagé. La page devient
+  `no-store, private`, ou `private`. Videz une fois le cache HTTP à la mise à niveau.
+- Les durées d'un fragment sont lues à part pour les navigateurs et les caches partagés, fragment privé compris, moins
+  son `Age`. Une page peut être gardée moins longtemps qu'avant.
 
 ## 0.2.1-alpha - 2026-12-22
 

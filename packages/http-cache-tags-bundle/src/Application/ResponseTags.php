@@ -10,7 +10,7 @@ use Phil\HttpCacheTagsBundle\Domain\Exception\InvalidVaryHeader;
 use Phil\HttpCacheTagsBundle\Domain\ValueObject\CacheTag;
 
 /**
- * What the fragments of the response being rendered say about its caching — its tags, the shortest lifetime, the
+ * What the fragments of the response being rendered say about its caching — its tags, the shortest lifetimes, the
  * moments its content changes, the request headers it varies by —, gathered by the controller, its attribute, the
  * templates and the sub-requests, written into the main response when it leaves; reset between requests.
  */
@@ -19,9 +19,13 @@ final class ResponseTags
     /** @var array<string, CacheTag> */
     private array $tags = [];
 
-    private ?int $maxAge = null;
+    private ?int $browserMaxAge = null;
+
+    private ?int $sharedMaxAge = null;
 
     private bool $private = false;
+
+    private bool $neverStored = false;
 
     /** @var list<DateTimeImmutable> */
     private array $changes = [];
@@ -49,13 +53,44 @@ final class ResponseTags
      */
     public function maxAge(int $seconds): void
     {
-        $seconds = max(0, $seconds);
-        $this->maxAge = min($this->maxAge ?? $seconds, $seconds);
+        $this->lifetimes($seconds, $seconds);
+    }
+
+    /**
+     * A fragment is fresh for this long at most in a browser, and in a shared cache; null says nothing of one.
+     */
+    public function lifetimes(?int $browser, ?int $shared): void
+    {
+        $this->browserMaxAge = $this->shortest($this->browserMaxAge, $browser);
+        $this->sharedMaxAge = $this->shortest($this->sharedMaxAge, $shared);
     }
 
     public function shortestMaxAge(): ?int
     {
-        return $this->maxAge;
+        return $this->shortest($this->browserMaxAge, $this->sharedMaxAge);
+    }
+
+    public function shortestBrowserMaxAge(): ?int
+    {
+        return $this->browserMaxAge;
+    }
+
+    public function shortestSharedMaxAge(): ?int
+    {
+        return $this->sharedMaxAge;
+    }
+
+    /**
+     * A fragment is not to be kept anywhere: neither is the response that shows it.
+     */
+    public function neverStore(): void
+    {
+        $this->neverStored = true;
+    }
+
+    public function isNeverStored(): bool
+    {
+        return $this->neverStored;
     }
 
     /**
@@ -116,9 +151,16 @@ final class ResponseTags
     public function reset(): void
     {
         $this->tags = [];
-        $this->maxAge = null;
+        $this->browserMaxAge = null;
+        $this->sharedMaxAge = null;
         $this->private = false;
+        $this->neverStored = false;
         $this->changes = [];
         $this->vary = [];
+    }
+
+    private function shortest(?int $one, ?int $other): ?int
+    {
+        return null === $one && null === $other ? null : max(0, min($one ?? $other, $other ?? $one));
     }
 }

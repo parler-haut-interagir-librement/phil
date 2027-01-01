@@ -41,8 +41,9 @@ final class ParticipationTest extends TestCase
                 $this->token = $token->toString();
             }
 
-            public function sendHandoverNotice(ConsentMember $member): void
+            public function sendHandoverNotice(ConsentMember $member): bool
             {
+                return true;
             }
         };
         $consent = new GuardianConsent(new InMemoryMinorStore(), new InMemoryRequestStore(), new InMemoryProofStore(), $notifier, new TokenHasher('a key of thirty-two bytes, or so'), $clock);
@@ -59,6 +60,8 @@ final class ParticipationTest extends TestCase
 
         self::assertFalse($participation->allows(MemberId::of('kid')), 'A consent to another feature does not count.');
 
+        // A request of the same second as the refusal could not be answered.
+        $clock->modify('+1 second');
         $consent->request(new ConsentMember('kid'), new Guardian(new GuardianId('parent'), 'parent@example.org'), [$matchmaking], new NoticeVersion('2026-12'));
         $consent->decide($notifier->token, [$matchmaking]);
 
