@@ -60,6 +60,7 @@ final class TenantOptionTest extends TestCase
         $option = new TenantOption(new TenantContext(), $scope);
 
         $option->onCommand($this->event($this->command(), ['--tenant' => 'retail']));
+
         $during = $router->getContext()->getHost();
         $option->onTerminate();
 
