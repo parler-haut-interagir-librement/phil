@@ -155,6 +155,7 @@ final class ResultsCacheOnDoctrineTest extends TestCase
         $connection = $this->entityManager->getConnection();
 
         $connection->beginTransaction();
+
         $polls->cast($poll->id, ResourceReference::of('user', 'bob'), ['a', 'b']);
         self::assertSame(['a', 'b'], $polls->election($poll->id)->elected);
         self::assertSame(['a', 'b'], $polls->results($poll->id)->winners());

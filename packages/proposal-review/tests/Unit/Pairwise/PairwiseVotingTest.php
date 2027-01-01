@@ -176,8 +176,19 @@ final class PairwiseVotingTest extends TestCase
         // Counted three times, e1 and e2 would have been seen more than e3 and come after it for every voter.
         $log->append('cfp', 'v-2', 'e3', 'e1', $jury->clock->now());
         $log->append('cfp', 'v-3', 'e3', 'e1', $jury->clock->now());
+
         $pair = $voting->nextPair('v-4', 'cfp');
         self::assertSame('e2', $pair?->left);
+    }
+
+    public function testTheVotesOfTwoVotersWhoseIdentifiersRunIntoTheProposalsAreKeptApart(): void
+    {
+        [$jury, $voting] = $this->voting(['1a' => [], 'a' => [], 'b' => []]);
+        $jury->at('2026-11-12 10:00:00 UTC');
+        $voting->vote('v', 'cfp', '1a', 'b');
+        $voting->vote('v1', 'cfp', 'a', 'b');
+
+        self::assertSame(2, array_sum(array_map(static fn (PairwiseScore $score): int => $score->wins, $voting->scores('cfp'))));
     }
 
     public function testTheVotesOfAVoterInConflictSinceAreSetAside(): void

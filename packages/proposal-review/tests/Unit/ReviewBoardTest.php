@@ -189,15 +189,21 @@ final class ReviewBoardTest extends TestCase
     #[DataProvider('conflictsDeclaredLate')]
     public function testAReviewOfAReviewerInConflictSinceIsSetAside(ConflictOfInterest $conflict): void
     {
-        $jury = $this->juryWithProposals(new ReviewPolicy(assignedOnly: false, minReviews: 2));
+        $jury = $this->juryWithProposals(new ReviewPolicy(minReviews: 2, assignedOnly: false));
         $jury->at('2026-11-12 00:00:00 UTC');
         $jury->board->review('cfp', 'talk-2', 'r-1', $this->scores(5, 10));
         $jury->board->review('cfp', 'talk-2', 'r-2', $this->scores(1, 0));
         $jury->board->review('cfp', 'talk-3', 'r-1', $this->scores(5, 10));
-        $standing = static fn (string $proposal): array => array_values(array_map(
-            static fn (Standing $standing): array => [$standing->reviews, $standing->score, $standing->enoughReviews],
-            array_filter($jury->board->standings('cfp'), static fn (Standing $standing): bool => $standing->proposal === $proposal),
-        ))[0];
+
+        $standing = static function (string $proposal) use ($jury): array {
+            foreach ($jury->board->standings('cfp') as $standing) {
+                if ($standing->proposal === $proposal) {
+                    return [$standing->reviews, $standing->score, $standing->enoughReviews];
+                }
+            }
+
+            self::fail('The proposal has no standing.');
+        };
         self::assertSame([2, 0.5, true], $standing('talk-2'));
 
         $jury->board->declareConflict($conflict);
@@ -227,7 +233,7 @@ final class ReviewBoardTest extends TestCase
 
     public function testAReviewSetAsideFreesItsPlace(): void
     {
-        $jury = $this->juryWithProposals(new ReviewPolicy(assignedOnly: false, minReviews: 1, maxReviews: 1));
+        $jury = $this->juryWithProposals(new ReviewPolicy(minReviews: 1, maxReviews: 1, assignedOnly: false));
         $jury->at('2026-11-12 00:00:00 UTC');
 
         foreach (['talk-1', 'talk-2', 'talk-3', 'talk-4'] as $proposal) {
