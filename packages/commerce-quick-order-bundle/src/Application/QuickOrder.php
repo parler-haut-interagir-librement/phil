@@ -97,7 +97,8 @@ final readonly class QuickOrder
     }
 
     /**
-     * @param array<int, string> $choices by line number, the value of the candidate chosen for an ambiguous code
+     * @param array<string, string> $choices by the key of its line in the preview, `QuickOrderLine::$key`, the value of the
+     *                                       candidate chosen for an ambiguous code
      *
      * @return list<AppliedLine> one per line, in the order of the paste
      */
@@ -183,7 +184,7 @@ final readonly class QuickOrder
         // short ones do. A paste with no line still counts once.
         $this->throttle?->hold(ThrottledAction::Paste, max(1, \count($wanted)));
 
-        return $wanted;
+        return WantedLine::keyed($wanted);
     }
 
     /**
@@ -223,8 +224,8 @@ final readonly class QuickOrder
     /**
      * Looks up each pasted code; an ambiguous one takes the buyer's choice only when it is one of its candidates.
      *
-     * @param list<WantedLine>   $wanted
-     * @param array<int, string> $choices
+     * @param list<WantedLine>      $wanted
+     * @param array<string, string> $choices
      *
      * @return list<WantedLine>
      */
@@ -247,7 +248,7 @@ final readonly class QuickOrder
                 }
             }
 
-            $chosen = $candidates[$choices[$line->number] ?? ''] ?? null;
+            $chosen = $candidates[$choices[$line->key] ?? ''] ?? null;
             $looked[] = $line->lookedUp(null === $chosen ? array_values($candidates) : [$chosen]);
         }
 
@@ -283,7 +284,7 @@ final readonly class QuickOrder
                 }
             }
 
-            $lines[$index] = new QuickOrderLine($line->number, $line->code, $line->quantity, $status, $candidates);
+            $lines[$index] = new QuickOrderLine($line->number, $line->code, $line->quantity, $status, $candidates, key: $line->key);
         }
 
         foreach ($bySellable as $value => $indexes) {
@@ -325,6 +326,7 @@ final readonly class QuickOrder
             1 < $minimum ? $minimum : null,
             [] === $maximums ? null : min($maximums),
             1 < $step ? $step : null,
+            $line->key,
         ), $wanted);
     }
 

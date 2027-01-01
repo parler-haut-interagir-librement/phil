@@ -24,6 +24,8 @@ final readonly class QuickOrderLine
      * @param int|null                $minimum     the fewest units a cart's line may hold of the resolved sellable, null when one is enough
      * @param int|null                $maximum     the most units it may hold of it, null without a limit
      * @param int|null                $step        the units between two quantities it may hold, from the minimum, null when any will do
+     * @param string                  $key         what names the line of a paste in the choices given to `QuickOrder::apply()`: it follows
+     *                                             the text of the line, not its number; empty for a list or an order
      */
     public function __construct(
         public int $number,
@@ -37,6 +39,7 @@ final readonly class QuickOrderLine
         public ?int $minimum = null,
         public ?int $maximum = null,
         public ?int $step = null,
+        public string $key = '',
     ) {
     }
 

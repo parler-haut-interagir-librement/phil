@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce0e30fade1777b45fa291d41101a62f8b78c9d5e9b1ba858cd733c5645efa95 -->
+<!-- phil-dev source-sha256=4a0b25de6ed0ac0f27a1c2a774bc74ded4212d596f82b2d1b6a3b90a35f0c58a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,9 @@ La prochaine version est la 0.3.0-alpha.
 - Exige `phil/commerce-bundle` 0.9, qui pose cette limite.
 - Refuse `phil/commerce-wholesale-bundle` avant la 0.3.1, dont les refus arrêtaient une commande rapide.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- **Rupture** : les `$choices` de `QuickOrder::apply()` ont pour clé `QuickOrderLine::$key`, nouvelle, au lieu du numéro
+  de ligne. Une ligne ajoutée ou enlevée entre l'aperçu et l'application donnait à une ligne l'édition choisie pour une
+  autre.
 
 ### Corrigé
 

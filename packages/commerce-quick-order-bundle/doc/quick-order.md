@@ -58,12 +58,16 @@ An application whose own `UnitPriceResolver` refuses quantities tells them by im
 ## Applying
 
 ```php
-$applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, [3 => 'product:GAME-EN']);
+$applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, [$line->key => 'product:GAME-EN']);
 ```
 
-The paste is read and looked up again: the preview is never sent back by the buyer. `$choices` gives, by line number,
-the value of the candidate chosen for an ambiguous code; a value that is not one of the line's candidates leaves it
-ambiguous.
+The paste is read and looked up again: the preview is never sent back by the buyer. `$choices` gives the value of the
+candidate chosen for an ambiguous code, by the `$key` its `QuickOrderLine` had in the preview; a value that is not one
+of the line's candidates leaves it ambiguous.
+
+The key follows the code and the quantity of the line, not its number: name the field of the form after it, and a paste
+the buyer edits after choosing keeps the choices of the lines that did not change. A line edited, or one whose twin was
+added or taken away, is ambiguous again.
 
 Each `AppliedLine` gives the line's outcome — `Added`, `Changed`, `Unchanged` or `Refused` —, its status, the sellable
 and the units the cart holds of it now. The prices are those the core's resolvers give: a paste names what to buy and

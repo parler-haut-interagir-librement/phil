@@ -24,6 +24,9 @@ The next version is 0.3.0-alpha.
 - Requires `phil/commerce-bundle` 0.9, which sets that limit.
 - Refuses `phil/commerce-wholesale-bundle` before 0.3.1, whose refusals stopped a quick order.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- **Breaking**: the `$choices` of `QuickOrder::apply()` are keyed by `QuickOrderLine::$key`, new, instead of the line
+  number. A line added or taken away between the preview and the apply gave the edition chosen for one line to
+  another.
 
 ### Fixed
 
