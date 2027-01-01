@@ -247,10 +247,12 @@ final readonly class OwnershipTransfers
             }
         });
 
-        $this->announce($transfer);
-
-        if ($ended instanceof Transfer) {
-            $this->announce($ended);
+        try {
+            $this->announce($transfer);
+        } finally {
+            if ($ended instanceof Transfer) {
+                $this->announce($ended);
+            }
         }
 
         return $transfer;
@@ -333,17 +335,18 @@ final readonly class OwnershipTransfers
     }
 
     /**
-     * Forgets a member: the offers it made or received are cancelled, then its name is taken off every transfer. The
-     * transfers stay, so the history of each resource keeps its dates and statuses.
+     * Forgets a member: the offers it made or received are cancelled, or expired when their time ran out, then its name
+     * is taken off every transfer. The transfers stay, so the history of each resource keeps its dates and statuses.
      */
     public function forgetMember(string $member): void
     {
         Identifier::member($member);
+        $now = $this->clock->now();
 
         // Each pass ends the offers it read, so the next one reads the following ones until none is left.
         while ([] !== $offers = [...$this->store->pendingFrom($member, self::MAX_PAGE), ...$this->store->pendingTo($member, self::MAX_PAGE)]) {
             foreach ($offers as $transfer) {
-                $this->settle($transfer, Status::Cancelled, null);
+                $this->settle($transfer, $transfer->isPendingAt($now) ? Status::Cancelled : Status::Expired, null);
             }
         }
 

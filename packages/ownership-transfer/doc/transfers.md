@@ -69,7 +69,8 @@ may be given this way; the role is then ignored. An offer waiting on the resourc
 transfer was forced, so the application tells the former owner.
 
 The transfer is on record, with the administrator and the reason, before any event is sent: `OwnershipTransferred`
-first, then the event of the offer it ended. A listener that fails loses neither.
+first, then the event of the offer it ended. A listener that fails undoes neither record, and does not keep the second
+event from being sent.
 
 The new owner reads the reason, and `exportOf()` gives it to them; it stays once a member is forgotten. Ask the
 administrator to name nobody in it.
@@ -118,9 +119,9 @@ Reads give 1 to 1 000 transfers, 100 by default; the history takes an offset.
 ## A member's data
 
 `exportOf()` gives every transfer a member gave, received or settled, as plain values with dates in ISO 8601.
-`forgetMember()` cancels the offers the member made or received, then takes its name off every transfer: the transfers
-stay, so the history of each resource keeps its dates and statuses. `forgetResource()` removes every transfer of a
-resource the application deleted.
+`forgetMember()` cancels the offers still waiting that the member made or received, records as expired those whose time
+ran out, then takes its name off every transfer: the transfers stay, so the history of each resource keeps its dates and
+statuses. `forgetResource()` removes every transfer of a resource the application deleted.
 
 ## Events
 

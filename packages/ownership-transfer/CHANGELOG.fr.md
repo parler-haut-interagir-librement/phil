@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d33f1c35dd06202d09d90f6ce36063270d5c013c491389aa243f7e821879874 -->
+<!-- phil-dev source-sha256=27d34a9b00c2981aa01526421cc5fef2dca0b1f07fff5a221ff1d1900b526d45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.3.0-alpha.
 - `accept()` redemande à la règle si l'ancien propriétaire peut garder le rôle offert, et lève la nouvelle
   `RoleRefused` sinon : un rôle retiré pendant l'attente était donné quand même. L'offre attend toujours. Voir
   [Mise à niveau](doc/fr/upgrading.md#de-la-02-à-la-03).
+
+### Corrigé
+
+- Oublier un membre note les offres dont le délai était passé comme expirées, et non annulées.
+- Un transfert imposé envoie l'événement de l'offre qu'il a close même si un écouteur d'`OwnershipTransferred` échoue.
 
 ## 0.2.0-alpha - 2026-12-26
 

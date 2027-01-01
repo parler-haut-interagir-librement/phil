@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab66f6dafffd0ed9114631ed43a900965286813adb5f6a768e8b66dfa92e289a -->
+<!-- phil-dev source-sha256=18c7ecfc4a2f118d7d62dae98ef21695b12c61250cef948cff299afd529bbbb1 -->
 # Transferts
 
 Un transfert fait passer une ressource d'un membre à un autre. La ressource est un `ResourceRef` : son type, comme
@@ -73,8 +73,8 @@ ressource sans propriétaire peut être donnée ainsi ; le rôle est alors ignor
 est annulée. L'événement dit que le transfert a été imposé, pour que l'application prévienne l'ancien propriétaire.
 
 Le transfert est enregistré, avec l'administrateur et la raison, avant l'envoi de tout événement :
-`OwnershipTransferred` d'abord, puis celui de l'offre terminée. Un écouteur qui échoue ne fait perdre ni l'un ni
-l'autre.
+`OwnershipTransferred` d'abord, puis celui de l'offre terminée. Un écouteur qui échoue ne défait aucun
+des deux enregistrements et n'empêche pas le second événement de partir.
 
 Le nouveau propriétaire lit la raison, et `exportOf()` la lui donne ; elle reste quand un membre est oublié. Demandez à
 l'administrateur de n'y nommer personne.
@@ -123,9 +123,10 @@ Les lectures donnent de 1 à 1 000 transferts, 100 par défaut ; l'historique pr
 ## Les données d'un membre
 
 `exportOf()` donne chaque transfert qu'un membre a fait, reçu ou réglé, en valeurs simples avec les dates en ISO 8601.
-`forgetMember()` annule les offres que le membre a faites ou reçues, puis retire son nom de chaque transfert : les
-transferts restent, si bien que l'historique de chaque ressource garde ses dates et ses états. `forgetResource()` retire
-chaque transfert d'une ressource que l'application a supprimée.
+`forgetMember()` annule les offres encore en attente que le membre a faites ou reçues, note comme expirées celles dont
+le délai est passé, puis retire son nom de chaque transfert : les transferts restent, si bien que l'historique de chaque
+ressource garde ses dates et ses états. `forgetResource()` retire chaque transfert d'une ressource que l'application a
+supprimée.
 
 ## Événements
 

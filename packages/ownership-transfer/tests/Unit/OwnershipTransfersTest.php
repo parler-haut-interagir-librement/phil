@@ -550,6 +550,37 @@ final class OwnershipTransfersTest extends TestCase
     }
 
     /**
+     * The offer is ended in the store already: nothing would send its event again.
+     *
+     * @param class-string $event
+     */
+    #[DataProvider('offersEndedByForce')]
+    public function testTheEventOfTheOfferEndedIsSentEvenWhenAListenerOfTheTransferFails(string $elapsed, string $event): void
+    {
+        $this->transfers->offer($this->group, 'ana', 'bob');
+        $this->clock->modify($elapsed);
+        $this->events->failOn = OwnershipTransferred::class;
+
+        try {
+            $this->transfers->force($this->group, 'admin', 'cleo', 'Request 12');
+            self::fail('The listener did not fail.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The listener failed.', $runtimeException->getMessage());
+        }
+
+        self::assertSame([TransferOffered::class, OwnershipTransferred::class, $event], array_map(get_class(...), $this->events->events));
+    }
+
+    /**
+     * @return iterable<string, array{string, class-string}>
+     */
+    public static function offersEndedByForce(): iterable
+    {
+        yield 'an offer that waited' => ['+1 day', TransferCancelled::class];
+        yield 'an offer expired' => ['+8 days', TransferExpired::class];
+    }
+
+    /**
      * What the transaction may undo is written inside it; the events, which cannot be, leave after it.
      */
     public function testAResourceMovesAndIsRecordedInOneTransaction(): void
@@ -893,6 +924,24 @@ final class OwnershipTransfersTest extends TestCase
             new TransferCancelled($fromBob->id, 'page:p'),
             new TransferCancelled($toBob->id, 'group:g1'),
         ], $this->events->events);
+    }
+
+    public function testForgettingAMemberRecordsAnOfferWhoseTimeRanOutAsExpired(): void
+    {
+        $page = new ResourceRef('page', 'p');
+        $this->owners->own($page, 'ana');
+        $old = $this->transfers->offer($this->group, 'ana', 'bob');
+        $this->clock->modify('+1 second');
+        $recent = $this->transfers->offer($page, 'ana', 'bob');
+        $this->clock->modify('+7 days -1 second');
+
+        $this->transfers->forgetMember('bob');
+
+        self::assertSame(Status::Expired, $this->store->find($old->id)?->status);
+        self::assertSame(Status::Cancelled, $this->store->find($recent->id)?->status);
+        self::assertContainsEquals(new TransferExpired($old->id, 'group:g1'), $this->events->events);
+        self::assertContainsEquals(new TransferCancelled($recent->id, 'page:p'), $this->events->events);
+        self::assertCount(4, $this->events->events);
     }
 
     public function testForgettingAMemberEndsMoreThanOnePageOfOffers(): void
