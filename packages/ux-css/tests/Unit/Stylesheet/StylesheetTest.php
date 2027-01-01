@@ -222,6 +222,35 @@ final class StylesheetTest extends TestCase
     }
 
     /**
+     * Inherited, the colours would be those computed in the scheme of the page. A class of the site still wins.
+     */
+    public function testAPartWithItsOwnSchemeReadsItsColoursAgain(): void
+    {
+        self::assertSame(1, preg_match('/^:where\(\[data-theme\]:not\(:root\)\) \{([^}]*)\}/m', $this->read('layers/base.css'), $rule));
+
+        foreach (['color: var(--phil-color-text);', 'background-color: var(--phil-color-surface);', 'accent-color: var(--phil-color-brand-fill-loud);'] as $declaration) {
+            self::assertStringContainsString("\n    ".$declaration, $rule[1]);
+        }
+    }
+
+    public function testThePageAndItsPartsAreLightOnPaper(): void
+    {
+        self::assertMatchesRegularExpression('/@media print \{\s+:where\(:root, \[data-theme\]\) \{\s+color-scheme: light;/', $this->read('layers/base.css'));
+    }
+
+    /**
+     * An icon in a sentence keeps the line; a drawing in a figure or a division stays a block.
+     */
+    public function testAnSvgStaysInTheLineOnlyInTextALinkAHeadingOrACell(): void
+    {
+        self::assertSame(1, preg_match('/^:where\(([^)]*)\) > svg \{\s+display: inline-block;/m', $this->read('layers/base.css'), $rule));
+        $parents = explode(', ', $rule[1]);
+
+        self::assertSame([], array_diff(['p', 'li', 'a', 'h1', 'h6', 'td', 'th'], $parents));
+        self::assertSame([], array_intersect(['figure', 'div', 'section', 'button'], $parents));
+    }
+
+    /**
      * What the element, the role or the data-slot of a part already says: a class for it would only be one more to write.
      */
     public function testNoRuleReadsAClassTheBaseCarries(): void

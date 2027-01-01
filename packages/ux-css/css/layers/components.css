@@ -4354,10 +4354,7 @@ a:where([data-slot="item"]):hover {
     border: 0;
 }
 
-/*
- * An example: its bar, its scene and its code. The scene takes the surface and the colour of the text of its own scheme,
- * without which `data-theme` would leave it those it inherits from the page.
- */
+/* An example: its bar, its scene and its code. */
 :where([data-slot="preview"]) {
     border: var(--phil-border-sm) solid var(--phil-color-border);
     border-radius: var(--phil-radius-md);

@@ -6,6 +6,21 @@ All notable changes to `phil/ux-css` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.1-alpha.
+
+### Fixed
+
+- A part of a page with its own `data-theme` takes the surface, the text colour and the accent of its scheme: it kept
+  those of the page, on which its muted text could not be read. It now paints a background: `background: none` on it
+  takes it away.
+- A dark page, or a dark part of one, prints in the light scheme: it came out dark, or in pale grey on white where the
+  browser leaves the backgrounds out.
+- An `svg` in a line of text, a link, a heading or a cell stays in the line: it broke the line before and after it.
+  Elsewhere it is still a block.
+- `package.json` gives the version of the package: it still said 0.5.0.
+
 ## 0.9.0-alpha - 2026-12-26
 
 ### Added

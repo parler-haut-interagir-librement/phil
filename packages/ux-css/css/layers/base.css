@@ -22,6 +22,21 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+/* A part of the page with a scheme of its own: what it would inherit was computed in the scheme of the page. */
+:where([data-theme]:not(:root)) {
+    color: var(--phil-color-text);
+    background-color: var(--phil-color-surface);
+    accent-color: var(--phil-color-brand-fill-loud);
+}
+
+/* Paper is light: a dark page would print dark, or its pale text without its background, which browsers leave out by
+   default. */
+@media print {
+    :where(:root, [data-theme]) {
+        color-scheme: light;
+    }
+}
+
 body {
     margin: 0;
     font-size: var(--phil-text-md);
@@ -96,6 +111,12 @@ canvas {
     display: block;
     max-inline-size: 100%;
     block-size: auto;
+}
+
+/* An icon in a line of text stays in the line. */
+:where(p, li, dt, dd, td, th, h1, h2, h3, h4, h5, h6, a, span, strong, em, small, label, legend, summary, caption, figcaption) > svg {
+    display: inline-block;
+    vertical-align: middle;
 }
 
 picture {
