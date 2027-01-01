@@ -171,7 +171,7 @@ final class ListingType extends AbstractType
         $hours = $form['openingHours'] ?? null;
 
         // What the genre adds is written only when the form asks for it.
-        $added = array_intersect_key($form, ['fields' => true, 'categories' => true]);
+        $added = array_intersect_key($form, array_flip(['fields', 'categories']));
 
         if (\array_key_exists('openingHours', $form)) {
             $added['openingHours'] = $hours instanceof OpeningHours ? OpeningHoursArray::from($hours) : null;
@@ -229,7 +229,7 @@ final class ListingType extends AbstractType
         }
 
         if (true === $genre?->prices) {
-            $prices = array_map(PriceLine::from(...), \is_array($prices) ? array_values($prices) : []);
+            $prices = array_map(PriceLine::from(...), \is_array($prices) ? $prices : []);
             $added['prices'] = array_map(PriceLineType::fromLine(...), $prices, self::ranks($prices));
         }
 
@@ -247,7 +247,7 @@ final class ListingType extends AbstractType
     }
 
     /**
-     * @param list<object> $entries
+     * @param array<array-key, object> $entries
      *
      * @return list<int>
      */

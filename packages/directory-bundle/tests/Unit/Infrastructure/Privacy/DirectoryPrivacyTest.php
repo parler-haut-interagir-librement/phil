@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Privacy;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
@@ -12,7 +13,9 @@ use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
 use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\Words;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Tests\Fixture\ListingSchema;
@@ -125,6 +128,40 @@ final class DirectoryPrivacyTest extends TestCase
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertStringNotContainsString('Ada', json_encode($connection->fetchFirstColumn('SELECT contacts FROM phil_directory_listing_dimension WHERE contacts IS NOT NULL'), \JSON_THROW_ON_ERROR));
         self::assertCount(1, (array) $privacy->export(DataSubject::fromString('grace'))['contacts']);
+    }
+
+    public function testTheClaimsOfThePersonOnlyAreExportedAndDeleted(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $manager = ListingSchema::manager($connection, false);
+
+        foreach (ListingSchema::of($connection, false)->getTables() as $table) {
+            $connection->createSchemaManager()->createTable($table);
+        }
+
+        $asked = new DateTimeImmutable('2027-01-01 12:00 UTC');
+        $listing = $this->listing($manager, 'club', 'grace')->id();
+        $pending = new ListingClaim($listing, 'ada', Words::of('Notre site.'), $asked);
+        $refused = new ListingClaim($this->listing($manager, 'club', 'grace')->id(), 'ada', Words::of('Le courriel du club.'), $asked);
+        $refused->refuse(Words::of('Une autre personne.'), $asked->modify('+1 day'));
+
+        // Written out of order: the export follows the one they were made in.
+        foreach ([$refused, $pending, new ListingClaim($listing, 'alan', Words::of('Moi.'), $asked)] as $claim) {
+            $manager->persist($claim);
+        }
+
+        $manager->flush();
+        $manager->clear();
+
+        $privacy = new DirectoryPrivacy($manager, new DoctrineUserErasure($manager), new ContentNormalizer([]));
+
+        self::assertSame(['claims' => [
+            ['listing' => $listing->toString(), 'status' => 'pending', 'askedAt' => '2027-01-01T12:00:00+00:00', 'decidedAt' => null, 'proof' => 'Notre site.', 'reason' => null],
+            ['listing' => $refused->listing()->toString(), 'status' => 'refused', 'askedAt' => '2027-01-01T12:00:00+00:00', 'decidedAt' => '2027-01-02T12:00:00+00:00', 'proof' => null, 'reason' => 'Une autre personne.'],
+        ]], $privacy->export(DataSubject::fromString('ada')));
+
+        $privacy->erase(DataSubject::fromString('ada'));
+        self::assertSame(['alan'], $connection->fetchFirstColumn('SELECT claimant FROM phil_directory_claim'));
     }
 
     private function listing(EntityManager $manager, string $genre, string $author): Listing

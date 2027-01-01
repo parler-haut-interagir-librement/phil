@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\Words;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Tests\Fixture\FlushCounter;
 use Phil\DirectoryBundle\Tests\Fixture\ListingSchema;
@@ -97,6 +100,22 @@ final class DoctrineUserErasureTest extends TestCase
         self::assertFalse($manager->contains($other));
         self::assertFalse($manager->contains($otherVersion));
         self::assertSame([], $manager->getConnection()->fetchFirstColumn("SELECT id FROM phil_directory_listing_dimension WHERE edited_by = 'ada'"));
+    }
+
+    public function testOnlyTheClaimsOfTheUserAreDeleted(): void
+    {
+        $manager = $this->manager();
+        $listing = $this->listing($manager, 'grace')->id();
+
+        foreach (['ada', 'alan'] as $claimant) {
+            $manager->persist(new ListingClaim($listing, $claimant, Words::of('Notre site.'), new DateTimeImmutable('2027-01-01')));
+        }
+
+        $manager->flush();
+        $manager->clear();
+
+        self::assertSame(1, new DoctrineUserErasure($manager)->erase('ada'));
+        self::assertSame(['alan'], $manager->getConnection()->fetchFirstColumn('SELECT claimant FROM phil_directory_claim'));
     }
 
     private function manager(): EntityManager

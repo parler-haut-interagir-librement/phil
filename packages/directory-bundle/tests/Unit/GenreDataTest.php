@@ -46,10 +46,10 @@ final class GenreDataTest extends TestCase
         $target = $this->row();
         $pipeline = new GenreDataPipeline();
         $empty = ['fields' => [], 'categories' => [], 'openingHours' => null, 'contacts' => [], 'prices' => []];
-        $data = ['fields' => ['founded' => 1902], 'categories' => ['a', 'b'], 'openingHours' => self::HOURS, 'contacts' => [['public' => true]], 'prices' => [['label' => 'A']]];
+        $data = ['fields' => ['founded' => 1902], 'categories' => ['a', 'b'], 'openingHours' => self::HOURS, 'contacts' => [['public' => true], ['public' => false]], 'prices' => [['label' => 'A'], ['label' => 'B']]];
         self::assertSame($empty, $pipeline->normalize($shared));
 
-        $pipeline->map($shared, $localized, ['fields' => ['founded' => 1902, 3 => 'x'], 'contacts' => [5 => ['public' => true, 2 => 'x']]] + $data);
+        $pipeline->map($shared, $localized, ['fields' => ['founded' => 1902, 3 => 'x'], 'contacts' => [5 => ['public' => true, 2 => 'x'], 8 => ['public' => false]]] + $data);
         self::assertSame([$data, $empty], [$pipeline->normalize($shared), $pipeline->normalize($localized)]);
 
         $pipeline->merge($target, $shared);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Form;
 
 use Phil\Contact\ContactCard;
+use Phil\Contact\ContactCardArray;
 use Phil\Contact\Email;
 use Phil\DirectoryBundle\Application\Genre;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
@@ -62,6 +63,60 @@ final class EntriesTest extends TestCase
                 self::assertFalse($field->getConfig()->getRequired(), $field->getName());
             }
         }
+    }
+
+    public function testTheFieldsOfAnEntryAreNamed(): void
+    {
+        $form = $this->form();
+
+        foreach ([
+            'contacts' => ['card' => false, 'public' => 'contact_public', 'account' => 'contact_account', 'position' => 'position', 'remove' => 'entry_remove'],
+            'prices' => ['label' => 'price_label', 'amount' => 'price_amount', 'free' => 'price_free', 'note' => 'price_note', 'position' => 'position', 'remove' => 'entry_remove'],
+        ] as $list => $labels) {
+            $entry = $form->get($list)->get('0');
+            self::assertSame([false, false, 'phil_directory'], [$form->get($list)->getConfig()->getOption('label'), $entry->getConfig()->getOption('label'), $entry->getConfig()->getOption('translation_domain')]);
+            self::assertFalse($form->get($list)->getConfig()->hasAttribute('prototype'));
+
+            foreach ($labels as $name => $label) {
+                self::assertSame(false === $label ? false : 'phil_directory.'.$label, $entry->get($name)->getConfig()->getOption('label'));
+            }
+        }
+    }
+
+    public function testWhatIsNoEntryIsNotRead(): void
+    {
+        self::assertSame([['position' => 1], []], WrittenEntries::ordered([null, [], 'x', ['position' => 1]], static fn (array $entry): array => $entry));
+        self::assertSame([], WrittenEntries::ordered(null, static fn (array $entry): array => $entry));
+    }
+
+    public function testAFormSaysWhatItAskedForOnly(): void
+    {
+        $hours = ['timezone' => 'America/Toronto', 'week' => [1 => '09:00-17:00'], 'specials' => []];
+        $card = ContactCardArray::from(ContactCard::of('Ada'));
+        $text = ['excerptTitle' => 'A', 'slug' => 'a', 'excerptDescription' => 'B', 'bodySource' => 'C'];
+        $draft = ['fields' => ['founded' => 1902], 'categories' => ['a'], 'openingHours' => $hours, 'contact' => $card, 'location' => '45.5,-73.6', 'related' => ['heard_on' => ['x']]] + $text;
+        $all = new Genre('shop', 'shops', 'Shops', 'shop', 'shops', true);
+
+        $form = ListingType::fromContent($draft, $all);
+        self::assertSame(['A', 'a', 'B', 'C'], [$form['excerptTitle'], $form['slug'], $form['excerptDescription'], $form['bodySource']]);
+        self::assertEqualsCanonicalizing(['address' => null, 'bodyFormat' => 'markdown'] + $draft, ListingType::toContent(['secret' => 'x'] + $form));
+        self::assertSame(['fields' => [], 'categories' => [], 'openingHours' => null], \array_slice(ListingType::fromContent([], $all), 0, 3));
+
+        foreach ([null, new Genre('club', 'clubs', 'Clubs')] as $plain) {
+            self::assertSame(['excerptTitle', 'slug', 'excerptDescription', 'bodySource', 'contact', 'address', 'location', 'related'], array_keys(ListingType::fromContent($draft, $plain)));
+        }
+
+        $empty = array_fill_keys(['excerptTitle', 'slug', 'excerptDescription', 'bodySource', 'bodyFormat', 'contact', 'address', 'location'], null);
+        self::assertSame($empty, ListingType::toContent(['contact' => ContactCard::of()]));
+        self::assertSame(['openingHours' => null] + $empty, ListingType::toContent(['openingHours' => null]));
+    }
+
+    public function testThePricesAreRankedWhateverTheirKeys(): void
+    {
+        $form = ListingType::fromContent(['prices' => [4 => ['label' => 'A', 'free' => true], 'x' => ['label' => 'B', 'free' => true]]], $this->genre());
+        self::assertIsArray($form['prices']);
+        self::assertSame([0, 1], array_keys($form['prices']));
+        self::assertSame([1, 2], array_column($form['prices'], 'position'));
     }
 
     public function testTheDraftComesBackAsItWas(): void

@@ -42,13 +42,14 @@ final class WrittenEntries
             'required' => false,
         ]);
 
-        // Before the listener of the collection, which makes an entry of each item.
         $entries->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($empty): void {
-            $event->setData([...self::items($event->getData()), ...array_fill(0, $empty, null)]);
-        }, 1);
+            $written = self::items($event->getData());
+            $event->setData(array_pad($written, \count($written) + $empty, null));
+        });
+        // Before the listener of the collection, which makes an entry of each item.
         $entries->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
             $event->setData(array_filter(self::items($event->getData()), static fn (mixed $entry): bool => \is_array($entry) && !isset($entry['remove']) && self::isWritten($entry)));
-        }, 1);
+        }, \PHP_INT_MAX);
         $builder->add($entries);
     }
 

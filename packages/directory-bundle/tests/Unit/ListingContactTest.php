@@ -48,6 +48,9 @@ final class ListingContactTest extends TestCase
 
         self::assertTrue(ListingContact::isOf($contact, 'ada'));
         self::assertTrue(ListingContact::isOf($contact, 'aDa@example.org'));
+        $accented = ['card' => ['emails' => ['ÉMILIE@example.org']]];
+        self::assertTrue(ListingContact::isOf($accented, 'émilie@example.org'));
+        self::assertTrue(ListingContact::isOf(['card' => ['emails' => ['émilie@example.org']]], 'ÉMILIE@example.org'));
         self::assertFalse(ListingContact::isOf($contact, 'Ada'));
         self::assertFalse(ListingContact::isOf($contact, 'grace@example.org'));
 
@@ -102,6 +105,10 @@ final class ListingContactTest extends TestCase
         self::assertSame([[$grace], 'grace', 'Grace, à revoir.'], [$version->getContacts(), $version->getEditedBy(), $version->refusalReason()]);
         self::assertTrue($version->forget('grace'));
         self::assertSame([[], null, null], [$version->getContacts(), $version->getEditedBy(), $version->refusalReason()]);
+
+        $version->refuse(Words::of('À revoir.'), new DateTimeImmutable('2027-01-01'));
+        $version->forgetRefusal();
+        self::assertNull($version->refusalReason());
 
         $version->setEditedBy('ada');
         self::assertTrue($version->forget('ada'));
