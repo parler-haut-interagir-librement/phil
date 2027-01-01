@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Phil\ContactSync\Tests\Unit;
 
 use Phil\Contact\ContactCard;
+use Phil\Contact\PersonName;
 use Phil\Contact\PhoneLine;
 use Phil\Contact\PhoneRole;
+use Phil\Contact\VCard;
 use Phil\ContactSync\Exception\ContactSyncException;
 use Phil\ContactSync\Exception\UnreadableVCard;
 use Phil\ContactSync\VCardReader;
 use Phil\ContactSync\VCardReading;
+use Phil\Phone\Exception\InvalidPhoneNumber;
 use Phil\Phone\PhoneFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,6 +111,80 @@ final class VCardReaderTest extends TestCase
             'N: a value the card does not hold is kept as written.',
             'N: a value the card does not hold is kept as written.',
         ], $reading->notices);
+    }
+
+    /**
+     * @return iterable<string, array{PersonName}>
+     */
+    public static function namesOfSevenComponents(): iterable
+    {
+        yield 'a second family name, a generation and a credential' => [PersonName::of('Gabriel', 'García', additional: ['José'], secondFamily: 'Márquez', generation: 'Jr.', credential: 'PhD', culture: 'es')];
+        yield 'a second family name only' => [PersonName::of('Gabriel', 'García', secondFamily: 'Márquez', credential: 'PhD')];
+        yield 'a generation only' => [PersonName::of('Martin', 'King', generation: 'Jr.')];
+        yield 'the same family name twice' => [PersonName::of('Ana', 'García', secondFamily: 'García')];
+        yield 'a second family name of two words' => [PersonName::of('Ana', 'García', secondFamily: 'de la Cruz')];
+    }
+
+    #[DataProvider('namesOfSevenComponents')]
+    public function testANameVCardWritesInSevenComponentsIsReadWhole(PersonName $name): void
+    {
+        $reading = VCardReader::read(VCard::of(ContactCard::of(structuredName: $name)));
+
+        self::assertNotNull($reading->card->structuredName);
+        self::assertEquals($name, $reading->card->structuredName);
+        self::assertSame([], $reading->kept);
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string, ?string, ?string, ?string}>
+     */
+    public static function namesOfOtherSoftware(): iterable
+    {
+        yield 'six components' => ['N:García,Márquez;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
+        yield 'one value for both family names' => ['N:García Márquez;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
+        yield 'a second family name not repeated' => ['N:García;Gabriel;;;;Márquez', 'García', 'Márquez', null, null];
+        yield 'a second family name that ends the first' => ['N:Delgado;Ana;;;;gado', 'Delgado', 'gado', null, null];
+        yield 'the last of two equal values' => ['N:García,Márquez,García;Ana;;;;García', 'García Márquez', 'García', null, null];
+        yield 'the same name in both' => ['N:Márquez;Gabriel;;;;Márquez', 'Márquez', null, null, null];
+        yield 'a second family name alone' => ['N:;Gabriel;;;;Márquez', 'Márquez', null, null, null];
+        yield 'a generation not repeated' => ['N:King;Martin;;;PhD;;Jr.', 'King', null, 'Jr.', 'PhD'];
+        yield 'two values in each' => ['N:García,López,Ruiz;Ana;;;Jr.,II,PhD,FRS;López,Ruiz;Jr.,II', 'García', 'López Ruiz', 'Jr. II', 'PhD, FRS'];
+    }
+
+    #[DataProvider('namesOfOtherSoftware')]
+    public function testASecondFamilyNameAndAGenerationAreReadOnce(string $line, ?string $family, ?string $second, ?string $generation, ?string $credential): void
+    {
+        $name = VCardReader::read(self::card($line))->card->structuredName;
+
+        self::assertNotNull($name);
+        self::assertSame([$family, $second, $generation, $credential], [$name->family, $name->secondFamily, $name->generation, $name->credential]);
+    }
+
+    public function testANumberWithoutItsCountryCodeIsReadInTheCountryGiven(): void
+    {
+        $vcard = self::card('TEL;TYPE=cell:514 555-0123', 'TEL:+33 1 42 68 53 00', 'TEL:011 33 1 42 68 53 00', 'TEL:tel:514-555-0124');
+        $reading = VCardReader::read($vcard, 'ca');
+
+        self::assertSame(['+15145550123', '+33142685300', '+33142685300', '+15145550124'], array_map(static fn (PhoneLine $line): string => $line->number->format(PhoneFormat::E164), $reading->card->phones));
+        self::assertSame(PhoneRole::Mobile, $reading->card->phones[0]->role);
+        self::assertSame([[], []], [$reading->kept, $reading->notices]);
+        self::assertSame(['TEL;TYPE=cell:514 555-0123', 'TEL:011 33 1 42 68 53 00', 'TEL:tel:514-555-0124'], VCardReader::read($vcard)->kept);
+    }
+
+    public function testANumberOutsideThePlanOfTheCountryIsKept(): void
+    {
+        $reading = VCardReader::read(self::card('TEL:555-0123', 'TEL:call me'), 'CA');
+
+        self::assertSame([], $reading->card->phones);
+        self::assertSame(['TEL:555-0123', 'TEL:call me'], $reading->kept);
+        self::assertCount(2, $reading->notices);
+    }
+
+    public function testACountryWithoutAPlanIsRefusedBeforeTheReading(): void
+    {
+        $this->expectException(InvalidPhoneNumber::class);
+
+        VCardReader::read('not a card', 'ZZ');
     }
 
     public function testASecondStructuredNameIsKept(): void

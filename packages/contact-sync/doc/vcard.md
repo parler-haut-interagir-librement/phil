@@ -15,11 +15,23 @@ $reading->notices;  // list<string>: what was read without being kept
 | vCard | Card |
 |---|---|
 | `FN` | `name` |
-| `N`, with its `LANGUAGE` | `structuredName`: family name, given name, additional names, honorific, and the suffixes as the credential |
+| `N`, with its `LANGUAGE` | `structuredName`: family name, given name, additional names, honorific, and the suffixes as the credential; and, from the sixth and seventh components of RFC 9554, the second family name and the generation |
 | `ORG` of one component | `organization` |
 | `TITLE` | `title` |
 | `EMAIL` | `emails` |
 | `TEL`, a number with its country code, as text or as a `tel:` address | `phones`, the role from the first type that names one, `TYPE=cell,voice` and `TYPE="cell,voice"` alike: `cell`, `fax`, `text`, `pager`, otherwise voice |
+
+A particle, `de` in `de Gaulle`, is read as part of the family name: a vCard has no place of its own for it.
+
+Many cards hold numbers without their country code. Give the country they are written in, and they are read into the
+card; written back, they carry their country code:
+
+```php
+$reading = VCardReader::read($remote->vcard, 'CA');   // TEL:514 555-0123 is +1 514 555 0123
+```
+
+A number that the plan of that country does not know, `555-0123`, is still kept as written. A country without a numbering
+plan throws the `InvalidPhoneNumber` of `phil/phone` before anything is read.
 
 A card of `KIND:org`, wherever that line stands, is the card of an organisation: `FN`, else `ORG`, is its `organization`,
 and `name` stays empty, so that it is written back as `KIND:org`. An `ORG` that differs from `FN`, and an `N`, which
@@ -33,7 +45,7 @@ in `kept` as it was written, unfolded: its colons, its escapes and its parameter
 a year, `BDAY:--0415`, stays one.
 
 A mapped line whose value the card refuses is kept too, and a notice says so: an email address that is none, a phone
-number without its country code, an organisation with units, a second `N`. The parameters of a mapped line that the
+number without its country code when no country is given, an organisation with units, a second `N`. The parameters of a mapped line that the
 card does not hold, `TYPE=work` or `PREF=1`, are not kept, and a notice says so too.
 
 The name of a property ends at its first colon outside a quoted parameter: in `X-LINK;LABEL="a:b":https://example.com`,

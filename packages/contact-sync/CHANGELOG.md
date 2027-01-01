@@ -6,6 +6,20 @@ All notable changes to `phil/contact-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `VCardReader::read()` takes the country of the numbers written without their country code, `read($vcard, 'CA')`. A
+  number that is not in the plan of that country is kept as written, as before.
+
+### Fixed
+
+- `VCardReader` reads the second family name and the generation of RFC 9554, which `VCard` of `phil/contact` writes:
+  such a name was refused, and lost its parts on the way back.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Fixed

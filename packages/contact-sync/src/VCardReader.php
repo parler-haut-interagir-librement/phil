@@ -11,7 +11,9 @@ use Phil\Contact\PersonName;
 use Phil\Contact\PhoneLine;
 use Phil\Contact\PhoneRole;
 use Phil\ContactSync\Exception\UnreadableVCard;
+use Phil\Phone\Exception\InvalidPhoneNumber;
 use Phil\Phone\Exception\PhoneException;
+use Phil\Phone\Metadata\Territories;
 use Phil\Phone\PhoneNumber;
 
 /**
@@ -43,10 +45,19 @@ final class VCardReader
     private const array ROLES = ['cell' => PhoneRole::Mobile, 'fax' => PhoneRole::Fax, 'text' => PhoneRole::Text, 'pager' => PhoneRole::Pager];
 
     /**
-     * @throws UnreadableVCard when the text is too large, not UTF-8, not one vCard, or holds a line without a value
+     * @param ?string $region the country, as two letters, of the phone numbers written without their country code; such
+     *                        a number outside the plan of that country is kept as written
+     *
+     * @throws UnreadableVCard    when the text is too large, not UTF-8, not one vCard, or holds a line without a value
+     * @throws InvalidPhoneNumber when the country has no numbering plan
      */
-    public static function read(string $vcard): VCardReading
+    public static function read(string $vcard, ?string $region = null): VCardReading
     {
+        // Checked here, since a number that cannot be parsed is kept without a word.
+        if (null !== $region) {
+            Territories::region($region);
+        }
+
         if (\strlen($vcard) > self::MAX_BYTES) {
             throw UnreadableVCard::because('it is larger than 1 MiB.');
         }
@@ -87,7 +98,7 @@ final class VCardReader
                 continue;
             }
 
-            $mapped = \in_array($name, self::MAPPED, true) && self::map($name, $parameters, $value, $texts, $structured, $emails, $phones);
+            $mapped = \in_array($name, self::MAPPED, true) && self::map($name, $parameters, $value, $region, $texts, $structured, $emails, $phones);
 
             if (!$mapped) {
                 $kept[$index] = $line;
@@ -163,17 +174,32 @@ final class VCardReader
      * @param list<Email>                 $emails
      * @param list<PhoneLine>             $phones
      */
-    private static function map(string $name, array $parameters, string $value, array &$texts, ?PersonName &$structured, array &$emails, array &$phones): bool
+    private static function map(string $name, array $parameters, string $value, ?string $region, array &$texts, ?PersonName &$structured, array &$emails, array &$phones): bool
     {
         try {
             return match ($name) {
                 'EMAIL' => self::add($emails, Email::of(self::text($value))),
-                'TEL' => self::add($phones, new PhoneLine(self::role($parameters['TYPE'] ?? []), PhoneNumber::parse(preg_replace('/^tel:/i', '', self::text($value)) ?? ''))),
+                'TEL' => self::add($phones, new PhoneLine(self::role($parameters['TYPE'] ?? []), self::number(preg_replace('/^tel:/i', '', self::text($value)) ?? '', $region))),
                 'N' => self::name($parameters['LANGUAGE'][0] ?? null, $value, $structured),
                 default => self::field($name, $value, $texts),
             };
         } catch (InvalidContact|PhoneException) {
             return false;
+        }
+    }
+
+    /**
+     * A number with its country code, else one of the country given that its plan knows: parsing alone would make a
+     * false number of `555-0123`.
+     */
+    private static function number(string $text, ?string $region): PhoneNumber
+    {
+        try {
+            return PhoneNumber::parse($text);
+        } catch (PhoneException $phoneException) {
+            $number = null === $region ? null : PhoneNumber::parse($text, $region);
+
+            return true === $number?->isValid() ? $number : throw $phoneException;
         }
     }
 
@@ -210,27 +236,62 @@ final class VCardReader
     }
 
     /**
-     * A structured name, `family;given;additional;prefixes;suffixes`, unless the card already has one.
+     * A structured name, `family;given;additional;prefixes;suffixes`, then the second family name and the generation of
+     * RFC 9554, unless the card already has one. A second family name that is the only one is the family name.
      */
     private static function name(?string $culture, string $value, ?PersonName &$structured): bool
     {
         $components = self::components($value);
 
-        if ($structured instanceof PersonName || \count($components) > 5) {
+        if ($structured instanceof PersonName || \count($components) > 7) {
             return false;
         }
 
-        $part = static fn (int $index, string $glue = ' '): string => implode($glue, $components[$index] ?? []);
+        $components += array_fill(0, 7, []);
+        $family = self::without($components[0], $components[5]);
+        $second = $components[5];
+
+        if ([] === $family) {
+            [$family, $second] = [[] === $components[0] ? $second : $components[0], []];
+        }
+
         $structured = PersonName::of(
-            given: $part(1),
-            family: $part(0),
-            additional: $components[2] ?? [],
-            honorific: $part(3),
-            credential: $part(4, ', '),
+            given: implode(' ', $components[1]),
+            family: implode(' ', $family),
+            additional: $components[2],
+            secondFamily: implode(' ', $second),
+            honorific: implode(' ', $components[3]),
+            generation: implode(' ', $components[6]),
+            credential: implode(', ', self::without($components[4], $components[6])),
             culture: $culture,
         );
 
         return true;
+    }
+
+    /**
+     * The values of a component without those RFC 9554 repeats in a component of their own: each leaves once, from the
+     * end, as a value or as the last words of the last one, `García Márquez`.
+     *
+     * @param list<string> $values
+     * @param list<string> $repeated
+     *
+     * @return list<string>
+     */
+    private static function without(array $values, array $repeated): array
+    {
+        foreach (array_reverse($repeated) as $value) {
+            $found = array_keys($values, $value, true);
+            $last = array_key_last($values);
+
+            if ([] !== $found) {
+                array_splice($values, $found[array_key_last($found)], 1);
+            } elseif (null !== $last && str_ends_with($values[$last], ' '.$value)) {
+                $values[$last] = rtrim(substr($values[$last], 0, -\strlen($value)));
+            }
+        }
+
+        return $values;
     }
 
     /**

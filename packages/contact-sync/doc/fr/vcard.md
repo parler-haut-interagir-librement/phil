@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4ec40829cf8d0168c784bcec47e4a10df527926de85312f4600640dd4209b69 -->
+<!-- phil-dev source-sha256=15773014da7c1358f5a44918137f06c6dc48d34d192b1f746d76a580a7487c88 -->
 # vCards
 
 ## Lire une fiche
@@ -16,11 +16,24 @@ $reading->notices;  // list<string>: what was read without being kept
 | vCard | Fiche |
 |---|---|
 | `FN` | `name` |
-| `N`, avec son `LANGUAGE` | `structuredName` : nom de famille, prénom, autres prénoms, titre de civilité, et les suffixes comme titre honorifique |
+| `N`, avec son `LANGUAGE` | `structuredName` : nom de famille, prénom, autres prénoms, titre de civilité, et les suffixes comme titre honorifique ; et, des sixième et septième composantes de la RFC 9554, le second nom de famille et la génération |
 | `ORG` d'une seule composante | `organization` |
 | `TITLE` | `title` |
 | `EMAIL` | `emails` |
 | `TEL`, un numéro avec son indicatif de pays, en texte ou en adresse `tel:` | `phones`, le rôle du premier type qui en nomme un, `TYPE=cell,voice` comme `TYPE="cell,voice"` : `cell`, `fax`, `text`, `pager`, sinon la voix |
+
+Une particule, `de` dans `de Gaulle`, est lue comme une partie du nom de famille : une vCard n'a pas de place à elle pour
+une particule.
+
+Beaucoup de fiches ont des numéros sans indicatif de pays. Donnez le pays où ils sont écrits, et ils entrent dans la
+fiche ; réécrits, ils portent leur indicatif :
+
+```php
+$reading = VCardReader::read($remote->vcard, 'CA');   // TEL:514 555-0123 is +1 514 555 0123
+```
+
+Un numéro que le plan de ce pays ne connaît pas, `555-0123`, est toujours gardé tel quel. Un pays sans plan de
+numérotation lance l'`InvalidPhoneNumber` de `phil/phone` avant toute lecture.
 
 Une fiche de `KIND:org`, où que soit cette ligne, est celle d'un organisme : `FN`, sinon `ORG`, est son `organization`,
 et `name` reste vide, si bien qu'elle est réécrite avec `KIND:org`. Un `ORG` différent de `FN`, et un `N`, qui nommerait
@@ -34,7 +47,7 @@ est gardée dans `kept` telle qu'elle a été écrite, dépliée : ses deux-poin
 intacts, et un anniversaire sans année, `BDAY:--0415`, le reste.
 
 Une ligne reprise dont la fiche refuse la valeur est gardée aussi, et une notice le dit : une adresse courriel qui
-n'en est pas une, un numéro sans son indicatif de pays, une organisation avec des unités, un second `N`. Les paramètres
+n'en est pas une, un numéro sans son indicatif de pays quand aucun pays n'est donné, une organisation avec des unités, un second `N`. Les paramètres
 d'une ligne reprise que la fiche ne porte pas, `TYPE=work` ou `PREF=1`, ne sont pas gardés, et une notice le dit aussi.
 
 Le nom d'une propriété se termine à son premier deux-points hors d'un paramètre entre guillemets : dans

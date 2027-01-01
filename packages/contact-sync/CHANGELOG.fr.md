@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68c417f1e921566c2692279cfa12e21b2884e9c9b039728af6a5fca1d2ff3a0b -->
+<!-- phil-dev source-sha256=8c759711d2d01e954c7249b60d7159daaf27ee4b859edb98246c08f0a29dbb8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/contact-sync` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `VCardReader::read()` prend le pays des numéros écrits sans leur indicatif, `read($vcard, 'CA')`. Un numéro absent du
+  plan de ce pays est gardé tel quel, comme avant.
+
+### Corrigé
+
+- `VCardReader` lit le second nom de famille et la génération de la RFC 9554, que `VCard` de `phil/contact` écrit : un
+  tel nom était refusé, et perdait ses parties au retour.
 
 ## 0.1.4-alpha - 2026-12-29
 
