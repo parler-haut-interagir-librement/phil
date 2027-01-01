@@ -8,10 +8,10 @@
     --pcm-muted: var(--phil-color-text-muted, color-mix(in srgb, CanvasText 60%, Canvas));
     --pcm-border: var(--phil-color-border, color-mix(in srgb, CanvasText 18%, Canvas));
     --pcm-surface: var(--phil-color-surface, Canvas);
-    --pcm-accent: var(--phil-color-accent, #1f6f78);
+    --pcm-accent: var(--phil-color-brand-fill-loud, #1f6f78);
     --pcm-focus: var(--phil-color-focus, #3b82c4);
-    --pcm-mark: var(--phil-color-highlight, color-mix(in srgb, #f2c94c 45%, transparent));
-    --pcm-mark-active: var(--phil-color-highlight-strong, color-mix(in srgb, #f2994a 60%, transparent));
+    --pcm-mark: var(--phil-color-warning-fill-quiet, color-mix(in srgb, #f2c94c 45%, transparent));
+    --pcm-mark-active: var(--phil-color-warning-border-quiet, color-mix(in srgb, #f2994a 60%, transparent));
     --pcm-radius: var(--phil-radius-md, 6px);
 }
 

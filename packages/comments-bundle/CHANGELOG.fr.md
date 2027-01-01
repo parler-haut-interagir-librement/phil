@@ -34,6 +34,13 @@ et le numéro du texte aux commentaires, ainsi que la table `phil_record_version
   `remove()` ; un `ThreadRepository` ajoute `by()` et `reassign()`.
 - Requiert `phil/doctrine-behaviours`, dont les versions portent les anciens textes.
 
+### Corrigé
+
+- La feuille de style lisait trois jetons que `phil/ux-css` ne déclare pas : elle gardait ses propres couleurs,
+  quelles que soient celles du site. Elle lit ceux qui sont déclarés : `--phil-color-brand-fill-loud` pour l'accent,
+  `--phil-color-warning-fill-quiet` pour le texte commenté et `--phil-color-warning-border-quiet` pour celui du fil
+  ouvert.
+
 ## 0.4.1-alpha - 2026-12-26
 
 ### Modifié

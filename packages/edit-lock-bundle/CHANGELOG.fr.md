@@ -7,6 +7,15 @@ Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- La feuille de style ne demande plus `--phil-color-accent`, que `phil/ux-css` ne déclare pas, avant la couleur de
+  marque : une application qui lui donnait une valeur pour le bouton « Reprendre » la donne à `--pel-accent`.
+
 ## 0.4.0-alpha - 2026-12-29
 
 ### Ajouté

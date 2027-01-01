@@ -31,6 +31,11 @@ La prochaine version est la 0.4.0-alpha.
 - L'option `privacy.account_kind`, `user` par défaut, pour une application dont les personnes concernées sont de simples
   identifiants, et le port `MemberMentions`, que les deux stockages implémentent.
 
+### Corrigé
+
+- Les mentions prennent la couleur de marque de PHIL UX, `--phil-color-brand-on-quiet` : la feuille de style lisait un
+  jeton qu'il ne déclare pas, et gardait un texte foncé sur une page sombre.
+
 ## 0.3.2-alpha - 2026-12-29
 
 ### Modifié

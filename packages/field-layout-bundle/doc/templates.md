@@ -48,7 +48,7 @@ out:
 ```css
 [data-field-layout-row] {
     display: grid;
-    gap: var(--phil-space-m, 1rem);
+    gap: var(--phil-space-md, 1rem);
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 

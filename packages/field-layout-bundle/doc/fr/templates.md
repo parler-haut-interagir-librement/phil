@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9913ca68d615e59e5ac39afac1ff42f614aef1e6ccd3a2654f88ee6b4887e1a9 -->
+<!-- phil-dev source-sha256=0ef7773261cfa5fb1f3144e9d13d923a9b93657e3d91ce65b81a13589dd4eede -->
 # Gabarits
 
 Avec TwigBundle, le bundle ajoute son thème de formulaire, `@PhilFieldLayout/form/theme.html.twig`, à
@@ -50,7 +50,7 @@ Une grille de quatre colonnes les dispose :
 ```css
 [data-field-layout-row] {
     display: grid;
-    gap: var(--phil-space-m, 1rem);
+    gap: var(--phil-space-md, 1rem);
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 

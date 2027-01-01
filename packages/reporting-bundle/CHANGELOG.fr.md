@@ -7,6 +7,16 @@ Tous les changements notables de `phil/reporting-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.4.6-alpha.
+
+### Corrigé
+
+- La feuille de style lisait cinq tailles que `phil/ux-css` ne déclare pas, et ignorait donc l'échelle du site. Elle lit
+  celles qui sont déclarées : `--phil-space-lg`, `--phil-space-md`, `--phil-space-xs`, `--phil-radius-md` et
+  `--phil-text-sm`.
+
 ## 0.4.5-alpha - 2026-12-26
 
 ### Sécurité

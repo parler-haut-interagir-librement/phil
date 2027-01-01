@@ -33,6 +33,12 @@ number of the text to the comments, and the table `phil_record_version`; every r
   `ThreadRepository` adds `by()` and `reassign()`.
 - Requires `phil/doctrine-behaviours`, whose versions hold the former texts.
 
+### Fixed
+
+- The stylesheet read three tokens `phil/ux-css` does not declare, and so kept its own colours whatever those of the site.
+  It reads the declared ones: `--phil-color-brand-fill-loud` for the accent, `--phil-color-warning-fill-quiet` for the
+  text commented on and `--phil-color-warning-border-quiet` for that of the open thread.
+
 ## 0.4.1-alpha - 2026-12-26
 
 ### Changed
