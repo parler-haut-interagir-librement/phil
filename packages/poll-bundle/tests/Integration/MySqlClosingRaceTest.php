@@ -6,6 +6,7 @@ namespace Phil\PollBundle\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\PollBundle\Application\Polls;
@@ -42,6 +43,11 @@ final class MySqlClosingRaceTest extends ClosingRaceTestCase
         [$voter, $manager] = $this->requests(new ArrayAdapter());
         $poll = $manager->create($this->draft(false), self::boss());
         $connection = $this->voterConnection();
+
+        if ($connection->getDatabasePlatform() instanceof MariaDBPlatform) {
+            // On by default since 11.6.2, it ends such a transaction with an error; the earlier releases go on as MySQL does.
+            $connection->executeStatement('SET SESSION innodb_snapshot_isolation = OFF');
+        }
 
         $connection->beginTransaction();
         self::assertSame(0, $voter->turnout($poll->id));
