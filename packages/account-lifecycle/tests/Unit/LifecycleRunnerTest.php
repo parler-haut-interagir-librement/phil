@@ -294,6 +294,27 @@ final class LifecycleRunnerTest extends TestCase
         self::assertNull($this->states->find('a'));
     }
 
+    public function testAnErasureThatFailsAfterTheAccountIsGoneIsTakenUpAgain(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $runner = $this->runner();
+        $runner->run();
+        $this->clock->advance('+60 days');
+        $this->eraser->failOnceAfterRemoving = ['a'];
+
+        self::assertSame(['a'], array_keys($runner->run()->failures));
+        self::assertNull($this->accounts->find('a'));
+        $this->dispatcher->events = [];
+
+        $report = $runner->run();
+
+        self::assertSame(1, $report->count(Action::Erase));
+        self::assertFalse($report->hasFailures());
+        self::assertSame([['a', EraseMode::Delete], ['a', EraseMode::Delete]], $this->eraser->erased);
+        self::assertEquals([new AccountErased('a', EraseMode::Delete, $this->clock->now())], $this->dispatcher->events);
+        self::assertNull($this->states->find('a'));
+    }
+
     public function testEachAccountIsLookedAtOncePerRun(): void
     {
         $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));

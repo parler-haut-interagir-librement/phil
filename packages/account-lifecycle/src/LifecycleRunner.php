@@ -172,6 +172,11 @@ final readonly class LifecycleRunner
     private function examine(?AccountSnapshot $account, ?LifecycleState $state, DateTimeImmutable $now): Decision
     {
         if (!$account instanceof AccountSnapshot) {
+            if (Stage::Erasing === $state?->stage) {
+                // The eraser took the account, then failed: what it left is still to erase.
+                return $this->erase($state, $now);
+            }
+
             // The account left the application by another way: its state goes with it.
             if ($state instanceof LifecycleState) {
                 $this->states->remove($state);

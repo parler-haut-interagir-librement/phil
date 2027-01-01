@@ -11,6 +11,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.1.2-alpha.
 
+### Sécurité
+
+- Un effacement qui échouait après avoir retiré le compte est repris à la tâche suivante. L'état était retiré parce que
+  le compte n'était plus là, et ce que l'effaceur avait laissé restait pour toujours.
+
 ### Modifié
 
 - Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine. Les événements

@@ -63,7 +63,8 @@ stale, and nothing is erased; activity recorded before the claim releases it, an
 claimed, nothing brings the account back — neither activity, nor an exemption, nor a keep-alive link —, and an erasure
 that fails is taken up again at the next look.
 
-A state whose account the source no longer knows is removed.
+A state whose account the source no longer knows is removed, unless its erasure has started: the eraser is then called
+again. Remove the account's own record last.
 
 ## Children's accounts
 

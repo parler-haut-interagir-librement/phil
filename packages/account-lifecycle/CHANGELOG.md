@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- An erasure that failed after it had removed the account is taken up again at the next run. The state was dropped
+  because the account was gone, and what the eraser had left stayed for good.
+
 ### Changed
 
 - Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. The events

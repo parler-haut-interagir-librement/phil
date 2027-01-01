@@ -66,7 +66,8 @@ périmée, et rien n'est effacé ; une activité consignée avant la réservatio
 fois réservé, rien ne ramène le compte — ni activité, ni exemption, ni lien de maintien —, et un effacement qui échoue
 reprend au regard suivant.
 
-Un état dont la source ne connaît plus le compte est retiré.
+Un état dont la source ne connaît plus le compte est retiré, sauf si son effacement a commencé : l'effaceur est alors
+rappelé. Retirez la fiche du compte en dernier.
 
 ## Les comptes d'enfants
 
