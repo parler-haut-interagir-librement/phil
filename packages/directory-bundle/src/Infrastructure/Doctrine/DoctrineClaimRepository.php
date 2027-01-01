@@ -34,7 +34,7 @@ final readonly class DoctrineClaimRepository implements ClaimRepository
     #[Override]
     public function of(ListingId $listing, string $claimant): ?ListingClaim
     {
-        return $this->entityManager->getRepository(ListingClaim::class)->findOneBy(['listing' => $listing, 'claimant' => $claimant], ['askedAt' => 'DESC', 'id' => 'DESC']);
+        return $this->entityManager->getRepository(ListingClaim::class)->findOneBy(['listing' => $listing, 'claimant' => $claimant], ['id' => 'DESC']);
     }
 
     #[Override]
