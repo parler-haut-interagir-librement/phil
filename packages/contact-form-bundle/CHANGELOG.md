@@ -10,8 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+**To do when upgrading**: a consent box written by hand, with `value="1"`, is refused: render it with the form. See
+[Asking for a consent](doc/page.md#asking-for-a-consent).
+
 ### Security
 
+- The proof of a consent names the text the page showed. It took the text and version in force when the form was sent:
+  changed in between, the proof quoted a text the visitor never read. The box now sends the fingerprint of its text; when
+  it differs, the page answers `422`, keeps the message, clears the box and shows the new text. A page opened before the
+  deployment asks for the consent again, once.
 - The log of a refused message holds the class and the code of the failure, no longer the text of the mail server, which
   may quote the addresses of the visitor and of the site. Lines already written are not cleaned. An alert that reads
   `reason` in the context now reads `error` and `code`.

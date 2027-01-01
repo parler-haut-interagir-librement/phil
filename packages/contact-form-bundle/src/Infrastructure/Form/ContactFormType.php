@@ -13,12 +13,16 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * The "write to us" form, to a `ContactMessage`, protected by `phil/spam-protection-bundle`: its subject and message
  * are read by the content rules. When the application protects its forms from CSRF, the token is stateless: the page
- * starts no session. A consent the configuration asks for is a box of its own, never ticked in advance nor required.
+ * starts no session. A consent the configuration asks for is a box of its own, never ticked in advance nor required; its
+ * value tells the text the page showed, and a text changed since is asked for again.
  *
  * @extends AbstractType<ContactMessage>
  */
@@ -44,8 +48,9 @@ final class ContactFormType extends AbstractType
         $consent = $this->consent;
 
         if ($consent instanceof ConsentRequest) {
-            $builder->add('consent', CheckboxType::class, [
+            $box = $builder->create('consent', CheckboxType::class, [
                 'label' => $consent->text(),
+                'value' => $consent->fingerprint(),
                 'translation_domain' => false,
                 'required' => false,
                 'getter' => static fn (ContactMessage $message): bool => $message->consent instanceof ConsentProof,
@@ -53,6 +58,16 @@ final class ContactFormType extends AbstractType
                     $message->consent = $ticked ? $consent->given() : null;
                 },
             ]);
+            // On the box, not on the form: submitting a field clears the errors given to it earlier.
+            $box->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use ($consent): void {
+                $sent = $event->getData();
+
+                if (null !== $sent && $consent->fingerprint() !== $sent) {
+                    $event->setData(null);
+                    $event->getForm()->addError(new FormError($consent->changed()));
+                }
+            });
+            $builder->add($box);
         }
     }
 

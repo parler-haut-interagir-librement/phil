@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe24bd17d08b94f9fe38c24e878e13ac4d761919ce5c67b0211f494bed2f3394 -->
+<!-- phil-dev source-sha256=98c136a84d4c1b0b10942d9d1e118e0ba3818e3f6615e776f53f672f68c670ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
+**À faire à la mise à niveau** : une case de consentement écrite à la main, avec `value="1"`, est refusée : rendez-la
+avec le formulaire. Voir [Demander un consentement](doc/fr/page.md#demander-un-consentement).
+
 ### Sécurité
 
+- La preuve d'un consentement cite le texte que la page a montré. Elle prenait le texte et la version en vigueur à
+  l'envoi : changés entre-temps, la preuve citait un texte que le visiteur n'avait jamais lu. La case envoie maintenant
+  l'empreinte de son texte ; si elle diffère, la page répond `422`, garde le message, vide la case et montre le nouveau
+  texte. Une page ouverte avant le déploiement redemande le consentement une fois.
 - Le journal d'un message refusé porte la classe et le code de l'échec, et non plus le texte du serveur de courriel, qui
   peut citer l'adresse du visiteur et celle du site. Les lignes déjà écrites ne sont pas nettoyées. Une alerte qui lit
   `reason` dans le contexte lit maintenant `error` et `code`.

@@ -160,7 +160,9 @@ final class ContactFormControllerTest extends TestCase
         $options = $form->get('consent')->getConfig();
         self::assertSame(['contact.offers', false, false, false], [$options->getOption('label'), $options->getOption('translation_domain'), $options->getOption('required'), $form->get('consent')->getData()]);
 
-        $form->submit(['name' => 'Ada', 'consent' => '1']);
+        self::assertSame(hash('sha256', "3\0contact.offers"), $options->getOption('value'));
+
+        $form->submit(['name' => 'Ada', 'consent' => $options->getOption('value')]);
         self::assertEquals(new ConsentProof('contact.offers', '3', null, new DateTimeImmutable('2026-12-23 10:00:00 UTC')), $message->consent);
 
         $again = $this->forms($type)->create(ContactFormType::class, $message);
@@ -170,6 +172,53 @@ final class ContactFormControllerTest extends TestCase
 
         $page = new RequestStack([Request::create('https://example.com/index.php/contact?utm=1', server: ['SCRIPT_FILENAME' => '/index.php', 'SCRIPT_NAME' => '/index.php', 'PHP_SELF' => '/index.php/contact'])]);
         self::assertSame('https://example.com/index.php/contact', $this->consent($page)->given()->page);
+    }
+
+    #[DataProvider('boxesOfAnotherText')]
+    public function testATextThatChangedSinceThePageWasShownIsAskedAgain(string $sent): void
+    {
+        $mailer = new RecordingMailer();
+        $type = new ContactFormType($this->consent(new RequestStack()));
+        $fields = ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.', 'consent' => $sent];
+
+        $response = $this->controller($mailer, $type)(Request::create('/contact', 'POST', ['contact_form' => $fields]));
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame([], $mailer->sent);
+
+        $message = new ContactMessage();
+        $form = $this->forms($type)->create(ContactFormType::class, $message);
+        $form->submit($fields);
+        self::assertFalse($form->isValid());
+        self::assertNull($message->consent);
+        self::assertSame('A quote, please.', $message->message);
+        self::assertSame("ERROR: contact_form.consent_changed\n", (string) $form->get('consent')->getErrors());
+
+        $box = $form->createView()->children['consent']->vars;
+        self::assertSame([false, hash('sha256', "3\0contact.offers")], [$box['checked'], $box['value']]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function boxesOfAnotherText(): iterable
+    {
+        yield 'the version before' => [hash('sha256', "2\0contact.offers")];
+        yield 'another text, or another language, in the same version' => [hash('sha256', "3\0J’accepte vos offres.")];
+        yield 'a box written by hand' => ['1'];
+        yield 'an empty value' => [''];
+    }
+
+    public function testAMessageLeavesWithTheConsentOfThePageOrWithoutOne(): void
+    {
+        $fields = ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.'];
+
+        foreach ([[], ['consent' => hash('sha256', "3\0contact.offers")]] as $consent) {
+            $mailer = new RecordingMailer();
+            $response = $this->controller($mailer, new ContactFormType($this->consent(new RequestStack())))(Request::create('/contact', 'POST', ['contact_form' => $fields + $consent]));
+
+            self::assertSame(303, $response->getStatusCode());
+            self::assertCount(1, $mailer->sent);
+        }
     }
 
     public function testTheMessageIsChecked(): void
@@ -202,11 +251,11 @@ final class ContactFormControllerTest extends TestCase
         }, $requests, new MockClock('2026-12-23 10:00:00 UTC'));
     }
 
-    private function controller(RecordingMailer $mailer): ContactFormController
+    private function controller(RecordingMailer $mailer, ContactFormType $type = new ContactFormType()): ContactFormController
     {
         $twig = new Environment(new ArrayLoader(['page.html.twig' => "page:{{ form.children|keys|join(',') }}|sent:{{ sent ? 'yes' : 'no' }}|failed:{{ failed ? 'yes' : 'no' }}"]));
 
-        return new ContactFormController($this->forms(), new ContactMailer($mailer, new ConfiguredRecipients(['info@example.com']), 'contact@example.com'), $twig, $this->logger, 'page.html.twig');
+        return new ContactFormController($this->forms($type), new ContactMailer($mailer, new ConfiguredRecipients(['info@example.com']), 'contact@example.com'), $twig, $this->logger, 'page.html.twig');
     }
 
     private function forms(ContactFormType $type = new ContactFormType()): FormFactoryInterface
