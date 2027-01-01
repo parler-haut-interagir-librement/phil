@@ -8,6 +8,7 @@ use Phil\AccessCodes\Exception\InvalidConfiguration;
 use Phil\AccessCodes\RedemptionLinks;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(RedemptionLinks::class)]
@@ -25,6 +26,26 @@ final class RedemptionLinksTest extends TestCase
         $links = new RedemptionLinks(Url::fromString('https://shop.example:8443/en/redeem?from=card'), 'c');
 
         self::assertSame('https://shop.example:8443/en/redeem?from=card&c=7KQ2', $links->for('7KQ2')->toString());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function pagesWithTheParameter(): iterable
+    {
+        yield 'the parameter first' => ['?code=OLD&from=card', '?from=card&code='];
+        yield 'the parameter between others' => ['?a=1&code=OLD&b=%20x', '?a=1&b=%20x&code='];
+        yield 'the parameter written otherwise' => ['?c%6Fde=OLD', '?code='];
+        yield 'the parameter without a value' => ['?code', '?code='];
+        yield 'the parameter twice' => ['?code=A&code=B', '?code='];
+        yield 'another name that starts like it' => ['?codes=1', '?codes=1&code='];
+        yield 'its name as a value' => ['?q=code', '?q=code&code='];
+    }
+
+    #[DataProvider('pagesWithTheParameter')]
+    public function testTheParameterIsCarriedOnce(string $query, string $expected): void
+    {
+        self::assertSame('https://shop.example/open'.$expected.'7KQ2', new RedemptionLinks(Url::fromString('https://shop.example/open'.$query))->for('7KQ2')->toString());
     }
 
     public function testAPageOnLocalhostKeepsItsHost(): void

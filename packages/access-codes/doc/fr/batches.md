@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=174c4226a500ab7c33314f6065898e75e9f0e889d1f7295205506b622380b814 -->
+<!-- phil-dev source-sha256=5b5e4f53b5448227a9c80c2e4eb46f110b43235d14f57f01ef6065543999316e -->
 # Lots
 
 ## Créer un lot
@@ -10,7 +10,7 @@ $created->batch->name;   // "Album cards, autumn fair"
 ```
 
 `create()` prend un nom de 1 à 120 caractères, sans espaces aux extrémités, une taille de 1 à 100 000 et une
-expiration facultative postérieure à maintenant. Elle tire des codes distincts, calcule l'empreinte de chacun avec la
+expiration facultative postérieure à maintenant. L'expiration est gardée à la seconde, sans sa fraction. Elle tire des codes distincts, calcule l'empreinte de chacun avec la
 clé active et remet le lot et les empreintes au magasin en une seule transaction. Un lot de 100 000 codes prend environ
 une demi-seconde ; voir [Tests](testing.md).
 
@@ -63,7 +63,8 @@ $links = new RedemptionLinks(Url::fromString('https://shop.example/redeem?from=c
 $links->for('7KQ2M9XDH4TBH');   // https://shop.example/redeem?from=card&code=7KQ2M9XDH4TBH
 ```
 
-Le paramètre est composé de 1 à 32 lettres minuscules, chiffres et soulignés ; la page n'a pas de fragment. Ouvrir le
+Le paramètre est composé de 1 à 32 lettres minuscules, chiffres et soulignés ; la page n'a pas de fragment. Un
+paramètre de ce nom déjà dans l'adresse de la page est remplacé. Ouvrir le
 lien remplit le formulaire ; la personne confirme tout de même. Servez la page avec `Referrer-Policy: no-referrer`, pour
 qu'un lien sortant de la page ne transmette pas le code à un autre site.
 

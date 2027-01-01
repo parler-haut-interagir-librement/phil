@@ -67,7 +67,9 @@ final readonly class AccessCodes
             throw InvalidConfiguration::because(\sprintf('A batch is created with %d codes at most.', $this->maxBatchSize));
         }
 
-        $now = $this->clock->now();
+        // To the second, as the DBAL store keeps them: every store then refuses a code at the same moment.
+        $now = $this->clock->now()->setMicrosecond(0);
+        $expiresAt = $expiresAt?->setMicrosecond(0);
         $batch = new Batch($this->randomizer->getBytesFromString('0123456789abcdef', 32), trim($name), $size, $now, $expiresAt);
         $codes = [];
 

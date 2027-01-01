@@ -9,6 +9,7 @@ $created->batch->name;   // "Album cards, autumn fair"
 ```
 
 `create()` takes a name of 1 to 120 characters, trimmed, a size of 1 to 100,000, and an optional expiry after now.
+The expiry is kept to the second, without its fraction.
 It draws distinct codes, hashes each under the active key, and hands the batch and the hashes to the store in one
 transaction. A batch of 100,000 codes takes about half a second; see [Testing](testing.md).
 
@@ -60,7 +61,8 @@ $links = new RedemptionLinks(Url::fromString('https://shop.example/redeem?from=c
 $links->for('7KQ2M9XDH4TBH');   // https://shop.example/redeem?from=card&code=7KQ2M9XDH4TBH
 ```
 
-The parameter is 1 to 32 lowercase letters, digits and underscores; the page has no fragment. Opening the link fills
+The parameter is 1 to 32 lowercase letters, digits and underscores; the page has no fragment. A parameter of that
+name already in the page's address is replaced. Opening the link fills
 the form; the person still confirms. Serve the page with `Referrer-Policy: no-referrer`, so that a link out of it does
 not carry the code to another site.
 
