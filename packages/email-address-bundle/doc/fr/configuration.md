@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b23e85487f6cc3a085b7c392f98fc1075f2a34ca04cb96a098268d34addd1692 -->
+<!-- phil-dev source-sha256=05fcdde4a4ccb64474894054b042182bd20d0b3d79e3121b7730411fb33e231c -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_email_address`. Chaque option a une valeur par défaut ; l'exemple en
@@ -106,7 +106,7 @@ du conteneur.
 | `bounces.enabled` | `true` | Enregistre les règles de rebond et leurs entrées ; `false` n'en enregistre aucune. |
 | `bounces.soft_bounce_threshold` | `3` | Les rebonds temporaires dans la fenêtre qui suspendent une adresse. |
 | `bounces.soft_bounce_window` | `P30D` | La fenêtre glissante où l'on compte les rebonds temporaires, une durée ISO 8601 positive. Un avis n'est aussi décidé qu'une fois dans cette fenêtre. |
-| `bounces.history` | `cache.app` | Le groupe de cache qui garde les avis décidés et les rebonds temporaires. Il doit garder ses éléments jusqu'à leur expiration et être partagé par chaque serveur qui reçoit des rebonds. |
+| `bounces.history` | `cache.app` | Le groupe de cache qui garde les avis décidés et les rebonds temporaires. Il doit garder ses éléments jusqu'à leur expiration et être partagé par chaque serveur qui reçoit des rebonds. Les rebonds temporaires y restent quatre jours de plus que la fenêtre, sans plus compter. |
 | `bounces.lock_factory` | `lock.factory` | La fabrique de verrous sous laquelle cet historique est lu et écrit, pour que deux workers ne décident jamais deux fois le même avis et ne perdent aucun rebond temporaire. La valeur par défaut sert quand elle est définie, ce qui demande `symfony/lock` ; une autre doit être définie ; `null` ne verrouille rien. Avec plusieurs serveurs, son magasin doit être partagé entre eux : le magasin `flock` d'un serveur ne l'est pas. |
 | `bounces.authserv_ids` | `[]` | Les noms sous lesquels votre serveur de courriel écrit `Authentication-Results`. |
 | `bounces.feedback_domains` | `[]` | Les domaines de signature DKIM des boucles de rétroaction auxquelles vous êtes abonné. Avec `authserv_ids`, un rapport d'abus signé par l'un d'eux est authentifié. |
