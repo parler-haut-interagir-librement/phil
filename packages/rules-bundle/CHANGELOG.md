@@ -6,6 +6,17 @@ All notable changes to `phil/rules-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- **Breaking**: the first revision of a rule is a random number instead of 1, so that a form opened on a removed rule no
+  longer overwrites or removes the one defined again under its name. Pass the revision you read, never a literal 1. No
+  migration. A store of your own keeps the revision the added rule holds; with Doctrine, a version column takes its
+  default on an insertion, and the revision is written after it.
+
 ## 0.1.1-alpha - 2026-12-18
 
 ### Security

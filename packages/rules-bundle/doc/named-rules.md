@@ -37,7 +37,7 @@ description.
 use Phil\RulesBundle\Application\RuleBook;
 
 $rule = $rules->define('free-shipping', 'commerce.price', $json, label: 'Free shipping over 50 CAD');
-$rule->revision();    // 1
+$rule->revision();    // 482913077, for example
 $rule->fingerprint(); // the SHA-256 of the canonical JSON form
 ```
 
@@ -57,6 +57,9 @@ edits a rule carries it from the page it showed, so that two people editing the 
 the second gets `StaleRule`, reads the rule again and decides. The store checks the revision once more when it writes,
 which also refuses a change another request made in between. Storing the definition and label already stored changes
 nothing and raises no revision.
+
+The first revision is any positive number, and each change adds one: compare revisions, never count on 1. A rule removed
+then defined again starts from another number, so that a form opened on the removed one is refused.
 
 `remove($name, $expectedRevision)` removes a rule at the revision read. Whatever still names it then reads
 `UnknownRule`, and the voter refuses.

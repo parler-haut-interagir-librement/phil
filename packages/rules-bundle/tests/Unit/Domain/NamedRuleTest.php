@@ -18,7 +18,7 @@ use RuntimeException;
 #[CoversClass(StaleRule::class)]
 final class NamedRuleTest extends TestCase
 {
-    public function testARuleIsDefinedAtTheFirstRevision(): void
+    public function testARuleIsDefinedAtAFirstRevisionDrawnAtRandom(): void
     {
         $now = new DateTimeImmutable('2026-11-28 10:00:00 UTC');
         $rule = NamedRule::define('course:intro/prerequisites', 'course.access', 'Intro first', '{"version":1}', str_repeat('a', 64), $now);
@@ -28,7 +28,9 @@ final class NamedRuleTest extends TestCase
         self::assertSame('Intro first', $rule->label());
         self::assertSame('{"version":1}', $rule->definition());
         self::assertSame(str_repeat('a', 64), $rule->fingerprint());
-        self::assertSame(1, $rule->revision());
+        self::assertGreaterThan(0, $rule->revision());
+        self::assertLessThanOrEqual(NamedRule::FIRST, $rule->revision());
+        self::assertNotSame($rule->revision(), NamedRule::define('b', 'course.access', null, '{}', 'x', $now)->revision());
         self::assertSame($now, $rule->updatedAt());
     }
 

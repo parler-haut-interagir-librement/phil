@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d01e1d2bc15f7eae8f6959bfa0df7d18c6dbe4a2a23d16588105519a2d9b6f3 -->
+<!-- phil-dev source-sha256=23a30ea91b9208a65b9f7eee5035a8ca769f9cd51ff66d3a438e35bf2806068e -->
 # Tests
 
 ## Les tests du paquet
@@ -18,6 +18,10 @@ DoctrineBundle sur SQLite en mémoire et de SecurityBundle : les types d'un attr
 portées, les règles conservées, révisées et retirées par Doctrine, une sauvegarde, un retrait et un ajout refusés sur
 une révision périmée, les pages du stockage, les événements, le voter avec un fournisseur de faits autoconfiguré, et
 les commandes.
+
+La suite d'intégration, sous `tests/Integration`, définit, révise, retire et redéfinit une règle sur MySQL, MariaDB et
+PostgreSQL, chacun lu de sa variable : `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL`, `PHIL_TEST_POSTGRESQL_URL`. Sans la
+variable, l'essai est sauté.
 
 Le banc d'essai, `tests/Benchmark/NamedRuleBench.php`, décide d'une centaine de cours pour une personne, chacun derrière
 sa propre règle nommée de prérequis : d'abord en lisant et en compilant chaque règle, comme le fait la première page

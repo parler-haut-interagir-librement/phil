@@ -157,9 +157,9 @@ final class ConsoleCommandsTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         $display = $tester->getDisplay();
-        self::assertMatchesRegularExpression('/intro\s+course\.access\s+1\s+'.substr($intro->fingerprint(), 0, 12).'\s+valid/', $display);
-        self::assertMatchesRegularExpression('/students\s+commerce\.price\s+1\s+\w{12}\s+valid/', $display);
-        self::assertMatchesRegularExpression('/gone\s+course\.access\s+1\s+ffffffffffff\s+broken: /', $display);
+        self::assertMatchesRegularExpression('/intro\s+course\.access\s+\d+\s+'.substr($intro->fingerprint(), 0, 12).'\s+valid/', $display);
+        self::assertMatchesRegularExpression('/students\s+commerce\.price\s+\d+\s+\w{12}\s+valid/', $display);
+        self::assertMatchesRegularExpression('/gone\s+course\.access\s+\d+\s+ffffffffffff\s+broken: /', $display);
         self::assertMatchesRegularExpression('/Name\s+Scope\s+Revision\s+Fingerprint\s+State/', $display);
         self::assertStringContainsString('lesson.gone', preg_replace('/\s+/', ' ', $display) ?? '');
 

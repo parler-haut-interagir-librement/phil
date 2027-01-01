@@ -17,6 +17,10 @@ SQLite in memory and SecurityBundle: the types of an attribute and of a tag in t
 and removed through Doctrine, a save, a removal and an add refused on a stale revision, the pages of the store, the
 events, the voter with an autoconfigured provider of facts, and the commands.
 
+The integration suite, under `tests/Integration`, defines, revises, removes and defines again a rule on MySQL, MariaDB and
+PostgreSQL, each read from its variable: `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL`, `PHIL_TEST_POSTGRESQL_URL`.
+Without the variable, the test is skipped.
+
 The benchmark, `tests/Benchmark/NamedRuleBench.php`, decides a hundred courses for one person, each behind its own
 named rule of prerequisites: once reading and compiling every rule, as the first page of a request does, then with the
 rules compiled, as the rest of the request does.

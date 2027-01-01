@@ -30,7 +30,7 @@ php bin/console doctrine:migrations:diff
 | `label` | `VARCHAR(255)`, nullable | A label for the people who edit the rule |
 | `definition` | `TEXT` | The canonical JSON form of the rule |
 | `fingerprint` | `CHAR(64)` | The SHA-256 of the definition |
-| `revision` | `INT` | The stored version, raised on each change |
+| `revision` | `INT` | The stored version: a random first number, raised on each change |
 | `updated_at` | `DATETIME`, UTC | When the rule was last defined or revised |
 
 The names and scopes are ASCII without spaces, so every collation compares them byte for byte.

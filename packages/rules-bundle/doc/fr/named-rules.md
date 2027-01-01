@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=576395522469548a6689ca5fa21a38d0ef3122606d03fbc584a17ffbe49cd21d -->
+<!-- phil-dev source-sha256=9477a43b0df1d3bd4f2dd25ee9948aa22e82cdf09576e41c29cb9b9f2070fa6d -->
 # Règles nommées
 
 ## Portées et types de conditions
@@ -39,7 +39,7 @@ de règles ou la description d'une API.
 use Phil\RulesBundle\Application\RuleBook;
 
 $rule = $rules->define('free-shipping', 'commerce.price', $json, label: 'Free shipping over 50 CAD');
-$rule->revision();    // 1
+$rule->revision();    // 482913077, par exemple
 $rule->fingerprint(); // the SHA-256 of the canonical JSON form
 ```
 
@@ -59,6 +59,10 @@ formulaire qui modifie une règle la porte depuis la page qu'il a montrée, de s
 même règle ne s'écrasent pas l'une l'autre : la seconde reçoit `StaleRule`, relit la règle et décide. Le stockage
 vérifie la révision une dernière fois quand il écrit, ce qui refuse aussi un changement qu'une autre requête a fait
 entre-temps. Conserver la définition et l'étiquette déjà conservées ne change rien et n'augmente aucune révision.
+
+La première révision est un nombre positif quelconque, et chaque changement ajoute un : comparez les révisions, ne
+comptez jamais sur 1. Une règle retirée puis redéfinie repart d'un autre nombre : un formulaire ouvert sur l'ancienne est
+refusé.
 
 `remove($name, $expectedRevision)` retire une règle à la révision lue. Ce qui la nomme encore lit alors
 `UnknownRule`, et le voter refuse.

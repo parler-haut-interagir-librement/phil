@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d09034d78ef502b4ce85c797d726787dadef746210a9423cd80ba6eaf40914e5 -->
+<!-- phil-dev source-sha256=5659166660c3423e16d9fc9f6f8c61d7334be78ed2a4c3d74b86a35186537961 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/rules-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- **Rupture** : la première révision d'une règle est un nombre au hasard, et non 1 : un formulaire ouvert sur une règle
+  supprimée n'écrase plus et ne supprime plus celle qu'on a redéfinie sous son nom. Passez la révision lue, jamais un 1
+  écrit en dur. Aucune migration. Un stockage à vous garde la révision que porte la règle ajoutée ; avec Doctrine, une
+  colonne de version prend sa valeur par défaut à l'insertion, et la révision s'écrit après.
 
 ## 0.1.1-alpha - 2026-12-18
 

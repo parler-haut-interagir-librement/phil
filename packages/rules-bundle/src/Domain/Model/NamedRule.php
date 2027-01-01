@@ -35,9 +35,8 @@ final class NamedRule
     /** Lowercase words of letters and digits joined by `.`, `_` or `-`, as the names of condition types. */
     public const string SCOPE_PATTERN = '/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/D';
 
-    #[ORM\Version]
-    #[ORM\Column(name: 'revision', type: 'integer')]
-    private int $revision = 1;
+    /** The largest first revision: the column leaves room for the next ones above it. */
+    public const int FIRST = 1_000_000_000;
 
     private function __construct(
         #[ORM\Id]
@@ -53,10 +52,16 @@ final class NamedRule
         private string $fingerprint,
         #[ORM\Column(name: 'updated_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $updatedAt,
+        #[ORM\Version]
+        #[ORM\Column(name: 'revision', type: 'integer')]
+        private int $revision,
     ) {
     }
 
     /**
+     * The first revision is drawn at random: a rule removed then defined again under its name does not come back to a
+     * revision an older form still holds.
+     *
      * @param string $definition  the canonical JSON form of the rule, checked against the scope
      * @param string $fingerprint the SHA-256 of the definition
      *
@@ -68,7 +73,7 @@ final class NamedRule
         self::assertScope($scope);
         self::assertLabel($label);
 
-        return new self($name, $scope, $label, $definition, $fingerprint, $now);
+        return new self($name, $scope, $label, $definition, $fingerprint, $now, random_int(1, self::FIRST));
     }
 
     /**
