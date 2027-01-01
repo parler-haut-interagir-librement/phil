@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61b3bccc0732c1850811f60c6f8db1d34cbece2f13b4fc5769b26e751252dbfe -->
+<!-- phil-dev source-sha256=efeb7238221a3464d5b55144b6bec1457fdc5aa43da9e9d59dd659e7940a9369 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,10 +17,11 @@ La prochaine version est la 0.4.0-alpha.
 ### Modifié
 
 - Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
-- Accepte `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche principale, ainsi que 0.9.
 
 ### Sécurité
 
+- Exige `phil/notifications-bundle` 0.10.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 - Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les mentions d'un membre et celles qu'il a écrites font partie de ses
   demandes d'accès et d'effacement ; elles manquaient aux deux, et un effacement déclaré fait laissait sa référence dans
   la table. L'effacement supprime les mentions du membre et confie celles qu'il a écrites à `member:deleted-member`.

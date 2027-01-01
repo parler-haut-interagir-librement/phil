@@ -16,10 +16,11 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 ### Changed
 
 - Accepts `phil/comments-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
-- Accepts `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well as 0.9.
 
 ### Security
 
+- Requires `phil/notifications-bundle` 0.10.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
 - With `phil/privacy-bundle` 0.6.4 or later, the mentions of a member and those they wrote are part of their access and
   erasure requests; they were missing from both, and an erasure reported done left their reference in the table. The
   erasure deletes the mentions of the member and gives those they wrote to `member:deleted-member`. See [Personal

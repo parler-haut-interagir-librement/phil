@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adf0f4400b1d0afaecf5be9bbdd5f6765471c717074842e95278a8baefc512a0 -->
+<!-- phil-dev source-sha256=8a8e40c657f9ac561f2c6fef775b48286fe1fde820ebeccb992726a6d911fd99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.2.1-alpha.
 
 - La documentation demande une paire de clés `v1a` par récepteur, ou une `audience`, et dit que Standard Webhooks 1.4.0
   déprécie `v1a`.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

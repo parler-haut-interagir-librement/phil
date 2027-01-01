@@ -14,6 +14,7 @@ The next version is 0.2.1-alpha.
 
 - The documentation asks for one `v1a` key pair per receiver, or an `audience`, and says that Standard Webhooks 1.4.0
   deprecates `v1a`.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b0a1c2acb961436785946a8e7668f8353600bff2016e3aed69f8333898de217 -->
+<!-- phil-dev source-sha256=268990b17ef767c732e5fca96d477e0f08394bd036bc473eb99fc28b958095e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.2-alpha.
 
-### Modifié
+### Sécurité
 
-- Accepte `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche principale, ainsi que 0.9.
+- Exige `phil/notifications-bundle` 0.10.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.1-alpha - 2026-12-29
 
