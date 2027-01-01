@@ -445,7 +445,11 @@ final class NewsletterServices
                 ->tag('messenger.message_handler');
         }
 
-        if (class_exists(ToolEvents::class) && $builder->hasExtension('doctrine')) {
+        // Not `hasExtension('doctrine')`: the kernel loads each extension in a container of its own, where no other is
+        // registered. Through the bag, because static analysis types `getParameter()` from the analysing application.
+        $bundles = $builder->getParameterBag()->all()['kernel.bundles'] ?? null;
+
+        if (class_exists(ToolEvents::class) && \is_array($bundles) && isset($bundles['DoctrineBundle'])) {
             $services->set(NewsletterSchemaListener::class)
                 ->args([service(self::string($config['connection']))])
                 ->tag('doctrine.event_listener', ['event' => ToolEvents::postGenerateSchema]);

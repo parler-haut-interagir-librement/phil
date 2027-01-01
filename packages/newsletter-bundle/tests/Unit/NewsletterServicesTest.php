@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit;
 
 use ArrayObject;
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Phil\EmailAddress\EmailValidator;
 use Phil\MailAuthCheck\Contract\TxtResolver;
 use Phil\MailAuthCheck\Dns\StaticTxtResolver;
@@ -50,7 +51,6 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
-use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
@@ -99,7 +99,7 @@ final class NewsletterServicesTest extends TestCase
 
     public function testTheServicesOfAFullConfiguration(): void
     {
-        $container = $this->load(self::FULL, ['doctrine']);
+        $container = $this->load(self::FULL, builder: self::withDoctrine());
 
         Snapshot::assertSame('services-full', DefinitionExporter::export($container));
     }
@@ -173,7 +173,7 @@ final class NewsletterServicesTest extends TestCase
         $builder = new ContainerBuilder();
         $builder->register(TxtResolver::class, StaticTxtResolver::class);
         $builder->register(MailAuthCheck::class, MailAuthCheck::class)->setArguments(['the-applications-own']);
-        $container = $this->load([], [], $builder);
+        $container = $this->load([], $builder);
 
         self::assertSame(StaticTxtResolver::class, $container->getDefinition(TxtResolver::class)->getClass());
         self::assertSame(['the-applications-own'], $container->getDefinition(MailAuthCheck::class)->getArguments());
@@ -267,10 +267,10 @@ final class NewsletterServicesTest extends TestCase
         $this->load(['confirmation' => ['expire_after' => $after]]);
     }
 
-    public function testTheSchemaListenerNeedsTheDoctrineExtension(): void
+    public function testTheSchemaListenerNeedsDoctrineBundle(): void
     {
         self::assertFalse($this->load([])->hasDefinition(NewsletterSchemaListener::class));
-        self::assertTrue($this->load([], ['doctrine'])->hasDefinition(NewsletterSchemaListener::class));
+        self::assertTrue($this->load([], builder: self::withDoctrine())->hasDefinition(NewsletterSchemaListener::class));
     }
 
     public function testTheValidatorAndTheMarkupOfTheApplicationAreKept(): void
@@ -279,7 +279,7 @@ final class NewsletterServicesTest extends TestCase
         $builder->setDefinition(Markup::class, new Definition('stdClass'));
         $builder->setDefinition(EmailValidator::class, new Definition('stdClass'));
 
-        $container = $this->load([], [], $builder);
+        $container = $this->load([], $builder);
 
         self::assertSame('stdClass', $container->getDefinition(Markup::class)->getClass());
         self::assertSame('stdClass', $container->getDefinition(EmailValidator::class)->getClass());
@@ -300,7 +300,7 @@ final class NewsletterServicesTest extends TestCase
             'webhooks' => ['crm' => ['url' => 'https://crm.example.com/hooks', 'events' => ['first' => 'subscribed', 'second' => 4]], 'odd' => ['url' => 5, 'events' => 'x']],
         ];
 
-        $container = $this->load($config, [], null, false);
+        $container = $this->load($config, null, false);
 
         self::assertSame(0, $container->getDefinition(ClickTracker::class)->getArgument(6));
         self::assertSame(0, $container->getDefinition(BounceHandler::class)->getArgument(9));
@@ -322,30 +322,11 @@ final class NewsletterServicesTest extends TestCase
 
     /**
      * @param array<array-key, mixed> $config
-     * @param list<string>            $extensions
      */
-    private function load(array $config, array $extensions = [], ?ContainerBuilder $builder = null, bool $processed = true): ContainerBuilder
+    private function load(array $config, ?ContainerBuilder $builder = null, bool $processed = true): ContainerBuilder
     {
         $builder ??= new ContainerBuilder();
         $builder->setParameter('kernel.secret', 'a-secret-of-sixteen-bytes');
-
-        foreach ($extensions as $alias) {
-            $builder->registerExtension(new class($alias) extends Extension {
-                public function __construct(
-                    private readonly string $alias,
-                ) {
-                }
-
-                public function load(array $configs, ContainerBuilder $container): void
-                {
-                }
-
-                public function getAlias(): string
-                {
-                    return $this->alias;
-                }
-            });
-        }
 
         $bundle = new PhilNewsletterBundle();
 
@@ -359,6 +340,17 @@ final class NewsletterServicesTest extends TestCase
 
         $instanceof = [];
         $bundle->loadExtension($config, new ContainerConfigurator($builder, new PhpFileLoader($builder, new FileLocator()), $instanceof, __FILE__, __FILE__), $builder);
+
+        return $builder;
+    }
+
+    /**
+     * As the kernel loads an extension: it names the bundles, and no other extension is registered.
+     */
+    private static function withDoctrine(): ContainerBuilder
+    {
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.bundles', ['DoctrineBundle' => DoctrineBundle::class]);
 
         return $builder;
     }

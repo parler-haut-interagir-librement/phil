@@ -67,6 +67,9 @@ La prochaine version est la 0.11.0-alpha.
   avertissement, et son exécution se termine ; il restait `sending` pour toujours. Il ne repart pas de lui-même, car il
   est peut-être parti : `SendRuns::sendInterrupted()` le renvoie si vous le décidez. La table des envois gagne une
   colonne et un index : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+- Les tables de la brique sont dans le schéma que Doctrine compare : l'écouteur qui les y ajoute n'était jamais
+  enregistré, donc `doctrine:migrations:diff` n'écrivait rien pour elles, ou leur suppression une fois créées. Une
+  application qui enregistrait elle-même `NewsletterSchemaListener` retire ce service.
 
 ## 0.10.0-alpha - 2026-12-29
 

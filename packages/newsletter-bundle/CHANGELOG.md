@@ -61,6 +61,9 @@ The next version is 0.11.0-alpha.
   send run completes; it stayed `sending` for ever. It is not sent again by itself, since it may have left:
   `SendRuns::sendInterrupted()` does it when you decide so. The table of the deliveries gains a column and an index: see
   [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+- The tables of the bundle are in the schema Doctrine compares: the listener that adds them was never registered, so
+  `doctrine:migrations:diff` wrote nothing for them, or their removal once they existed. An application that registered
+  `NewsletterSchemaListener` itself removes that service.
 
 ## 0.10.0-alpha - 2026-12-29
 
