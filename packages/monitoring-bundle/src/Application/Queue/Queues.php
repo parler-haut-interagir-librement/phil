@@ -51,9 +51,11 @@ final readonly class Queues
         $summaries = [];
 
         foreach ($this->transports as $transport) {
-            $messages = $wait = null;
-            $measured = $countFailed = $waitFailed = false;
-
+            $messages = null;
+            $wait = null;
+            $measured = false;
+            $countFailed = false;
+            $waitFailed = false;
             try {
                 $receiver = $this->receiver($transport);
                 $messages = $receiver instanceof MessageCountAwareInterface ? $receiver->getMessageCount() : null;

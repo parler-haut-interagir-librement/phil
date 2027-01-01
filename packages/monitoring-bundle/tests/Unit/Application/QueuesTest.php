@@ -109,9 +109,9 @@ final class QueuesTest extends TestCase
         $wait = new QueueWait(60, 0);
         $readers = new ServiceLocator([
             'broken' => static fn (): QueueWaitReader => new FixedQueueWait($wait),
-            'async' => static fn (): QueueWaitReader => new class($unread) implements QueueWaitReader {
+            'async' => static fn (): QueueWaitReader => new readonly class($unread) implements QueueWaitReader {
                 public function __construct(
-                    private readonly RuntimeException $exception,
+                    private RuntimeException $exception,
                 ) {
                 }
 

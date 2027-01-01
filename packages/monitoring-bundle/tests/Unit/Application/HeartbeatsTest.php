@@ -627,8 +627,8 @@ final class HeartbeatsTest extends TestCase
         self::assertFalse($this->store->isLastBeatAlerted('report'));
         self::assertCount(3, $logger->logs);
         self::assertSame('email', $logger->logs[0][2]['channel'] ?? null);
-
-        $notifier->down = $notifier->tries = [];
+        $notifier->down = [];
+        $notifier->tries = [];
         self::assertSame(['report'], $switch->watch());
         self::assertSame([], $switch->watch());
         self::assertSame(['email>ops@example.com'], $notifier->tries);
@@ -669,9 +669,9 @@ final class HeartbeatsTest extends TestCase
     {
         $person = new class implements RecipientInterface {
         };
-        $admins = new readonly class([$person, $person]) implements AdminRecipientsProviderInterface {
+        $admins = new readonly class([3 => $person, 5 => $person]) implements AdminRecipientsProviderInterface {
             /**
-             * @param list<RecipientInterface> $admins
+             * @param array<int, RecipientInterface> $admins
              */
             public function __construct(
                 private array $admins,

@@ -136,7 +136,14 @@ final readonly class DeadManSwitch
      */
     private function send(LockInterface $lock, string $task, DateTimeImmutable $beat, DateTimeImmutable $lateSince): bool
     {
-        $held = $complete = true;
+        if (!$this->notifier instanceof NotifierInterface) {
+            $this->store->markAlerted($task, $beat);
+
+            return true;
+        }
+
+        $held = true;
+        $complete = true;
         $sent = false;
 
         foreach ($this->pending() as $delivery => [$channels, $recipients]) {
@@ -148,7 +155,7 @@ final readonly class DeadManSwitch
                 continue;
             }
 
-            if ($this->deliver($task, $lateSince, $channels, $recipients)) {
+            if ($this->deliver($this->notifier, $task, $lateSince, $channels, $recipients)) {
                 $this->store->markDelivered($task, $beat, $delivery);
                 $sent = true;
             } else {
@@ -203,10 +210,6 @@ final readonly class DeadManSwitch
      */
     private function pending(): array
     {
-        if (!$this->notifier instanceof NotifierInterface) {
-            return [];
-        }
-
         $admins = array_values($this->adminRecipients()?->getAdminRecipients() ?? []);
 
         if ([] === $this->channels) {
@@ -259,7 +262,7 @@ final readonly class DeadManSwitch
      * @param list<string>             $channels
      * @param list<RecipientInterface> $recipients
      */
-    private function deliver(string $task, DateTimeImmutable $lateSince, array $channels, array $recipients): bool
+    private function deliver(NotifierInterface $notifier, string $task, DateTimeImmutable $lateSince, array $channels, array $recipients): bool
     {
         $notification = new Notification(\sprintf('Scheduled task "%s" is late', $task), $channels)
             ->content(\sprintf('It was expected to run again by %s.', $lateSince->format(DateTimeInterface::ATOM)))
@@ -268,7 +271,7 @@ final readonly class DeadManSwitch
         $unreached = [] === $recipients && \in_array($this->kind($context['channel']), ['email', 'sms'], true);
 
         try {
-            $this->notifier?->send($notification, ...$recipients);
+            $notifier->send($notification, ...$recipients);
         } catch (Throwable $throwable) {
             $context['exception'] = $throwable;
 

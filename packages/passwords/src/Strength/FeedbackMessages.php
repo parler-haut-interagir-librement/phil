@@ -37,9 +37,7 @@ final readonly class FeedbackMessages
     {
         $locale = strtolower(str_replace('-', '_', $locale));
         $language = explode('_', $locale)[0];
-        $chosen = array_find(self::LOCALES, static fn (string $known): bool => strtolower($known) === $locale)
-            ?? array_find(self::LOCALES, static fn (string $known): bool => strtolower($known) === $language)
-            ?? self::DEFAULT_LOCALE;
+        $chosen = \in_array($locale, self::LOCALES, true) ? $locale : (\in_array($language, self::LOCALES, true) ? $language : self::DEFAULT_LOCALE);
 
         /** @var array<string, string> $messages */
         $messages = require self::TRANSLATIONS.self::DOMAIN.'.'.$chosen.'.php';

@@ -35,7 +35,8 @@ final readonly class HeartbeatsCheck implements HealthCheck
     public function check(): CheckOutcome
     {
         $statuses = $this->heartbeats->statuses();
-        $late = $ahead = [];
+        $late = [];
+        $ahead = [];
 
         foreach ($statuses as $status) {
             if (HeartbeatState::Late === $status->state) {
