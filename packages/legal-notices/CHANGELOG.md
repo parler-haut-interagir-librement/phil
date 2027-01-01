@@ -6,6 +6,18 @@ All notable changes to `phil/legal-notices` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+Keep one writing per locale in the texts of an application, `fr_CA` or `fr-CA`: a version, a retention label or a consent
+category that has both is now refused.
+
+### Fixed
+
+- A text given twice for a locale, as `fr-CA` and `fr_CA`, is refused with the reason `duplicate_locale`; the last one
+  replaced the other without a word.
+
 ## 0.2.2-alpha - 2026-12-29
 
 ### Fixed

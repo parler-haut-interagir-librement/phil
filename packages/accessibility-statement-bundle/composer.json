@@ -40,7 +40,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/legal-notices-bundle": "^0.2@dev",
+        "phil/legal-notices-bundle": "^0.2@dev || ^0.3@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "symfony/browser-kit": "^8.2.2",

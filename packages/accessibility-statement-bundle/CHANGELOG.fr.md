@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=caf0a17d9519861e57b2f72f5b0a51b78e9b0ce671b87e717adf9000784a8da7 -->
+<!-- phil-dev source-sha256=51b70b277693b6ba17c4aad982619d2ad36e77ef755bba8dd7f9dae64932545f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/legal-notices-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.
 
 ### Sécurité
 

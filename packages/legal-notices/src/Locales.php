@@ -73,7 +73,7 @@ final class Locales
     }
 
     /**
-     * Texts by locale, each trimmed, not empty, valid UTF-8 and within a size; 32 locales at most.
+     * Texts by locale, each trimmed, not empty, valid UTF-8 and within a size; 32 locales at most, each given once.
      *
      * @param array<array-key, mixed> $texts
      *
@@ -100,6 +100,10 @@ final class Locales
 
             if (\strlen($text) > $maxBytes || !mb_check_encoding($text, 'UTF-8')) {
                 throw InvalidLegalNotice::because('invalid_text', \sprintf('The %s in "%s" is UTF-8 text of %d bytes at most.', $what, $locale, $maxBytes));
+            }
+
+            if (isset($kept[$locale])) {
+                throw InvalidLegalNotice::because('duplicate_locale', \sprintf('The %s in "%s" is given twice, written with "-" and with "_".', $what, $locale));
             }
 
             $kept[$locale] = $text;

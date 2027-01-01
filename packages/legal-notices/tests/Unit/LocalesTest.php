@@ -104,6 +104,8 @@ final class LocalesTest extends TestCase
         yield 'too long' => [['fr' => str_repeat('a', 11)], 'invalid_text', 'The body in "fr" is UTF-8 text of 10 bytes at most.'];
         yield 'not UTF-8' => [['fr' => "\xC3"], 'invalid_text', 'The body in "fr" is UTF-8 text of 10 bytes at most.'];
         yield 'a bad locale' => [['FR' => 'a'], 'locale', '"FR" is not a locale such as "en" or "fr_CA".'];
+        yield 'the same locale written in two ways' => [['fr-CA' => 'a', 'fr_CA' => 'b'], 'duplicate_locale', 'The body in "fr_CA" is given twice, written with "-" and with "_".'];
+        yield 'the same text in the same locale' => [['fr_CA' => 'a', 'fr-CA' => 'a'], 'duplicate_locale', 'The body in "fr_CA" is given twice, written with "-" and with "_".'];
         yield 'a numbered key' => [['a'], 'locale', '"0" is not a locale such as "en" or "fr_CA".'];
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3da9872441d5ab785a5b35c1f14145463f3dfaaa1372346958bfbb95bac7676f -->
+<!-- phil-dev source-sha256=61b7c2ca3456ba0963af0cbc4a6012c447c276ffe7d283e1dfc42a5fc934fa5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/legal-notices` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+Gardez une seule écriture par locale dans les textes d'une application, `fr_CA` ou `fr-CA` : une version, un libellé de
+durée ou une catégorie de consentement qui a les deux est maintenant refusé.
+
+### Corrigé
+
+- Un texte donné deux fois pour une locale, en `fr-CA` et en `fr_CA`, est refusé avec la raison `duplicate_locale` ; le
+  dernier remplaçait l'autre sans rien dire.
 
 ## 0.2.2-alpha - 2026-12-29
 

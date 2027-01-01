@@ -45,8 +45,8 @@ new LegalDocumentVersion(
 ```
 
 A draft has no publication date; a published or withdrawn version has one, and takes effect then or later. A locale is
-`fr` or `fr_CA` — a `-` is read as `_`, in the locale asked for too —, 32 at most; each body and
-summary is trimmed and may not be empty.
+`fr` or `fr_CA` — a `-` is read as `_`, in the locale asked for too —, 32 at most, each given once: `fr-CA` and
+`fr_CA` together are refused, with the reason `duplicate_locale`. Each body and summary is trimmed and may not be empty.
 
 | Method | Returns |
 |---|---|
