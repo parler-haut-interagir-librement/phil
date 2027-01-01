@@ -58,7 +58,7 @@ final readonly class ContactFormController
         }
 
         return new Response(
-            $this->twig->render($this->template, ['form' => $form->createView(), 'sent' => $request->query->getBoolean('sent'), 'failed' => $failed]),
+            $this->twig->render($this->template, ['form' => $form->createView(), 'sent' => !$form->isSubmitted() && $request->query->getBoolean('sent'), 'failed' => $failed]),
             match (true) {
                 $failed => Response::HTTP_SERVICE_UNAVAILABLE,
                 $form->isSubmitted() => Response::HTTP_UNPROCESSABLE_ENTITY,

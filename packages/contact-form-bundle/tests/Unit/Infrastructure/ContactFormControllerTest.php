@@ -62,6 +62,17 @@ final class ContactFormControllerTest extends TestCase
         self::assertSame('page:name,email,subject,message|sent:yes|failed:no', $this->controller(new RecordingMailer())(Request::create('/contact?sent=1'))->getContent());
     }
 
+    public function testASecondMessageRefusedIsNotThankedForTheFirst(): void
+    {
+        $post = static fn (string $message): Request => Request::create('/contact?sent=1', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => $message]]);
+
+        $invalid = $this->controller(new RecordingMailer())($post('Short'));
+        self::assertSame([422, 'page:name,email,subject,message|sent:no|failed:no'], [$invalid->getStatusCode(), $invalid->getContent()]);
+
+        $down = $this->controller(new RecordingMailer('Connection refused.'))($post('A quote, please.'));
+        self::assertSame([503, 'page:name,email,subject,message|sent:no|failed:yes'], [$down->getStatusCode(), $down->getContent()]);
+    }
+
     public function testAMessageIsSentThenThePageRedirected(): void
     {
         $mailer = new RecordingMailer();

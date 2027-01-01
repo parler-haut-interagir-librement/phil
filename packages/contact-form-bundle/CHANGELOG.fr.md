@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98c136a84d4c1b0b10942d9d1e118e0ba3818e3f6615e776f53f672f68c670ab -->
+<!-- phil-dev source-sha256=64d5559b3326a3e2a391f75ff499a9f45fa0614c3055df9332c103063b2f4181 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ avec le formulaire. Voir [Demander un consentement](doc/fr/page.md#demander-un-c
 - Le journal d'un message refusé porte la classe et le code de l'échec, et non plus le texte du serveur de courriel, qui
   peut citer l'adresse du visiteur et celle du site. Les lignes déjà écrites ne sont pas nettoyées. Une alerte qui lit
   `reason` dans le contexte lit maintenant `error` et `code`.
+
+### Corrigé
+
+- Un second message refusé depuis la page qui remercie du premier n'affiche plus le merci à côté de l'erreur.
+- Un objet `0` est aussi dans le corps du courriel, et non plus seulement dans son en-tête.
 
 ## 0.3.0-alpha - 2026-12-26
 

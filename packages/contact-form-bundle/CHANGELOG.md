@@ -23,6 +23,11 @@ The next version is 0.4.0-alpha.
   may quote the addresses of the visitor and of the site. Lines already written are not cleaned. An alert that reads
   `reason` in the context now reads `error` and `code`.
 
+### Fixed
+
+- A second message refused from the page that thanks for the first no longer shows the thanks beside the error.
+- A subject of `0` is in the body of the email too, not only in its header.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

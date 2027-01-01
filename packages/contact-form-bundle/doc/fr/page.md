@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=810621d422656d8b2cce81dcfa871b4d89235bc1c1c6506a4ba5fa4b8cae5368 -->
+<!-- phil-dev source-sha256=4cd1ad10de0f809d051eb35412e490f831af6fdd7f20379c12d3c1ecd98d0e04 -->
 # La page
 
 `ContactFormController` affiche le formulaire et, une fois qu'un message est valide et envoyé, redirige vers la même
@@ -6,7 +6,7 @@ page avec `?sent=1` — `303 See Other` — afin que recharger la page n'envoie 
 
 | Réponse | Quand |
 |---|---|
-| `200` | La page, ou la page après le départ d'un message (`sent` est vrai) |
+| `200` | La page, ou la page après le départ d'un message (`sent` est vrai, jusqu'au prochain envoi du formulaire) |
 | `303` | Le message est parti |
 | `422` | Un champ manque ou est incorrect, le texte du consentement a changé depuis l'affichage de la page, ou la protection a retenu la soumission |
 | `503` | Le transport de courriel a refusé le message, ou a dépassé la limite de son propre limiteur de débit, avec un `Retry-After` du nombre de secondes jusqu'à ce que le limiteur en permette un autre : le formulaire reste rempli et invite à réessayer ; le refus est journalisé, jamais le message |

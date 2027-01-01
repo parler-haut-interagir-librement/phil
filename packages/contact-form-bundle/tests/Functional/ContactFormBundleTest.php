@@ -82,6 +82,19 @@ final class ContactFormBundleTest extends KernelTestCase
         self::assertStringNotContainsString('checked', (string) $response->getContent());
     }
 
+    public function testASubjectOfZeroIsInTheBody(): void
+    {
+        [, $email] = $this->send(['subject' => '0']);
+        self::assertStringContainsString("\nObjet : 0\n", (string) $email->getTextBody());
+        self::assertStringContainsString('<p>Objet : 0</p>', (string) $email->getHtmlBody());
+    }
+
+    public function testAnEmptySubjectHasNoLineInTheBody(): void
+    {
+        [, $email] = $this->send(['subject' => '']);
+        self::assertStringNotContainsString('Objet', $email->getTextBody().$email->getHtmlBody());
+    }
+
     public function testAnUntickedConsentIsNotClaimed(): void
     {
         [$response, $email] = $this->send([]);
