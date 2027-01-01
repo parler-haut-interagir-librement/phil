@@ -114,12 +114,12 @@ final class AccessCodesTest extends TestCase
     public function testTheSecondHourOfAClockChangeIsKept(): void
     {
         $lastSecond = new DateTimeImmutable('2026-11-01T01:59:59.800000-05:00')->setTimezone(new DateTimeZone('America/Toronto'));
-        $this->clock = new MockClock('2026-10-31 10:00:00', 'America/Toronto');
+        $this->clock = new MockClock('2026-10-31 10:00:00.5', 'America/Toronto');
 
         $batch = $this->codes()->create('Cards', 1, $lastSecond)->batch;
 
         self::assertSame($lastSecond->getTimestamp(), $batch->expiresAt?->getTimestamp());
-        self::assertSame('000000', $batch->expiresAt->format('u'));
+        self::assertSame(['000000', '000000'], [$batch->createdAt->format('u'), $batch->expiresAt->format('u')]);
     }
 
     public function testABatchIsCreatedWithDistinctCodesStoredHashed(): void

@@ -51,13 +51,13 @@ final readonly class RedemptionLinks
     /**
      * The parameters of the page without the one the link fills in, so that no reader finds an older value first.
      *
-     * @return list<string>
+     * @return array<int, string>
      */
     private function ownParameters(): array
     {
-        return array_values(array_filter(
+        return array_filter(
             explode('&', $this->page->query ?? ''),
-            fn (string $pair): bool => '' !== $pair && $this->parameter !== urldecode(explode('=', $pair, 2)[0]),
-        ));
+            fn (string $pair): bool => '' !== $pair && $this->parameter !== urldecode(explode('=', $pair)[0]),
+        );
     }
 }

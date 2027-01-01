@@ -303,6 +303,7 @@ final class LifecycleRunnerTest extends TestCase
         $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
         $runner = $this->runner();
         $runner->run();
+
         $this->clock->advance('+60 days');
         $this->eraser->failOnceAfterRemoving = ['a'];
 
@@ -782,8 +783,8 @@ final class LifecycleRunnerTest extends TestCase
         try {
             $runner->keepAlive($this->notices->sent[0]->keepAliveToken);
             self::fail('The exception of the listener was lost.');
-        } catch (RuntimeException $exception) {
-            self::assertSame('No mailbox for ann@example.org.', $exception->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('No mailbox for ann@example.org.', $runtimeException->getMessage());
         }
 
         self::assertNull($this->states->find('a'));

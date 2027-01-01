@@ -17,7 +17,7 @@ use Phil\AuditBundle\Domain\Export\ExportedFact;
  * sequence let the receiver drop a row it already has.
  *
  * A run is bounded: it sends at most `$max` rows, shared between the segments, and the next run carries on where it
- * stopped. With fewer rows than segments, the last ones wait.
+ * stopped. With fewer rows than segments, some segments wait.
  */
 final readonly class DashboardFeed
 {
@@ -55,16 +55,12 @@ final readonly class DashboardFeed
 
             foreach ($waiting as $place => $segment) {
                 // An equal share of what is left, so that a busy segment never keeps the others waiting.
-                $share = min($this->batch, max(1, intdiv($left, \count($waiting) - $place)));
+                $share = min($this->batch, intdiv($left, \count($waiting) - $place));
                 $count = $this->feedSegment($segment, $share);
                 $left -= $count;
 
                 if ($count > 0) {
                     $sent[$segment] = ($sent[$segment] ?? 0) + $count;
-                }
-
-                if ($left < 1) {
-                    break 2;
                 }
 
                 if ($count === $share) {
