@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Unit\Domain\Routing;
 
+use Doctrine\ORM\Mapping\Column;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Routing\Route;
 use Phil\ContentBundle\Domain\Routing\RouteId;
@@ -12,6 +13,7 @@ use Phil\LocaleDimensions\Locale;
 use Phil\Slug\Slug;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 #[CoversClass(Route::class)]
 final class RouteTest extends TestCase
@@ -70,5 +72,14 @@ final class RouteTest extends TestCase
 
         self::assertTrue($route->isHistory());
         self::assertSame('news:42', $route->content()->toString());
+    }
+
+    public function testARouteNamesTheTenantOfItsContent(): void
+    {
+        $content = ContentReference::of('news', '42');
+
+        self::assertSame('acme', Route::current($content, Locale::fromString('fr'), Slug::fromString('ouverture'), 'acme')->tenant());
+        self::assertSame('', Route::current($content, Locale::fromString('fr'), Slug::fromString('ouverture'))->tenant(), 'A kind every tenant shares.');
+        self::assertSame(255, new ReflectionProperty(Route::class, 'tenantKey')->getAttributes(Column::class)[0]->newInstance()->length);
     }
 }

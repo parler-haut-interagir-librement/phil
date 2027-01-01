@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e0d8390ea302fa8b449cdce5a62de2d34465bd32b5e011ebb07093874d2d8da -->
+<!-- phil-dev source-sha256=1fd0e38a73863cedda7debaf55328b2805d33b5e7251b62cbcedb1b9b1a94ecf -->
 # Références et import
 
 ## Le modèle
@@ -76,12 +76,13 @@ use Phil\Citations\Import\RisReader;
 $references = new RisReader()->read($ris);
 ```
 
-Un enregistrement va de sa balise `TY` à sa balise `ER` ; une ligne sans balise prolonge la valeur qui la précède, et le
-texte hors des enregistrements est omis. `AU`/`A1` sont les auteurs, `A2`/`ED` les directeurs, `A3` les directeurs de
-collection, `A4` les traducteurs, chacun sous la forme « Nom, Prénom, Suffixe » ou un littéral ; `PY`, `Y1` ou `DA` est
-la date de publication, jamais un intervalle ouvert : `1985/` est l'année 1985 ; `SP` et `EP` forment l'intervalle de pages ; `SN` est un ISSN pour un périodique, un ISBN
-sinon. L'identifiant est la balise `ID`, ou le nom de famille du premier auteur et l'année rendus en ASCII (`smith2020`,
-puis `smith2020a`), ou `ref` et le numéro de l'enregistrement.
+Un enregistrement va de sa balise `TY` à sa balise `ER` ; une ligne sans balise prolonge la valeur qui la précède, et
+le texte hors des enregistrements est omis. `AU`/`A1` sont les auteurs, `A2`/`ED` les directeurs, `A3` les directeurs
+de collection, `A4` les traducteurs, chacun sous la forme « Nom, Prénom, Suffixe » ou un littéral ; `PY`, `Y1` ou `DA`
+est la date de publication, jamais un intervalle ouvert : `1985/` est l'année 1985 ; `SP` et `EP` forment l'intervalle
+de pages ; `SN` est un ISSN pour un périodique, un ISBN sinon. L'identifiant est la balise `ID`, ou le nom de famille
+du premier auteur et l'année rendus en ASCII (`smith2020`, puis `smith2020a`), ou `ref` et le numéro de
+l'enregistrement.
 
 ## Limites
 

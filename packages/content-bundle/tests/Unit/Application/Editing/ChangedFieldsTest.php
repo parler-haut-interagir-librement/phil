@@ -47,6 +47,11 @@ final class ChangedFieldsTest extends TestCase
             ['bodyFormat' => 'html', 'bodySource' => '<p>Un</p>', 'slug' => 'a'],
             ['bodySource' => '<p>Deux</p>', 'bodyFormat' => 'html'],
         ];
+        yield 'another field changed, beside a body' => [
+            ['bodyFormat' => 'html', 'bodySource' => '<p>Un</p>', 'slug' => 'b'],
+            ['bodyFormat' => 'html', 'bodySource' => '<p>Un</p>', 'slug' => 'a'],
+            ['slug' => 'b'],
+        ];
         yield 'the format changed, with its source' => [
             ['bodyFormat' => 'markdown', 'bodySource' => "Un\r\ndeux"],
             ['bodyFormat' => 'text', 'bodySource' => "Un\ndeux"],

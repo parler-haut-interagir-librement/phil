@@ -99,10 +99,12 @@ final class ReferenceListTest extends TestCase
     public static function differences(): iterable
     {
         yield 'by year' => [self::reference('a', 'T', 1985), self::reference('a', 'T', 1986), '"T" (1985) and "T" (1986)'];
+        yield 'by title, in two years' => [self::reference('a', 'T', 1985), self::reference('a', 'U', 1986), '"T" and "U"'];
+        yield 'by year, of two authors' => [self::reference('a', 'T', 1985, 'Lee'), self::reference('a', 'T', 1986, 'Roy'), '"T" (1985) and "T" (1986)'];
         yield 'by author' => [self::reference('a', 'T', 1985, 'Lee'), self::reference('a', 'T', 1985, 'Roy'), '"T" (1985, Lee) and "T" (1985, Roy)'];
         yield 'by author, without a year' => [self::reference('a', 'T', author: 'Lee'), self::reference('a', 'T'), '"T" (Lee) and "T"'];
-        yield 'by nothing it names' => [self::reference('a', 'T', doi: '10.1/a'), self::reference('a', 'T', doi: '10.1/b'), '"T" and "T"'];
-        yield 'without a title' => [self::reference('a', ''), self::reference('a', "Un\ntitre"), 'an untitled reference and "Un titre"'];
+        yield 'by nothing it names' => [self::reference('a', 'T', 1985, 'Lee', doi: '10.1/a'), self::reference('a', 'T', 1985, 'Lee', doi: '10.1/b'), '"T" and "T"'];
+        yield 'without a title' => [self::reference('a', ''), self::reference('a', "\nUn\ntitre"), 'an untitled reference and "Un titre"'];
         yield 'by a long title' => [self::reference('a', str_repeat('é', 121)), self::reference('a', str_repeat('e', 120)), '"'.str_repeat('é', 119).'…" and "'.str_repeat('e', 120).'"'];
     }
 

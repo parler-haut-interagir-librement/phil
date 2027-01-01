@@ -25,7 +25,7 @@ final readonly class LocalMoment
         $text = trim($text);
 
         try {
-            $parsed = DateTimeImmutable::createFromFormat('!'.self::FORMAT, $text, $zone);
+            $parsed = DateTimeImmutable::createFromFormat(self::FORMAT, $text, $zone);
         } catch (ValueError) {
             // A null byte in the text.
             return null;
@@ -37,9 +37,9 @@ final readonly class LocalMoment
 
         $wall = $parsed->getTimestamp() + $parsed->getOffset();
         // Around the hour that repeats, the offset of the day before is the one of its first passage.
-        $before = $zone->getOffset(new DateTimeImmutable('@'.($wall - 86_400)));
+        $before = $zone->getOffset(new DateTimeImmutable('@'.$wall)->modify('-1 day'));
         $first = new DateTimeImmutable('@'.($wall - $before))->setTimezone($zone);
 
-        return $first < $parsed && $first->format(self::FORMAT) === $text ? $first : $parsed;
+        return $first->format(self::FORMAT) === $text ? min($first, $parsed) : $parsed;
     }
 }

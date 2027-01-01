@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\ContentBundle\Application\Contract\ContentTenant;
 use Phil\ContentBundle\Application\Exception\WriteConflict;
 use Phil\ContentBundle\Application\Merger\TemplateMerger;
 use Phil\ContentBundle\Application\Merger\WorkflowMerger;
@@ -574,6 +575,61 @@ abstract class ContentStorageTestCase extends TestCase
         self::assertNull($routes->findBySlug('article', Locale::fromString('fr'), Slug::fromString('ouverture')));
     }
 
+    public function testTheRoutesOfAnotherTenantAreNotFound(): void
+    {
+        $french = Locale::fromString('fr');
+        $slug = Slug::fromString('ouverture');
+        $content = ContentReference::of('article', '1');
+        $of = function (?string $tenant): DoctrineRouteRepository {
+            $tenants = self::createStub(ContentTenant::class);
+            $tenants->method('of')->willReturn($tenant);
+
+            return new DoctrineRouteRepository($this->entityManager, $tenants);
+        };
+        $of('acme')->add(Route::current($content, $french, $slug, 'acme'));
+        $this->flushAndClear();
+
+        self::assertSame('acme', $of('acme')->findBySlug('article', $french, $slug)?->tenant());
+
+        foreach (['globex', null] as $other) {
+            if (null === $other) {
+                $this->connection->executeStatement('DROP TABLE phil_content_route');
+            }
+
+            self::assertNull($of($other)->findBySlug('article', $french, $slug));
+            self::assertNull($of($other)->findCurrent($content, $french));
+            self::assertSame([], $of($other)->findCurrentAmong('article', $french, ['1']));
+            self::assertSame([], $of($other)->findAllOf($content));
+        }
+    }
+
+    /**
+     * An identifier may name a root of each tenant, when their kinds are kept apart.
+     */
+    public function testATenantFreesItsOwnSingleKindOnly(): void
+    {
+        $tenants = self::createStub(ContentTenant::class);
+        $tenants->method('of')->willReturn('acme', 'globex', 'globex');
+        $singles = new DoctrineSingleRootRepository($this->entityManager, $tenants);
+        $home = ContentReference::of('home_page', '1');
+        $singles->claim($home);
+        $singles->claim($home);
+
+        $singles->release($home);
+
+        self::assertSame(['acme'], $this->connection->fetchFirstColumn('SELECT tenant_key FROM '.SingleRoot::TABLE));
+    }
+
+    public function testASingleKindOfATenantIsNotRecordedOutsideOfOne(): void
+    {
+        $outside = self::createStub(ContentTenant::class);
+        $outside->method('of')->willReturn(null);
+
+        $this->expectExceptionObject(InvalidContent::withoutTenant('home_page'));
+
+        new DoctrineSingleRootRepository($this->entityManager, $outside)->claim(ContentReference::of('home_page', '1'));
+    }
+
     public function testContentsWhoseIdentifiersDifferByCaseKeepTheirOwnRoutesAndRoots(): void
     {
         $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
@@ -883,6 +939,7 @@ abstract class ContentStorageTestCase extends TestCase
         $routes->add(Route::current(ContentReference::of('article', '1'), $french, Slug::fromString('un')));
         $routes->add(Route::current(ContentReference::of('article', '2'), $french, Slug::fromString('deux')));
         $routes->add(Route::current(ContentReference::of('article', '2'), Locale::fromString('en'), Slug::fromString('two')));
+        $routes->add(Route::current(ContentReference::of('article', '4'), $french, Slug::fromString('quatre')));
         $routes->add(Route::current(ContentReference::of('page', '1'), $french, Slug::fromString('page')));
 
         $old = Route::current(ContentReference::of('article', '3'), $french, Slug::fromString('trois'));

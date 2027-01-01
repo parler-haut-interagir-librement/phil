@@ -73,11 +73,11 @@ use Phil\Citations\Import\RisReader;
 $references = new RisReader()->read($ris);
 ```
 
-A record runs from its `TY` tag to its `ER` tag; a line without a tag continues the value before it, and text outside records
-is left out. `AU`/`A1` are authors, `A2`/`ED` editors, `A3` collection editors, `A4` translators, each « Last, First,
-Suffix » or a literal; `PY`, `Y1` or `DA` is the issued date, never an open range: `1985/` is the year 1985; `SP` and `EP` make the page range; `SN` is an ISSN for a
-periodical, an ISBN otherwise. The id is the `ID` tag, or the first author's family and the year made ASCII
-(`smith2020`, then `smith2020a`), or `ref` and the record's number.
+A record runs from its `TY` tag to its `ER` tag; a line without a tag continues the value before it, and text outside
+records is left out. `AU`/`A1` are authors, `A2`/`ED` editors, `A3` collection editors, `A4` translators, each « Last,
+First, Suffix » or a literal; `PY`, `Y1` or `DA` is the issued date, never an open range: `1985/` is the year 1985;
+`SP` and `EP` make the page range; `SN` is an ISSN for a periodical, an ISBN otherwise. The id is the `ID` tag, or the
+first author's family and the year made ASCII (`smith2020`, then `smith2020a`), or `ref` and the record's number.
 
 ## Limits
 

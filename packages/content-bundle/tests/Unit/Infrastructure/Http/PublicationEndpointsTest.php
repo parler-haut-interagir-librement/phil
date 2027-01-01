@@ -277,6 +277,19 @@ final class PublicationEndpointsTest extends TestCase
         }
     }
 
+    public function testACanonicalAddressOnAHostThatCannotBeReadIsElsewhere(): void
+    {
+        $this->router->getContext()->setHost('exa mple.com');
+        $page = $this->manager->create('example', 'fr', ['slug' => 'bonjour', 'seoCanonicalUrl' => 'https://example.com/bonjour']);
+        $this->manager->publish($page, 'fr');
+
+        $sitemap = new Sitemap();
+
+        new ContentUrlProvider($this->contents->locales, $this->resourceRoutes, $this->published, $this->urls)->provide($sitemap, null);
+
+        self::assertArrayNotHasKey('example', $sitemap->sections());
+    }
+
     public function testADraftIsPreviewedAtItsSignedLink(): void
     {
         $reference = $this->manager->create('example', 'fr', ['templateKey' => 'news', 'excerptTitle' => 'Bientôt']);

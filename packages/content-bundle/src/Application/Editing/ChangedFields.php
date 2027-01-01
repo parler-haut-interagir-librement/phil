@@ -30,8 +30,10 @@ final readonly class ChangedFields
         );
 
         // A source is compiled in the format given with it, and a format given alone is ignored.
-        if ([] !== array_intersect_key($changed, ['bodySource' => true, 'bodyFormat' => true])) {
-            $changed += array_intersect_key($submitted, ['bodySource' => true, 'bodyFormat' => true]);
+        $body = array_intersect_key($submitted, array_flip(['bodySource', 'bodyFormat']));
+
+        if ([] !== array_intersect_key($changed, $body)) {
+            $changed += $body;
         }
 
         return $changed;
