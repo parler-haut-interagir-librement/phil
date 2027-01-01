@@ -52,17 +52,15 @@ final readonly class Heartbeats
         }
 
         $now = $this->clock->now();
-        $ahead = ($this->store->lastBeat($task)?->getTimestamp() ?? 0) - $now->getTimestamp();
+        $last = $this->store->lastBeat($task) ?? $now;
+        $ahead = $last->getTimestamp() - $now->getTimestamp();
 
-        if ($ahead > 0 && $ahead <= HeartbeatStatus::CLOCK_TOLERANCE_SECONDS) {
-            return true;
-        }
-
-        if ($ahead > 0) {
+        if ($ahead > HeartbeatStatus::CLOCK_TOLERANCE_SECONDS) {
             $this->logger?->warning('The last beat of the scheduled task {task} is {seconds} s ahead of this clock: check the clocks of the servers.', ['task' => $task, 'seconds' => $ahead]);
+            $last = $now;
         }
 
-        $this->store->beat($task, $now);
+        $this->store->beat($task, max($last, $now));
 
         return true;
     }
