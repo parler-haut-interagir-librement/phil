@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7376719a97de6364cde437ebff66eb07b8e24663cca353375bfa0311915d21b6 -->
+<!-- phil-dev source-sha256=6a6aa6a9b08797595c6d04f4900509c98b579707a4194af585cd53c600ecc770 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,13 @@ La prochaine version est la 0.11.0-alpha.
 - **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
   champ caché `consent`, avec `fingerprint` pour valeur : voir
   [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
+- **Rupture** pour un limiteur à vous : `ConfirmationThrottle::allowsConfirmation()` prend la liste en deuxième
+  argument.
+
+### Corrigé
+
+- Une personne qui demande deux listes de suite reçoit la confirmation de chacune : le délai entre deux confirmations
+  comptait la personne, pas la liste, et la seconde demande attendait sans courriel.
 
 ## 0.10.0-alpha - 2026-12-29
 

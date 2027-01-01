@@ -37,6 +37,13 @@ The next version is 0.11.0-alpha.
   `purgeRecipientClicks()`.
 - **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
   `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
+- **Breaking** for a throttle of your own: `ConfirmationThrottle::allowsConfirmation()` takes the list as its second
+  argument.
+
+### Fixed
+
+- Someone who asks for two lists in a row gets the confirmation of each: the delay between two confirmations counted the
+  person, not the list, and the second request waited without a message.
 
 ## 0.10.0-alpha - 2026-12-29
 

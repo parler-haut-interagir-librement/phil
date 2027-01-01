@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22f4f83885cf55f391239e286ef6140b8519cdc8f9be2e2a2590499f90c988fd -->
+<!-- phil-dev source-sha256=9b0989c035ad74cb82c93993f0b91af2e9346b5ef4a2b9e60d6a2ea62ef5cbbd -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.

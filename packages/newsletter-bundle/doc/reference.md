@@ -20,7 +20,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Writes the text part of a message from its HTML, the address of each link after its words |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | interface | Sends one signed webhook of an audience event to a receiver |
 | `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | interface | The mailbox the bounces come back to |
-| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | The delay before another confirmation of a double opt-in goes to the same subscriber |
+| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | The delay before another confirmation of a double opt-in to the same list goes to the same subscriber |
 | `Phil\NewsletterBundle\Application\Contract\CurrentSite` | interface | The site a request is for |
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | interface | Chooses the recipients of a campaign |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | interface | The pace of sending |

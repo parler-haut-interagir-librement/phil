@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e5575c9c64df5aed0c8ca99ad77d77ed506b49c0e6cb8a490e214ded9be9cf9 -->
+<!-- phil-dev source-sha256=5cfe6e53866ebf112fd64cdcf7ba53c90212bcefd24553510b8b676e7433ec36 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -10,7 +10,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|---|
 | `Phil\NewsletterBundle\Application\Contract\CurrentSite` | `site(): Site`, le site de la requête | `ConfiguredSite`, le site configuré |
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | `recipients(Campaign, DateTimeImmutable): iterable<string>`, les identifiants des abonnés, chacun une fois | `ListRecipients`, la liste entière |
-| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | `allowsConfirmation(string $subscriberId): bool`, une place prise pour une confirmation, ou `false` dans le délai | `SubscriptionRateLimiter`, avec `subscription.rate_limit` |
+| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | `allowsConfirmation(string $subscriberId, string $listId): bool`, une place prise pour une confirmation de la liste, ou `false` dans le délai | `SubscriptionRateLimiter`, avec `subscription.rate_limit` |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | `wait(SenderProfile, string $domain): int`, 0 et une place prise, ou les secondes à attendre | `RateLimiterSendThrottle` |
 | `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | `unread(int $limit)`, les messages bruts par identifiant ; `acknowledge(string $id)` ; `setAside(string $id)`, traité mais gardé pour la revue, jamais supprimé | `ImapBounceMailbox`, avec `bounces.imap` |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | `send(string $url, string $body, string $id)`, qui lève `WebhookNotDelivered` | `StandardWebhooksAudienceSender`, avec `webhooks` |

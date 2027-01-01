@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=085b5329aae427698655b3f76d5b270402f350aae36f2b52c6f98d379c25bab5 -->
+<!-- phil-dev source-sha256=4dc7af3b42ae800bb3501e3c29bd3bb687054554904c4b88eaaed7ddc274f046 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -80,7 +80,7 @@ définit un :
 |---|---|---|
 | Par adresse de client, ou par réseau IPv6 /64 | 10 par heure, fenêtre glissante | `429`, `Too many attempts: please try again later.` |
 | Par adresse saisie, sur chaque site, abonnée ou non | 5 par heure, fenêtre glissante | `429`, la même page |
-| La confirmation d'une double confirmation, par abonné | une toutes les 5 minutes, seau à jetons | Aucune confirmation n'est envoyée ; la page remercie comme toujours |
+| La confirmation d'une double confirmation, par abonné et par liste | une toutes les 5 minutes, seau à jetons | Aucune confirmation n'est envoyée ; la page remercie comme toujours |
 
 L'adresse saisie est dépouillée de ses espaces et mise en minuscules, pour que ses graphies partagent leur compte, et
 elle est comptée qu'elle soit abonnée ou non : les réponses n'apprennent à personne qui est sur une liste. Un refus par le

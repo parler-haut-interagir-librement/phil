@@ -28,11 +28,14 @@ use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 #[CoversClass(Subscriptions::class)]
 #[CoversClass(Subscriber::class)]
@@ -86,9 +89,9 @@ final class SubscriptionsTest extends TestCase
             /** @var list<string> */
             public array $asked = [];
 
-            public function allowsConfirmation(string $subscriberId): bool
+            public function allowsConfirmation(string $subscriberId, string $listId): bool
             {
-                $this->asked[] = $subscriberId;
+                $this->asked[] = $subscriberId.' '.$listId;
 
                 return 1 === \count($this->asked);
             }
@@ -101,7 +104,7 @@ final class SubscriptionsTest extends TestCase
         self::assertSame(SubscribeOutcome::ConfirmationDelayed, $subscriptions->subscribe($list, ' ADA@example.com ', Newsletter::consent()));
 
         $subscriber = $this->subscriber('ada@example.com');
-        self::assertSame([$subscriber->id, $subscriber->id], $throttle->asked);
+        self::assertSame([$subscriber->id.' '.$list->id, $subscriber->id.' '.$list->id], $throttle->asked);
         self::assertCount(1, $n->bus->messages(SendConfirmation::class));
         self::assertSame([AudienceEventType::Subscribed], $this->types(), 'A confirmation not sent announces nothing.');
         self::assertSame(SubscriberStatus::Pending, $subscriber->status);
@@ -109,6 +112,24 @@ final class SubscriptionsTest extends TestCase
 
         self::assertSame(SubscribeOutcome::Subscribed, $subscriptions->subscribe($n->list('events', false), 'ada@example.com', Newsletter::consent()), 'A single opt-in asks nothing of the throttle.');
         self::assertCount(2, $throttle->asked);
+    }
+
+    public function testTwoListsAskedForInARowEachSendTheirConfirmation(): void
+    {
+        $storage = new InMemoryStorage();
+        $open = new RateLimiterFactory(['id' => 'open', 'policy' => 'no_limit'], $storage);
+        $resend = new RateLimiterFactory(['id' => 'resend', 'policy' => 'token_bucket', 'limit' => 1, 'rate' => ['interval' => '5 minutes', 'amount' => 1]], $storage);
+        $n = $this->newsletter;
+        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, $n->consents, new EmailValidator(), $n->bus, $n->events, $n->clock, new SubscriptionRateLimiter($open, $open, $resend, Newsletter::KEY));
+        $news = $n->list();
+        $events = $n->list('events');
+
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent()));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent()));
+        self::assertSame(SubscribeOutcome::ConfirmationDelayed, $subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent()));
+
+        $id = $this->subscriber('ada@example.com')->id;
+        self::assertEquals([new SendConfirmation($id, $news->id), new SendConfirmation($id, $events->id)], $n->bus->messages(SendConfirmation::class));
     }
 
     public function testASingleOptInSubscribesAtOnce(): void

@@ -75,7 +75,7 @@ Rate Limiter, in the pool of `rate_limiter_storage`, under `lock.factory` when t
 |---|---|---|
 | Per client address, or IPv6 /64 network | 10 an hour, sliding window | `429`, `Too many attempts: please try again later.` |
 | Per address typed, on each site, subscribed or not | 5 an hour, sliding window | `429`, the same page |
-| The confirmation of a double opt-in, per subscriber | one every 5 minutes, token bucket | No confirmation is sent; the page thanks as it always does |
+| The confirmation of a double opt-in, per subscriber and list | one every 5 minutes, token bucket | No confirmation is sent; the page thanks as it always does |
 
 The address typed is trimmed and lowercased, so that its spellings share their count, and it is counted whether it is
 subscribed or not: the answers tell nobody who is on a list. A refusal by the client's count spends nothing of the
