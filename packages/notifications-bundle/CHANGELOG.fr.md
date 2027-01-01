@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2be9dc62f8258ff24ceefadf88c518b657b397dc35f867a89147d4bf982e1b5 -->
+<!-- phil-dev source-sha256=a043efd0358553474bb31712305d53227090e20a809aab036aaffdcb749d8817 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,8 @@ La prochaine version est la 0.10.0-alpha.
 
 ### Corrigé
 
+- Un avis poussé dont l'adresse est trop longue garde son titre et son texte, et laisse l'adresse de côté : les deux
+  textes étaient vidés, et le navigateur montrait un avis sans un mot.
 - Un résumé dont le lien de désabonnement est en HTTP n'annonce plus la désinscription en un clic de la RFC 8058, qui
   demande HTTPS : derrière une redirection vers HTTPS, le bouton du client de courriel recevait un `403`. Un
   avertissement nomme le réglage à corriger, `framework.router.default_uri`.

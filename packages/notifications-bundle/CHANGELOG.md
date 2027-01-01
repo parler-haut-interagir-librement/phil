@@ -31,6 +31,8 @@ The next version is 0.10.0-alpha.
 
 ### Fixed
 
+- A push whose address is too long keeps its title and its body and leaves the address out: both texts were emptied, and
+  the browser showed a notification without a word.
 - A digest whose link to unsubscribe is in HTTP no longer announces the one-click unsubscription of RFC 8058, which asks
   for HTTPS: behind a redirection to HTTPS, the button of the mail client got a `403`. A warning names the setting to
   correct, `framework.router.default_uri`.
