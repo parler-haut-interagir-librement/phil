@@ -6,18 +6,24 @@ namespace Phil\ProfilesBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\ProfilesBundle\Application\LinkVerifier;
+use Phil\ProfilesBundle\Application\Profiles;
 use Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface;
 use Phil\ProfilesBundle\Domain\Enum\Audience;
+use Phil\ProfilesBundle\Domain\Event\ProfileErased;
 use Phil\ProfilesBundle\Domain\Model\DisplayNameChange;
 use Phil\ProfilesBundle\Domain\Model\Profile;
 use Phil\ProfilesBundle\Domain\Model\ProfileField;
+use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinition;
+use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinitions;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\ProfilesBundle\Tests\Unit\Fixture\FakeChecker;
+use Phil\ProfilesBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -25,6 +31,9 @@ use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(DoctrineProfileRepository::class)]
 #[UsesClass(LinkVerifier::class)]
+#[UsesClass(Profiles::class)]
+#[UsesClass(FieldDefinitions::class)]
+#[UsesClass(ProfileErased::class)]
 final class DoctrineRepositoryTest extends RepositoryContract
 {
     private EntityManager $entityManager;
@@ -123,6 +132,32 @@ final class DoctrineRepositoryTest extends RepositoryContract
         self::assertNull($this->store()->markVerified('bo', [], new DateTimeImmutable()));
         $this->refresh();
         self::assertNull($this->store()->find('ana'));
+    }
+
+    public function testAnErasureThatFailsHalfwayLeavesTheProfileWhole(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $at = new DateTimeImmutable('2026-12-02 10:00:00');
+        $this->savedWithLinks([]);
+        $this->store()->saveField(new ProfileField('ana', new FieldDefinition('city'), 'Laval', Audience::Members));
+        $this->store()->addNameChange(new DisplayNameChange('01JKPXFX000000000000000001', 'ana', 'A', $at), 10);
+        $connection->executeStatement('ALTER TABLE phil_profiles_name_change RENAME TO away');
+
+        try {
+            $this->store()->remove('ana');
+            self::fail('The names left were removed without their table.');
+        } catch (TableNotFoundException) {
+        }
+
+        self::assertSame([1, 1], [$connection->fetchOne('SELECT COUNT(*) FROM phil_profiles_profile'), $connection->fetchOne('SELECT COUNT(*) FROM phil_profiles_field')]);
+
+        $connection->executeStatement('ALTER TABLE away RENAME TO phil_profiles_name_change');
+        $events = new RecordingDispatcher();
+        $repository = new DoctrineProfileRepository(new EntityManager($connection, $this->entityManager->getConfiguration()));
+        new Profiles($repository, new FieldDefinitions([]), new MockClock(), $events)->erase('ana');
+
+        self::assertEquals([new ProfileErased('ana')], $events->all());
+        self::assertSame([0, 0, 0], array_map(static fn (string $table): mixed => $connection->fetchOne('SELECT COUNT(*) FROM '.$table), ['phil_profiles_profile', 'phil_profiles_field', 'phil_profiles_name_change']));
     }
 
     /**

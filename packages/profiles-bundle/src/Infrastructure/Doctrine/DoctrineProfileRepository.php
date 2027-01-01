@@ -66,23 +66,24 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     #[Override]
     public function remove(string $member): void
     {
-        foreach ($this->fields($member) as $field) {
-            $this->entityManager->remove($field);
-        }
+        $this->entityManager->wrapInTransaction(function () use ($member): void {
+            foreach ($this->fields($member) as $field) {
+                $this->entityManager->remove($field);
+            }
 
-        $profile = $this->find($member);
+            $profile = $this->find($member);
 
-        if ($profile instanceof Profile) {
-            $this->entityManager->remove($profile);
-        }
+            if ($profile instanceof Profile) {
+                $this->entityManager->remove($profile);
+            }
 
-        $this->entityManager->flush();
-        $this->entityManager->createQueryBuilder()
-            ->delete(DisplayNameChange::class, 'c')
-            ->where('c.member = :member AND LENGTH(c.member) = LENGTH(:member)')
-            ->setParameter('member', $member)
-            ->getQuery()
-            ->execute();
+            $this->entityManager->createQueryBuilder()
+                ->delete(DisplayNameChange::class, 'c')
+                ->where('c.member = :member AND LENGTH(c.member) = LENGTH(:member)')
+                ->setParameter('member', $member)
+                ->getQuery()
+                ->execute();
+        });
     }
 
     #[Override]

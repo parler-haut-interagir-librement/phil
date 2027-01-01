@@ -200,8 +200,8 @@ final readonly class Profiles
     }
 
     /**
-     * Erases the member's profile, its fields and its history of names. Without a profile, what an erasure cut short
-     * left behind is removed all the same, and no event is dispatched.
+     * Erases the member's profile, its fields and its history of names. Without a profile, what remains of the member is
+     * removed all the same, and no event is dispatched.
      */
     public function erase(string $member): void
     {

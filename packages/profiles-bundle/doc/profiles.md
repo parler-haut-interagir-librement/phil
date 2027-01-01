@@ -139,7 +139,9 @@ $profiles->erase('member-17');
 
 `erase()` removes the profile, its fields and its history of names, then dispatches `ProfileErased`. A member without
 a profile is erased without an error or an event.
-An erasure cut short is finished by the next one, which removes the fields and names left without a profile.
+The three are removed in one transaction: an erasure that fails leaves the profile whole. The event is dispatched once
+it is committed: when a listener fails, the erasure stands and the event is not sent again. Fields and names that an
+erasure cut short before 0.5 left without a profile are removed by the next one.
 
 With phil/privacy-bundle installed, `ProfilesPrivacy` exports and erases the member in their access and erasure requests,
 as the module `profiles`, with nothing to configure.

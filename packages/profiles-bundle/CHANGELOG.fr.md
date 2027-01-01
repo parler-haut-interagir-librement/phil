@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03a263ed209c238bf096cf6a2ceeea656936e1ba7adfd644e7dc1b09421d479f -->
+<!-- phil-dev source-sha256=78603c8cdfad3b59aceb730cd5157d3ada24f5e1999c84d0564582b4e5179b41 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Sécurité
+
+- Un effacement qui échoue en chemin laisse le profil entier, au lieu de garder seulement les anciens noms : le suivant
+  retire tout et émet `ProfileErased`.
 
 ## 0.4.0-alpha - 2026-12-29
 
