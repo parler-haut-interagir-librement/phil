@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=764cc11fb6231a33397b17247e4d750e3ef6223966bc66297dff311c978deb33 -->
+<!-- phil-dev source-sha256=c6283d31296e06326c860030962c9e72772e66fb864c7f50f745b2b426840344 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.8.1-alpha.
   `429`, une redirection ou une URL que l'expéditeur refuse, n'est plus réessayée : le gestionnaire lève
   `UnrecoverableMessageHandlingException` de Messenger, dont l'exception précédente est la `DeliveryFailed`, et le
   message va au transport des échecs.
+- Un `Retry-After` dont la date n'existe pas, ou dont le jour de la semaine est faux, est ignoré, comme le dit la
+  documentation : il était déplacé à un autre jour, et pouvait retenir une livraison jusqu'à un jour.
 
 ## 0.8.0-alpha - 2026-12-26
 

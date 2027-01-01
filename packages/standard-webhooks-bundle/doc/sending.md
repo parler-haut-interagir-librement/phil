@@ -34,7 +34,8 @@ schedule — a Messenger retry strategy, an outbox and a scheduler —, within t
 A receiver that limits its rate, or is down for a while, may say when to come back with `Retry-After`, as a number of
 seconds or an HTTP date. `DeliveryFailed::$retryAfter` gives it in seconds for an answer worth retrying: do not retry
 sooner. It is null when the header is absent or unreadable, or asks for no wait, and a day at most, so that a receiver
-cannot park its deliveries in a queue for years.
+cannot park its deliveries in a queue for years. A date that does not exist, or whose day of the week is wrong, is
+unreadable.
 
 ```php
 $delay = max($schedule->delay($attempt), $failed->retryAfter ?? 0);

@@ -21,6 +21,8 @@ The next version is 0.8.1-alpha.
   a redirect or a URL the sender refuses, is no longer retried: the handler throws Messenger's
   `UnrecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`, and the message goes to the
   failure transport.
+- A `Retry-After` whose date does not exist, or whose day of the week is wrong, is ignored, as the documentation says:
+  it was moved to another day, and could hold a delivery for up to a day.
 
 ## 0.8.0-alpha - 2026-12-26
 

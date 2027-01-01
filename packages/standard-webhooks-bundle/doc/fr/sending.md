@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e393484818ee3c1f3692310a98d92c24a2e65a02ef40bb283e16faa29b94fcd -->
+<!-- phil-dev source-sha256=88ea383e6adeeb53d6e958a25e5cba6553426273a3cb719714dbee3d0165b4ec -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -38,7 +38,7 @@ Un récepteur qui limite son débit, ou qui est en panne pour un moment, peut di
 nombre de secondes ou en date HTTP. `DeliveryFailed::$retryAfter` la donne en secondes pour une réponse qui vaut une
 nouvelle tentative : ne réessayez pas plus tôt. Elle est nulle quand l'en-tête est absent ou illisible, ou ne demande
 aucune attente, et d'un jour au plus, pour qu'un récepteur ne puisse pas laisser ses livraisons des années dans une
-file.
+file. Une date qui n'existe pas, ou dont le jour de la semaine est faux, est illisible.
 
 ```php
 $delay = max($schedule->delay($attempt), $failed->retryAfter ?? 0);
