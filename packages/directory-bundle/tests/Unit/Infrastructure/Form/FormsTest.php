@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Form;
 
 use DateTimeImmutable;
+use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\FormErrors;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\DirectoryBundle\Infrastructure\Form\NearbyType;
+use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
 use Phil\IndexingConsent\Indexing;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -28,6 +31,9 @@ use Symfony\Component\Translation\Translator;
 #[CoversClass(FormErrors::class)]
 #[CoversClass(ListingType::class)]
 #[CoversClass(EditorsType::class)]
+#[CoversClass(ClaimDecisionType::class)]
+#[CoversClass(NearbyType::class)]
+#[CoversClass(WordsType::class)]
 final class FormsTest extends TestCase
 {
     public function testTheFieldsOfAListing(): void
@@ -181,6 +187,38 @@ final class FormsTest extends TestCase
         self::assertSame(['phil_directory.name_too_long', 'phil_directory.name_too_long', ['%max%' => 255]], [$error->getMessage(), $error->getMessageTemplate(), $error->getMessageParameters()]);
     }
 
+    public function testHowFarAndFromWhichCity(): void
+    {
+        $attributes = ['data-phil--directory-bundle--nearby-target' => 'radius', 'data-action' => 'phil--directory-bundle--nearby#measure'];
+        $alone = $this->forms()->create(NearbyType::class);
+        self::assertSame(['radius' => ['phil_directory.nearby_radius', true, $attributes]], $this->fields($alone), 'No city is asked unless the site finds them.');
+        self::assertSame([50, 'phil_directory'], [$alone->get('radius')->getData(), $alone->getConfig()->getOption('translation_domain')]);
+        $radius = $alone->createView()->children['radius'];
+        self::assertSame([['10 km', '25 km', '50 km', '100 km', '250 km'], false], [$this->labels($radius), $radius->vars['choice_translation_domain']]);
+
+        $form = $this->forms()->create(NearbyType::class, null, ['city' => true]);
+        self::assertSame(['city' => ['phil_directory.nearby_city', false, ['maxlength' => 120, 'autocomplete' => 'address-level2']], 'radius' => ['phil_directory.nearby_radius', true, $attributes]], $this->fields($form));
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->forms()->create(NearbyType::class, null, ['city' => 'Laval']);
+    }
+
+    public function testWhatIsWrittenToAnotherPerson(): void
+    {
+        $options = $this->forms()->create(WordsType::class)->getConfig();
+
+        self::assertSame(['phil_directory', ['rows' => 5, 'maxlength' => 2000]], [$options->getOption('translation_domain'), $options->getOption('attr')]);
+    }
+
+    public function testTheAnswerToAClaim(): void
+    {
+        $form = $this->forms()->create(ClaimDecisionType::class);
+        self::assertSame(['phil_directory.claim_role', 'phil_directory.claim_accept', 'phil_directory.claim_reason', 'phil_directory.claim_refuse'], array_values(array_map(static fn (FormInterface $field): mixed => $field->getConfig()->getOption('label'), $form->all())));
+        $role = $form->createView()->children['role'];
+
+        self::assertSame([true, ['phil_directory.claim_role_editor', 'phil_directory.claim_role_owner']], [$role->vars['expanded'], $this->labels($role)]);
+    }
+
     private function forms(): FormFactoryInterface
     {
         $translator = new Translator('fr');
@@ -191,7 +229,7 @@ final class FormsTest extends TestCase
             'phil_directory.editor_too_long' => 'Cet identifiant est trop long.',
         ], 'fr', 'phil_directory');
 
-        return Forms::createFormFactoryBuilder()->addTypes([new ListingType($translator), new EditorsType($translator)])->getFormFactory();
+        return Forms::createFormFactoryBuilder()->addTypes([new ListingType($translator), new EditorsType($translator), new WordsType($translator), new ClaimDecisionType($translator)])->getFormFactory();
     }
 
     /**

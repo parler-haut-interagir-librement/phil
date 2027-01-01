@@ -55,19 +55,19 @@ final class DirectoryPrivacyTest extends TestCase
         self::assertSame(DirectoryPrivacy::MODULE, $privacy->module()->value);
         self::assertSame(['listings', 'versions'], array_keys($export));
         self::assertEqualsCanonicalizing([
-            ['id' => $written->id()->toString(), 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'not_indexed', 'closed' => false, 'closedOn' => null],
-            ['id' => $edited->id()->toString(), 'genre' => 'shop', 'role' => 'editor', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
+            ['id' => $written->id()->toString(), 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'not_indexed', 'closed' => false, 'closedOn' => null, 'hidden' => false, 'confirmedAt' => null],
+            ['id' => $edited->id()->toString(), 'genre' => 'shop', 'role' => 'editor', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null, 'hidden' => false, 'confirmedAt' => null],
         ], $export['listings']);
         self::assertEqualsCanonicalizing([
-            ['listing' => $written->id()->toString(), 'locale' => null, 'stage' => 'draft', 'version' => 1, 'content' => ['editedBy' => 'ada']],
-            ['listing' => $edited->id()->toString(), 'locale' => 'fr', 'stage' => 'live', 'version' => 2, 'content' => ['editedBy' => 'ada']],
+            ['listing' => $written->id()->toString(), 'locale' => null, 'stage' => 'draft', 'version' => 1, 'content' => ['editedBy' => 'ada'], 'refusal' => null],
+            ['listing' => $edited->id()->toString(), 'locale' => 'fr', 'stage' => 'live', 'version' => 2, 'content' => ['editedBy' => 'ada'], 'refusal' => null],
         ], $export['versions']);
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
 
         $report = $privacy->erase($ada);
 
         self::assertSame(DirectoryPrivacy::MODULE, $report->module->value);
-        self::assertSame(['phil_directory_listing' => ErasureEffect::Redacted, 'phil_directory_listing_dimension' => ErasureEffect::Redacted], $report->effects);
+        self::assertSame(['phil_directory_listing' => ErasureEffect::Redacted, 'phil_directory_listing_dimension' => ErasureEffect::Redacted, 'phil_directory_claim' => ErasureEffect::Deleted], $report->effects);
         self::assertSame([], $privacy->export($ada));
         self::assertCount(2, (array) $privacy->export(DataSubject::fromString('grace'))['listings']);
     }

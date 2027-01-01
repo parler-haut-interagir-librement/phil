@@ -113,7 +113,7 @@ final class TestKernel extends Kernel
             'allow_localhost' => true,
             'genres' => [
                 'museum' => ['path' => 'musees', 'title' => 'Musées', 'fields' => 'museum', 'categories' => 'musees', 'opening_hours' => true, 'list_closed' => false, 'contact_details' => true],
-                'club' => ['path' => 'clubs', 'title' => 'Clubs'],
+                'club' => ['path' => 'clubs', 'title' => 'Clubs', 'nearby' => true],
             ],
             'relations' => ['meets_at' => ['from' => 'club', 'to' => 'museum', 'title' => 'Se réunit à', 'inverse_title' => 'Clubs']],
             'page_size' => 2,

@@ -3,6 +3,8 @@
 | Area | What is covered |
 |---|---|
 | `Listing` | The genre and the author set once, the editors and their bounds, who may edit, an erased user forgotten, closed and reopened, the key and the date of an import |
+| The claims, the refusals, the reports | Asked, withdrawn, accepted and refused once; what a listing hidden by the moderation shows; what an export gives and an erasure takes |
+| The listings by distance | The order and the bounds, a city found, unknown or failing; the Stimulus controller, under Node's test runner (`tests/js`) |
 | The six pipelines | Mapping, merging and normalizing the contact, the address, the location, the related listings, what the genre adds and the editor, half a position |
 | Relations | `Relations` by key and by genre, a relation named like a genre, the titles of `RelatedListings`, the shape of `related` refused when it is not lists by relation |
 | `BinaryKeysListener` | `genre`, `author`, `import_key` and `edited_by` in `utf8mb4_bin` in the schema generated for MySQL and MariaDB with the mapping listener of content-bundle, the default collation on SQLite, where values that differ only by case or accent are four rows, the options a field already has kept, `editedBy` left alone when it is not mapped, another entity left as it is, and the listener run after the mapping listener in the test kernel |
@@ -28,11 +30,11 @@ vendor/bin/phpunit packages/directory-bundle/tests
 The suite `tests/Integration` runs `BinaryKeysListener` on a real MySQL 8.4 and PostgreSQL 17: the listings of the
 authors `ann`, `Ann`, `ANN` and `ánn`, in genres of the same names, and the versions they wrote, are each found by their
 own author, genre and writer only, and on MySQL the four columns are in `utf8mb4_bin` and the tables of the previous
-version reach it through the schema diff. `MySqlScheduledListingTest` and
-`PostgreSqlScheduledListingTest` run the listing published at a set moment there; `MySqlUpgradeTest` and
-`PostgreSqlUpgradeTest` bring tables and listings written by 0.4.2 to this version with the statements of
-[Installation](installation.md#upgrading-from-04), in a database of their own. Each server's test reads its URL from `PHIL_TEST_MYSQL_URL` or
-`PHIL_TEST_POSTGRESQL_URL` and is skipped without it:
+version reach it through the schema diff. `MySqlScheduledListingTest` and `PostgreSqlScheduledListingTest` run the
+listing published at a set moment there; `MySqlUpgradeTest` and `PostgreSqlUpgradeTest` bring tables and listings
+written by 0.4.2 to this version with the statements of [Installation](installation.md#upgrading-from-04), in a database
+of their own. Each server's test reads its URL from `PHIL_TEST_MYSQL_URL` or `PHIL_TEST_POSTGRESQL_URL` and is skipped
+without it:
 
 ```sh
 PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8.4' \

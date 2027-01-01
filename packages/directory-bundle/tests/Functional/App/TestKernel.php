@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Functional\App;
 
 use Override;
+use Phil\DirectoryBundle\Application\Event\ClaimDecided;
+use Phil\DirectoryBundle\Application\Event\DraftRefused;
+use Phil\DirectoryBundle\Application\Event\ListingClaimed;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
+use Phil\DirectoryBundle\Tests\Fixture\CityGeocoder;
+use Phil\DirectoryBundle\Tests\Fixture\HeardEvents;
+use Phil\Geo\Geocoding\Geocoder;
 use Psr\Log\NullLogger;
 use Symfony\Bridge\Twig\Extension\SecurityExtension;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -89,6 +95,13 @@ final class TestKernel extends Kernel
             ->args([new Reference('security.authorization_checker')])
             ->tag('twig.extension');
 
+        $services->set(Geocoder::class, CityGeocoder::class);
+        $heard = $services->set(HeardEvents::class)->public();
+
+        foreach ([ClaimDecided::class, DraftRefused::class, ListingClaimed::class] as $event) {
+            $heard->tag('kernel.event_listener', ['event' => $event]);
+        }
+
         // The pages of the sitemap, which no sitemap bundle asks for here.
         $services->alias('test.directory_urls', DirectoryUrlProvider::class)->public();
         $services->alias('test.directory_privacy', DirectoryPrivacy::class)->public();
@@ -97,7 +110,7 @@ final class TestKernel extends Kernel
             // The pages of the sitemap are on http://localhost, which they may be in tests only.
             'allow_localhost' => true,
             'genres' => [
-                'podcast' => ['path' => 'balados', 'title' => 'Balados'],
+                'podcast' => ['path' => 'balados', 'title' => 'Balados', 'claims' => true, 'nearby' => true],
                 'larp' => ['path' => 'gn', 'title' => 'GN'],
                 'larp_site' => ['path' => 'terrains', 'title' => 'Terrains de GN'],
                 'season_2' => ['path' => 'saison-2', 'title' => 'Saison 2'],
@@ -105,9 +118,11 @@ final class TestKernel extends Kernel
             'relations' => [
                 'played_at' => ['from' => 'larp', 'to' => 'larp_site', 'title' => 'Joué à', 'inverse_title' => 'GN joués ici'],
                 'heard_on' => ['from' => 'larp', 'to' => 'podcast', 'multiple' => false, 'title' => 'Entendu sur', 'inverse_title' => 'GN entendus ici'],
+                'follows' => ['from' => 'season_2', 'to' => 'season_2', 'title' => 'Suite de', 'inverse_title' => 'Suites'],
             ],
             'page_size' => 2,
-            'words' => ['new' => 'ajouter', 'edit' => 'modifier', 'editors' => 'redacteurs', 'history' => 'historique', 'publish' => 'publier'],
+            'words' => ['new' => 'ajouter', 'edit' => 'modifier', 'editors' => 'redacteurs', 'history' => 'historique', 'publish' => 'publier', 'refuse' => 'refuser', 'confirm' => 'confirmer', 'claim' => 'demander', 'claims' => 'demandes', 'nearby' => 'par-distance'],
+            'waiting_claims' => 2,
         ]);
     }
 

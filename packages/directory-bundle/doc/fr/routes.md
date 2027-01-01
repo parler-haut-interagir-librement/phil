@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ee280703c81a49137b174858afc06eaddaeec2044a141e21bf7dcec204c9dee -->
+<!-- phil-dev source-sha256=e7c981891a576592cdb0e51689e9933c39bc58a9c00f653b6a1d08e580699f9c -->
 # Routes et pages
 
 ```yaml
@@ -8,7 +8,7 @@ phil_directory:
     type: phil_directory
 ```
 
-Le chargeur ajoute sept routes pour chaque genre, nommées `phil_directory_{genre}_{action}` :
+Le chargeur ajoute neuf routes pour chaque genre, nommées `phil_directory_{genre}_{action}`, et celles de ses options :
 
 | Action | Chemin | Méthodes |
 |---|---|---|
@@ -19,6 +19,15 @@ Le chargeur ajoute sept routes pour chaque genre, nommées `phil_directory_{genr
 | `editors` | `podcasts/{id}/editors` | GET, POST |
 | `history` | `podcasts/{id}/history` | GET |
 | `publish` | `podcasts/{id}/publish` | POST |
+| `refuse` | `podcasts/{id}/refuse` | POST |
+| `confirm` | `podcasts/{id}/confirm` | POST |
+| `claim`, avec `claims` | `podcasts/{id}/claim` | GET, POST |
+| `claims`, avec `claims` | `podcasts/claims` | GET |
+| `decide`, avec `claims` | `podcasts/claims/{claim}` | GET, POST |
+| `nearby`, avec `nearby` | `podcasts/nearby` | GET, POST |
+
+`podcasts/claims` et `podcasts/nearby` passent avant les adresses des fiches, comme `podcasts/new` : avant d'activer l'une
+ou l'autre option, vérifiez qu'aucune fiche du genre n'a cette adresse, ou choisissez un autre mot.
 
 `{id}` est l'UUID de la fiche, en minuscules, tel que l'accepte `Requirement::UUID` de symfony/routing ; les mots
 viennent de `words`. La page des rédacteurs porte aussi qui trouve la fiche ([Fiches](listings.md)) ; la page d'une
@@ -35,17 +44,21 @@ le genre n'a pas répond 404, et un genre sans `categories` l'ignore.
 
 ## Gabarits
 
-Les pages produisent le rendu de `@PhilDirectory/index`, `show`, `form`, `editors` et `history`, qui étendent chacun
-`@PhilDirectory/layout.html.twig`, dont le bloc `meta` de l'en-tête porte la `<meta name="robots">` d'une fiche qui
-n'est pas listée. Une application les remplace dans `templates/bundles/PhilDirectoryBundle/`.
+Les pages produisent le rendu de `@PhilDirectory/index`, `show`, `form`, `editors`, `history`, `claim`, `claims` et
+`nearby`, qui étendent chacun `@PhilDirectory/layout.html.twig`, dont le bloc `meta` de l'en-tête porte la
+`<meta name="robots">` d'une fiche qui n'est pas listée. Une application les remplace dans
+`templates/bundles/PhilDirectoryBundle/`.
 
 | Gabarit | Variables |
 |---|---|
 | `index` | `genre`, `listings` (la page), `page` (son numéro), `next` (si une page suit), `categories` (celles du genre, `ListingCategory`), `category` (celle qui est demandée, ou `null`) |
 | `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`), et avec `contact_details`, `address` et `contact` quand la fiche les a |
-| `form` | `genre`, `form`, `listing`, `id` |
+| `form` | `genre`, `form`, `listing`, `id`, et pour une fiche qui existe, `refusal` (`DraftRefusal`, ou `null`), `online`, `confirm` (un formulaire) |
 | `editors` | `genre`, `form`, `listing`, `id` |
-| `history` | `genre`, `listing`, `id`, `versions` |
+| `history` | `genre`, `listing`, `id`, `versions`, `refusal`, `publish` et `refuse` (des formulaires) |
+| `claim` | `genre`, `id`, `title`, `claim` (`ListingClaim`, ou `null`), `obstacle` (`writes`, `waits`, `too_many` ou `null`), `form`, `withdraw` |
+| `claims` | `genre`, `claims` (chacune avec `claim`, `id`, `title` et `form`), `errors` |
+| `nearby` | `genre`, `form`, `listings` (`NearbyListing`), `cut`, `max`, `city`, `radius`, `within`, `reach` |
 
 ## Traductions
 

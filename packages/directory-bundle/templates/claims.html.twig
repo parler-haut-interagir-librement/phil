@@ -1,0 +1,21 @@
+{% extends '@PhilDirectory/layout.html.twig' %}
+{% trans_default_domain 'phil_directory' %}
+
+{% block title %}{{ 'phil_directory.claims'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'phil_directory.claims'|trans }}</h1>
+    {% if errors %}<div role="alert">{{ form_errors(errors) }}</div>{% endif %}
+    {% for waiting in claims %}
+        <section class="phil-directory-claim" aria-labelledby="phil-directory-claim-{{ waiting.claim.id }}">
+            <h2 id="phil-directory-claim-{{ waiting.claim.id }}"><a href="{{ path('phil_directory_' ~ genre.key ~ '_edit', {id: waiting.id}) }}">{{ waiting.title }}</a></h2>
+            <p>{{ 'phil_directory.claim_by'|trans({'%user%': waiting.claim.claimant, '%date%': waiting.claim.askedAt|date('Y-m-d')}) }}</p>
+            <p class="phil-directory-claim-proof">{{ waiting.claim.proof|nl2br }}</p>
+            {{ form_start(waiting.form, {action: path('phil_directory_' ~ genre.key ~ '_decide', {claim: waiting.claim.id}), attr: {'aria-labelledby': 'phil-directory-claim-' ~ waiting.claim.id}}) }}
+                {{ form_widget(waiting.form) }}
+            {{ form_end(waiting.form) }}
+        </section>
+    {% else %}
+        <p>{{ 'phil_directory.claims_none'|trans }}</p>
+    {% endfor %}
+{% endblock %}

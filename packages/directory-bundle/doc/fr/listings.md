@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5943bcc3758d9efe76beb66ababcac2e6a94fce09cd93f97eaafb432e4d0bf5f -->
+<!-- phil-dev source-sha256=7bd89caf8c164d6c1a5d60dc3e7afbaac08115c98c67259bf4c6d78fe3f73c47 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
@@ -23,7 +23,8 @@ travail, référencement — et six capacités du répertoire :
 | Nommer ou retirer des rédacteurs | son auteur, les administrateurs | `phil_directory.editors` |
 | Décider qui la trouve | son auteur, les administrateurs | `phil_directory.editors` |
 | Dire qu'elle est fermée | son auteur, les administrateurs | `phil_directory.editors` |
-| La publier | les administrateurs | `phil_directory.publish` |
+| La publier, ou la refuser avec un motif | les administrateurs | `phil_directory.publish` |
+| Dire qu'elle est toujours à jour | son auteur, ses rédacteurs, les administrateurs | `phil_directory.edit` |
 | La lire | tout le monde, une fois publiée | — |
 
 Un refus du *voter* porte sa raison, qui ne nomme personne.
@@ -41,8 +42,9 @@ $directory->edit($reference, 'fr', ['excerptDescription' => 'Un balado.'], new A
 $directory->publish($reference, 'fr', new Actor('admin', admin: true));
 ```
 
-Une action refusée lève `ListingRefused`, une `DomainError` ; les refus propres à content-bundle, comme un *slug* déjà
-pris, lèvent `InvalidContent`. Le contrôleur affiche les deux comme des erreurs de formulaire.
+Une action refusée lève `ListingRefused`, une `DomainError` ; les refus propres à content-bundle lèvent
+`InvalidContent`, et une adresse qu'une autre fiche a déjà lève `SlugTaken`. Le contrôleur les affiche comme des erreurs
+de formulaire : une adresse prise est dite au champ de l'adresse, dans la langue de la personne.
 
 ## Fiches liées
 
@@ -245,19 +247,20 @@ celui de la fiche.
 
 Quand `phil/privacy-bundle` est installé, ses demandes d'accès et d'effacement couvrent le répertoire, comme l'exigent
 la Loi 25 et le RGPD : `Infrastructure\Privacy\DirectoryPrivacy`, le module `directory`, exporte les fiches que la
-personne a rédigées ou modifie, avec son rôle, et chaque version qu'elle a signée avec ce qu'elle dit, sans nommer les
-autres ; son effacement retire son identifiant des unes et des autres. La personne concernée est l'identifiant que porte
-l'acteur, `getUserIdentifier()` : une application dont les demandes nomment la personne autrement, ou qui n'a pas ce
-bundle, efface l'identifiant elle-même :
+personne a rédigées ou modifie, avec son rôle, chaque version qu'elle a signée avec ce qu'elle dit et le motif de son
+refus, et ses [demandes](claims-and-reports.md#les-demandes), sans nommer les autres ; son effacement retire son
+identifiant des fiches et des versions, avec les motifs de leurs refus, et supprime ses demandes. La personne concernée
+est l'identifiant que porte l'acteur, `getUserIdentifier()` : une application dont les demandes nomment la personne
+autrement, ou qui n'a pas ce bundle, efface l'identifiant elle-même :
 
 ```php
-$directory->eraseUser('ada@example.com');   // how many listings and versions changed
+$directory->eraseUser('ada@example.com');   // how many listings and versions changed, and claims went
 ```
 
 `eraseUser()` retire l'identifiant des fiches qu'il a rédigées — elles n'ont plus d'auteur, et les administrateurs
 nomment leurs rédacteurs — et de celles qu'il modifie, et vide le `editedBy` de chaque version qu'il a écrite, brouillon
-ou publiée, en une seule transaction (`UserErasure`, dont l'adaptateur Doctrine est `DoctrineUserErasure`). Les fiches
-et leurs versions restent, avec ce qu'elles disent.
+ou publiée, et supprime ses demandes, en une seule transaction (`UserErasure`, dont l'adaptateur Doctrine est
+`DoctrineUserErasure`). Les fiches et leurs versions restent, avec ce qu'elles disent.
 
 `DoctrineUserErasure` appelle `flush()` toutes les 500 fiches et versions parcourues (`DoctrineUserErasure::BATCH`) et
 détache celles qu'il a chargées, pour que son unité de travail tienne dans un lot quelle que soit la taille du

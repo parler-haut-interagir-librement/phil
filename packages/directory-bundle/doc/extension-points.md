@@ -48,6 +48,7 @@ the application's replaces them.
 | Point | How |
 |---|---|
 | `Directory` | Creates, edits, names editors, says a listing is closed, publishes and erases users in code |
+| `Claims`, and the events of `Application\Event` | Asks, withdraws and answers claims in code; tell people what happened ([Answers, reports and claims](claims-and-reports.md)) |
 | `ListingImporter` | Creates listings in a batch from the application's own tables ([import.md](import.md)) |
 | The sitemap | `DirectoryUrlProvider` is tagged `phil_sitemap.url_provider`: one section per genre |
 | Publishing at a set moment | `PublicationSchedule` of `phil/content-bundle`, with `phil/scheduled-transitions-bundle` ([Listings](listings.md#publishing-and-withdrawing-at-a-set-moment)) |

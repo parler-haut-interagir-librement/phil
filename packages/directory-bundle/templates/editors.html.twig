@@ -9,4 +9,5 @@
         {{ form_widget(form) }}
         <button type="submit">{{ 'phil_directory.save'|trans }}</button>
     {{ form_end(form) }}
+    <p><a href="{{ path('phil_directory_' ~ genre.key ~ '_edit', {id: id}) }}">{{ 'phil_directory.edit'|trans }}</a></p>
 {% endblock %}

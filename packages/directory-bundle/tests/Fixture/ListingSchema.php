@@ -21,7 +21,9 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
@@ -35,6 +37,8 @@ use Phil\LocaleDimensions\Version;
  */
 final class ListingSchema
 {
+    public const string CLAIM_TABLE = 'phil_directory_claim';
+
     public const string LISTING_TABLE = 'phil_directory_listing';
 
     public const string ROW_TABLE = 'phil_directory_listing_dimension';
@@ -43,7 +47,7 @@ final class ListingSchema
     {
         $entityManager = self::manager($connection, $listening);
 
-        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), [Listing::class, ListingDimension::class]));
+        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), [Listing::class, ListingDimension::class, ListingClaim::class]));
     }
 
     /**
@@ -53,6 +57,7 @@ final class ListingSchema
     {
         $types = [
             ListingId::class => new IdentifierType(ListingId::class),
+            ClaimId::class => new IdentifierType(ClaimId::class),
             DimensionContentId::class => new IdentifierType(DimensionContentId::class),
             LocaleType::NAME => new LocaleType(),
             StageType::NAME => new StageType(),
@@ -75,6 +80,7 @@ final class ListingSchema
         // the version name no type.
         $config->setTypedFieldMapper(new DefaultTypedFieldMapper([
             ListingId::class => ListingId::class,
+            ClaimId::class => ClaimId::class,
             DimensionContentId::class => DimensionContentId::class,
             Locale::class => LocaleType::NAME,
             Version::class => VersionType::NAME,

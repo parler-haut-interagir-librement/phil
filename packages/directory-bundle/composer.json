@@ -21,6 +21,7 @@
     "require": {
         "php": ">=8.5",
         "ext-ctype": "*",
+        "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/address": "^0.1.1@dev",
@@ -36,6 +37,7 @@
         "phil/locale-dimensions": "^0.1@dev",
         "phil/sitemap": "^0.1.1@dev || ^0.2@dev",
         "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2.2",
@@ -57,6 +59,7 @@
         "phil/custom-fields": "^0.2@dev",
         "phil/custom-fields-bundle": "^0.2@dev",
         "phil/instant-messenger": "^0.1.2@dev",
+        "phil/moderation-bundle": "^0.6@dev",
         "phil/opening-hours": "^0.1@dev",
         "phil/opening-hours-bundle": "^0.2.2@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
@@ -65,6 +68,7 @@
         "phil/search-bundle": "^0.6@dev",
         "phil/taxonomy-bundle": "^0.2.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
+        "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -74,12 +78,15 @@
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
-        "symfony/twig-bundle": "^8.2"
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1"
     },
     "conflict": {
         "phil/custom-fields-bundle": "<0.2",
+        "phil/moderation-bundle": "<0.6",
         "phil/opening-hours-bundle": "<0.2.2",
         "phil/scheduled-transitions-bundle": "<0.3",
         "phil/search-bundle": "<0.6",
@@ -87,6 +94,7 @@
     },
     "suggest": {
         "phil/custom-fields-bundle": "For the fields a genre adds to its listings, defined by a schema",
+        "phil/moderation-bundle": "For readers to report a listing as out of date, and moderators to hide it",
         "phil/opening-hours-bundle": "For the opening hours of the listings of a genre",
         "phil/privacy-bundle": "For the listings and the versions a user wrote in the export and the erasure of their data",
         "phil/scheduled-transitions-bundle": "To publish a listing and take it offline at a set moment",

@@ -8,6 +8,14 @@
             <a href="{{ path('phil_directory_' ~ genre.key ~ '_history', {id: id}) }}">{{ 'phil_directory.history'|trans }}</a>
             {% if is_granted('phil_directory.editors', listing) %}<a href="{{ path('phil_directory_' ~ genre.key ~ '_editors', {id: id}) }}">{{ 'phil_directory.editors'|trans }}</a>{% endif %}
         </nav>
+        {% if listing.hidden %}<p class="phil-directory-hidden">{{ 'phil_directory.hidden'|trans }}</p>{% endif %}
+        {{ include('@PhilDirectory/_refusal.html.twig', {refusal: refusal}, with_context: false) }}
+        {% if online %}
+            {{ form_start(confirm, {action: path('phil_directory_' ~ genre.key ~ '_confirm', {id: id})}) }}
+                <p>{{ listing.confirmedAt ? 'phil_directory.confirmed'|trans({'%date%': listing.confirmedAt|date('Y-m-d')}) : 'phil_directory.confirmed_never'|trans }}</p>
+                <button type="submit">{{ 'phil_directory.confirm'|trans }}</button>
+            {{ form_end(confirm) }}
+        {% endif %}
     {% endif %}
     {{ form_start(form) }}
         {{ form_errors(form) }}

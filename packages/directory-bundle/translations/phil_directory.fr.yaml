@@ -35,3 +35,55 @@ phil_directory:
     closed_mark: (fermé)
     closed_since: "Fermé depuis le %date%."
     closed_later: "La date de fermeture est encore à venir."
+    slug_taken: "Une autre fiche a déjà cette adresse. Choisissez-en une autre."
+    words_empty: "Écrivez quelques mots."
+    words_long: "Ce texte compte au plus %max% caractères."
+    words_unreadable: "Ce texte contient des caractères qui ne se lisent pas."
+    refuse: Refuser cette version
+    refusal_reason: Pourquoi cette version n'est pas publiée
+    refusal_help: L'auteur et les rédacteurs de la fiche le lisent sur ses pages.
+    refused: "Cette version n'a pas été publiée (%date%)"
+    refused_next: "Modifiez la fiche pour la proposer de nouveau."
+    confirm: Tout est à jour
+    confirmed: "Confirmée le %date%."
+    confirmed_never: "Personne n'a encore confirmé que cette fiche est à jour."
+    hidden: "La modération a caché cette fiche : seuls son auteur, ses rédacteurs et les administrateurs la voient."
+    claim: C'est ma fiche
+    claim_title: "Demander la fiche « %name% »"
+    claim_how: "Un administrateur lit votre demande, puis y répond ici."
+    claim_proof: Ce qui montre que cette fiche est la vôtre
+    claim_proof_help: "Votre rôle, une page du site officiel qui vous nomme, une adresse pour vous joindre. Ce texte est effacé dès qu'un administrateur a répondu."
+    claim_send: Envoyer la demande
+    claim_waits: "Votre demande du %date% attend un administrateur."
+    claim_withdraw: Retirer ma demande
+    claim_writes: "Vous écrivez déjà cette fiche."
+    claim_too_many: "Plusieurs de vos demandes attendent déjà. Revenez quand un administrateur y aura répondu."
+    claim_refused: "Demande refusée le %date%"
+    claims: Demandes en attente
+    claims_none: Aucune demande n'attend.
+    claim_by: "Demandée par %user%, le %date%."
+    claim_role: Cette personne devient
+    claim_role_editor: Rédactrice de la fiche
+    claim_role_owner: Propriétaire de la fiche, l'auteur actuel restant rédacteur
+    claim_accept: Accepter
+    claim_reason: Motif d'un refus, que la personne lira
+    claim_refuse: Refuser
+    claim_editors_full: "Cette fiche a déjà autant de rédacteurs qu'elle peut en avoir. Retirez-en un avant d'accepter."
+    claim_decided: "Un autre administrateur a déjà répondu à cette demande."
+    nearby: Par distance
+    nearby_title: "%genre% par distance"
+    nearby_city: Près de quelle ville
+    nearby_radius: Distance au plus
+    nearby_city_notice: "Le nom de la ville est envoyé au service de cartes du site."
+    nearby_search: Chercher
+    nearby_around: Autour de moi
+    nearby_private: "Votre position reste dans votre navigateur."
+    nearby_searching: "Recherche de votre position…"
+    nearby_found: "Fiches à %radius% km ou moins : %count%"
+    nearby_from: "Fiches à %radius% km ou moins de %city% : %count%"
+    nearby_denied: "Votre navigateur n'a pas donné votre position. La liste reste entière."
+    nearby_city_unknown: "Cette ville est introuvable."
+    nearby_city_failed: "Le service de cartes ne répond pas. Réessayez plus tard."
+    nearby_cut: "Cette page montre %max% fiches au plus."
+    nearby_none: Aucune fiche n'a de position.
+    nearby_all: Toute la liste

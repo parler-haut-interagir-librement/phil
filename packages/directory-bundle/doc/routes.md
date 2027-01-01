@@ -7,7 +7,7 @@ phil_directory:
     type: phil_directory
 ```
 
-The loader adds seven routes for each genre, named `phil_directory_{genre}_{action}`:
+The loader adds nine routes for each genre, named `phil_directory_{genre}_{action}`, and those of its options:
 
 | Action | Path | Methods |
 |---|---|---|
@@ -18,6 +18,15 @@ The loader adds seven routes for each genre, named `phil_directory_{genre}_{acti
 | `editors` | `podcasts/{id}/editors` | GET, POST |
 | `history` | `podcasts/{id}/history` | GET |
 | `publish` | `podcasts/{id}/publish` | POST |
+| `refuse` | `podcasts/{id}/refuse` | POST |
+| `confirm` | `podcasts/{id}/confirm` | POST |
+| `claim`, with `claims` | `podcasts/{id}/claim` | GET, POST |
+| `claims`, with `claims` | `podcasts/claims` | GET |
+| `decide`, with `claims` | `podcasts/claims/{claim}` | GET, POST |
+| `nearby`, with `nearby` | `podcasts/nearby` | GET, POST |
+
+`podcasts/claims` and `podcasts/nearby` come before the addresses of the listings, as `podcasts/new` does: before turning
+either option on, check that no listing of the genre has that address, or choose another word.
 
 `{id}` is the UUID of the listing, in lowercase, as `Requirement::UUID` of symfony/routing accepts it; the words come
 from `words`. The page of the editors also holds who finds the listing ([Listings](listings.md)); the page of a listing
@@ -32,7 +41,7 @@ have answers 404, and a genre without `categories` ignores it.
 
 ## Templates
 
-The pages render `@PhilDirectory/index`, `show`, `form`, `editors` and `history`, each extending
+The pages render `@PhilDirectory/index`, `show`, `form`, `editors`, `history`, `claim`, `claims` and `nearby`, each extending
 `@PhilDirectory/layout.html.twig`, whose block `meta` in the head holds the `<meta name="robots">` of a listing that is
 not listed. An application overrides them in `templates/bundles/PhilDirectoryBundle/`.
 
@@ -40,9 +49,12 @@ not listed. An application overrides them in `templates/bundles/PhilDirectoryBun
 |---|---|
 | `index` | `genre`, `listings` (the page), `page` (its number), `next` (whether a page follows), `categories` (those of the genre, `ListingCategory`), `category` (the one asked for, or `null`) |
 | `show` | `genre`, `page`, `listing`, `data`, `related` (a list of `RelatedListings`), `robots` (the directives for robots, or `null`), `fields` (the values shown), `categories`, `hours` (`OpeningHours`, or `null`), and with `contact_details`, `address` and `contact` when the listing has them |
-| `form` | `genre`, `form`, `listing`, `id` |
+| `form` | `genre`, `form`, `listing`, `id`, and for a listing that exists, `refusal` (`DraftRefusal`, or `null`), `online`, `confirm` (a form) |
 | `editors` | `genre`, `form`, `listing`, `id` |
-| `history` | `genre`, `listing`, `id`, `versions` |
+| `history` | `genre`, `listing`, `id`, `versions`, `refusal`, `publish` and `refuse` (forms) |
+| `claim` | `genre`, `id`, `title`, `claim` (`ListingClaim`, or `null`), `obstacle` (`writes`, `waits`, `too_many` or `null`), `form`, `withdraw` |
+| `claims` | `genre`, `claims` (each with `claim`, `id`, `title` and `form`), `errors` |
+| `nearby` | `genre`, `form`, `listings` (`NearbyListing`), `cut`, `max`, `city`, `radius`, `within`, `reach` |
 
 ## Translations
 

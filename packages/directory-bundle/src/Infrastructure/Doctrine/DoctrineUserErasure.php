@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\DirectoryBundle\Application\UserErasure;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
 
 /**
@@ -45,6 +46,8 @@ final readonly class DoctrineUserErasure implements UserErasure
             foreach ($versions->toIterable() as $version) {
                 if ($version instanceof ListingDimension) {
                     $version->setEditedBy(null);
+                    // Written to them, it may name them.
+                    $version->forgetRefusal();
                     ++$changed;
                 }
 
@@ -62,6 +65,11 @@ final readonly class DoctrineUserErasure implements UserErasure
             }
 
             $this->release($held);
+
+            foreach ($this->entityManager->getRepository(ListingClaim::class)->findBy(['claimant' => $user]) as $claim) {
+                $this->entityManager->remove($claim);
+                ++$changed;
+            }
 
             return $changed;
         });

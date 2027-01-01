@@ -1,0 +1,32 @@
+{% extends '@PhilDirectory/layout.html.twig' %}
+{% trans_default_domain 'phil_directory' %}
+
+{% block title %}{{ 'phil_directory.claim_title'|trans({'%name%': title}) }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'phil_directory.claim_title'|trans({'%name%': title}) }}</h1>
+    {% if obstacle == 'writes' %}
+        <p>{{ 'phil_directory.claim_writes'|trans }} <a href="{{ path('phil_directory_' ~ genre.key ~ '_edit', {id: id}) }}">{{ 'phil_directory.edit'|trans }}</a></p>
+    {% elseif obstacle == 'waits' %}
+        <p>{{ 'phil_directory.claim_waits'|trans({'%date%': claim.askedAt|date('Y-m-d')}) }}</p>
+        <p class="phil-directory-claim-proof">{{ claim.proof|nl2br }}</p>
+        {{ form_start(withdraw) }}
+            <button type="submit">{{ 'phil_directory.claim_withdraw'|trans }}</button>
+        {{ form_end(withdraw) }}
+    {% elseif obstacle == 'too_many' %}
+        <p>{{ 'phil_directory.claim_too_many'|trans }}</p>
+    {% else %}
+        {% if claim and claim.reason %}
+            <section class="phil-directory-refusal" aria-labelledby="phil-directory-claim-refused">
+                <h2 id="phil-directory-claim-refused">{{ 'phil_directory.claim_refused'|trans({'%date%': claim.decidedAt|date('Y-m-d')}) }}</h2>
+                <p>{{ claim.reason|nl2br }}</p>
+            </section>
+        {% endif %}
+        <p>{{ 'phil_directory.claim_how'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_widget(form) }}
+            <button type="submit">{{ 'phil_directory.claim_send'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}

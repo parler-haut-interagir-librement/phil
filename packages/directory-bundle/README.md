@@ -39,6 +39,10 @@ phil/address-bundle and phil/geo-bundle.
 | Listings published and withdrawn at a set moment, with `phil/scheduled-transitions-bundle` | Implemented and tested |
 | The address and the contact card on the page, by genre | Implemented and tested |
 | Closed listings, since a day when it is known | Implemented and tested |
+| Drafts refused with a reason, listings confirmed as up to date | Implemented and tested |
+| Listings reported, hidden and restored, with `phil/moderation-bundle` | Implemented and tested |
+| Claims on a listing, decided by an administrator | Implemented and tested |
+| Listings by distance, from the visitor's position in the browser or from a city | Implemented and tested |
 | `ListingImporter`: listings created in a batch, with their addresses and dates | Implemented and tested |
 | Who finds a listing: listed, kept out of search engines, unlisted (phil/indexing-consent) | Implemented and tested |
 
@@ -49,6 +53,8 @@ phil/address-bundle and phil/geo-bundle.
 | [Installation](doc/installation.md) | Requirements, installing, registering, the security the bundle reads. |
 | [Configuration](doc/configuration.md) | Genres and what each adds, the administrator role, publishing, the words of the addresses. |
 | [Listings](doc/listings.md) | Writing, editing, editors, publishing, history, who may do what, who finds a listing, closed listings, and erasing a user. |
+| [Answers, reports and claims](doc/claims-and-reports.md) | Refusing a draft, confirming, reporting and claiming a listing. |
+| [Listings by distance](doc/nearby.md) | Sorting a genre by distance without sending the visitor's position. |
 | [Importing listings](doc/import.md) | Moving an application's own tables into the directory, with their addresses and dates. |
 | [Routes and pages](doc/routes.md) | The routes of each genre, the templates, the translations, the sitemap. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |

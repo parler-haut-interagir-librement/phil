@@ -18,6 +18,7 @@ use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
 use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Application\Capability\LocationPipeline;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
+use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Contract\GenreFields;
 use Phil\DirectoryBundle\Application\Contract\GenreHours;
@@ -32,11 +33,14 @@ use Phil\DirectoryBundle\Application\Relation;
 use Phil\DirectoryBundle\Application\Relations;
 use Phil\DirectoryBundle\Application\UserErasure;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
+use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\ContactCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineClaimRepository;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineImportedListings;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
@@ -44,9 +48,14 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\GenreDataCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
+use Phil\DirectoryBundle\Infrastructure\Http\ClaimController;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
+use Phil\DirectoryBundle\Infrastructure\Http\NearbyController;
+use Phil\DirectoryBundle\Infrastructure\Moderation\ListingModerationTarget;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
@@ -56,6 +65,8 @@ use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
+use Phil\Geo\Geocoding\Geocoder;
+use Phil\ModerationBundle\Application\Submissions;
 use Phil\OpeningHoursBundle\Infrastructure\Form\OpeningHoursType;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TaxonomyBundle\Application\Taxonomy;
@@ -72,7 +83,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and,
  * when they are installed, the directory's module of `phil/privacy-bundle` and what `phil/search-bundle` leaves out.
  *
- * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}}
+ * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}}
  */
 final class DirectoryServices
 {
@@ -86,13 +97,14 @@ final class DirectoryServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        // The identifier of a listing, which the application does not scan: its Doctrine type comes from the tag.
+        // The identifiers, which the application does not scan: their Doctrine types come from the tag.
         $container->register(ListingId::class, ListingId::class)->addResourceTag(IdentifierTypesPass::TAG);
+        $container->register(ClaimId::class, ClaimId::class)->addResourceTag(IdentifierTypesPass::TAG);
 
         $genres = [];
 
         foreach ($config['genres'] as $key => $genre) {
-            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed'], $genre['contact_details']]);
+            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed'], $genre['contact_details'], $genre['claims'], $genre['reports'], $genre['nearby']]);
         }
 
         $container->register(Genres::class, Genres::class)->setArguments([$genres]);
@@ -143,16 +155,22 @@ final class DirectoryServices
             ->setArguments([new Reference(Directory::class), $config['admin_role'], new Reference('security.role_hierarchy', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->addTag('security.voter');
 
-        foreach ([ListingType::class, EditorsType::class] as $type) {
+        foreach ([ListingType::class, EditorsType::class, WordsType::class, ClaimDecisionType::class] as $type) {
             $container->register($type, $type)
                 ->setArguments([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->addTag('form.type');
         }
 
         $container->register(DirectoryController::class, DirectoryController::class)
-            ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), $config['page_size']])
+            ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), $config['page_size'], new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true)
             ->addTag('controller.service_arguments');
+        self::registerClaims($container, $config['waiting_claims']);
+        $container->register(NearbyController::class, NearbyController::class)
+            ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference('form.factory'), new Reference('twig'), new Reference(Geocoder::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->setPublic(true)
+            ->addTag('controller.service_arguments');
+        self::registerReports($container, $config['genres'], $config['sitemap_locale'], class_exists(...));
         $container->register(DirectoryRoutes::class, DirectoryRoutes::class)
             ->setArguments([new Reference(Genres::class), $config['words']])
             ->addTag('routing.loader');
@@ -176,14 +194,51 @@ final class DirectoryServices
         }
     }
 
+    private static function registerClaims(ContainerBuilder $container, int $waiting): void
+    {
+        $container->register(DoctrineClaimRepository::class, DoctrineClaimRepository::class)
+            ->setArguments([new Reference('doctrine.orm.entity_manager')]);
+        $container->setAlias(ClaimRepository::class, DoctrineClaimRepository::class);
+        $container->register(Claims::class, Claims::class)
+            ->setAutowired(true)
+            ->setArgument('$maxWaiting', $waiting)
+            ->setPublic(true);
+        $container->register(ClaimController::class, ClaimController::class)
+            ->setArguments([new Reference(Claims::class), new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->setPublic(true)
+            ->addTag('controller.service_arguments');
+    }
+
+    /**
+     * The listings as what `phil/moderation-bundle` moderates, when a genre lets its readers report them.
+     *
+     * @internal
+     *
+     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}> $genres
+     * @param Closure(class-string): bool                                                                                                                                                                               $installed whether a class of the bundle exists
+     *
+     * @throws InvalidConfigurationException when a genre asks for it and the bundle is not installed
+     */
+    public static function registerReports(ContainerBuilder $container, array $genres, string $locale, Closure $installed): void
+    {
+        if (!array_any($genres, static fn (array $genre): bool => $genre['reports'])) {
+            return;
+        }
+
+        self::requires($installed(Submissions::class), 'reports', 'phil/moderation-bundle');
+        $container->register(ListingModerationTarget::class, ListingModerationTarget::class)
+            ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), $locale])
+            ->addTag('phil_moderation.target');
+    }
+
     /**
      * What the genres add to their listings, each from the bundle that brings it: none is registered unless a genre asks
      * for it.
      *
      * @internal
      *
-     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}> $genres
-     * @param Closure(class-string): bool                                                                                                                                    $installed whether a class of these bundles exists
+     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}> $genres
+     * @param Closure(class-string): bool                                                                                                                                                                               $installed whether a class of these bundles exists
      *
      * @throws InvalidConfigurationException when a genre asks for a bundle that is not installed
      */
@@ -241,7 +296,7 @@ final class DirectoryServices
     }
 
     /**
-     * What the directory adds to DoctrineBundle — the mapping of its two entities — and to content-bundle — the root of a
+     * What the directory adds to DoctrineBundle — the mapping of its entities — and to content-bundle — the root of a
      * listing.
      *
      * @return array{doctrine: array<string, mixed>, phil_content: array<string, mixed>}

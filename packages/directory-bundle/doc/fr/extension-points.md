@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccf00ad886dc3e5057ae09defbafd1fd117ff3739177ee9cb94fe952fbe21482 -->
+<!-- phil-dev source-sha256=81a3d5d122e3ca60f95ec0822772adfe6900e73f1f7610930d935cbd7e4f5c87 -->
 # Points d'extension
 
 Ce qu'une application configure, remplace, décide ou utilise. Les fiches sont des contenus de `phil/content-bundle`, et
@@ -49,6 +49,7 @@ alias de l'application les remplace.
 | Point | Comment |
 |---|---|
 | `Directory` | Crée, modifie, nomme des rédacteurs, dit qu'une fiche est fermée, publie et efface des utilisateurs dans le code |
+| `Claims`, et les événements d'`Application\Event` | Demande, retire et répond aux demandes dans le code ; annoncent ce qui s'est passé ([Réponses, signalements et demandes](claims-and-reports.md)) |
 | `ListingImporter` | Crée des fiches par lot à partir des tables de l'application ([import.md](import.md)) |
 | Le plan du site | `DirectoryUrlProvider` porte l'étiquette `phil_sitemap.url_provider` : une section par genre |
 | Publier à un moment choisi | `PublicationSchedule` de `phil/content-bundle`, avec `phil/scheduled-transitions-bundle` ([Fiches](listings.md#publier-et-retirer-à-un-moment-choisi)) |
