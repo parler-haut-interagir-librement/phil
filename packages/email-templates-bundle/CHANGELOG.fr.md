@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eed248be965fa117b3dc8c47b69b7000130f5d960912392580f4edc2ece57688 -->
+<!-- phil-dev source-sha256=39e1b4138b00976deeacc922c765324953c42e0eaf3af4e30c1fcbdc86b77633 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.4.2-alpha.
   ne passent plus tous les deux sur MySQL.
 - Un `Email` qui contient déjà les images d'un gabarit rendu auparavant est refusé par `EmailComposer`, avec
   `RenderingFailed`, au lieu d'être envoyé avec les images des deux.
+- Une cellule de tableau marquée `hidden` ou `data-text="skip"` est omise de la partie en texte brut, comme tout autre
+  élément : son texte ressortait.
 
 ## 0.4.1-alpha - 2026-12-29
 

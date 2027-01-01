@@ -61,7 +61,7 @@ final class HtmlToText
     {
         $name = strtolower($element->localName);
 
-        if (\in_array($name, self::SKIPPED, true) || $element->hasAttribute('hidden') || 'skip' === $element->getAttribute('data-text')) {
+        if (\in_array($name, self::SKIPPED, true) || $this->isLeftOut($element)) {
             return;
         }
 
@@ -78,6 +78,11 @@ final class HtmlToText
             \in_array($name, self::BLOCKS, true) => $this->paragraph($element),
             default => $this->walk($element),
         };
+    }
+
+    private function isLeftOut(Element $element): bool
+    {
+        return $element->hasAttribute('hidden') || 'skip' === $element->getAttribute('data-text');
     }
 
     private function text(string $data): void
@@ -155,7 +160,7 @@ final class HtmlToText
         $first = true;
 
         foreach ($row->children as $cell) {
-            if (!\in_array(strtolower($cell->localName), ['td', 'th'], true)) {
+            if (!\in_array(strtolower($cell->localName), ['td', 'th'], true) || $this->isLeftOut($cell)) {
                 continue;
             }
 

@@ -30,6 +30,10 @@ final class HtmlToTextBoundariesTest extends TestCase
         yield 'the rows of a data table' => ['<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>', "a | b\nc | d\n"];
         yield 'the cells of a layout table' => ['<table role="presentation"><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>', "a\nb\nc\n"];
         yield 'a trailing space in a cell' => ['<table><tr><td>a </td><td>b </td></tr></table>', "a | b\n"];
+        yield 'a hidden cell' => ['<table><tr><td>a</td><td hidden>b</td><td>c</td></tr></table>', "a | c\n"];
+        yield 'a first cell left out' => ['<table><tr><th data-text="skip">a</th><td>b</td><td>c</td></tr></table>', "b | c\n"];
+        yield 'a hidden cell of a layout table' => ['<table role="presentation"><tr><td>a</td><td hidden>b</td><td>c</td></tr></table>', "a\nc\n"];
+        yield 'a row whose cells are all hidden' => ['<table><tr><td>a</td></tr><tr><td hidden>b</td><td hidden>c</td></tr><tr><td>d</td></tr></table>', "a\nd\n"];
         yield 'a title outside the head' => ['<title>T</title>x', "x\n"];
         yield 'trailing spaces in preformatted lines' => ["<pre>a  \t\nb \t</pre>", "a\nb\n"];
         yield 'a link whose label is its address and a space' => ['<a href="https://example.com">https://example.com </a>', "https://example.com\n"];
