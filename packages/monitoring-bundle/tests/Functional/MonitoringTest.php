@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use Override;
 use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
 use Phil\MonitoringBundle\Application\Heartbeats;
@@ -135,7 +136,7 @@ final class MonitoringTest extends WebTestCase
 
         $store = self::getContainer()->get('test.'.HeartbeatStore::class);
         self::assertInstanceOf(HeartbeatStore::class, $store);
-        self::assertTrue($store->isAlerted('backup'));
+        self::assertTrue($store->isAlerted('backup', new DateTimeImmutable('2026-11-08 10:00:00 UTC')));
     }
 
     public function testWithoutSecurityThePageOfTheQueuesIsNotServed(): void

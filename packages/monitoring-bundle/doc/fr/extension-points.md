@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47428877b96d7471b5f44ec5ea83c676f448016f70c201cbe64d36b66a33adfb -->
+<!-- phil-dev source-sha256=86b7ea66e7386acb691b6e1dc5e2aba73626e5468e9c57bd942448acebacf76c -->
 # Points d'extension
 
 ## Une vérification à vous
@@ -40,9 +40,30 @@ sans autoconfiguration porte l'étiquette lui-même ; les vérifications s'exéc
 ## Le stockage des battements
 
 `heartbeats.store` nomme un service qui implémente `Phil\MonitoringBundle\Domain\Contract\HeartbeatStore` et remplace
-`CacheHeartbeatStore` : une table de base de données, un stockage clé-valeur. `lastBeat()` répond `null` pour une tâche
-qui n'a jamais émis de battement ; `beat()` enregistre le moment et efface l'alerte ; `isAlerted()` et `markAlerted()`
-retiennent si le retard en cours a été signalé. Le stockage est partagé par chaque *worker* et chaque serveur.
+`CacheHeartbeatStore` : une table de base de données, un stockage clé-valeur. Le stockage est partagé par chaque
+*worker* et chaque serveur.
+
+| Méthode | Ce qu'elle fait |
+|---|---|
+| `lastBeat()` | Le dernier battement d'une tâche ; `null` pour une tâche qui n'en a jamais émis |
+| `beat()` | Enregistre un battement, sans toucher à aucune alerte |
+| `isAlerted()`, `markAlerted()` | Si le retard qui suit un battement a été signalé en entier |
+| `deliveries()`, `markDelivered()` | Ce qui a déjà été envoyé de cette alerte, chaque partie par un texte de l'interrupteur, à garder tel quel |
+
+L'alerte est gardée avec le battement qu'elle suit : pour un autre battement, `isAlerted()` répond `false` et
+`deliveries()` une liste vide. Une table de MySQL, de MariaDB ou de PostgreSQL peut la garder ainsi :
+
+```sql
+CREATE TABLE heartbeat_delivery (
+    task VARCHAR(100) NOT NULL,
+    beat_at VARCHAR(32) NOT NULL,   -- the beat in UTC, with its microseconds
+    delivery VARCHAR(191) NOT NULL, -- '' once the alert is complete
+    PRIMARY KEY (task, beat_at, delivery)
+);
+```
+
+Sur MySQL et MariaDB, ajoutez `CHARACTER SET utf8mb4 COLLATE utf8mb4_bin` : sinon, les tâches `Backup` et `backup` se
+confondent.
 
 ## Le stockage des séries
 

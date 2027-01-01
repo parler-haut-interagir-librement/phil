@@ -38,17 +38,29 @@ final readonly class HookedHeartbeats implements HeartbeatStore
     }
 
     #[Override]
-    public function isAlerted(string $task): bool
+    public function isAlerted(string $task, DateTimeImmutable $beat): bool
     {
-        $alerted = $this->inner->isAlerted($task);
+        $alerted = $this->inner->isAlerted($task, $beat);
         ($this->afterIsAlerted)(++$this->reads->value);
 
         return $alerted;
     }
 
     #[Override]
-    public function markAlerted(string $task): void
+    public function markAlerted(string $task, DateTimeImmutable $beat): void
     {
-        $this->inner->markAlerted($task);
+        $this->inner->markAlerted($task, $beat);
+    }
+
+    #[Override]
+    public function deliveries(string $task, DateTimeImmutable $beat): array
+    {
+        return $this->inner->deliveries($task, $beat);
+    }
+
+    #[Override]
+    public function markDelivered(string $task, DateTimeImmutable $beat, string $delivery): void
+    {
+        $this->inner->markDelivered($task, $beat, $delivery);
     }
 }

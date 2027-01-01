@@ -38,9 +38,29 @@ checks run in the order they are registered.
 ## The heartbeat store
 
 `heartbeats.store` names a service implementing `Phil\MonitoringBundle\Domain\Contract\HeartbeatStore`, which replaces
-`CacheHeartbeatStore`: a database table, a key-value store. `lastBeat()` answers `null` for a task that never beat;
-`beat()` records the moment and clears the alert; `isAlerted()` and `markAlerted()` keep whether the current lateness
-was alerted. The store is shared by every worker and server.
+`CacheHeartbeatStore`: a database table, a key-value store. The store is shared by every worker and server.
+
+| Method | What it does |
+|---|---|
+| `lastBeat()` | The last beat of a task; `null` for a task that never beat |
+| `beat()` | Records a beat, and touches no alert |
+| `isAlerted()`, `markAlerted()` | Whether the lateness that follows a beat was alerted in full |
+| `deliveries()`, `markDelivered()` | What was already sent of that alert, each part by a string of the switch, to keep as it is |
+
+The alert is kept with the beat it follows: for another beat, `isAlerted()` answers `false` and `deliveries()` an empty
+list. A table of MySQL, MariaDB or PostgreSQL may keep it so:
+
+```sql
+CREATE TABLE heartbeat_delivery (
+    task VARCHAR(100) NOT NULL,
+    beat_at VARCHAR(32) NOT NULL,   -- the beat in UTC, with its microseconds
+    delivery VARCHAR(191) NOT NULL, -- '' once the alert is complete
+    PRIMARY KEY (task, beat_at, delivery)
+);
+```
+
+On MySQL and MariaDB, add `CHARACTER SET utf8mb4 COLLATE utf8mb4_bin`: the tasks `Backup` and `backup` are otherwise
+one.
 
 ## The streak store
 

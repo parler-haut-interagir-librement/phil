@@ -36,7 +36,7 @@
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | A transport, a failed message, as the page shows them |
 | `…\Application\Queue\QueueWait` | The wait of a transport: `oldestAge`, `longestDelay`, in seconds |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | The checks of the configuration |
-| `…\Infrastructure\Store\CacheHeartbeatStore` | The beats in a PSR-6 pool, under `KEY_PREFIX` |
+| `…\Infrastructure\Store\CacheHeartbeatStore` | The beats in a PSR-6 pool, under `KEY_PREFIX`, and their alerts, under `ALERT_KEY_PREFIX` |
 | `…\Infrastructure\Store\CacheCheckStreakStore` | The streaks in a PSR-6 pool, under `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | The maintenance as a flag file or a key, and their shared record |
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()`; the route names |

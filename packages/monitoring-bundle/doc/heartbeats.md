@@ -85,17 +85,17 @@ waits for the next round; a lock that cannot be released is logged as a warning 
 ### Lock lifetime
 
 The lock's lease expires after `heartbeats.lock.ttl` seconds, so that a round that dies does not keep the task from
-being alerted. A round renews it, and checks it is still its own, twice: after it reads the alert mark again, before
-notifying — a round whose lock expired meanwhile leaves the task to the round that holds it now —, and after the
-notification, before marking the task. A notification that outlasted the lock is logged as a warning, `The alert of
-the scheduled task {task} outlasted its lock: another round may have sent it too.`, and the task is marked all the
-same.
+being alerted. A round renews it, and checks it is still its own, after it reads the alert mark again — a round whose
+lock expired meanwhile leaves the task to the round that holds it now —, then after each send.
 
-The notification is the one step that can outlast the lock. Keep `ttl` above the longest send of the notifier: the
-timeout of its transport when it sends at once — an HTTP chat transport waits up to the HTTP client's timeout, 60
-seconds by default, above the default `ttl` of 30 —, or a few seconds when the notifier sends through Messenger and
-the round only dispatches a message. A warning in the log means a send took longer than `ttl`: raise `ttl`, lower the
-transport's timeout, or send through Messenger.
+A send that outlasted the lock is logged as a warning, `The alert of the scheduled task {task} outlasted its lock:
+another round may have sent it too.`, and is not done again. The round then goes on with the other channels only when it
+can take the lock again; when another round holds it, that one sends the rest.
+
+Keep `ttl` above the longest send of the notifier, not above their sum: the timeout of its transport when it sends at
+once — an HTTP chat transport waits up to the HTTP client's timeout, 60 seconds by default, above the default `ttl` of
+30 —, or a few seconds when the notifier sends through Messenger and the round only dispatches a message. A warning in
+the log means a send took longer than `ttl`: raise `ttl`, lower the transport's timeout, or send through Messenger.
 
 ## The alerts
 
@@ -105,10 +105,15 @@ Each alert is a `Notification` of Symfony Notifier, on the channels and with the
 >
 > It was expected to run again by 2026-11-09T04:00:00+00:00.
 
-It goes to the admin recipients — `framework.notifier.admin_recipients` —, and to the channel's default destination
-for a chat channel. It names the task and the moment it was due only. An alert that cannot be sent is logged at the
-error level, and the task stays unmarked: the next round tries again. Without Notifier, the late tasks are marked and
-returned to the command, which prints them.
+It goes to the admin recipients — `framework.notifier.admin_recipients` —, and once to the channel's default destination
+for a chat channel, whatever the number of recipients. It names the task and the moment it was due only. Without
+Notifier, the late tasks are marked and returned to the command, which prints them.
+
+Each channel is sent to on its own, and an email or a text message to each recipient on its own; a recipient without an
+email address, or without a phone number, is left out of that channel. What cannot be sent is logged at the error level
+and tried again at the next round, without the others receiving the alert twice. Name the channels in
+`heartbeats.alerts.channels` for this: without them, the channel policy of Notifier chooses, and the alert is one send,
+tried again whole.
 
 The "email" channel needs a sender, `framework.mailer.envelope.sender` or a `From` header, and, once
 `symfony/twig-bridge` is installed, `twig/cssinliner-extra` and `twig/inky-extra`: without them, each alert fails and is

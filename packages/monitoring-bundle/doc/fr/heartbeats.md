@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d801e6a531695e25761f2bfe9564418d2bdb26ca9bb25acabd1613d3cae7f393 -->
+<!-- phil-dev source-sha256=7bfc9d1442c582dc1c3fb102fe86f09bcfe4856e8f48df9333bb21c776692271 -->
 # Battements de cœur
 
 ## Déclarer les tâches
@@ -90,18 +90,19 @@ avertissement et expire de lui-même.
 ### Durée de vie du verrou
 
 Le bail du verrou expire après `heartbeats.lock.ttl` secondes, pour qu'une ronde qui meurt n'empêche pas la tâche d'être
-signalée. Une ronde le renouvelle, et vérifie qu'il est toujours le sien, deux fois : après avoir relu la marque
-d'alerte, avant de notifier — une ronde dont le verrou a expiré entre-temps laisse la tâche à la ronde qui le détient
-maintenant —, et après la notification, avant de marquer la tâche. Une notification qui a dépassé le verrou est
-journalisée comme avertissement, « The alert of the scheduled task {task} outlasted its lock: another round may have
-sent it too. », et la tâche est quand même marquée.
+signalée. Une ronde le renouvelle, et vérifie qu'il est toujours le sien, après avoir relu la marque d'alerte — une
+ronde dont le verrou a expiré entre-temps laisse la tâche à la ronde qui le détient maintenant —, puis après chaque
+envoi.
 
-La notification est la seule étape qui peut dépasser le verrou. Gardez `ttl` au-dessus de l'envoi le plus long du
-notificateur : le délai d'expiration de son transport quand il envoie sur-le-champ — un transport de clavardage HTTP
-attend jusqu'au délai d'expiration du client HTTP, 60 secondes par défaut, au-dessus du `ttl` par défaut de 30 —, ou
-quelques secondes quand le notificateur envoie par Messenger et que la ronde ne fait que répartir un message. Un
-avertissement dans le journal signifie qu'un envoi a duré plus longtemps que `ttl` : augmentez `ttl`, réduisez le délai
-d'expiration du transport, ou envoyez par Messenger.
+Un envoi qui a dépassé le verrou est journalisé comme avertissement, « The alert of the scheduled task {task} outlasted
+its lock: another round may have sent it too. », et n'est pas refait. La ronde continue alors avec les autres canaux
+seulement si elle peut reprendre le verrou ; quand une autre ronde le détient, c'est elle qui envoie le reste.
+
+Gardez `ttl` au-dessus de l'envoi le plus long du notificateur, et non de leur somme : le délai d'expiration de son
+transport quand il envoie sur-le-champ — un transport de clavardage HTTP attend jusqu'au délai d'expiration du client
+HTTP, 60 secondes par défaut, au-dessus du `ttl` par défaut de 30 —, ou quelques secondes quand le notificateur envoie
+par Messenger et que la ronde ne fait que répartir un message. Un avertissement dans le journal signifie qu'un envoi a
+duré plus longtemps que `ttl` : augmentez `ttl`, réduisez le délai d'expiration du transport, ou envoyez par Messenger.
 
 ## Les alertes
 
@@ -111,10 +112,16 @@ Chaque alerte est une `Notification` de Symfony Notifier, sur les canaux et avec
 >
 > It was expected to run again by 2026-11-09T04:00:00+00:00.
 
-Elle va aux destinataires administrateurs — `framework.notifier.admin_recipients` —, et à la destination par défaut du
-canal pour un canal de clavardage. Elle nomme seulement la tâche et le moment où elle était attendue. Une alerte qui ne
-peut pas être envoyée est journalisée au niveau erreur, et la tâche reste non marquée : la ronde suivante réessaie.
-Sans Notifier, les tâches en retard sont marquées et rendues à la commande, qui les affiche.
+Elle va aux destinataires administrateurs — `framework.notifier.admin_recipients` —, et une seule fois à la destination
+par défaut du canal pour un canal de clavardage, quel que soit le nombre de destinataires. Elle nomme seulement la tâche
+et le moment où elle était attendue. Sans Notifier, les tâches en retard sont marquées et rendues à la commande, qui les
+affiche.
+
+Chaque canal reçoit son propre envoi, et chaque destinataire son propre courriel ou texto ; un destinataire sans adresse
+courriel, ou sans numéro de téléphone, est laissé hors de ce canal. Ce qui ne peut pas être envoyé est journalisé au
+niveau erreur et réessayé à la ronde suivante, sans que les autres reçoivent l'alerte deux fois. Nommez pour cela les
+canaux dans `heartbeats.alerts.channels` : sans eux, la politique de canaux de Notifier choisit, et l'alerte est un seul
+envoi, réessayé en entier.
 
 Le canal « email » demande un expéditeur, `framework.mailer.envelope.sender` ou un en-tête `From`, et, dès que
 `symfony/twig-bridge` est installé, `twig/cssinliner-extra` et `twig/inky-extra` : sans eux, chaque alerte échoue et

@@ -14,6 +14,10 @@ The next version is 0.7.0-alpha.
 
 - `Queues::failed()` answers `null` for a transport that could not be read, and `QueueSummary` says so with
   `countFailed` and `waitFailed`. A template of yours that replaces `queues.html.twig` is to test them.
+- **Break.** `HeartbeatStore` keeps the alert of a beat: `isAlerted()` and `markAlerted()` take the beat, and
+  `deliveries()` and `markDelivered()` are new. A store of your own is to be adapted: see [Extension
+  points](doc/extension-points.md#the-heartbeat-store). A lateness already alerted when you upgrade is alerted once
+  more.
 
 ### Fixed
 
@@ -25,6 +29,13 @@ The next version is 0.7.0-alpha.
   to remove the failed messages from the console.
 - A transport that cannot be read no longer takes down the page of the queues: it is shown as unavailable and logged,
   and the others are shown.
+- A channel that fails no longer has the alert of a late task sent again to the others at every round, nor keeps it
+  from them: each channel, and each recipient of an email or a text message, is sent to on its own, and only what
+  failed is tried again.
+- A task that ran while its alert was being sent is alerted at its next lateness: it stayed silent.
+- An "email" or "sms" channel without an admin recipient is logged once per lateness, as documented: the notifier of
+  Symfony refused it, and the alert failed at every round. A chat channel receives one message, whatever the number of
+  admin recipients.
 
 ## 0.6.1-alpha - 2026-12-29
 

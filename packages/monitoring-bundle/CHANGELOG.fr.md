@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1d5342434cb3d4741926bdb9547de9dcb583e5b8a928c01f6f9a516c04be629 -->
+<!-- phil-dev source-sha256=199aa6cda325fa217f7651b56bc81ce66010168e782163e52b53bf1132841c80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.7.0-alpha.
 
 - `Queues::failed()` répond `null` pour un transport qui n'a pas pu être lu, et `QueueSummary` le dit par
   `countFailed` et `waitFailed`. Un gabarit à vous qui remplace `queues.html.twig` est à adapter pour les tester.
+- **Rupture.** `HeartbeatStore` garde l'alerte d'un battement : `isAlerted()` et `markAlerted()` prennent le
+  battement, et `deliveries()` et `markDelivered()` sont nouvelles. Un stockage à vous est à adapter : voir [Points
+  d'extension](doc/fr/extension-points.md#le-stockage-des-battements). Un retard déjà signalé au moment de la mise à
+  niveau l'est une fois de plus.
 
 ### Corrigé
 
@@ -26,6 +30,13 @@ La prochaine version est la 0.7.0-alpha.
   courriel, et comment retirer les messages en échec depuis la console.
 - Un transport illisible ne fait plus tomber la page des files : il est montré comme indisponible et journalisé, et
   les autres sont montrés.
+- Un canal en panne ne fait plus renvoyer l'alerte d'une tâche en retard aux autres à chaque ronde, et ne les en prive
+  plus : chaque canal, et chaque destinataire d'un courriel ou d'un texto, reçoit son propre envoi, et seul ce qui a
+  échoué est réessayé.
+- Une tâche qui s'est exécutée pendant l'envoi de son alerte est signalée à son retard suivant : elle restait muette.
+- Un canal « email » ou « sms » sans destinataire administrateur est journalisé une fois par retard, comme la doc le
+  dit : le notificateur de Symfony le refusait, et l'alerte échouait à chaque ronde. Un canal de clavardage reçoit un
+  seul message, quel que soit le nombre de destinataires administrateurs.
 
 ## 0.6.1-alpha - 2026-12-29
 

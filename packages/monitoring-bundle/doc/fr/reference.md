@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35f224070bf591ce3ba70e1c547568cd402e5449529768a49ca8578c84a18388 -->
+<!-- phil-dev source-sha256=57441c2ec40015d1da85eba89af1ce91ee0340c5b411d5795e16b02b4239f9b9 -->
 # Référence
 
 ## Classes
@@ -37,7 +37,7 @@
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | Un transport, un message en échec, tels que la page les montre |
 | `…\Application\Queue\QueueWait` | L'attente d'un transport : `oldestAge`, `longestDelay`, en secondes |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | Les vérifications de la configuration |
-| `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX` |
+| `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX`, et leurs alertes, sous `ALERT_KEY_PREFIX` |
 | `…\Infrastructure\Store\CacheCheckStreakStore` | Les séries dans un pool PSR-6, sous `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | La maintenance sous forme de fichier indicateur ou de clé, et leur enregistrement commun |
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()` ; les noms des routes |
