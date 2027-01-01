@@ -96,7 +96,7 @@ final class DimensionContentMappingListenerTest extends TestCase
         self::assertSame('workflow_place', $metadata->getColumnName('workflowPlace'));
         self::assertSame(32, $metadata->getFieldMapping('workflowPlace')->length);
         self::assertTrue($metadata->isNullable('workflowPlace'));
-        self::assertSame('datetime_immutable', $metadata->getTypeOfField('workflowPublished'));
+        self::assertSame('datetime_utc_immutable', $metadata->getTypeOfField('workflowPublished'));
         self::assertTrue($metadata->isNullable('workflowPublished'));
     }
 

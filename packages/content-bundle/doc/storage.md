@@ -152,7 +152,7 @@ lookup.
 | Port | Doctrine adapter | Lookups |
 |---|---|---|
 | `Domain\Repository\DimensionContentRepository` | `DoctrineDimensionContentRepository` | `find()` one row by its dimension; `findAll()` every row of a stage and version, the unlocalized row first (the sentinel `*` sorts before any letter), then by locale; `latestVersion()` of a stage; `latestLocalizedVersion()` of one locale in a stage; `findVersions()`, the rows of one locale in a stage, latest first; `add()`, `remove()` |
-| `Domain\Repository\RouteRepository` | `DoctrineRouteRepository` | `findBySlug()` on the unique index `(resource_key, locale, slug)`; `findCurrent()`, `findCurrentAmong()` (many contents in one `IN` list) and `findAllOf()` on the index `(resource_key, resource_id, locale)`; `add()`, `remove()` |
+| `Domain\Repository\RouteRepository` | `DoctrineRouteRepository` | `findBySlug()` on the unique index `(tenant_key, resource_key, locale, slug)`; `findCurrent()`, `findCurrentAmong()` (many contents in one `IN` list) and `findAllOf()` on the index `(tenant_key, resource_key, resource_id, locale)`; `add()`, `remove()` |
 | `Domain\Repository\ContentRootRepository` | `DoctrineContentRootRepository` | `find()` by `ContentReference`, `findAll()` of a resource key, `referenceOf()` a root, `add()`, `remove()` |
 | `Domain\Repository\PublishedRowRepository` | `DoctrinePublishedRowRepository` | `findPublished()`: a page of the published rows of a kind in a locale, with their roots and shared rows, in two queries |
 
@@ -215,7 +215,7 @@ reference to an unknown kind is a mistake of the caller's code or configuration,
 | `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last, `null` once their data was erased |
 | `name` | string 100, nullable | the name of a named draft; `null` for an autosave |
 | `data` | `json` | the submitted data, 256 KiB of JSON at most |
-| `saved_at` | `datetime_immutable` | when it was saved, in UTC |
+| `saved_at` | `datetime_utc_immutable` | when it was saved, in UTC |
 | `raw_html` | boolean, `false` by default | whether the editor who saved it last held the raw HTML permission; applying it writes its body with that permission |
 
 `DoctrineWorkingCopyRepository` implements its port, `Domain\Contract\WorkingCopyRepository`; it writes nothing
@@ -248,13 +248,51 @@ Migrate before the new code serves requests: scheduling, deleting and showing a 
 The publications scheduled before the upgrade have no approved draft, so the latest draft still goes online for them:
 schedule each of them again, once its draft is read.
 
+### Upgrading from 0.6
+
+`phil_content_route` and `phil_content_single_root` gain the column `tenant_key`, in the unique index of the first and
+the primary key of the second. Every application migrates, with tenants or not:
+
+```bash
+bin/console doctrine:migrations:diff
+bin/console doctrine:migrations:migrate
+```
+
+The rows are kept, with an empty `tenant_key`: the value of a kind every tenant shares. Without a root class that
+carries `#[TenantScoped]`, nothing else is to be done. With one, its addresses are found by nobody until they are given
+their tenant, so run this right after the migration, before the new code serves requests:
+
+```bash
+bin/console phil:content:tenancy:assign --dry-run
+bin/console phil:content:tenancy:assign
+```
+
+The command reads the tenant of each content from its root. It lists the contents that name no tenant; those published
+again before it ran, whose former address is left unused; and those published without an address, which another tenant
+took under an earlier version: save and publish these again. With the row-level security of PostgreSQL, run it under a
+role that sees every tenant.
+
+`workflow_published` and `saved_at` are now read in UTC, whatever the time zone of PHP; their columns do not change. What
+the bundle wrote is already in UTC. An application that called `setWorkflowPublished()` itself with a local time
+converts its rows once:
+
+```sql
+-- MySQL and MariaDB, once CONVERT_TZ is known not to return NULL (the time zone tables are loaded)
+UPDATE app_page_dimension SET workflow_published = CONVERT_TZ(workflow_published, 'America/Toronto', 'UTC')
+WHERE workflow_published IS NOT NULL;
+-- PostgreSQL
+UPDATE app_page_dimension
+SET workflow_published = (workflow_published AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
 ## The root of a single kind
 
 `SingleRoot` is an entity of the bundle, mapped with the content roots, on its own table:
 
 | Column | Type | Holds |
 |---|---|---|
-| `resource_key` | string 64, primary key | the single kind (`phil_content.singles`) |
+| `tenant_key` | string 255, primary key with `resource_key` | the tenant the content belongs to, empty for a kind every tenant shares ([routing.md](routing.md#several-tenants)) |
+| `resource_key` | string 64 | the single kind (`phil_content.singles`) |
 | `resource_id` | string 64 | the identifier of its root |
 
 `ContentManager::create()` writes the row of a single kind in the transaction that creates its root, once the root has
@@ -319,8 +357,8 @@ the mapping itself stays the same on every platform.
 
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
-| `phil_content_route` | `resource_key`, `resource_id`, `slug`, `locale` |
-| `phil_content_single_root` | `resource_key`, `resource_id` |
+| `phil_content_route` | `tenant_key`, `resource_key`, `resource_id`, `slug`, `locale` |
+| `phil_content_single_root` | `tenant_key`, `resource_key`, `resource_id` |
 | `phil_content_working_copy` | `resource_key`, `resource_id`, `locale`, `author` |
 | `the table of each row class` | `locale`, `locale_key`, `stage` |
 

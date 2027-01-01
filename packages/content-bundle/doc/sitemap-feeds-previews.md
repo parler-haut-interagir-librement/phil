@@ -95,6 +95,20 @@ of the same name in another. The link is made on the host of the router's reques
 and in the console the host of `framework.router.default_uri`, which should be the host the link is read on. The
 console's tenant is the one `phil/tenancy-bundle` reads from its command option.
 
+### Changing the secret
+
+A new `preview.secret` breaks every link already sent, unless the former one is listed:
+
+```yaml
+phil_content:
+    preview:
+        secret: '%env(PREVIEW_SECRET)%'
+        previous_secrets: ['%env(PREVIOUS_PREVIEW_SECRET)%']
+```
+
+The links signed under it open until they expire, and new ones are signed under `preview.secret` alone: take it off the
+list after `preview.ttl` seconds. **Never list a secret that leaked**: whoever holds it could sign a link to any draft.
+
 ### The signature
 
 The signature is `v2.` followed by the HMAC-SHA256, in hexadecimal, under a key derived from the secret by

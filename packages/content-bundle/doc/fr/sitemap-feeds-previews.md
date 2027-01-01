@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5b979dc1006308cb299665c49a0be895603bf4a17eee80f00631182f1a1446e -->
+<!-- phil-dev source-sha256=b6ab07ee11da337c8c75c9ef34cdcf06bf6e5b90604097c587c8e857477ae7a8 -->
 # Plan du site, flux et aperçus
 
 Deux points de terminaison lisent ce qui est publié, un autre ce qui ne l'est pas encore, et un fournisseur donne ses
@@ -97,6 +97,21 @@ Un secret partagé par plusieurs locataires ou plusieurs sites ne laisse donc pa
 brouillon du contenu de même nom dans un autre. Le lien est fait sur l'hôte du contexte de requête du routeur : celui de
 la requête dans une page, et dans la console l'hôte de `framework.router.default_uri`, qui devrait être l'hôte sur
 lequel le lien est lu. Le locataire de la console est celui que `phil/tenancy-bundle` lit de l'option de sa commande.
+
+### Changer le secret
+
+Un nouveau `preview.secret` brise tous les liens déjà envoyés, sauf si l'ancien est listé :
+
+```yaml
+phil_content:
+    preview:
+        secret: '%env(PREVIEW_SECRET)%'
+        previous_secrets: ['%env(PREVIOUS_PREVIEW_SECRET)%']
+```
+
+Les liens signés avec lui s'ouvrent jusqu'à leur expiration, et les nouveaux sont signés avec `preview.secret` seulement :
+retirez-le de la liste après `preview.ttl` secondes. **N'y mettez jamais un secret volé** : qui le détient pourrait
+signer un lien vers n'importe quel brouillon.
 
 ### La signature
 

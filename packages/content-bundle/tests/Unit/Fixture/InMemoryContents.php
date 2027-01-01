@@ -47,6 +47,7 @@ use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
 use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Infrastructure\Markup\UjoBodyConverter;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\HtmlPurifier;
@@ -136,7 +137,7 @@ final readonly class InMemoryContents
         $copier = new DimensionContentCopier($mergers);
         $aggregator = new ContentAggregator($this->rows, $mergers);
         $this->aggregator = $aggregator;
-        $routeUpdater = new RouteUpdater($this->routes, $this->roots);
+        $routeUpdater = new RouteUpdater($this->routes, $this->roots, new SharedByAll());
         $this->normalizer = new ContentNormalizer([
             new TemplateNormalizer(),
             new WorkflowNormalizer(),

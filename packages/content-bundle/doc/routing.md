@@ -10,18 +10,37 @@ Published content has addresses: a **route table** holds the slug of each root i
 | Column | Holds |
 |---|---|
 | `id` | the type of `RouteId`, a UUIDv7 generated when the route is built |
+| `tenant_key` | the tenant the content belongs to, empty for a kind every tenant shares (`VARCHAR(255)`) |
 | `resource_key` | the kind of content (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |
 | `resource_id` | the identifier of the root it points to, as a string (`VARCHAR(64)`) |
 | `history` | `false` for the current route, `true` for an old slug |
 
-It is **unique on `(resource_key, locale, slug)`**, so two kinds of content may share a slug, and one kind may not
-use a slug twice in a locale; it is indexed on `(resource_key, resource_id, locale)` for the lookups by content.
+It is **unique on `(tenant_key, resource_key, locale, slug)`**, so two tenants, or two kinds of content, may share a
+slug, and one kind may not use a slug twice in a locale; it is indexed on `(tenant_key, resource_key, resource_id,
+locale)` for the lookups by content.
 
-`Route` exposes `current(ContentReference, Locale, Slug)` (its only constructor), `id()`, `content()`, `locale()`,
-`slug()`, `isHistory()`, `retire()` and `pointTo(ContentReference)`; `pointTo()` refuses a reference of another
+`Route` exposes `current(ContentReference, Locale, Slug, string $tenant = '')` (its only constructor), `id()`,
+`content()`, `locale()`, `slug()`, `tenant()`, `isHistory()`, `retire()` and `pointTo(ContentReference)`; `pointTo()` refuses a reference of another
 kind (`InvalidContent`).
+
+### Several tenants
+
+With `phil/tenancy-bundle`, a kind whose root class carries `#[TenantScoped]` gives each tenant its own addresses, and
+its own content when the kind is single. Nothing else is configured:
+
+- two tenants publish under the same slug, and each serves its own content;
+- a lookup finds the addresses of the tenant at work only, and nothing outside any tenant: the page is a `404`;
+- publishing such a content outside any tenant is refused (`InvalidContent`), as setting its slug is;
+- the application's `ContentRootFactory` gives the tenant to each root it builds.
+
+With `phil_tenancy.doctrine_filter` off, the addresses are kept apart all the same, but the lists, and the content of a
+single kind, read the roots of every tenant.
+
+A kind without the attribute is shared: its addresses are the same for every tenant. An application that names its
+tenants another way aliases the port `Application\Contract\ContentTenant` to its own service; the search index follows
+the attribute only.
 
 ### Invariants
 

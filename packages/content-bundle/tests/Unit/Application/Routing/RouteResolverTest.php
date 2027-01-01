@@ -10,6 +10,7 @@ use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
 use Phil\ContentBundle\Domain\Exception\SlugTaken;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\ContentBundle\Tests\Unit\Fixture\ExistingRoots;
 use Phil\ContentBundle\Tests\Unit\Fixture\InMemoryRouteRepository;
 use Phil\LocaleDimensions\FallbackChain;
@@ -36,7 +37,7 @@ final class RouteResolverTest extends TestCase
     {
         $this->routes = new InMemoryRouteRepository();
         $this->roots = new ExistingRoots();
-        $this->updater = new RouteUpdater($this->routes, $this->roots);
+        $this->updater = new RouteUpdater($this->routes, $this->roots, new SharedByAll());
         $this->resolver = new RouteResolver($this->routes);
     }
 

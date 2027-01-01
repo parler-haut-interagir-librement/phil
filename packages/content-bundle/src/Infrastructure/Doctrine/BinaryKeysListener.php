@@ -26,8 +26,8 @@ final readonly class BinaryKeysListener
      * The fields that compare byte by byte, by entity of the bundle.
      */
     public const array FIELDS = [
-        Route::class => ['resourceKey', 'resourceId', 'slug', 'locale'],
-        SingleRoot::class => ['resourceKey', 'resourceId'],
+        Route::class => ['tenantKey', 'resourceKey', 'resourceId', 'slug', 'locale'],
+        SingleRoot::class => ['tenantKey', 'resourceKey', 'resourceId'],
         ApprovedDraft::class => ['resourceKey', 'resourceId', 'locale'],
         WorkingCopy::class => ['resourceKey', 'resourceId', 'locale', 'author'],
     ];

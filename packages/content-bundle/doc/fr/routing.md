@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47c8c4d8a8a160a8c5728aa5e43b834bea3536ced2dd3d34637c4d3bfc42cc46 -->
+<!-- phil-dev source-sha256=cd10d0faf4ab5e8f9c8ae20bc6d736a0278a400768f94f59e7b4e5fe0ba88dde -->
 # Routage
 
 Le contenu publié a des adresses : une **table de routes** contient le slug de chaque racine dans chaque locale, le
@@ -11,19 +11,38 @@ Le contenu publié a des adresses : une **table de routes** contient le slug de 
 | Colonne | Contient |
 |---|---|
 | `id` | le type de `RouteId`, un UUIDv7 généré à la construction de la route |
+| `tenant_key` | le locataire auquel le contenu appartient, vide pour un genre que tous les locataires partagent (`VARCHAR(255)`) |
 | `resource_key` | le genre de contenu (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |
 | `resource_id` | l'identifiant de la racine vers laquelle elle pointe, en chaîne (`VARCHAR(64)`) |
 | `history` | `false` pour la route actuelle, `true` pour un ancien slug |
 
-Elle est **unique sur `(resource_key, locale, slug)`** : deux genres de contenu peuvent donc partager un slug, et un
-genre ne peut pas utiliser deux fois un slug dans une locale. Elle est indexée sur `(resource_key, resource_id, locale)`
-pour les recherches par contenu.
+Elle est **unique sur `(tenant_key, resource_key, locale, slug)`** : deux locataires, ou deux genres de contenu, peuvent
+donc partager un slug, et un genre ne peut pas utiliser deux fois un slug dans une locale. Elle est indexée sur
+`(tenant_key, resource_key, resource_id, locale)` pour les recherches par contenu.
 
-`Route` expose `current(ContentReference, Locale, Slug)` (son seul constructeur), `id()`, `content()`, `locale()`,
-`slug()`, `isHistory()`, `retire()` et `pointTo(ContentReference)` ; `pointTo()` refuse une référence d'un autre genre
+`Route` expose `current(ContentReference, Locale, Slug, string $tenant = '')` (son seul constructeur), `id()`,
+`content()`, `locale()`, `slug()`, `tenant()`, `isHistory()`, `retire()` et `pointTo(ContentReference)` ; `pointTo()` refuse une référence d'un autre genre
 (`InvalidContent`).
+
+### Plusieurs locataires
+
+Avec `phil/tenancy-bundle`, un genre dont la classe racine porte `#[TenantScoped]` donne à chaque locataire ses propres
+adresses, et son propre contenu quand le genre est unique. Il n'y a rien d'autre à configurer :
+
+- deux locataires publient sous le même slug, et chacun sert son propre contenu ;
+- une recherche ne trouve que les adresses du locataire actif, et rien en dehors de tout locataire : la page est un
+  `404` ;
+- publier un tel contenu en dehors de tout locataire est refusé (`InvalidContent`), comme lui donner un slug ;
+- la `ContentRootFactory` de l'application donne son locataire à chaque racine qu'elle construit.
+
+Avec `phil_tenancy.doctrine_filter` désactivé, les adresses restent séparées, mais les listes, et le contenu d'un genre
+unique, lisent les racines de tous les locataires.
+
+Un genre sans l'attribut est partagé : ses adresses sont les mêmes pour tous les locataires. Une application qui nomme
+ses locataires autrement fait du port `Application\Contract\ContentTenant` un alias vers son propre service ;
+l'index de recherche ne suit que l'attribut.
 
 ### Invariants
 

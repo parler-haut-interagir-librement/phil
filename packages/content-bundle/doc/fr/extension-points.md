@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33a4f349ce997d29a4d31f4f4aa026fa17c94803908eb28afdb67cab3203a035 -->
+<!-- phil-dev source-sha256=95e01869f2cb64383546937246676c47101fb0297d9cb12296c0ef9c163a247b -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -234,7 +234,7 @@ final class EventDatesCapabilityMapping extends CapabilityMapping
 
     protected function fields(): array
     {
-        return [['fieldName' => 'startsAt', 'type' => 'datetime_immutable', 'columnName' => 'starts_at', 'nullable' => true]];
+        return [['fieldName' => 'startsAt', 'type' => 'datetime_utc_immutable', 'columnName' => 'starts_at', 'nullable' => true]];
     }
 }
 

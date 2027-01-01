@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=2ad475627740af7e6724d07f646d7517af19ec84498b9d2a54c41d8014782506 -->
+<!-- phil-dev source-sha256=769b154c744c8c9991c88db16077a71cc34dfef426f983d34b4f2354b74a594d -->
 # Commandes de console
 
-À côté de l'administration ([administration.md](administration.md)), le contenu se modifie avec six commandes, dont
-cinq sont enregistrées quand le noyau a DoctrineBundle. Chacune appelle `ContentManager`
+À côté de l'administration ([administration.md](administration.md)), le contenu se modifie avec les six
+premières commandes ci-dessous, dont cinq sont enregistrées quand le noyau a DoctrineBundle. Chacune appelle `ContentManager`
 ([content-manager.md](content-manager.md)).
 
 | Commande | Arguments | Options | Ce qu'elle fait |
@@ -13,6 +13,7 @@ cinq sont enregistrées quand le noyau a DoctrineBundle. Chacune appelle `Conten
 | `phil:content:unpublish` | `reference`, `locale` | — | met la locale hors ligne |
 | `phil:content:preview-link` | `reference`, `locale` | — | affiche un lien signé vers le brouillon de la locale ([sitemap-feeds-previews.md](sitemap-feeds-previews.md)) ; exige TwigBundle |
 | `phil:content:list` | `resource-key…` (facultatif, plusieurs) | — | une ligne par locale de la dernière version de brouillon de chaque racine : contenu, locale, version du brouillon, place, slug, version en ligne ; tous les genres déclarés quand aucun n'est donné |
+| `phil:content:tenancy:assign` | — | `--dry-run` | donne leur locataire aux adresses écrites avant la 0.7 ([storage.md](storage.md#mise-à-niveau-depuis-06)) ; exige `phil/tenancy-bundle` |
 
 Une `reference` s'écrit `resource_key:identifier` (`news:0192f3c4-…`, `static_page:12`).
 

@@ -61,7 +61,7 @@ final class WorkingCopy
         private ?string $name,
         #[ORM\Column(name: 'data', type: 'json')]
         private array $data,
-        #[ORM\Column(name: 'saved_at', type: 'datetime_immutable')]
+        #[ORM\Column(name: 'saved_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $savedAt,
     ) {
         $this->id = WorkingCopyId::generate();

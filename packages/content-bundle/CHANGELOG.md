@@ -8,16 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.0-alpha.
+The next version is 0.7.0-alpha. Two tables change, `phil_content_route` and `phil_content_single_root`, to migrate before
+the new code serves requests ([doc/storage.md](doc/storage.md#upgrading-from-06)).
 
 ### Added
 
 - `phil_content.sitemap`, `true` by default: at `false`, the contents no longer give `phil/sitemap-bundle` their pages,
   for an application whose own `UrlProvider` does.
+- `preview.previous_secrets`: the preview links signed under a former secret still open until they expire; new links
+  are signed with `preview.secret` alone. After a leak, do not list the leaked secret.
 
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- `RouteUpdater`, `DoctrineRouteRepository` and `DoctrineSingleRootRepository` take a `ContentTenant`; a test that
+  builds them passes `new SharedByAll()`.
+- The identifier of a search document of a tenant-scoped kind starts with a digest of its tenant. An application that
+  read the content from it takes the filter `reference`.
 
 ### Fixed
 
@@ -35,6 +42,16 @@ The next version is 0.7.0-alpha.
   translations.
 - Saving the editing page writes the fields that were changed only. A value shared by the locales is no longer copied
   onto the locale, nor a flag nobody set written as `false`.
+- The publication date and the date of a working copy are read back in UTC, whatever the time zone of PHP. An
+  application that worked around the difference removes its correction.
+
+### Security
+
+- The addresses and the single contents of a kind whose root is `#[TenantScoped]` belong to their tenant. A tenant
+  could take the address of another's page, which then answered 404. Run the migration, then
+  `phil:content:tenancy:assign`.
+- The documents of a tenant-scoped kind name their tenant, and a search shows those of the active tenant only. Rebuild
+  the index with `phil:search:reindex`.
 
 ## 0.6.0-alpha - 2026-12-29
 

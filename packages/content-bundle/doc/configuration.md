@@ -186,13 +186,15 @@ that is not `TemplateCapable`. Without it, such a row makes `TemplateResolver::r
 
 | | |
 |---|---|
-| Type | map: `secret` (string, not empty), `ttl` (integer, 60 or more) |
-| Default | `secret: '%kernel.secret%'`, `ttl: 604800` (a week) |
+| Type | map: `secret` (string, not empty), `previous_secrets` (list of strings, none empty, seven at most), `ttl` (integer, 60 or more) |
+| Default | `secret: '%kernel.secret%'`, `previous_secrets: []`, `ttl: 604800` (a week) |
 | Wires | `Phil\ContentBundle\Infrastructure\Http\PreviewLinks` |
 
 What preview links are signed with, and how many seconds they stay valid. A link is bound to the active tenant of
 `phil/tenancy-bundle` when the bundle is installed and a tenant is active, to its host otherwise, so the secret may be
-shared ([sitemap-feeds-previews.md](sitemap-feeds-previews.md#the-scope-of-a-link)).
+shared ([sitemap-feeds-previews.md](sitemap-feeds-previews.md#the-scope-of-a-link)). `previous_secrets` lists the
+secrets that `secret` replaced, the latest first: the links signed under them open until they expire
+([sitemap-feeds-previews.md](sitemap-feeds-previews.md#changing-the-secret)).
 
 ### `feed_limit`
 

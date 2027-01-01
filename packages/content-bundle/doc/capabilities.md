@@ -23,7 +23,7 @@ class PageDimension extends AbstractDimensionContent implements TemplateCapable,
 | Capability | Values | Written on | Columns |
 |---|---|---|---|
 | `TemplateCapable` | template key, field values | key on the unlocalized row, values on the localized row | `template_key` `VARCHAR(64)`, `template_data` JSON |
-| `WorkflowCapable` | workflow place, last publication date | the workflow, on the localized row; the date on both | `workflow_place` `VARCHAR(32)`, `workflow_published` `datetime_immutable` |
+| `WorkflowCapable` | workflow place, last publication date | the workflow, on the localized row; the date on both | `workflow_place` `VARCHAR(32)`, `workflow_published` `datetime_utc_immutable` |
 | `SeoCapable` | title, description, keywords, canonical URL, `noindex`, `nofollow`, hidden from the sitemap | localized row | `seo_title` `VARCHAR(255)`, `seo_description` text, `seo_keywords` JSON, `seo_canonical_url` `VARCHAR(2048)`, `seo_no_index`, `seo_no_follow`, `seo_hide_in_sitemap` nullable booleans |
 | `ExcerptCapable` | title, description, image reference | title and description localized, image shared | `excerpt_title` `VARCHAR(255)`, `excerpt_description` text, `excerpt_image` `VARCHAR(2048)` |
 | `LinkCapable` | a `Link`: another content root, or a `Url` | localized row | `link_resource_key` `VARCHAR(64)`, `link_resource_id` `VARCHAR(64)`, `link_locale` (`phil_content_locale`, 12), `link_url` `VARCHAR(2048)` |
@@ -79,8 +79,8 @@ workflowPlace`, single state). The row only stores where it stands; the workflow
 ([publication.md](publication.md)). **A row class must be `WorkflowCapable` to be published**: publishing a
 row without it throws `TransitionRefused`.
 
-`workflow_published` is a `datetime_immutable`, which stores no time zone: the publisher writes it in UTC, and a
-draft row with a publication date belongs to a frozen version.
+`workflow_published` is a `datetime_utc_immutable`: written and read in UTC, whatever the time zone of PHP. A draft row
+with a publication date belongs to a frozen version.
 
 ## SeoCapable
 

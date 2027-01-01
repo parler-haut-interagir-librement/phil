@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61fb1c77bc11af4e3d76e49d269eb2f0584295cf4442668bab664a622dc5f660 -->
+<!-- phil-dev source-sha256=e566a16426e15f2af7be1a01ee2939961d9bc96d0a3e0a798c7891d8679b5ffb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,16 +9,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.0-alpha.
+La prochaine version est la 0.7.0-alpha. Deux tables changent, `phil_content_route` et `phil_content_single_root`, à migrer
+avant que le nouveau code serve des requêtes ([doc/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-06)).
 
 ### Ajouté
 
 - `phil_content.sitemap`, `true` par défaut : à `false`, les contenus ne donnent plus leurs pages à
   `phil/sitemap-bundle`, pour une application dont le `UrlProvider` le fait.
+- `preview.previous_secrets` : les liens d'aperçu signés sous un ancien secret s'ouvrent encore jusqu'à leur
+  expiration ; les nouveaux liens sont signés avec `preview.secret` seulement. Après une fuite, n'y mettez pas le
+  secret volé.
 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- `RouteUpdater`, `DoctrineRouteRepository` et `DoctrineSingleRootRepository` reçoivent un `ContentTenant` ; un test
+  qui les construit passe `new SharedByAll()`.
+- L'identifiant d'un document de recherche d'un genre propre à un locataire commence par une empreinte de ce
+  locataire. Une application qui y lisait le contenu prend le filtre `reference`.
 
 ### Corrigé
 
@@ -37,6 +45,16 @@ La prochaine version est la 0.7.0-alpha.
 - Un contenu dont l'adresse canonique est sur un autre hôte sort du plan du site, et des adresses de ses traductions.
 - Enregistrer la page de modification n'écrit que les champs changés. Une valeur commune aux langues n'est plus
   recopiée sur la langue, et une case que personne n'a réglée n'est plus écrite `false`.
+- La date de publication et celle d'une copie de travail sont relues en UTC, quel que soit le fuseau de PHP. Une
+  application qui corrigeait l'écart retire sa correction.
+
+### Sécurité
+
+- Les adresses et les contenus uniques d'un genre dont la racine est `#[TenantScoped]` appartiennent à leur locataire.
+  Un locataire pouvait prendre l'adresse de la page d'un autre, qui répondait alors 404. Passez la migration, puis
+  `phil:content:tenancy:assign`.
+- Les documents d'un genre propre à un locataire nomment ce locataire, et une recherche ne montre que ceux du
+  locataire actif. Refaites l'index avec `phil:search:reindex`.
 
 ## 0.6.0-alpha - 2026-12-29
 

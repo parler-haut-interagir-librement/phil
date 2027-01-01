@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=888ac2a4003d804a7c7fc121bf3380975247066a5989216be933a98e6371f0aa -->
+<!-- phil-dev source-sha256=b5c7b05dcee1bfac2d715721b078d1118ed8f72c7406ab4c78b36c0f6f366221 -->
 # Capacités
 
 Ce qu'une ligne contient au-delà de sa dimension est déclaré par les **capacités** qu'elle implémente. Chaque capacité
@@ -25,7 +25,7 @@ class PageDimension extends AbstractDimensionContent implements TemplateCapable,
 | Capacité | Valeurs | Écrites sur | Colonnes |
 |---|---|---|---|
 | `TemplateCapable` | clé de gabarit, valeurs des champs | la clé sur la ligne non localisée, les valeurs sur la ligne localisée | `template_key` `VARCHAR(64)`, `template_data` JSON |
-| `WorkflowCapable` | place dans le workflow, date de la dernière publication | le workflow, sur la ligne localisée ; la date sur les deux | `workflow_place` `VARCHAR(32)`, `workflow_published` `datetime_immutable` |
+| `WorkflowCapable` | place dans le workflow, date de la dernière publication | le workflow, sur la ligne localisée ; la date sur les deux | `workflow_place` `VARCHAR(32)`, `workflow_published` `datetime_utc_immutable` |
 | `SeoCapable` | titre, description, mots-clés, URL canonique, `noindex`, `nofollow`, caché du plan du site | ligne localisée | `seo_title` `VARCHAR(255)`, `seo_description` text, `seo_keywords` JSON, `seo_canonical_url` `VARCHAR(2048)`, `seo_no_index`, `seo_no_follow`, `seo_hide_in_sitemap` booléens pouvant être nuls |
 | `ExcerptCapable` | titre, description, référence d'image | titre et description localisés, image partagée | `excerpt_title` `VARCHAR(255)`, `excerpt_description` text, `excerpt_image` `VARCHAR(2048)` |
 | `LinkCapable` | un `Link` : une autre racine de contenu, ou une `Url` | ligne localisée | `link_resource_key` `VARCHAR(64)`, `link_resource_id` `VARCHAR(64)`, `link_locale` (`phil_content_locale`, 12), `link_url` `VARCHAR(2048)` |
@@ -84,8 +84,8 @@ workflowPlace`, état unique). La ligne enregistre seulement où elle se trouve 
 ([publication.md](publication.md)). **Une classe de ligne doit être `WorkflowCapable` pour être publiée** : publier
 une ligne qui ne l'est pas lève `TransitionRefused`.
 
-`workflow_published` est un `datetime_immutable`, qui n'enregistre aucun fuseau horaire : le publieur l'écrit en UTC,
-et une ligne de brouillon avec une date de publication appartient à une version figée.
+`workflow_published` est un `datetime_utc_immutable` : écrit et lu en UTC, quel que soit le fuseau de PHP. Une ligne de
+brouillon avec une date de publication appartient à une version figée.
 
 ## SeoCapable
 

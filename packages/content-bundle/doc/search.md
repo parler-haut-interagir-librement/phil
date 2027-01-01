@@ -17,12 +17,27 @@ One document per live localized row of the declared roots:
 | Filter `kind` | the resource key |
 | Filter `locale` | the locale of the row, as `fr_CA` |
 | Filter `reference` | the content reference, to link to the content |
+| Filter `tenant` | the tenant of the content, for a kind whose root is `#[TenantScoped]` ([routing.md](routing.md#several-tenants)) |
 
 - **The passages** are those of `phil/ujo`'s `PlainText::passages()`: each block at the top of the document goes to the
   language of its `language` tune, in lower case, or to the row's language. Empty passages and fields are left out.
 - **A row marked `noindex` has no document**: it is not found.
 - **Rebuilding** (`phil:search:reindex content`) reads every root of every kind, in each declared locale, and indexes
   its live row.
+
+## Several tenants
+
+The contents of a kind whose root carries `#[TenantScoped]` are in the index with those of the other tenants, and **a
+search shows those of the tenant at work only**, with those of the shared kinds. Outside any tenant, it shows the shared
+kinds alone.
+
+- **The identifier** of such a document starts with a digest of its tenant: `T-<32 hexadecimal digits>-page-42-fr`. Two
+  tenants with a database each may so share an index. Find the content with the filter `reference` rather than by
+  reading the identifier back.
+- **The documents of the others are taken off each page of results** once the index has answered, so a page may be
+  short, and the total counts them. Pass the filter `tenant` too: `SearchQuery::of('opening', ['tenant' => 'acme'])`.
+- **Rebuilding** reads the contents of every tenant, whichever is at work. With the row-level security of PostgreSQL, run
+  it under a role that sees them all, or the index loses the others.
 
 ## Searching
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14d891bfc9c005a12238c7eecfb81bd0e0f5aa5e4b3e235544db591c75d4c82c -->
+<!-- phil-dev source-sha256=78796fb59a15726d6a9bdbe2266b1c419ce4abc837473db51942c871fb52fc35 -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -188,13 +188,15 @@ requête.
 
 | | |
 |---|---|
-| Type | table : `secret` (chaîne, non vide), `ttl` (entier, 60 ou plus) |
-| Valeur par défaut | `secret: '%kernel.secret%'`, `ttl: 604800` (une semaine) |
+| Type | table : `secret` (chaîne, non vide), `previous_secrets` (liste de chaînes, aucune vide, sept au plus), `ttl` (entier, 60 ou plus) |
+| Valeur par défaut | `secret: '%kernel.secret%'`, `previous_secrets: []`, `ttl: 604800` (une semaine) |
 | Branche | `Phil\ContentBundle\Infrastructure\Http\PreviewLinks` |
 
 Ce avec quoi les liens d'aperçu sont signés, et combien de secondes ils restent valides. Un lien est lié au locataire
 actif de `phil/tenancy-bundle` quand le bundle est installé et qu'un locataire est actif, à son hôte sinon : le secret
 peut donc être partagé ([sitemap-feeds-previews.md](sitemap-feeds-previews.md#la-portée-dun-lien)).
+`previous_secrets` liste les secrets que `secret` a remplacés, le plus récent d'abord : les liens signés avec eux
+s'ouvrent jusqu'à leur expiration ([sitemap-feeds-previews.md](sitemap-feeds-previews.md#changer-le-secret)).
 
 ### `feed_limit`
 

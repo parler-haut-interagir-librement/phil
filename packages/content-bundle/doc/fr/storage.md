@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=005c86051e043ba59dbf6344e3349e52a74c9315484eaa36482c6e5a6f4a9205 -->
+<!-- phil-dev source-sha256=f0f5bd42951a248187c9695e065f1d2a1abbca73db3fc9a14e58d39e083b2853 -->
 # Stockage Doctrine
 
 Avec DoctrineBundle, le bundle enregistre les racines, les lignes et les routes par l'ORM. L'application écrit **deux
@@ -157,7 +157,7 @@ qu'aucun code n'a écrit, et une ligne lue malgré elle ne serait trouvée par a
 | Port | Adaptateur Doctrine | Recherches |
 |---|---|---|
 | `Domain\Repository\DimensionContentRepository` | `DoctrineDimensionContentRepository` | `find()` une ligne par sa dimension ; `findAll()` chaque ligne d'une étape et d'une version, la ligne non localisée d'abord (la sentinelle `*` se trie avant toute lettre), puis par locale ; `latestVersion()` d'une étape ; `latestLocalizedVersion()` d'une locale dans une étape ; `findVersions()`, les lignes d'une locale dans une étape, la plus récente d'abord ; `add()`, `remove()` |
-| `Domain\Repository\RouteRepository` | `DoctrineRouteRepository` | `findBySlug()` sur l'index unique `(resource_key, locale, slug)` ; `findCurrent()`, `findCurrentAmong()` (plusieurs contenus dans une seule liste `IN`) et `findAllOf()` sur l'index `(resource_key, resource_id, locale)` ; `add()`, `remove()` |
+| `Domain\Repository\RouteRepository` | `DoctrineRouteRepository` | `findBySlug()` sur l'index unique `(tenant_key, resource_key, locale, slug)` ; `findCurrent()`, `findCurrentAmong()` (plusieurs contenus dans une seule liste `IN`) et `findAllOf()` sur l'index `(tenant_key, resource_key, resource_id, locale)` ; `add()`, `remove()` |
 | `Domain\Repository\ContentRootRepository` | `DoctrineContentRootRepository` | `find()` par `ContentReference`, `findAll()` d'une clé de ressource, `referenceOf()` une racine, `add()`, `remove()` |
 | `Domain\Repository\PublishedRowRepository` | `DoctrinePublishedRowRepository` | `findPublished()` : une page des lignes publiées d'un genre dans une locale, avec leurs racines et leurs lignes partagées, en deux requêtes |
 
@@ -221,7 +221,7 @@ locale ([administration.md](administration.md#copies-de-travail)).
 | `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé, `null` une fois ses données effacées |
 | `name` | chaîne de 100, nullable | le nom d'un brouillon nommé ; `null` pour un enregistrement automatique |
 | `data` | `json` | les données soumises, 256 Kio de JSON au plus |
-| `saved_at` | `datetime_immutable` | le moment de l'enregistrement, en UTC |
+| `saved_at` | `datetime_utc_immutable` | le moment de l'enregistrement, en UTC |
 | `raw_html` | booléen, `false` par défaut | si le rédacteur qui l'a enregistrée en dernier avait la permission d'écrire du HTML brut ; l'appliquer écrit son corps avec cette permission |
 
 `DoctrineWorkingCopyRepository` implémente son port, `Domain\Contract\WorkingCopyRepository` ; il n'écrit rien
@@ -254,13 +254,52 @@ Migrez avant que le nouveau code serve des requêtes : planifier, supprimer et m
 la table. Les publications planifiées avant la mise à niveau n'ont pas de brouillon approuvé, et le plus récent passe
 donc encore en ligne pour elles : planifiez de nouveau chacune d'elles, une fois son brouillon relu.
 
+### Mise à niveau depuis 0.6
+
+`phil_content_route` et `phil_content_single_root` gagnent la colonne `tenant_key`, dans l'index unique de la première et
+la clé primaire de la seconde. Toute application migre, avec ou sans locataires :
+
+```bash
+bin/console doctrine:migrations:diff
+bin/console doctrine:migrations:migrate
+```
+
+Les lignes sont gardées, avec un `tenant_key` vide : la valeur d'un genre que tous les locataires partagent. Sans classe
+racine qui porte `#[TenantScoped]`, il n'y a rien d'autre à faire. Avec une telle classe, personne ne trouve ses adresses
+tant qu'elles n'ont pas leur locataire : exécutez donc ceci juste après la migration, avant que le nouveau code serve des
+requêtes :
+
+```bash
+bin/console phil:content:tenancy:assign --dry-run
+bin/console phil:content:tenancy:assign
+```
+
+La commande lit le locataire de chaque contenu sur sa racine. Elle liste les contenus qui ne nomment aucun locataire ;
+ceux publiés de nouveau avant son passage, dont l'ancienne adresse reste inutilisée ; et ceux publiés sans adresse, qu'un
+autre locataire a prise sous une version précédente : enregistrez et publiez ces derniers de nouveau. Avec la sécurité
+par ligne de PostgreSQL, exécutez-la sous un rôle qui voit tous les locataires.
+
+`workflow_published` et `saved_at` sont maintenant lus en UTC, quel que soit le fuseau de PHP ; leurs colonnes ne changent
+pas. Ce que le bundle a écrit est déjà en UTC. Une application qui appelait elle-même `setWorkflowPublished()` avec une
+heure locale convertit ses lignes une fois :
+
+```sql
+-- MySQL and MariaDB, once CONVERT_TZ is known not to return NULL (the time zone tables are loaded)
+UPDATE app_page_dimension SET workflow_published = CONVERT_TZ(workflow_published, 'America/Toronto', 'UTC')
+WHERE workflow_published IS NOT NULL;
+-- PostgreSQL
+UPDATE app_page_dimension
+SET workflow_published = (workflow_published AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
 ## La racine d'un genre unique
 
 `SingleRoot` est une entité du bundle, associée avec les racines de contenu, sur sa propre table :
 
 | Colonne | Type | Contient |
 |---|---|---|
-| `resource_key` | chaîne de 64, clé primaire | le genre unique (`phil_content.singles`) |
+| `tenant_key` | chaîne de 255, clé primaire avec `resource_key` | le locataire auquel le contenu appartient, vide pour un genre que tous les locataires partagent ([routing.md](routing.md#plusieurs-locataires)) |
+| `resource_key` | chaîne de 64 | le genre unique (`phil_content.singles`) |
 | `resource_id` | chaîne de 64 | l'identifiant de sa racine |
 
 `ContentManager::create()` écrit la ligne d'un genre unique dans la transaction qui crée sa racine, une fois que la
@@ -326,8 +365,8 @@ MariaDB ; l'association elle-même reste la même sur toutes les plateformes.
 
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
-| `phil_content_route` | `resource_key`, `resource_id`, `slug`, `locale` |
-| `phil_content_single_root` | `resource_key`, `resource_id` |
+| `phil_content_route` | `tenant_key`, `resource_key`, `resource_id`, `slug`, `locale` |
+| `phil_content_single_root` | `tenant_key`, `resource_key`, `resource_id` |
 | `phil_content_working_copy` | `resource_key`, `resource_id`, `locale`, `author` |
 | `la table de chaque classe de ligne` | `locale`, `locale_key`, `stage` |
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Unit\Infrastructure\Http;
 
+use InvalidArgumentException;
 use Override;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Normalizer\ExcerptNormalizer;
@@ -26,6 +27,7 @@ use Phil\Sitemap\XmlWriter;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
@@ -346,6 +348,48 @@ final class PublicationEndpointsTest extends TestCase
         $tenants->leave();
         self::assertFalse($links->verify('example:1', 'fr', $expires, $signature, 'example.com'), 'Outside the tenant, the host is signed.');
         self::assertFalse(new PreviewLinks($this->router, 'secret', $now, 3600)->verify('example:1', 'fr', $expires, $signature, 'example.com'), 'Without tenancy.');
+    }
+
+    public function testALinkSignedUnderAPreviousSecretOpensUntilItExpires(): void
+    {
+        $reference = ContentReference::of('example', '1');
+        $french = Locale::fromString('fr');
+        $now = new MockClock('2026-11-04 12:00 UTC');
+        $expires = 1_793_793_600 + 3600;
+        $router = $this->router;
+        /** @param list<string> $previous */
+        $links = static fn (string $secret, array $previous = [], ?TenantContext $tenants = null): PreviewLinks => new PreviewLinks($router, $secret, $now, 3600, $tenants, $previous);
+        $signature = static fn (string $secret): string => 'v2.'.hash_hmac('sha256', 'v2|16:host:example.com|9:example:1|2:fr|'.$expires, hash_hkdf('sha256', $secret, 32, PreviewLinks::USAGE));
+        $opens = static fn (PreviewLinks $links, string $secret): bool => $links->verify('example:1', 'fr', $expires, $signature($secret), 'example.com');
+
+        self::assertFalse($opens($links('new'), 'old'), 'Replaced without being listed.');
+        self::assertTrue($opens($links('new', ['old', 'older']), 'old'));
+        self::assertTrue($opens($links('new', ['old', 'older']), 'older'));
+        self::assertTrue($opens($links('new', ['old']), 'new'));
+        self::assertFalse($opens($links('new', ['old']), 'never'));
+
+        $tenants = new TenantContext();
+        $tenants->enter(TenantId::fromString('acme'));
+        self::assertFalse($opens($links('new', ['old'], $tenants), 'old'), 'Another scope.');
+
+        $now->modify('+1 hour +1 second');
+        self::assertFalse($opens($links('new', ['old']), 'old'), 'Expired.');
+
+        $now->modify('-1 hour -1 second');
+        $url = new PreviewLinks($this->router, 'new', $now, 3600, null, ['old'])->url($reference, $french);
+        self::assertSame($signature('new'), Request::create($url)->query->getString('signature'), 'A new link is signed under the current secret.');
+    }
+
+    /**
+     * @param list<string> $previous
+     */
+    #[TestWith(['', []])]
+    #[TestWith(['new', ['old', '']])]
+    public function testAnEmptySecretIsRefused(string $secret, array $previous): void
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('A secret of the preview links is empty: see "phil_content.preview.secret" and "phil_content.preview.previous_secrets".'));
+
+        new PreviewLinks($this->router, $secret, new NativeClock(), previousSecrets: $previous);
     }
 
     public function testTheCommandPrintsAPreviewLink(): void
