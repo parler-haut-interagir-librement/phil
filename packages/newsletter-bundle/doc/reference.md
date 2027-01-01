@@ -45,7 +45,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | The schedule `newsletter` of Symfony Scheduler |
 | `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, a bounded share at a time |
 | `Phil\NewsletterBundle\Application\Handler\SendCampaignHandler` | `final readonly class` | Queues the messages of a campaign under its send run |
-| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Sends the confirmation of a double opt-in, with its signed link, valid seven days, after the domain check when a resolver is given |
+| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Sends the confirmation of a double opt-in, with its signed link, after the domain check when a resolver is given |
 | `Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler` | `final readonly class` | Sends one queued message, at its time |
 | `Phil\NewsletterBundle\Application\ListRecipients` | `final readonly class` | The bundle's own recipients |
 | `Phil\NewsletterBundle\Application\Message\DeliverAudienceWebhook` | `final readonly class` | Asks a worker to send one audience event to one configured receiver |

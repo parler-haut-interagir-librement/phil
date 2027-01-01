@@ -257,14 +257,29 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame([null, null, false], $arguments(null, null));
     }
 
-    #[TestWith(['6 days', '"phil_newsletter.confirmation.expire_after" is 7 days at least, not "6 days".'])]
-    #[TestWith(['later', '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
-    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(string $after, string $message): void
+    public function testTheLinkOfAConfirmationMayLastLessThanItsSubscription(): void
+    {
+        $lifetime = fn (array $confirmation): mixed => $this->load(['confirmation' => $confirmation])->getDefinition(SendConfirmationHandler::class)->getArgument(15);
+
+        self::assertSame(604_800, $lifetime([]));
+        self::assertSame(259_200, $lifetime(['link_lifetime' => '3 days', 'expire_after' => '7 days']));
+        self::assertSame(259_200, $lifetime(['link_lifetime' => '3 days', 'expire_after' => '3 days']));
+        self::assertSame(5_184_000, $lifetime(['link_lifetime' => '60 days', 'expire_after' => null]));
+    }
+
+    /**
+     * @param array<string, string> $confirmation
+     */
+    #[TestWith([['expire_after' => '6 days'], '"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "7 days", not "6 days".'])]
+    #[TestWith([['link_lifetime' => '31 days'], '"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "31 days", not "30 days".'])]
+    #[TestWith([['expire_after' => 'later'], '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
+    #[TestWith([['link_lifetime' => 'soon'], '"phil_newsletter.confirmation.link_lifetime" is a duration, such as "15 minutes", not "soon".'])]
+    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(array $confirmation, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        $this->load(['confirmation' => ['expire_after' => $after]]);
+        $this->load(['confirmation' => $confirmation]);
     }
 
     public function testTheSchemaListenerNeedsDoctrineBundle(): void

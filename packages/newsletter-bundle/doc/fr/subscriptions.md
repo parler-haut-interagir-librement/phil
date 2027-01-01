@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b92c588ac4cd35ad5f98d3dbde02ae7570b01a4e6d3bd31b4d8745af781837f -->
+<!-- phil-dev source-sha256=ee0996545cad7b0c36eba04d6e07805df0cb1ccae4940938c1cd1d19e2ac50e4 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -37,7 +37,7 @@ valide ensuite l'adresse avec `phil/email-address` — sa syntaxe, son domaine d
 — et lève `SubscriptionRefused` avec les problèmes et une suggestion en cas de faute de frappe. Il n'interroge jamais le
 DNS : la requête qui abonne n'attend pas un résolveur. Une adresse qui a rebondi ou s'est plainte n'est abonnée à rien
 et ne reçoit rien. Une liste à double confirmation garde l'abonnement en attente et envoie la confirmation par Messenger
-; son lien signé est valide sept jours. Cela vaut aussi pour un abonné actif ou en pause, puisque n'importe qui peut
+; son lien signé marche sept jours, `confirmation.link_lifetime`. Cela vaut aussi pour un abonné actif ou en pause, puisque n'importe qui peut
 taper son adresse dans le formulaire : il garde ses autres listes pendant que la nouvelle attend, et une liste jamais
 confirmée ne garde pas abonnée une personne qui quitte les autres. `join()` n'envoie aucune confirmation : appelez-le
 pour un abonné que l'application connaît et dont elle a le consentement, comme le fait le centre de préférences.
@@ -47,8 +47,8 @@ plus, et s'abonner de nouveau lance une nouvelle confirmation. Chaque changement
 
 **Une inscription que personne ne confirme expire.** Encore en attente 30 jours après la demande, ou refusée parce que
 son domaine ne reçoit pas de courrier, elle est supprimée, avec l'adresse si la personne n'a confirmé aucune autre
-liste. La preuve garde la demande et sa fin, sous une empreinte à clé. `confirmation.expire_after` règle le délai, et
-`null` les garde toutes. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
+liste. La preuve garde la demande et sa fin, sous une empreinte à clé. `confirmation.expire_after` règle le délai,
+jamais plus court que celui du lien, et `null` les garde toutes. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
 `phil:newsletter:purge` chaque jour.
 
 ## L'identifiant de l'application

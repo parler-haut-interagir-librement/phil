@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c135c65bc02829dbd6c5b062b1d5e69c82b3eeffe3aa8e17864c9ec06efb8cae -->
+<!-- phil-dev source-sha256=f5df8e40aaaca12d0d2016f81dd0547d7b08f41650c4d9b581352cd62dfd53b0 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -40,6 +40,7 @@ phil_newsletter:
             per_address: { limit: 5, interval: '1 hour' }
             resend_delay: '5 minutes'
     confirmation:
+        link_lifetime: '7 days'
         expire_after: '30 days'
     retention:
         recipients: '13 months'
@@ -91,7 +92,8 @@ phil_newsletter:
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation de la même liste soit envoyée au même abonné. |
-| `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins les sept jours où son lien marche ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
+| `confirmation.link_lifetime` | `7 days` | Combien de temps le lien de la confirmation marche. |
+| `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins aussi longtemps que `link_lifetime` ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `retention.recipients` | `13 months` | Combien de temps les messages envoyés à chaque personne et ses clics sont gardés ; `null` pour toujours. Voir [Combien de temps c'est gardé](tracking.md#combien-de-temps-cest-gardé). |
 | `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |
 | `consent.proof_years` | `3` | Combien d'années la preuve d'un consentement est gardée après son retrait, de 3 à 10. |

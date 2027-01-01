@@ -31,6 +31,12 @@ The next version is 0.11.0-alpha.
 - Refuses `phil/standard-webhooks-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.
 
+### Added
+
+- `confirmation.link_lifetime`, seven days by default, sets how long the link of a confirmation works, which may be
+  less than its subscription is kept: three days and seven days, for instance. `confirmation.expire_after` now accepts
+  less than seven days, down to that lifetime.
+
 ### Changed
 
 - **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()` and `removeUnconfirmed()`,

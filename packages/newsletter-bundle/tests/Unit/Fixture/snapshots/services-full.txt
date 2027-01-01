@@ -237,6 +237,7 @@ Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   argument 12: @logger (null on invalid)
   argument 13: @lock.factory (null on invalid)
   argument 14: @Phil\NewsletterBundle\Application\Sending\AuthenticationWarning (null on invalid)
+  argument 15: 604800
 Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   class: (none)
   public: no

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=826ab7720fd6110a0c64e75062cd10d206afdea7e584f5f00eab038741c0bdd0 -->
+<!-- phil-dev source-sha256=d8c6353b922a7ac2b7acfd7a9d8da3896f46f3e9c5119eecfdfbbf6afe6e6aaa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,12 @@ La prochaine version est la 0.11.0-alpha.
   refusés et le reste est gardé. Voir [Changer le secret](doc/fr/configuration.md#changer-le-secret).
 - Refuse `phil/standard-webhooks-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions d'avant ne sont plus acceptées.
+
+### Ajouté
+
+- `confirmation.link_lifetime`, sept jours par défaut, règle combien de temps le lien d'une confirmation marche, ce qui
+  peut être moins long que son inscription n'est gardée : trois jours et sept jours, par exemple.
+  `confirmation.expire_after` accepte maintenant moins de sept jours, jusqu'à cette durée.
 
 ### Modifié
 

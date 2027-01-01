@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4596cbc913e82eaf9760977de24d8847c9d70eac3ecdd04b184f2524b67ad3d -->
+<!-- phil-dev source-sha256=11af16931c34b1f8ef49d423b57ecf1493531cecc03fb6c903f2e79d198c6d9c -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -46,7 +46,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | La planification `newsletter` de Symfony Scheduler |
 | `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Supprime ce qui a expiré, une part bornée à la fois |
 | `Phil\NewsletterBundle\Application\Handler\SendCampaignHandler` | `final readonly class` | Met en file les messages d'une campagne sous son exécution d'envoi |
-| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Envoie la confirmation d'une double confirmation, avec son lien signé, valide sept jours, après la vérification du domaine quand un résolveur est fourni |
+| `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Envoie la confirmation d'une double confirmation, avec son lien signé, après la vérification du domaine quand un résolveur est fourni |
 | `Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler` | `final readonly class` | Envoie un message mis en file, à son heure |
 | `Phil\NewsletterBundle\Application\ListRecipients` | `final readonly class` | Les destinataires propres au bundle |
 | `Phil\NewsletterBundle\Application\Message\DeliverAudienceWebhook` | `final readonly class` | Demande à un *worker* d'envoyer un événement d'audience à un récepteur configuré |

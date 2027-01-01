@@ -35,8 +35,8 @@ $subscriptions->resume($subscriberId);
 the address with `phil/email-address` — its syntax, its top-level domain and disposable domains — and throws
 `SubscriptionRefused` with the problems and a suggestion for a typo. It never asks the DNS: the request that subscribes
 does not wait on a resolver. An address that bounced or complained is subscribed to nothing and sent nothing. A list
-with a double opt-in keeps the subscription pending and sends the confirmation through Messenger; its signed link is
-valid seven days. That holds for an active or paused subscriber too, since anyone can type their address on the form:
+with a double opt-in keeps the subscription pending and sends the confirmation through Messenger; its signed link
+works seven days, `confirmation.link_lifetime`. That holds for an active or paused subscriber too, since anyone can type their address on the form:
 they keep their other lists while the new one waits, and a list never confirmed does not keep subscribed someone who
 leaves the others. `join()` sends no confirmation: call it for a subscriber the application knows and whose consent it
 has, as the preference center does. The subscription keeps when the confirmation left: a message Messenger delivers
@@ -45,7 +45,8 @@ again sends nothing more, and subscribing again starts a new confirmation. Each 
 
 **A subscription nobody confirms expires.** Still waiting 30 days after it was asked for, or refused because its domain
 receives no mail, it is deleted, with the address when the person confirmed no other list. The proof keeps the request
-and its end, under a keyed hash. `confirmation.expire_after` sets the delay, and `null` keeps them all. The schedule
+and its end, under a keyed hash. `confirmation.expire_after` sets the delay, never shorter
+than the link works, and `null` keeps them all. The schedule
 `newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day.
 
 ## The identifier of the application
