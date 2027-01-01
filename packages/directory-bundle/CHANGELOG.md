@@ -66,6 +66,8 @@ table of their own: see
 
 ### Changed
 
+- The development requirements name `phil/custom-fields`, `phil/instant-messenger`, `phil/money`, `phil/opening-hours`,
+  `phil/resource`, `phil/url` and `phil/ux-kit-bundle`, which the tests of the new options use.
 - **A new listing is unlisted**: only those who have its address find it, until its author decides otherwise. A genre
   that lists businesses only keeps the former behavior with `listed: true`. The listings already written do not change.
 - `ImportedListing::$indexing` is `null` by default, for what a new listing of its genre has: an import of pages that
@@ -74,7 +76,6 @@ table of their own: see
   of what a person writes.
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
-- Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
 - Requires `psr/clock`, `psr/event-dispatcher`, `symfony/console` and `symfony/workflow`.
 - The export of `phil/privacy-bundle` says whether a listing is closed, and since when, whether it is
   hidden, when it was confirmed, why a version was refused, and the claims of the person. Its erasure deletes the
@@ -83,6 +84,10 @@ table of their own: see
   `confirm`, `claim`, `claims` and `nearby`.
 - The constructor of `Directory` takes a `ContentPublisher` and a clock: an application that builds it by hand, rather
   than from the container, gives them.
+
+### Security
+
+- Requires `phil/content-bundle` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.2-alpha - 2026-12-29
 

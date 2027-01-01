@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b33c4c4dd3d317a7816cac9ea8979f137d3127b725a2b43d4ba6569d0fd5ee63 -->
+<!-- phil-dev source-sha256=c85eb5beb7a711dd833dd8d08689720c56f719fc7b74bebdca0d6ab217e8614e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,6 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Modifié
 
-- Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ### Corrigé
 
@@ -33,6 +32,11 @@ La prochaine version est la 0.4.2-alpha.
 - Un courriel demandé par `SendTemplatedEmail`, pour lequel le `DeliveryResolver` ne trouve rien, laisse une entrée de
   niveau `notice` au journal, avec son gabarit et sa référence : il était abandonné sans un mot, même quand le worker
   était seulement plus rapide que la transaction.
+
+### Sécurité
+
+- Exige `phil/content-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.1-alpha - 2026-12-29
 

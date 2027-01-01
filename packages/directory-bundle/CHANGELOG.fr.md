@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2171dc4745c6e6760a21b812aaad35eef2b053095e8ed04585c98243e1ce271 -->
+<!-- phil-dev source-sha256=e518f3bcc0baf1e9743aeb2d0f5231b68898a2178a676bea281f9f19ed05f507 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -69,6 +69,9 @@ propre table : voir
 
 ### Modifié
 
+- Les dépendances de développement nomment `phil/custom-fields`, `phil/instant-messenger`, `phil/money`,
+  `phil/opening-hours`, `phil/resource`, `phil/url` et `phil/ux-kit-bundle`, dont se servent les essais des nouvelles
+  options.
 - **Une nouvelle fiche n'est pas listée** : seul qui a son adresse la trouve, jusqu'à ce que son auteur en décide
   autrement. Un genre qui ne liste que des commerces garde l'ancien comportement avec `listed: true`. Les fiches déjà
   écrites ne changent pas.
@@ -78,7 +81,6 @@ propre table : voir
   ce qu'une personne écrit.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
-- Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 - Exige `psr/clock`, `psr/event-dispatcher`, `symfony/console` et `symfony/workflow`.
 - L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand, si elle est cachée, quand
   elle a été confirmée, pourquoi une version a été refusée, et les demandes de la personne. Son effacement supprime les
@@ -87,6 +89,11 @@ propre table : voir
   `claim`, `claims` et `nearby`.
 - Le constructeur de `Directory` prend un `ContentPublisher` et une horloge : une application qui le construit à la main,
   plutôt que par le conteneur, les donne.
+
+### Sécurité
+
+- Exige `phil/content-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.2-alpha - 2026-12-29
 

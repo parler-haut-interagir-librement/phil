@@ -12,7 +12,6 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
-- Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
 
 ### Fixed
 
@@ -30,6 +29,10 @@ The next version is 0.4.2-alpha.
 - An email that `SendTemplatedEmail` asks for and the `DeliveryResolver` finds nothing for leaves a `notice` in the log,
   with its template and its reference: it was dropped without a word, even when the worker was only faster than the
   transaction.
+
+### Security
+
+- Requires `phil/content-bundle` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-12-29
 
