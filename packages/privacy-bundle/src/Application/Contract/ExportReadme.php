@@ -13,7 +13,8 @@ use DateTimeImmutable;
 interface ExportReadme
 {
     /**
-     * @param array<string, int> $modules the number of top-level entries of each module's file, by module name
+     * @param array<string, int> $modules the number of top-level sections of each module's file that hold something, by
+     *                                    module name
      */
     public function render(array $modules, DateTimeImmutable $madeAt): string;
 }

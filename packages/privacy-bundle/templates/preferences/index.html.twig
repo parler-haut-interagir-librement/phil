@@ -1,5 +1,7 @@
 {% extends layout %}
 
+{% block title %}{{ (busy ? 'preferences.busy_title' : 'preferences.title')|trans({}, 'phil_privacy') }}{% endblock %}
+
 {% block content %}
     <h1>{{ 'preferences.title'|trans({}, 'phil_privacy') }}</h1>
 

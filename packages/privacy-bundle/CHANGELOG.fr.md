@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9145eda6946923f6f1c783f32a6b09b15d971af42aef4fe89a48686f530018c4 -->
+<!-- phil-dev source-sha256=d93c6c54fbba12e9b02d146287be75a77a09418edccf2365fabe1034e1727ea7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,10 @@ La prochaine version est la 0.7.1-alpha.
 - Un passage de conservation journalise chaque règle dès qu'elle finit. Un passage interrompu, par une règle en échec ou
   un verrou perdu, ne laissait aucune trace de ce qu'il avait déjà purgé. Une règle en échec laisse un avertissement
   avec son nom et la classe de l'erreur.
+- Le `README.txt` d'un export compte les rubriques de chaque fichier qui contiennent quelque chose, et le dit. Il les
+  appelait des entrées, et une liste vide comptait pour une.
+- Le titre de la page des préférences dit qu'une demande est déjà en cours, comme son alerte. Un lecteur d'écran lit le
+  titre d'abord.
 
 ### Sécurité
 

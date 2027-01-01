@@ -30,8 +30,8 @@ final readonly class PlainExportReadme implements ExportReadme
             '',
         ];
 
-        foreach ($modules as $module => $entries) {
-            $lines[] = \sprintf('- %s.json: %s', $module, 0 === $entries ? 'nothing is kept about you here.' : \sprintf('%d %s.', $entries, 1 === $entries ? 'entry' : 'entries'));
+        foreach ($modules as $module => $sections) {
+            $lines[] = \sprintf('- %s.json: %s', $module, 0 === $sections ? 'nothing is kept about you here.' : \sprintf('%d %s.', $sections, 1 === $sections ? 'section' : 'sections'));
         }
 
         $lines[] = '';

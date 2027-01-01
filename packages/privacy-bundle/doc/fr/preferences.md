@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecd9f08725d4a6acda81d0874148a5f1ce3f9a0bee345a5db2502b38adcf041b -->
+<!-- phil-dev source-sha256=425aede226a2fe0cf8f4b75b85f4b62b8911b6e67d7e05089910cf4a1e2fe787 -->
 # Export et effacement depuis les préférences
 
 Un membre exerce ses droits depuis la page `phil_privacy_preferences` : télécharger tout ce que le site détient à son
@@ -22,6 +22,8 @@ Le bundle monte lui-même ses pages, devant les routes de l'application, sous `p
 | `phil_privacy_cookies` | `/cookies` | `GET` |
 | `phil_privacy_guest_request` | `/request` | `GET`, `POST` |
 | `phil_privacy_guest_confirm` | `/request/{id}` | `GET`, `POST` |
+
+Les pages remplissent les blocs `title` et `content` du gabarit : un gabarit à vous (`pages.layout`) doit avoir les deux.
 
 Pour les monter ailleurs, mettez `pages.auto_mount: false` et importez `@PhilPrivacyBundle/config/routes.php`. Aucune
 adresse ne porte quoi que ce soit sur une personne : le lien d'une demande faite sans compte porte son identifiant

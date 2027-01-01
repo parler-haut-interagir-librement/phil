@@ -47,7 +47,7 @@ final readonly class ExportPackage
         $counts = [];
 
         foreach ($sections as $module => $data) {
-            $counts[$module] = \count($data);
+            $counts[$module] = \count(array_filter($data, static fn (mixed $value): bool => null !== $value && [] !== $value));
             // A module that keeps nothing is an empty object, as any other section is an object.
             $json = [] === $data ? '{}' : json_encode($data, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRESERVE_ZERO_FRACTION);
 

@@ -245,7 +245,8 @@ request without an account, is still built whole in memory, during the request.
 
 The README comes from an `ExportReadme`: with Twig, `@PhilPrivacy/export/README.txt.twig` in the language of the
 request, its texts in the `phil_privacy` domain; without it, `PlainExportReadme`, in English. Override the template to
-speak of your site and of who to contact.
+speak of your site and of who to contact. It counts the top-level sections that hold something, not the records inside
+them.
 
 A member's download from their preferences, the answer to a request made without an account
 ([requests-without-an-account.md](requests-without-an-account.md)) and the export written before an account is erased

@@ -151,11 +151,28 @@ final class ZipFileTest extends TestCase
             'Files:',
             '',
             '- comments.json: nothing is kept about you here.',
-            '- members.json: 3 entries.',
-            '- tickets.json: 1 entry.',
+            '- members.json: 3 sections.',
+            '- tickets.json: 1 section.',
             '',
             'Keep this archive somewhere safe: it is about you, and nobody else should read it.',
         ])."\n", $files['README.txt']);
+    }
+
+    public function testTheReadmeCountsTheSectionsThatHoldSomething(): void
+    {
+        $modules = [
+            'loans' => ['loans' => []],
+            'notes' => ['note' => null, 'tags' => []],
+            'orders' => ['orders' => [1, 2, 3], 'invoices' => []],
+            'settings' => ['active' => false, 'score' => 0, 'nickname' => ''],
+        ];
+        $files = Unzip::files(new ExportPackage(new PlainExportReadme(), new MockClock('2026-11-10'))->zip($modules));
+
+        self::assertStringContainsString("- loans.json: nothing is kept about you here.\n", $files['README.txt']);
+        self::assertStringContainsString("- notes.json: nothing is kept about you here.\n", $files['README.txt']);
+        self::assertStringContainsString("- orders.json: 1 section.\n", $files['README.txt']);
+        self::assertStringContainsString("- settings.json: 3 sections.\n", $files['README.txt']);
+        self::assertSame(['loans' => []], json_decode($files['loans.json'], true, 512, \JSON_THROW_ON_ERROR), 'The file itself keeps the empty list.');
     }
 
     public function testTheArchiveGivenPieceByPieceIsTheOneBuiltInMemory(): void
