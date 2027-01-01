@@ -12,6 +12,8 @@ The next version is 0.1.7-alpha.
 
 ### Security
 
+- Requires `phil/email-templates-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer
+  accepted.
 - A report no longer names the recipient of the email. The address of a tracking pixel, of a link missing from the
   plain-text part or of `List-Unsubscribe` is quoted without its query, its mailbox and the segments of its path that do
   not read as words, and `[recipient]` stands for each recipient token in what any rule quotes, the rules of an
