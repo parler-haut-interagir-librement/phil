@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7300a9349349f15855d8b4a51067c72ed7faf9e49c2d7b27cc31096ce37a7e0b -->
+<!-- phil-dev source-sha256=713a4a173138c03c9adb7905ff137951093b09a9eeccbe555ed2d706a491c482 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -75,14 +75,13 @@ les octets : leurs colonnes gardent la valeur par défaut.
 ### Mise à niveau depuis 0.10
 
 Les tables `phil_newsletter_membership`, `phil_newsletter_delivery` et `phil_newsletter_recipient_click` gagnent chacune
-un index, par lequel se trouve ce qui expire. `phil_newsletter_delivery` gagne aussi la colonne `claimed_at`, le moment où
-un *worker* a pris le message, et l'index `phil_newsletter_delivery_i4` (`status`, `claimed_at`).
+un index, par lequel se trouve ce qui expire. `phil_newsletter_delivery` gagne aussi la colonne `claimed_at`, le moment
+où un *worker* a pris le message, et l'index `phil_newsletter_delivery_i4` (`status`, `claimed_at`).
 `phil_newsletter_consent` gagne `list_name`, le nom de la liste au moment de chaque preuve, null pour les preuves déjà
-là.
-`doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. **Migrez avant que les *workers* prennent la
-nouvelle version** : ils écrivent les nouvelles colonnes. Un envoi laissé à `sending` par un ancien *worker* est clos un jour
-après sa création. Sur une grande table de PostgreSQL,
-`CREATE INDEX` retient les écritures : choisissez un moment calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
+là. `doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. **Migrez avant que les *workers* prennent la
+nouvelle version** : ils écrivent les nouvelles colonnes. Un envoi laissé à `sending` par un ancien *worker* est clos un
+jour après sa création. Sur une grande table de PostgreSQL, `CREATE INDEX` retient les écritures : choisissez un moment
+calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
 
 **La première purge supprime chaque inscription demandée il y a plus de 30 jours et jamais confirmée, et
 les messages et les clics de chaque personne de plus de 13 mois.** Pour les garder, réglez

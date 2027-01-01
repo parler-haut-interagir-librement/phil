@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4166dfdd8faa687e959a5c1d260759a96a48aa329c4c4830ce4db6a62e860c16 -->
+<!-- phil-dev source-sha256=c689f029619014c88bf00adfb53c0e9f9c3adfdfae08142c52dfd25095ecc164 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -306,9 +306,9 @@ limiteur de débit de Symfony, dans un groupe de cache que les *workers* partage
 campagne peut en nommer un autre ; un gabarit envoyé seul part avec le profil par défaut.
 
 Chaque message porte l'expéditeur du profil, `List-Unsubscribe` et `List-Unsubscribe-Post`, `List-Id`,
-`Precedence: bulk` pour une campagne, l'identifiant de l'envoi comme métadonnée de Mailer, que le webhook d'un
-fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi. Son `Message-ID` vient de l'envoi
-et reste le même s'il repart. Certains fournisseurs mettent le leur à la place.
+`Precedence: bulk` pour une campagne, l'identifiant de l'envoi comme métadonnée de Mailer, que le webhook d'un fournisseur renvoie,
+et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi. Son `Message-ID` vient de l'envoi et reste le même s'il
+repart. Certains fournisseurs mettent le leur à la place.
 
 ## L'identification de l'expéditeur
 

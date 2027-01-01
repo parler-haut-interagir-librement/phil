@@ -53,7 +53,7 @@ final class ThrottleTest extends TestCase
     public function testAProfileAtItsDailyCeilingSpendsNothingOfThePaceOfADomain(StorageInterface $storage): void
     {
         $throttle = new RateLimiterSendThrottle($storage, new NativeClock());
-        $capped = new SenderProfile('default', 'a@example.com', rate: 1, dailyCap: 1);
+        $capped = new SenderProfile('default', 'a@example.com', dailyCap: 1, rate: 1);
 
         self::assertSame(0, $throttle->wait($capped, 'a.example'));
         self::assertGreaterThan(80_000, $throttle->wait($capped, 'b.example'));
@@ -73,7 +73,7 @@ final class ThrottleTest extends TestCase
     public function testADomainPastItsPaceSpendsNothingOfTheDailyCeiling(): void
     {
         $throttle = new RateLimiterSendThrottle(new InMemoryStorage(), new NativeClock());
-        $profile = new SenderProfile('default', 'a@example.com', rate: 1, dailyCap: 2);
+        $profile = new SenderProfile('default', 'a@example.com', dailyCap: 2, rate: 1);
 
         self::assertSame(0, $throttle->wait($profile, 'a.example'));
         self::assertLessThanOrEqual(61, $throttle->wait($profile, 'a.example'));

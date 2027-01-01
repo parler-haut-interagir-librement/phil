@@ -117,6 +117,7 @@ final class PrivacyTest extends TestCase
         $list = $newsletter->list('news', false);
         $newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent(), 'u1', true);
         $newsletter->lists->save(new MailingList($list->id, $list->site, $list->key, 'Bulletin', false, $list->senderProfile, $list->createdAt));
+
         $subscriber = $newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertNotNull($subscriber);
         $newsletter->subscriptions->leave($subscriber->id);

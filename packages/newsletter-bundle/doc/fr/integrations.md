@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7dec2f9e019e8fb232d4f973d70c1495460f1d8a2f212f32d3f9b9385dcd188 -->
+<!-- phil-dev source-sha256=8487f81ed301c06b4089a1762db9980f6e51acc563e5db3c180484a36d5a6f01 -->
 # Intégrations
 
 ## Les automatisations
@@ -35,8 +35,8 @@ site. L'exportation liste chaque abonnement — adresse, état, dates, listes �
 par destinataire ; l'effacement les supprime tous, et laisse une adresse supprimée sous forme de son empreinte à clé.
 
 L'export contient aussi l'historique des consentements, chacun avec le nom que sa liste avait à ce moment, `list`, et
-son nom actuel, `list_name_now`. L'effacement y ajoute un retrait et le garde comme preuve,
-l'adresse réduite à son empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
+son nom actuel, `list_name_now`. L'effacement y ajoute un retrait et le garde comme preuve, l'adresse réduite à son
+empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
 
 L'effacement oublie aussi un identifiant externe qui attend une confirmation : utilisé plus tard, le lien de cette
 confirmation ne lie l'adresse à personne.

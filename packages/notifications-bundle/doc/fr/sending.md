@@ -24,8 +24,8 @@ répondu} other {Une nouvelle réponse}}`.
 ### Le regroupement
 
 Avec `collapse: true`, une notification rejoint celle du destinataire qui est non lue, du même type, au même sujet et
-venue du même site : une de plus dans son compte, avec l'acteur et les données de la plus récente. Sans sujet, toutes les
-notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
+venue du même site : une de plus dans son compte, avec l'acteur et les données de la plus récente. Sans sujet, toutes
+les notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
 `SubjectReference` à ce qui doit rester distinct.
 
 Le sujet décide : deux offres pour deux séances d'une même série se rejoignent si la série est leur sujet, et il ne

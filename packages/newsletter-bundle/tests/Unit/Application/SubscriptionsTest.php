@@ -114,6 +114,17 @@ final class SubscriptionsTest extends TestCase
         self::assertCount(2, $throttle->asked);
     }
 
+    public function testTheWithdrawalFromAListThatIsGoneIsProvedWithoutItsName(): void
+    {
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com', Newsletter::consent());
+        $id = $this->subscriber('ada@example.com')->id;
+        $this->newsletter->subscribers->saveMembership(new Membership($id, 'gone', MembershipStatus::Active, $this->newsletter->clock->now()));
+
+        self::assertTrue($this->newsletter->subscriptions->leave($id, 'gone'));
+        $proof = array_last($this->newsletter->consents->history(Site::default(), 'ada@example.com'));
+        self::assertSame(['gone', ConsentAct::Withdrawn, null], [$proof?->listId, $proof?->act, $proof?->listName]);
+    }
+
     public function testTwoListsAskedForInARowEachSendTheirConfirmation(): void
     {
         $storage = new InMemoryStorage();

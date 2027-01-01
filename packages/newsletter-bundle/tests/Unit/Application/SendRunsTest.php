@@ -436,7 +436,7 @@ final class SendRunsTest extends TestCase
         self::assertSame(4, $asked());
 
         $this->runs()->cancel($id);
-        $this->refused('The messages of a cancelled send run are not sent again.', fn () => $this->runs()->sendInterrupted($id));
+        $this->refused('The messages of a cancelled send run are not sent again.', fn (): int => $this->runs()->sendInterrupted($id));
     }
 
     public function testAnInterruptedMessageOfNoRunIsClosedToo(): void

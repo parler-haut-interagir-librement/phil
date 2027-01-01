@@ -10,8 +10,8 @@
 | `<twig:PhilNotifications:WebPush />` | With `web_push` enabled, the button that turns notifications on in this browser; see [Channels](channels.md#web-push) |
 
 Each notification is listed with its title — a link to its subject when its resolver gives a URL —, its body, its time
-with its time zone, and its buttons: mark it read, archive it, and mark all read. Each button is a form posting to the centre's endpoints
-with the CSRF token: it works without JavaScript and comes back to the page. The templates live under
+with its time zone, and its buttons: mark it read, archive it, and mark all read. Each button is a form posting to the
+centre's endpoints with the CSRF token: it works without JavaScript and comes back to the page. The templates live under
 `@PhilNotifications/` and can be overridden as any bundle's.
 
 ## The endpoints
