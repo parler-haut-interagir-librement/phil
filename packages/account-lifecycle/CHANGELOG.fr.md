@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2a3caef839f74580eb75d0deec67784ebc171c37dc2c52ff0cacc3b4cef900e -->
+<!-- phil-dev source-sha256=f65814c3cd2e09728530fff84ab051eabec471cc297ce2ec542ad23700d4c914 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,7 @@ La prochaine version est la 0.2.0-alpha.
   `Phil\Ddd\Event\DomainEvent`, dont `occurredAt()` donne leur `occurredAt`. `InvalidAccount` implémente
   `Phil\Ddd\Exception\DomainError` ; `InvalidPolicy`, `InvalidKeys` et `StaleLifecycleState`, des réglages et une
   écriture concurrente, restent tels quels.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -30,6 +30,7 @@ that reads `failures`: a listener that fails is no longer there.
   `Phil\Ddd\Event\DomainEvent`, whose `occurredAt()` gives their `occurredAt`. `InvalidAccount` implements
   `Phil\Ddd\Exception\DomainError`; `InvalidPolicy`, `InvalidKeys` and `StaleLifecycleState`, settings and a concurrent
   write, stay as they were.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 
