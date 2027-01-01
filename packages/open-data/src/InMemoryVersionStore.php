@@ -14,8 +14,12 @@ final class InMemoryVersionStore implements VersionStore
     /** @var array<string, array<string, Version>> by dataset, then by day */
     private array $versions = [];
 
-    public function add(Version $version): void
+    public function add(Version $version, array $withdrawn = []): void
     {
+        foreach ($withdrawn as $earlier) {
+            $this->replace($earlier);
+        }
+
         $this->versions[$version->datasetId][$version->day] = $version;
     }
 

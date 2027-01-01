@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a419f6049286f6dd371274bf323d3d42682c87ff093005c8cfd4e36f661357a -->
+<!-- phil-dev source-sha256=a172be30bd17571bf0c7521925b4da25495aae7e3403de1a36092642c7b95306 -->
 <!-- phil-dev source-sha256=0 -->
 # Points d'extension
 
@@ -7,6 +7,6 @@ mineure peut les changer, et son CHANGELOG dit comment.
 
 | Pour | Faire |
 |---|---|
-| Garder les versions | Implémenter `Contract\VersionStore` sur la base de données ou les fichiers de l'application, une version par jeu et par jour ; `replace()` écrit la copie retirée, dont le CSV est `null` |
+| Garder les versions | Implémenter `Contract\VersionStore` sur la base de données ou les fichiers de l'application, une version par jeu et par jour ; `replace()` écrit la copie retirée, dont le CSV est `null` ; `add()` écrit dans une seule transaction une version et les copies retirées qu'il reçoit ; gardez `Version::$withdrew` avec la version |
 | Lire le registre des anonymisations | Implémenter `Contract\AnonymizationStatuses`, par exemple sur l'`AnonymizationRegister` de phil/privacy-bundle, comme le montre [Utilisation](usage.md) |
 | Servir les fichiers et les pages | Implémenter `Contract\DatasetUrls` avec les routes de l'application ; chaque adresse est absolue |

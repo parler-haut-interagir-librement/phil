@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=321867fb2d7c3a306f378e1e90d59c540ace2355cc7f22f5495729a458469b59 -->
+<!-- phil-dev source-sha256=b3dd42850b303f7e0eb63d30a536da5a6e0ed3b2a144919f6ba81d63c76cf668 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -100,7 +100,22 @@ Un lecteur met aussi une nouvelle version à côté de celles encore publiées ;
   au-dessus du seuil ;
 - quand chaque autre compte de la rangée est déjà public, inchangé, rien ne peut cacher le petit : `publish()` lève
   `PublicationRefused`, qui nomme le jour de la version antérieure. Retirez celle-ci, ou publiez moins de dimensions.
-  Il en va de même d'un petit compte montré avant que le seuil monte.
+
+Quand le seuil a monté, une version encore publiée peut montrer un compte devenu trop petit, inchangé dans la nouvelle.
+`publish()` retire lui-même chacune de ces versions, dans la même transaction que l'ajout de la nouvelle : son fichier
+est effacé, son adresse répond 410 Gone, et l'historique garde son jour, avec le moment et la raison.
+`Version::$withdrew` donne leurs jours, pour le dire à la personne qui publie :
+
+```php
+foreach ($version->withdrew as $day) {
+    $notices[] = sprintf('Version of %s withdrawn. %s', $day, $openData->version($version->datasetId, $day)?->withdrawalReason);
+}
+```
+
+Quand une autre version fait encore refuser la publication, rien n'est retiré. Un retrait n'atteint pas les copies déjà
+téléchargées. Une version antérieure qui montre un autre petit compte pour la même ligne, ou un petit compte d'une ligne
+qui a quitté le tableau, reste publiée : après une hausse du seuil, lisez l'historique, et appelez `withdraw()` s'il en
+montre un.
 
 Une version retirée, ou qui a d'autres colonnes, n'est pas comparée. Un zéro supprimé faute d'un autre compte est
 accepté, comme dans un seul tableau : un lecteur peut le deviner.
@@ -108,9 +123,9 @@ accepté, comme dans un seul tableau : un lecteur peut le deviner.
 Les zéros restent : ils n'isolent personne. `Version::$suppressed` donne le nombre de comptes supprimés par les deux
 étapes.
 
-La suppression protège un jeu de données et ses versions. Deux agrégats découpés dans la même population selon des dimensions différentes
-peuvent encore trahir un compte par différence : l'analyse des risques regarde chaque tableau publié, et ce qui est
-public ailleurs.
+La suppression protège un jeu de données et ses versions. Deux agrégats découpés dans la même population selon des
+dimensions différentes peuvent encore trahir un compte par différence : l'analyse des risques regarde chaque tableau
+publié, et ce qui est public ailleurs.
 
 ## Revoir et retirer
 
@@ -130,7 +145,7 @@ fin. Une réévaluation due retire aussi, puisque rien ne montre que le renseign
 l'appel de `withdraw()`. Une nouvelle version publie le jeu de nouveau dès que la ligne est de nouveau anonymisée ; les
 versions retirées restent retirées.
 
-`withdraw()` retire un jeu à la main, avec une raison.
+`withdraw()` retire un jeu à la main, avec toutes ses versions et une raison.
 
 ## Lire le registre de phil/privacy-bundle
 

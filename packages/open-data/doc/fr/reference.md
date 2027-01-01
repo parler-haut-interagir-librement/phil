@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec07b7c233ad1d5a8658bc0a02e57c7f768caf83450de54271f3ffed7f01f95 -->
+<!-- phil-dev source-sha256=f204251f39f47a7fe6ed064bb11f90b7465554be2c0de5cdbf8d903fd7a29568 -->
 <!-- phil-dev source-sha256=0 -->
 # Référence
 
@@ -13,7 +13,7 @@ Chaque type public du paquet, avec son rôle.
 | `Licence` | Les licences ouvertes, par identifiant SPDX, avec leur titre et leur adresse |
 | `Source` | Si les lignes viennent de renseignements personnels |
 | `AnonymizationStatus` | `Anonymised`, `ReassessmentDue`, `NotAnonymised` ou `Unknown` |
-| `Version` | Un instantané daté : son CSV, son SHA-256, sa taille, ses lignes, ses comptes supprimés, et son retrait |
+| `Version` | Un instantané daté : son CSV, son SHA-256, sa taille, ses lignes, ses comptes supprimés, les jours des versions qu'elle a retirées, et son retrait |
 | `PublishedDataset` | Un jeu avec sa dernière version encore publiée et le jour de la plus ancienne |
 | `Withdrawal` | Un jeu retiré avec ses versions, la raison et le statut qui l'a causé |
 | `SmallCellSuppression` | Supprime les petits nombres, puis les comptes qui les trahiraient, dans le tableau ou à côté de ses versions antérieures |
@@ -29,4 +29,4 @@ Chaque type public du paquet, avec son rôle.
 | `InMemoryVersionStore`, `InMemoryAnonymizationStatuses` | Magasins pour les tests et les scripts |
 | `Exception\OpenDataException` | Toutes les exceptions du paquet |
 | `Exception\InvalidOpenData` | Un jeu, un champ, une cellule, une ligne ou une adresse qui enfreint une règle de sa forme |
-| `Exception\PublicationRefused` | Un jeu inconnu, un jour déjà publié, passé ou à venir, un agrégat dont l'anonymisation n'est pas établie ou dont une version antérieure trahit un petit compte, ou une version retirée décrite |
+| `Exception\PublicationRefused` | Un jeu inconnu, un jour déjà publié, passé ou à venir, un agrégat dont l'anonymisation n'est pas établie ou dont une version antérieure trahit un petit compte sans le montrer, ou une version retirée décrite |

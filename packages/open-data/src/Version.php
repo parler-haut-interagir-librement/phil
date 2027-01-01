@@ -15,9 +15,10 @@ use DateTimeImmutable;
 final readonly class Version
 {
     /**
-     * @param string  $day        the day of the snapshot, `YYYY-MM-DD`
-     * @param ?string $csv        the file, `null` once withdrawn
-     * @param int     $suppressed the counts suppressed, small ones and those that would give them away
+     * @param string       $day        the day of the snapshot, `YYYY-MM-DD`
+     * @param ?string      $csv        the file, `null` once withdrawn
+     * @param int          $suppressed the counts suppressed, small ones and those that would give them away
+     * @param list<string> $withdrew   the days of the versions withdrawn by the publication of this one
      */
     public function __construct(
         public string $datasetId,
@@ -30,12 +31,16 @@ final readonly class Version
         public int $suppressed,
         public ?DateTimeImmutable $withdrawnAt = null,
         public ?string $withdrawalReason = null,
+        public array $withdrew = [],
     ) {
     }
 
-    public static function of(string $datasetId, string $day, DateTimeImmutable $publishedAt, string $csv, int $rows, int $suppressed): self
+    /**
+     * @param list<string> $withdrew
+     */
+    public static function of(string $datasetId, string $day, DateTimeImmutable $publishedAt, string $csv, int $rows, int $suppressed, array $withdrew = []): self
     {
-        return new self($datasetId, $day, $publishedAt, $csv, hash('sha256', $csv), \strlen($csv), $rows, $suppressed);
+        return new self($datasetId, $day, $publishedAt, $csv, hash('sha256', $csv), \strlen($csv), $rows, $suppressed, withdrew: $withdrew);
     }
 
     public function isWithdrawn(): bool
@@ -45,6 +50,6 @@ final readonly class Version
 
     public function withdrawn(DateTimeImmutable $at, string $reason): self
     {
-        return new self($this->datasetId, $this->day, $this->publishedAt, null, $this->sha256, $this->bytes, $this->rows, $this->suppressed, $at, $reason);
+        return new self($this->datasetId, $this->day, $this->publishedAt, null, $this->sha256, $this->bytes, $this->rows, $this->suppressed, $at, $reason, $this->withdrew);
     }
 }

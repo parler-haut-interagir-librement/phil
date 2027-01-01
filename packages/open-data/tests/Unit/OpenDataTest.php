@@ -7,6 +7,7 @@ namespace Phil\OpenData\Tests\Unit;
 use ArrayIterator;
 use DateTimeImmutable;
 use Phil\OpenData\AnonymizationStatus;
+use Phil\OpenData\Contract\VersionStore;
 use Phil\OpenData\Dataset;
 use Phil\OpenData\EarlierCounts;
 use Phil\OpenData\Exception\InvalidOpenData;
@@ -497,6 +498,111 @@ final class OpenDataTest extends TestCase
         $openData->publish('members', '2026-12-15', $rows(2, 20), $this->now);
     }
 
+    public function testARaisedThresholdWithdrawsEveryVersionThatShowsACountNowTooSmall(): void
+    {
+        $rows = static fn (int $east, int $west, int $north): array => [['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => $west], ['region' => 'North', 'members' => $north]];
+        $before = $this->raisedFrom(5);
+        $before->publish('members', '2026-12-11', $rows(7, 20, 30), $this->now);
+
+        $unrelated = $before->publish('members', '2026-12-12', $rows(12, 21, 31), $this->now);
+        $before->publish('members', '2026-12-13', $rows(7, 22, 32), $this->now);
+        $before->publish('budget', '2026-12-13', [], $this->now);
+
+        $openData = $this->openData();
+        $later = $this->now->modify('+1 hour');
+        $version = $openData->publish('members', '2026-12-16', $rows(7, 23, 33), $later);
+
+        self::assertSame("region,members\r\nEast,\r\nWest,\r\nNorth,33\r\n", $version->csv);
+        self::assertSame(['2026-12-13', '2026-12-11'], $version->withdrew);
+        self::assertSame($version, $openData->version('members', '2026-12-16'));
+        self::assertSame($unrelated, $openData->version('members', '2026-12-12'));
+        self::assertSame([], $unrelated->withdrew);
+        self::assertFalse($openData->history('budget')[0]->isWithdrawn());
+
+        foreach ($version->withdrew as $day) {
+            $withdrawn = $openData->version('members', $day);
+            self::assertInstanceOf(Version::class, $withdrawn);
+            self::assertTrue($withdrawn->isWithdrawn());
+            self::assertNull($withdrawn->csv);
+            self::assertSame($later, $withdrawn->withdrawnAt);
+            self::assertSame('It shows a count under 10, the threshold of the version of 2026-12-16.', $withdrawn->withdrawalReason);
+        }
+
+        self::assertEquals(new PublishedDataset($this->members(), $version, '2026-12-12'), $openData->published()[1]);
+        self::assertSame(['2026-12-13', '2026-12-11'], $version->withdrawn($later, 'Later.')->withdrew, 'The history keeps what a version withdrew once it is withdrawn too.');
+    }
+
+    public function testTheVersionAndItsWithdrawalsReachTheStoreInOneCall(): void
+    {
+        $before = $this->raisedFrom(5);
+        $before->publish('members', '2026-12-13', [['region' => 'East', 'members' => 7]], $this->now);
+        $before->publish('members', '2026-12-14', [['region' => 'East', 'members' => 12]], $this->now);
+
+        $store = $this->createMock(VersionStore::class);
+        $store->method('versions')->willReturn($this->store->versions('members'));
+        $store->expects($this->never())->method('replace');
+        $store->expects($this->once())->method('add')->with(
+            self::callback(static fn (Version $version): bool => '2026-12-15' === $version->day),
+            self::callback(static fn (array $withdrawn): bool => array_is_list($withdrawn) && 1 === \count($withdrawn) && $withdrawn[0] instanceof Version && '2026-12-13' === $withdrawn[0]->day && $withdrawn[0]->isWithdrawn()),
+        );
+
+        new OpenData([$this->members()], $store, $this->statuses)->publish('members', '2026-12-15', [['region' => 'East', 'members' => 7]], $this->now);
+    }
+
+    /**
+     * @return iterable<string, array{int, int, list<string>}>
+     */
+    public static function countsBesideARaisedThreshold(): iterable
+    {
+        yield 'just under it' => [9, 9, ['2026-12-14']];
+        yield 'at it' => [10, 10, []];
+        yield 'a zero' => [0, 0, []];
+        yield 'another count in the earlier version' => [8, 9, []];
+    }
+
+    /**
+     * @param list<string> $withdrew
+     */
+    #[DataProvider('countsBesideARaisedThreshold')]
+    public function testOnlyTheCountThatIsNowTooSmallWithdrawsAVersion(int $earlier, int $count, array $withdrew): void
+    {
+        $this->raisedFrom(5)->publish('members', '2026-12-14', [['region' => 'East', 'members' => $earlier]], $this->now);
+
+        self::assertSame($withdrew, $this->openData()->publish('members', '2026-12-15', [['region' => 'East', 'members' => $count]], $this->now)->withdrew);
+    }
+
+    public function testNothingIsWithdrawnWhenTheVersionIsRefusedForAnotherOne(): void
+    {
+        $rows = static fn (int $east): array => [['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => 20]];
+        $before = $this->raisedFrom(5);
+        $before->publish('members', '2026-12-13', $rows(12), $this->now);
+        $before->publish('members', '2026-12-14', $rows(7), $this->now);
+
+        $history = $before->history('members');
+
+        try {
+            $this->openData()->publish('members', '2026-12-15', $rows(7), $this->now);
+            self::fail('A count the file of 2026-12-13 gives away was published.');
+        } catch (PublicationRefused $publicationRefused) {
+            self::assertStringContainsString('the one of 2026-12-13, still published', $publicationRefused->getMessage());
+        }
+
+        self::assertSame($history, $this->openData()->history('members'));
+    }
+
+    public function testAZeroSuppressedForWantOfAnotherCountIsPublishedBesideTheVersionThatShowsIt(): void
+    {
+        $openData = $this->openData();
+        $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
+        $rows = static fn (int $east): array => [['region' => 'East', 'members' => $east], ['region' => 'West', 'members' => 0]];
+        $openData->publish('members', '2026-12-14', $rows(12), $this->now);
+        $version = $openData->publish('members', '2026-12-15', $rows(2), $this->now);
+
+        self::assertSame("region,members\r\nEast,\r\nWest,\r\n", $version->csv);
+        self::assertSame([], $version->withdrew);
+        self::assertFalse($openData->version('members', '2026-12-14')?->isWithdrawn());
+    }
+
     public function testAVersionOfOtherColumnsIsNotCompared(): void
     {
         $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
@@ -511,13 +617,23 @@ final class OpenDataTest extends TestCase
         return new OpenData([$this->budget(), $this->members()], $this->store, $this->statuses);
     }
 
+    /**
+     * The same datasets when the threshold of the members, 10 today, was still lower.
+     */
+    private function raisedFrom(int $threshold): OpenData
+    {
+        $this->statuses->set('anon-7', AnonymizationStatus::Anonymised);
+
+        return new OpenData([$this->budget(), $this->members($threshold)], $this->store, $this->statuses);
+    }
+
     private function budget(): Dataset
     {
         return Dataset::nonPersonal('budget', 'Budget', 'The budget.', Licence::CcBy, 'City', [new Field('item', FieldType::String, 'Item'), new Field('amount', FieldType::Number, 'Amount')]);
     }
 
-    private function members(): Dataset
+    private function members(int $threshold = 10): Dataset
     {
-        return Dataset::aggregate('members', 'Members', 'Members by region.', Licence::Cc0, 'The club', [new Field('region', FieldType::String, 'Region')], new Field('members', FieldType::Integer, 'Members'), 'anon-7', 10);
+        return Dataset::aggregate('members', 'Members', 'Members by region.', Licence::Cc0, 'The club', [new Field('region', FieldType::String, 'Region')], new Field('members', FieldType::Integer, 'Members'), 'anon-7', $threshold);
     }
 }
