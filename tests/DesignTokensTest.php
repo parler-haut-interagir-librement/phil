@@ -19,13 +19,13 @@ final class DesignTokensTest extends TestCase
 
     public function testEveryTokenReadIsDeclared(): void
     {
-        $tokens = self::declared((string) file_get_contents(self::PACKAGES.'/ux-css/dist/phil-ux.css'));
+        $tokens = $this->declared((string) file_get_contents(self::PACKAGES.'/ux-css/dist/phil-ux.css'));
         self::assertContains('--phil-color-surface', $tokens);
         $unknown = [];
         $read = 0;
 
-        foreach (self::sources() as $package => $files) {
-            $known = [...$tokens, ...array_merge(...array_map(self::declared(...), array_values($files)))];
+        foreach ($this->sources() as $package => $files) {
+            $known = [...$tokens, ...array_merge(...array_map($this->declared(...), array_values($files)))];
 
             foreach ($files as $path => $source) {
                 preg_match_all('/var\(\s*(--phil-[a-z0-9-]+)/', $source, $matches);
@@ -46,7 +46,7 @@ final class DesignTokensTest extends TestCase
      *
      * @return array<string, non-empty-array<string, string>>
      */
-    private static function sources(): array
+    private function sources(): array
     {
         $finder = new Finder()->files()->in(self::PACKAGES)
             ->name(['*.css', '*.twig', '*.js'])
@@ -66,7 +66,7 @@ final class DesignTokensTest extends TestCase
     /**
      * @return list<string>
      */
-    private static function declared(string $source): array
+    private function declared(string $source): array
     {
         preg_match_all('/(?<![\w(-])(--phil-[a-z0-9-]+)\s*:/', $source, $matches);
 

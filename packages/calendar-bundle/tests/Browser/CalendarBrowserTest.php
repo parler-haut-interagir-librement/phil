@@ -241,6 +241,7 @@ final class CalendarBrowserTest extends KernelTestCase
         $draft->allDay = $allDay;
         $draft->tags = $tags;
         $draft->timezone = 'America/Toronto';
+
         $calendar->schedule($draft);
     }
 
