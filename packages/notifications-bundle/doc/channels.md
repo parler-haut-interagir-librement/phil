@@ -112,7 +112,7 @@ error, and the subscription is kept. The `first_success` mode moves on to the ne
 
 | Property | What it holds |
 |---|---|
-| `payload` | The JSON the service worker shows: `id`, `type`, `title`, `body`, `url`, `count`; at most 3993 bytes, what one encrypted record of 4096 bytes holds, the body shortened with an ellipsis first, then the title, then the URL left out |
+| `payload` | The JSON the service worker shows: `id`, `type`, `title`, `body`, `url`, `count`; at most 3993 bytes, what one encrypted record of 4096 bytes holds, the body shortened with an ellipsis first, then the title; a URL that leaves no room for the title is left out before them |
 | `urgency` | The `Urgency` header: `high` for an `urgent` or `high` type, `normal` for `medium`, `low` for `low` |
 | `topic` | The `Topic` header of a type that collapses — 32 URL-safe characters from a hash of its group and its site —, so that a push service replaces an older message of the same group it still holds; `null` otherwise |
 | `ttl` | The `TTL` header: `web_push.ttl`, a day by default, four weeks at most |
@@ -131,7 +131,7 @@ worker's own.
 
 ```php
 final readonly class BrowserPush implements WebPushSender
-{
+    {
     public function __construct(private NotificationTypes $types, private PushSubscriptions $subscriptions) {}
 
     public function send(string $recipient, RenderedNotification $notification): ChannelOutcome
@@ -143,10 +143,10 @@ final readonly class BrowserPush implements WebPushSender
             // Encrypt $message->payload for $subscription and post it with its urgency, topic and time to live;
             // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other 4xx but 408, 425 and 429
             // makes it Rejected, any other answer Refused.
-        }
+}
 
         return $outcome;
-    }
+}
 }
 ```
 

@@ -17,6 +17,19 @@ The next version is 0.7.1-alpha.
 - The development requirements accept `phil/legal-notices` and `phil/legal-notices-bundle` 0.3, the minor version their
   main branches open, as well as the earlier ones.
 
+### Security
+
+- An administrator who acts as a member, with the `switch_user` of the firewall, no longer accepts the terms in their
+  place: the gate lets them through, and the acceptance page answers `403`.
+- The proof of an acceptance names the text that was read: when the language of the site changes between the page and
+  its form, the texts are shown again in the new one. A copy of `accept.html.twig` takes the hidden field `locale` and
+  the message `accept.language_changed`.
+
+### Fixed
+
+- A member who refuses a new version can export their data and ask for their erasure: the gate lets the pages of
+  `phil/privacy-bundle` through, those of cookies and consents included. See [the gate](doc/acceptance.md#the-gate).
+
 ## 0.7.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

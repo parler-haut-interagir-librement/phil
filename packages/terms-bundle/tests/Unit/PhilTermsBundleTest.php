@@ -45,6 +45,7 @@ use Phil\TermsBundle\Infrastructure\Notifications\NotificationsNotifier;
 use Phil\TermsBundle\Infrastructure\Notifications\OutstandingAudience;
 use Phil\TermsBundle\Infrastructure\Privacy\AcceptancesPrivacy;
 use Phil\TermsBundle\Infrastructure\Scheduler\TermsSchedule;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Phil\TermsBundle\Infrastructure\Security\TokenMemberResolver;
 use Phil\TermsBundle\Infrastructure\Text\PolicyTextRenderer;
 use Phil\TermsBundle\Infrastructure\Twig\KitComponents;
@@ -94,6 +95,7 @@ final class PhilTermsBundleTest extends TestCase
             KitComponents::class,
             TermsTwig::class,
             Pages::class,
+            Impersonation::class,
             AcceptanceController::class,
             PolicyController::class,
             AcceptanceGate::class,
@@ -153,7 +155,8 @@ final class PhilTermsBundleTest extends TestCase
 
         self::assertEquals([new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), PhilTermsBundle::LAYOUT], $container->getDefinition(Pages::class)->getArguments());
         $acceptance = $container->getDefinition(AcceptanceController::class);
-        self::assertEquals([new Reference(Pages::class), new Reference(AcceptanceChecker::class), new Reference(Terms::class), new Reference(MemberResolver::class), new Reference(PolicyTexts::class), $clock, 'en'], $acceptance->getArguments());
+        self::assertEquals([new Reference(Pages::class), new Reference(AcceptanceChecker::class), new Reference(Terms::class), new Reference(MemberResolver::class), new Reference(PolicyTexts::class), $clock, 'en', new Reference(Impersonation::class)], $acceptance->getArguments());
+        self::assertEquals([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Impersonation::class)->getArguments());
         self::assertTrue($acceptance->isPublic());
         self::assertSame(['controller.service_arguments' => [[]]], $acceptance->getTags());
         $policy = $container->getDefinition(PolicyController::class);
@@ -172,6 +175,7 @@ final class PhilTermsBundleTest extends TestCase
             [],
             'about:blank',
             new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(Impersonation::class),
         ], $gate->getArguments());
         self::assertSame(['kernel.event_listener' => [['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 5]]], $gate->getTags());
 

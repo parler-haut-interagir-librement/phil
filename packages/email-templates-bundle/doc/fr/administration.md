@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97f60dad0b35b51d1dd4d14c491dd2ad159ffd3206beca5b0bddfad07fca60f0 -->
+<!-- phil-dev source-sha256=190361122fa9a9eff81d33e1c38bac68676071ef9ac03f4662e6af2a60a24a26 -->
 # Administration et aperçu
 
 ## L'activer
@@ -9,6 +9,7 @@ phil_email_templates:
     admin:
         enabled: true
         role: ROLE_EDITOR
+        shared_role: ROLE_NETWORK_EDITOR   # the templates every site shares
         layout: admin/email_layout.html.twig   # a template of the back office, with "title" and "content" blocks
 
 # config/routes/phil_email_templates_admin.yaml
@@ -31,6 +32,9 @@ désactivée —, Symfony UX Twig Component avec [les recettes du kit](installat
 | `phil_email_templates_admin_frame` | `/{key}/{locale}/frame` | Une variante produite avec ses valeurs d'exemple, comme le site l'envoie, comme son brouillon avec `?draft=1`, ou à une version publiée avec `?version=2` ; `?segments=vip,new` |
 
 Une page agit pour le site courant ; `?scope=shared` agit pour la portée partagée, et la liste mène de l'une à l'autre.
+Ce que contient la portée partagée est envoyé par tous les sites : elle demande donc aussi `admin.shared_role` ; sans
+lui, aucune page ne l'ouvre. Une application d'un seul site, sans `site` ni locataire, n'a pas d'autre portée et ne
+demande que `admin.role`.
 
 La page d'un gabarit montre d'où vient ce que le site envoie et sa version, l'état du brouillon du site — non publié,
 changements non publiés, ou publié — avec sa version et sa révision, ses autres locales, et un formulaire des champs du

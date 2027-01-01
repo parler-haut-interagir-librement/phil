@@ -29,6 +29,8 @@ The next version is 0.7.0-alpha.
 
 ### Fixed
 
+- The page of the queues declares the language of the request, `fr-CA` as well as `fr`, outside EasyAdmin: a French page
+  said it was in English, and a screen reader read it with an English voice.
 - The page of the queues shows how many times a failed message was retried: it showed 0 for every message that
   Messenger had moved to the failure transport.
 - The page of the queues shows the seconds of a wait: 60 and 119 seconds both read `1 min`, on either side of a

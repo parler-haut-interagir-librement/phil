@@ -183,6 +183,7 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
                     ->children()
                         ->booleanNode('enabled')->info('Registers the administration and its preview; its routes are in config/routes_admin.php.')->defaultFalse()->end()
                         ->scalarNode('role')->info('The role every page of the administration asks.')->cannotBeEmpty()->defaultValue('ROLE_ADMIN')->end()
+                        ->scalarNode('shared_role')->info('The role that, beside the other one, administers from a site the templates every site shares; nobody does when null.')->defaultNull()->end()
                         ->scalarNode('layout')->info('The template the pages extend, with the blocks "title" and "content".')->cannotBeEmpty()->defaultValue('@PhilEmailTemplates/admin/layout.html.twig')->end()
                     ->end()
                 ->end()

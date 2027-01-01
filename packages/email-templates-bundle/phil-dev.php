@@ -98,6 +98,8 @@ return [
             ],
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // So short a pattern never fails: the fallback only tells PHPStan that a text comes back.
+                    '.*preg_replace\\(self::REFERENCE_IN_CODE, .*',
                     // A limit of two rows rather than one: the first row is the one read.
                     '.*modifyLimitQuery\\(.*, 1\\).*',
                     '.*\\? \\(int\\) \\$value : 0\\);.*',

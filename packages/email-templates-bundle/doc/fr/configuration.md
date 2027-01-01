@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df6b2bb4960e857da2e7fd9f9ba39244844e6b2988780387a30458a59f8e253d -->
+<!-- phil-dev source-sha256=741cc472281df957414bcd219a85bb5505ee3061cb764f7987f272f6cc250109 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_email_templates` :
@@ -54,6 +54,7 @@ phil_email_templates:
 | `inline_css` | `auto` | Si les styles sont mis en ligne : `auto` quand `twig/cssinliner-extra` est installé, `true` ou `false`. |
 | `admin.enabled` | `false` | Enregistre l'administration et son aperçu. |
 | `admin.role` | `ROLE_ADMIN` | Le rôle que demande chaque page de l'administration. |
+| `admin.shared_role` | `null` | Le rôle demandé en plus, depuis un site, pour les gabarits que tous les sites partagent ; `null` ne les laisse à personne. |
 | `admin.layout` | `@PhilEmailTemplates/admin/layout.html.twig` | Le gabarit que les pages étendent, avec les blocs `title` et `content`. |
 | `audit.enabled`, `audit.segment` | `true`, `email_templates` | Si chaque changement est consigné dans le journal de `phil/audit-bundle`, quand PhilAuditBundle est activé, et dans quel segment. |
 | `messenger.delivery_resolver` | `null` | Le service `DeliveryResolver` qui traite `SendTemplatedEmail` ; pas de *handler* sans lui. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9729d0365199f6d231d76edbba5e2622c7e9d0ba6951fec8ef7e6ecd5c8d0037 -->
+<!-- phil-dev source-sha256=5dad9428efa12d34d3b233f0756b5d50198509ba054360a42c17285f30e558a0 -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -120,7 +120,7 @@ service de poussée n'accepte pas les clés VAPID : il est journalisé comme une
 
 | Propriété | Ce qu'elle contient |
 |---|---|
-| `payload` | Le JSON que le *service worker* affiche : `id`, `type`, `title`, `body`, `url`, `count` ; au plus 3993 octets, ce que contient un enregistrement chiffré de 4096 octets, le corps étant d'abord raccourci par une ellipse, puis le titre, puis l'URL omise |
+| `payload` | Le JSON que le *service worker* affiche : `id`, `type`, `title`, `body`, `url`, `count` ; au plus 3993 octets, ce que contient un enregistrement chiffré de 4096 octets, le corps étant d'abord raccourci par une ellipse, puis le titre ; une URL qui ne laisse pas de place au titre est retirée avant eux |
 | `urgency` | L'en-tête `Urgency` : `high` pour un type `urgent` ou `high`, `normal` pour `medium`, `low` pour `low` |
 | `topic` | L'en-tête `Topic` d'un type qui se regroupe — 32 caractères sûrs pour une URL, tirés d'une empreinte de son groupe et de son site —, afin qu'un service de poussée remplace un message plus ancien du même groupe qu'il détient encore ; `null` sinon |
 | `ttl` | L'en-tête `TTL` : `web_push.ttl`, un jour par défaut, quatre semaines au plus |
@@ -139,7 +139,7 @@ de ceux du *worker*.
 
 ```php
 final readonly class BrowserPush implements WebPushSender
-{
+    {
     public function __construct(private NotificationTypes $types, private PushSubscriptions $subscriptions) {}
 
     public function send(string $recipient, RenderedNotification $notification): ChannelOutcome
@@ -151,10 +151,10 @@ final readonly class BrowserPush implements WebPushSender
             // Encrypt $message->payload for $subscription and post it with its urgency, topic and time to live;
             // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other 4xx but 408, 425 and 429
             // makes it Rejected, any other answer Refused.
-        }
+}
 
         return $outcome;
-    }
+}
 }
 ```
 

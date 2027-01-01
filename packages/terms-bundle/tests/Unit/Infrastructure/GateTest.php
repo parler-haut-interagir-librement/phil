@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\TermsBundle\Tests\Unit\Infrastructure;
 
+use Phil\PrivacyBundle\Infrastructure\Routing\PrivacyRoutes;
 use Phil\TermsBundle\Domain\AcceptanceChannel;
 use Phil\TermsBundle\Infrastructure\Http\AcceptanceGate;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Phil\TermsBundle\Tests\Unit\Fixture\FixedMember;
+use Phil\TermsBundle\Tests\Unit\Fixture\Impersonated;
 use Phil\TermsBundle\Tests\Unit\Fixture\Kit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +21,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 #[CoversClass(AcceptanceGate::class)]
+#[CoversClass(Impersonation::class)]
 final class GateTest extends TestCase
 {
     public function testAMemberWithAVersionToAcceptIsSentToThePage(): void
@@ -59,6 +63,10 @@ final class GateTest extends TestCase
         yield 'the options of a passkey' => ['/passkey/options', 'phil_identity_provider_passkey_login_options'];
         yield 'the sign-in with a passkey' => ['/passkey/login', 'phil_identity_provider_passkey_login'];
         yield 'the logout of OpenID Connect' => ['/oidc/logout', 'phil_identity_provider_oidc_end_session'];
+        foreach (PrivacyRoutes::collection()->all() as $name => $route) {
+            yield 'the privacy page '.$name => [$route->getPath(), $name];
+        }
+
         yield 'an exempt route' => ['/logout', 'logout'];
         yield 'another exempt route' => ['/health', 'health'];
         yield 'an exempt path' => ['/_profiler/abc', null];
@@ -72,6 +80,16 @@ final class GateTest extends TestCase
         $request->attributes->set('_route', $route);
 
         self::assertNull($this->handle($this->kit(), $request));
+    }
+
+    public function testAnAdministratorWhoActsAsAMemberPasses(): void
+    {
+        $kit = $this->kit();
+
+        self::assertNull($this->handle($kit, Request::create('/forum'), impersonation: Impersonated::active()));
+        self::assertNull($this->handle($kit, Request::create('/api/posts'), impersonation: Impersonated::active()));
+        self::assertNotNull($this->handle($kit, Request::create('/forum'), impersonation: Impersonated::inactive()));
+        self::assertNotNull($this->handle($kit, Request::create('/forum'), impersonation: new Impersonation()));
     }
 
     public function testARouteThatIsNotExemptIsStopped(): void
@@ -177,9 +195,9 @@ final class GateTest extends TestCase
         return $kit;
     }
 
-    private function handle(Kit $kit, Request $request, ?FixedMember $member = null, int $type = HttpKernelInterface::MAIN_REQUEST): ?Response
+    private function handle(Kit $kit, Request $request, ?FixedMember $member = null, int $type = HttpKernelInterface::MAIN_REQUEST, Impersonation $impersonation = new Impersonation()): ?Response
     {
-        $gate = new AcceptanceGate($kit->checker, $member ?? new FixedMember('42'), $kit->clock, $kit->urls, ['logout', 'health'], ['/_profiler', '/media/'], ['/api/'], 'https://example.org/problems/terms');
+        $gate = new AcceptanceGate($kit->checker, $member ?? new FixedMember('42'), $kit->clock, $kit->urls, ['logout', 'health'], ['/_profiler', '/media/'], ['/api/'], 'https://example.org/problems/terms', impersonation: $impersonation);
         $event = new RequestEvent(self::createStub(HttpKernelInterface::class), $request, $type);
         $gate->onKernelRequest($event);
 

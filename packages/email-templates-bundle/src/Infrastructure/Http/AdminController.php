@@ -47,7 +47,8 @@ use Twig\Environment;
  *   and loads nothing but images, in an `<iframe sandbox>` of the page.
  *
  * The forms carry the stateless CSRF token `phil_email_templates_admin`; a page acts for the current site, or for the
- * shared scope with `?scope=shared`. Every response is `no-store`.
+ * shared scope with `?scope=shared`, which asks `phil_email_templates.admin.shared_role` too when the current site is not
+ * itself the shared scope: what it changes is sent by every site. Every response is `no-store`.
  */
 final readonly class AdminController
 {
@@ -76,6 +77,7 @@ final readonly class AdminController
         private UrlGeneratorInterface $urls,
         private string $role,
         private string $layout = '@PhilEmailTemplates/admin/layout.html.twig',
+        private ?string $sharedRole = null,
     ) {
     }
 
@@ -89,7 +91,7 @@ final readonly class AdminController
             $keys[$row->key][] = $row;
         }
 
-        return $this->render('index', ['keys' => $keys, 'site' => $site, 'shared' => $site->isShared(), 'scope' => $this->scope($request)]);
+        return $this->render('index', ['keys' => $keys, 'site' => $site, 'shared' => $site->isShared(), 'scope' => $this->scope($request), 'may_share' => $this->mayShare()]);
     }
 
     public function edit(Request $request, string $key, string $locale): Response
@@ -288,7 +290,22 @@ final readonly class AdminController
 
     private function site(Request $request): Site
     {
-        return 'shared' === $this->scope($request) ? Site::shared() : $this->sites->current();
+        $current = $this->sites->current();
+
+        if ('shared' !== $this->scope($request) || $current->isShared()) {
+            return $current;
+        }
+
+        if (!$this->mayShare()) {
+            throw new AccessDeniedException(null === $this->sharedRole ? 'The templates shared by every site are administered with the role "phil_email_templates.admin.shared_role" names, and it names none.' : \sprintf('The templates shared by every site are administered with the role "%s".', $this->sharedRole));
+        }
+
+        return Site::shared();
+    }
+
+    private function mayShare(): bool
+    {
+        return null !== $this->sharedRole && $this->authorization->isGranted($this->sharedRole);
     }
 
     private function scope(Request $request): string

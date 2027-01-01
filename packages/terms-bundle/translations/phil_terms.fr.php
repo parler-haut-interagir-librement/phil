@@ -18,6 +18,7 @@ return [
     'accept.permalink' => 'Lien permanent',
     'accept.submit' => 'Accepter et continuer',
     'accept.missing' => 'Cochez la case de chaque version pour l’accepter.',
+    'accept.language_changed' => 'La langue de la page a changé : relisez les textes avant de les accepter.',
     'page.version' => 'Version %version%',
     'page.effective' => 'En vigueur depuis le %date%',
     'page.effective_on' => 'en vigueur le %date%',

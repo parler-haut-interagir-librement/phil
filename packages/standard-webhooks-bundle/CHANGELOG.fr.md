@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e96faa64ee8a9c2520b10dd5441664a0ab747a6db9a17c298827381d430bfae9 -->
+<!-- phil-dev source-sha256=2ea30d230321569f2fe5f55b52805c44c8943c589a5e3da0e15552ef1dc35744 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,12 @@ La prochaine version est la 0.9.0-alpha.
   ([plusieurs récepteurs](doc/fr/sending.md#plusieurs-récepteurs)).
 - **Rupture.** Les livraisons ne vont qu'aux ports 80 et 443 : l'URL d'un tiers pouvait atteindre un autre service d'un
   hôte public. Donnez les autres dans `allowed_ports`. `localhost`, quand il est permis, garde tout port.
+
+- Une livraison dure au plus dix secondes en tout : seul le silence du récepteur était borné, si bien qu'un récepteur
+  qui répondait peu à peu pouvait retenir un worker, et les livraisons des autres avec lui.
+- La documentation dit où l'URL entière d'un récepteur, et le secret qu'elle peut porter, s'écrit encore : le canal
+  `http_client` des journaux, et le `SendWebhookMessage` en file. Elle promettait qu'aucun journal ne la gardait. Voir
+  [le réglage de Monolog](doc/fr/sending.md).
 
 ### Modifié
 

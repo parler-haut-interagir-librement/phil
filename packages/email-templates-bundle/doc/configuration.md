@@ -53,6 +53,7 @@ phil_email_templates:
 | `inline_css` | `auto` | Whether the styles are inlined: `auto` when `twig/cssinliner-extra` is installed, `true` or `false`. |
 | `admin.enabled` | `false` | Registers the administration and its preview. |
 | `admin.role` | `ROLE_ADMIN` | The role every page of the administration asks. |
+| `admin.shared_role` | `null` | The role asked as well, from a site, for the templates every site shares; `null` leaves them to nobody. |
 | `admin.layout` | `@PhilEmailTemplates/admin/layout.html.twig` | The template the pages extend, with the blocks `title` and `content`. |
 | `audit.enabled`, `audit.segment` | `true`, `email_templates` | Whether each change is recorded in the trail of `phil/audit-bundle`, when PhilAuditBundle is enabled, and in which segment. |
 | `messenger.delivery_resolver` | `null` | The `DeliveryResolver` service that handles `SendTemplatedEmail`; no handler without it. |

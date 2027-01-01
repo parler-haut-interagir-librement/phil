@@ -10,6 +10,7 @@ use Phil\TermsBundle\Application\Contract\PolicyTexts;
 use Phil\TermsBundle\Application\Terms;
 use Phil\TermsBundle\Domain\AcceptanceChannel;
 use Phil\TermsBundle\Domain\ValueObject\PolicyVersion;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,11 +35,16 @@ final readonly class AcceptanceController
         private PolicyTexts $texts,
         private ClockInterface $clock,
         private string $fallbackLocale,
+        private Impersonation $impersonation = new Impersonation(),
     ) {
     }
 
     public function accept(Request $request): Response
     {
+        if ($this->impersonation->isActive()) {
+            throw new AccessDeniedException('Nobody accepts the terms in the place of a member.');
+        }
+
         $member = $this->members->current() ?? throw new AccessDeniedException('The acceptance page is for a signed-in member.');
         $target = Pages::target($request->query->getString('target', '/'));
         $pending = $this->checker->pending($member, $this->clock->now());
@@ -48,7 +54,7 @@ final readonly class AcceptanceController
         }
 
         if (!$request->isMethod('POST')) {
-            return $this->form($request, $pending, $target, false);
+            return $this->form($request, $pending, $target);
         }
 
         $this->pages->guardForm($request);
@@ -56,7 +62,15 @@ final readonly class AcceptanceController
 
         foreach ($pending as $version) {
             if (($ticked[$version->policy] ?? null) !== (string) $version->number) {
-                return $this->form($request, $pending, $target, true);
+                return $this->form($request, $pending, $target, 'missing');
+            }
+        }
+
+        $shown = $request->request->getString('locale', $request->getLocale());
+
+        foreach ($pending as $version) {
+            if ($version->textLocale($shown, $this->fallbackLocale) !== $version->textLocale($request->getLocale(), $this->fallbackLocale)) {
+                return $this->form($request, $pending, $target, 'language');
             }
         }
 
@@ -69,8 +83,9 @@ final readonly class AcceptanceController
 
     /**
      * @param non-empty-list<PolicyVersion> $pending
+     * @param 'missing'|'language'|null     $problem
      */
-    private function form(Request $request, array $pending, string $target, bool $missing): Response
+    private function form(Request $request, array $pending, string $target, ?string $problem = null): Response
     {
         return $this->pages->form('accept', [
             'versions' => array_map(fn (PolicyVersion $version): array => [
@@ -78,7 +93,9 @@ final readonly class AcceptanceController
                 'html' => $this->texts->toHtml($version, $request->getLocale(), $this->fallbackLocale),
             ], $pending),
             'target' => $target,
-            'missing' => $missing,
-        ], $missing ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+            'locale' => $request->getLocale(),
+            'missing' => 'missing' === $problem,
+            'language_changed' => 'language' === $problem,
+        ], null === $problem ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 }

@@ -23,8 +23,9 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
  * address, a single name, or `localhost` without `$allowLocalhost`, or that names a port outside `$allowedPorts`, is refused before any request.
  *
  * A failure is a `DeliveryFailed` for the event's id: an answer outside `2xx`, which the component's transport leaves
- * to the HTTP client, gives its status and its `Retry-After`, which is logged; no answer gives the transport error with each URL cut to its origin, so that
- * a receiver's secret in its path or its query reaches neither a log nor a failed Messenger message.
+ * to the HTTP client, gives its status and its `Retry-After`, which is logged; no answer gives the transport error with
+ * each URL cut to its origin, so that the failure never repeats a receiver's secret in its path or its query. The log of
+ * the HTTP client and the queued `SendWebhookMessage` hold the whole URL all the same: see `doc/sending.md`.
  */
 final readonly class GuardedWebhookTransport implements TransportInterface
 {

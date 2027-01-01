@@ -6,6 +6,12 @@ namespace Phil\EmailTemplatesBundle\Tests\Functional;
 
 use Override;
 use Phil\DevTools\Testing\QueryBudget;
+use Phil\EmailTemplatesBundle\Application\Contract\PreviewRenderer;
+use Phil\EmailTemplatesBundle\Application\Contract\SiteScope;
+use Phil\EmailTemplatesBundle\Application\EmailTemplates;
+use Phil\EmailTemplatesBundle\Application\FixedSiteScope;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
+use Phil\EmailTemplatesBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\EmailTemplatesBundle\Infrastructure\Http\AdminController;
 use Phil\EmailTemplatesBundle\Infrastructure\Twig\AdminExtension;
 use Phil\EmailTemplatesBundle\Tests\Functional\App\TestKernel;
@@ -15,7 +21,15 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Twig\Environment;
 
 /**
  * The administration in a real application, drawn by the recipes of the PHIL UX kit: the list, the page of a template
@@ -80,7 +94,7 @@ final class AdminTest extends WebTestCase
 
     public function testTheListOfTheTemplatesOfTheSite(): void
     {
-        $this->editor();
+        $this->keeper();
         $this->save('plain', ['subject' => 'Draft', 'body' => '<p>x</p>']);
         $this->client->request('POST', '/admin/email-templates/plain/fr', ['_token' => 'csrf-token', 'action' => 'save', 'expected' => '0', 'subject' => 'Brouillon', 'body' => '<p>x</p>'], server: self::SAME_ORIGIN);
         $page = $this->client->request('GET', '/admin/email-templates/');
@@ -242,9 +256,52 @@ final class AdminTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    public function testTheSharedScope(): void
+    public function testTheTemplatesOfEverySiteAskARoleOfTheirOwn(): void
     {
         $this->editor();
+        $page = $this->client->request('GET', '/admin/email-templates/');
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $page->filter('a[href*="scope=shared"]'));
+
+        foreach (['/admin/email-templates/', '/admin/email-templates/plain/en', '/admin/email-templates/plain/en/frame'] as $path) {
+            $this->client->request('GET', $path.'?scope=shared');
+            self::assertResponseStatusCodeSame(403, $path);
+        }
+
+        $this->save('plain', ['subject' => 'Shared', 'body' => '<p>x</p>'], scope: 'shared');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', '/admin/email-templates/plain/en', ['_token' => 'csrf-token', 'action' => 'publish', 'scope' => 'shared'], server: self::SAME_ORIGIN);
+        self::assertResponseStatusCodeSame(403, 'The scope of the form asks the role too.');
+    }
+
+    public function testNobodyAdministersTheTemplatesOfEverySiteUntilARoleIsNamed(): void
+    {
+        $everything = self::createStub(AuthorizationCheckerInterface::class);
+        $everything->method('isGranted')->willReturn(true);
+        $controller = fn (SiteScope $sites): AdminController => new AdminController(
+            $this->service(EmailTemplates::class, EmailTemplates::class),
+            $this->service(PreviewRenderer::class, PreviewRenderer::class),
+            $sites,
+            $everything,
+            $this->service('security.token_storage', TokenStorageInterface::class),
+            $this->service(CsrfProtectionPass::TOKEN_MANAGER, CsrfTokenManagerInterface::class),
+            $this->service('twig', Environment::class),
+            $this->service('router', UrlGeneratorInterface::class),
+            'ROLE_MAIL',
+        );
+        $request = Request::create('/admin/email-templates/', parameters: ['scope' => 'shared']);
+        $this->service('request_stack', RequestStack::class)->push($request);
+
+        self::assertSame(200, $controller(new FixedSiteScope(Site::shared()))->index($request)->getStatusCode(), 'The application of one site keeps its templates in the shared scope.');
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionMessageIs('The templates shared by every site are administered with the role "phil_email_templates.admin.shared_role" names, and it names none.');
+        $controller(new FixedSiteScope(Site::fromString('main')))->index($request);
+    }
+
+    public function testTheSharedScope(): void
+    {
+        $this->keeper();
         $this->save('plain', ['subject' => 'Shared', 'body' => '<p>x</p>'], scope: 'shared');
         self::assertSame('/admin/email-templates/plain/en?done=saved&scope=shared', $this->client->getResponse()->headers->get('Location'));
         $this->act('plain', 'publish', 'shared');
@@ -334,6 +391,26 @@ final class AdminTest extends WebTestCase
         $this->client->loginUser(new InMemoryUser('editor-1', 'x', ['ROLE_MAIL']));
 
         return $this->client;
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $type
+     *
+     * @return T
+     */
+    private function service(string $id, string $type): object
+    {
+        $service = self::getContainer()->get($id);
+        self::assertInstanceOf($type, $service);
+
+        return $service;
+    }
+
+    private function keeper(): void
+    {
+        $this->client->loginUser(new InMemoryUser('keeper', 'x', ['ROLE_MAIL', 'ROLE_SHARED_MAIL']));
     }
 
     /**

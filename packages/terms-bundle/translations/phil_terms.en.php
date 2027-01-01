@@ -18,6 +18,7 @@ return [
     'accept.permalink' => 'Permanent link',
     'accept.submit' => 'Accept and continue',
     'accept.missing' => 'Tick the box of each version to accept it.',
+    'accept.language_changed' => 'The language of the page has changed: read the texts again before you accept them.',
     'page.version' => 'Version %version%',
     'page.effective' => 'In force since %date%',
     'page.effective_on' => 'takes effect on %date%',

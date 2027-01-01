@@ -8,6 +8,7 @@ phil_email_templates:
     admin:
         enabled: true
         role: ROLE_EDITOR
+        shared_role: ROLE_NETWORK_EDITOR   # the templates every site shares
         layout: admin/email_layout.html.twig   # a template of the back office, with "title" and "content" blocks
 
 # config/routes/phil_email_templates_admin.yaml
@@ -30,6 +31,8 @@ labels, in the `phil_email_templates` domain, in English and in French.
 | `phil_email_templates_admin_frame` | `/{key}/{locale}/frame` | One variant rendered with its sample values, as the site sends it, as its draft with `?draft=1`, or at a published version with `?version=2`; `?segments=vip,new` |
 
 A page acts for the current site; `?scope=shared` acts for the shared scope, and the list links from one to the other.
+What the shared scope holds is sent by every site, so it asks `admin.shared_role` as well; without one, no page opens
+it. An application of one site, without `site` nor tenant, has no other scope and asks `admin.role` alone.
 
 The page of a template shows where what the site sends comes from and its version, where the site's draft stands — not
 published, changes not published, or published — with its version and revision, its other locales, and a form of the

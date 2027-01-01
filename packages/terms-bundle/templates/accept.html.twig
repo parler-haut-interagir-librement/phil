@@ -12,16 +12,18 @@
     <h1>{{ 'title.accept'|trans({}, domain) }}</h1>
     <p>{{ 'accept.intro'|trans({}, domain) }}</p>
 
-    {% if missing %}
+    {% if missing or language_changed %}
         {% component (phil_terms_kit('Alert')) with {variant: 'danger'} %}
             {% block content %}
-                {% component (phil_terms_kit('Alert:Title')) %}{% block content %}{{ 'accept.missing'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (phil_terms_kit('Alert:Title')) %}{% block content %}{{ (missing ? 'accept.missing' : 'accept.language_changed')|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% endblock %}
         {% endcomponent %}
     {% endif %}
 
     <form method="post">
         <input type="hidden" name="_token" value="{{ csrf_token }}">
+        {# The language the texts are shown in, for the proof of the acceptance. #}
+        <input type="hidden" name="locale" value="{{ locale }}">
 
         {% for item in versions %}
             {# The blocks of a component do not see the loop: what they need of it is set before. #}

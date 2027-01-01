@@ -18,7 +18,8 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * One attempt of a delivery: the body signed at the current time with the receiver's own keys, or those of the signing
+ * One attempt of a delivery, of `$timeout` seconds at most from the connection to the answer, whatever the pace of the
+ * receiver: the body signed at the current time with the receiver's own keys, or those of the signing
  * key source, sent as a JSON `POST` that follows no redirect. A new delivery gets a new id; **a retry passes the id of the first attempt**, so that
  * the receiver's deduplication absorbs it. The retry schedule is the application's; the wait a receiver asks for with
  * `Retry-After` is logged, and given by `DeliveryFailed::$retryAfter`.
@@ -94,6 +95,7 @@ final readonly class WebhookSender
                 'body' => $body,
                 'max_redirects' => 0,
                 'timeout' => $this->timeout,
+                'max_duration' => $this->timeout,
             ]);
             $status = $response->getStatusCode();
         } catch (TransportExceptionInterface $transportException) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cdf2987c314c640ac8d6630d505768f7ba350f85dae708d8ba9761c95bc9340 -->
+<!-- phil-dev source-sha256=57d93ceaebf9f00ac5088454f2e9312508c319454605d640912201b302fec9a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,20 @@ La prochaine version est la 0.7.1-alpha.
   principale, ainsi que 0.9.
 - Les dépendances de développement acceptent `phil/legal-notices` et `phil/legal-notices-bundle` 0.3, la version mineure
   qu'ouvrent leurs branches principales, ainsi que les précédentes.
+
+### Sécurité
+
+- Un administrateur qui agit à la place d'un membre, avec le `switch_user` du pare-feu, n'accepte plus les conditions en
+  son nom : la porte le laisse passer, et la page d'acceptation répond `403`.
+- La preuve d'une acceptation nomme le texte qui a été lu : quand la langue du site change entre la page et son
+  formulaire, les textes sont affichés de nouveau dans la nouvelle. Une copie d'`accept.html.twig` reprend le champ
+  caché `locale` et le message `accept.language_changed`.
+
+### Corrigé
+
+- Un membre qui refuse une nouvelle version peut exporter ses données et demander leur effacement : la porte laisse
+  passer les pages de `phil/privacy-bundle`, celles des témoins et des consentements comprises. Voir
+  [la porte](doc/fr/acceptance.md#la-porte).
 
 ## 0.7.0-alpha - 2026-12-29
 

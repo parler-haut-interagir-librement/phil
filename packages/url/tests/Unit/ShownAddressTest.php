@@ -71,8 +71,21 @@ final class ShownAddressTest extends TestCase
             'Timeout was reached for "https://example.com/…". Then https://cdn.example/… failed, as did <webcal://feeds.example/…> and \'ftp://files.example\'',
             ShownAddress::in("Timeout was reached for \"https://u:p@example.com/feed?key=k3y\".\nThen https://cdn.example/x#sig=s1g failed, as did <webcal://feeds.example/ada@example.com/basic.ics> and 'ftp://files.example'"),
         );
+        self::assertSame("It's 'https://example.com/…', then 'https://b.example/…'.", ShownAddress::in("It's 'https://example.com/a', then 'https://b.example/b'."));
         self::assertSame('Host example.com is down', ShownAddress::in('Host example.com is down'));
         self::assertSame('a b c', ShownAddress::in("a\r\nb\x7Fc"));
         self::assertSame('xhttps://example.com/…', ShownAddress::in('xhttps://example.com/feed'));
+    }
+
+    /**
+     * An apostrophe is a character of a path and of a query, which the WHATWG parser leaves as it is.
+     */
+    public function testAnApostropheInAnAddressHidesWhatFollowsIt(): void
+    {
+        self::assertSame('Could not reach https://example.com/… now', ShownAddress::in("Could not reach https://example.com/l'agenda/t0k3n?key=k3y now"));
+        self::assertSame('Timeout for "https://example.com/…".', ShownAddress::in("Timeout for \"https://example.com/l'agenda?key=k3y\"."));
+        self::assertSame("Timeout for 'https://example.com/…'.", ShownAddress::in("Timeout for 'https://example.com/l'agenda?key=k3y'."));
+        self::assertSame("('https://example.com/…')", ShownAddress::in("('https://example.com/l'agenda')"));
+        self::assertSame("'https://example.com/…'", ShownAddress::in("'https://example.com/?a='b'"));
     }
 }

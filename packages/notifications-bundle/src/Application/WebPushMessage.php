@@ -12,8 +12,8 @@ use Phil\NotificationsBundle\Domain\Model\Notification;
  * application's service worker shows, and the headers of the push service (RFC 8030).
  *
  * - The payload holds the toast's fields; a body too long for one encrypted record (RFC 8291 leaves 3993 bytes of
- *   plaintext in a 4096-byte record) is shortened, on a character boundary, with an ellipsis; then the title, then
- *   the URL is left out.
+ *   plaintext in a 4096-byte record) is shortened, on a character boundary, with an ellipsis; then the title. An address
+ *   that leaves no room for the title is left out before them.
  * - The urgency follows the type's importance: `urgent` and `high` are `high`, `medium` is `normal`, `low` is `low`.
  * - A type that collapses gives a topic, so that a push service still holding an older message of the same group
  *   replaces it: 32 characters of the URL-safe Base64 alphabet, from a SHA-256 hash of the group and
@@ -70,6 +70,12 @@ final readonly class WebPushMessage
         $fields = $notification->toArray();
         $payload = self::encode($fields);
 
+        // An address too long for the title is left out first: a notification without a text shows nothing.
+        if (!self::fits(['body' => ''] + $fields) && (self::fits(['body' => '', 'url' => null] + $fields) || !self::fits(['body' => '', 'title' => ''] + $fields))) {
+            $fields['url'] = null;
+            $payload = self::encode($fields);
+        }
+
         foreach (['body', 'title'] as $field) {
             if (\strlen($payload) <= self::MAX_PAYLOAD) {
                 break;
@@ -84,7 +90,7 @@ final readonly class WebPushMessage
                 $middle = intdiv($low + $high + 1, 2);
                 $fields[$field] = self::shortened($text, $middle);
 
-                if (\strlen(self::encode($fields)) <= self::MAX_PAYLOAD) {
+                if (self::fits($fields)) {
                     $low = $middle;
                 } else {
                     $high = $middle - 1;
@@ -95,12 +101,15 @@ final readonly class WebPushMessage
             $payload = self::encode($fields);
         }
 
-        if (\strlen($payload) > self::MAX_PAYLOAD) {
-            $fields['url'] = null;
-            $payload = self::encode($fields);
-        }
-
         return $payload;
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function fits(array $fields): bool
+    {
+        return \strlen(self::encode($fields)) <= self::MAX_PAYLOAD;
     }
 
     private static function shortened(string $text, int $bytes): string

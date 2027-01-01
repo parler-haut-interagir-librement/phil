@@ -169,7 +169,7 @@ final class WebPushMessageTest extends TestCase
         self::assertSame(WebPushMessage::MAX_PAYLOAD, \strlen($payload));
     }
 
-    public function testTheTitleThenTheUrlGiveWayWhenTheBodyIsNotEnough(): void
+    public function testTheTitleGivesWayWhenTheBodyIsNotEnough(): void
     {
         $title = WebPushMessage::of($this->rendered('body', '/a', str_repeat('t', 5000)), new NotificationType('welcome'));
         $fields = json_decode($title->payload, true, 4, \JSON_THROW_ON_ERROR);
@@ -180,10 +180,44 @@ final class WebPushMessageTest extends TestCase
         self::assertStringEndsWith('t…', $fields['title']);
         self::assertSame('/a', $fields['url']);
         self::assertLessThanOrEqual(WebPushMessage::MAX_PAYLOAD, \strlen($title->payload));
+    }
 
-        $url = WebPushMessage::of($this->rendered('body', '/'.str_repeat('u', 5000), 'title'), new NotificationType('welcome'));
+    public function testAnAddressTooLongGivesWayToTheTexts(): void
+    {
+        $type = new NotificationType('welcome');
+        $whole = '{"id":"n1","type":"comment.replied","title":"title","body":"body","url":null,"count":1}';
+        // The room of an address, without its quotes, beside the title and an empty body.
+        $room = WebPushMessage::MAX_PAYLOAD - \strlen($whole) + \strlen('bodynull') - \strlen('""');
 
-        self::assertSame('{"id":"n1","type":"comment.replied","title":"","body":"","url":null,"count":1}', $url->payload);
+        self::assertSame($whole, WebPushMessage::of($this->rendered('body', str_repeat('u', 5000), 'title'), $type)->payload);
+        self::assertSame($whole, WebPushMessage::of($this->rendered('body', str_repeat('u', $room + 1), 'title'), $type)->payload);
+        self::assertSame(str_replace(['body":"body', 'null'], ['body":"', '"'.str_repeat('u', $room).'"'], $whole), WebPushMessage::of($this->rendered('body', str_repeat('u', $room), 'title'), $type)->payload);
+    }
+
+    public function testALongBodyDoesNotDecideWhatBecomesOfTheAddress(): void
+    {
+        $type = new NotificationType('welcome');
+        $body = str_repeat('b', 5000);
+
+        // Alone, this address fits; beside the title, it does not.
+        $withoutUrl = json_decode(WebPushMessage::of($this->rendered($body, str_repeat('u', 3900), 'A title of forty characters or a few more'), $type)->payload, true, 4, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($withoutUrl);
+        self::assertNull($withoutUrl['url']);
+        self::assertSame('A title of forty characters or a few more', $withoutUrl['title']);
+
+        $withUrl = json_decode(WebPushMessage::of($this->rendered($body, '/a', str_repeat('t', 5000)), $type)->payload, true, 4, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($withUrl);
+        self::assertSame('/a', $withUrl['url']);
+    }
+
+    public function testAnAddressTooLongBesideALongTitleGivesWayToo(): void
+    {
+        $fields = json_decode(WebPushMessage::of($this->rendered('body', str_repeat('u', 5000), str_repeat('t', 5000)), new NotificationType('welcome'))->payload, true, 4, \JSON_THROW_ON_ERROR);
+
+        self::assertIsArray($fields);
+        self::assertNull($fields['url']);
+        self::assertIsString($fields['title']);
+        self::assertGreaterThan(3900, \strlen($fields['title']));
     }
 
     private function rendered(string $body, ?string $url = null, string $title = 'Hello', string $subject = '9'): RenderedNotification

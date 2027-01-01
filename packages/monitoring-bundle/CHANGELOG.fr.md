@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3e5b17cce05253e5771bf8bb41cd5f7aa3fcd7e0b2588608ad01acb1298fdb7 -->
+<!-- phil-dev source-sha256=70ab293f5fd940294f7cf3bbb85f3be0660e78f0f83e3089f59720a6ad63f166 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,8 @@ La prochaine version est la 0.7.0-alpha.
 
 ### Corrigé
 
+- La page des files déclare la langue de la requête, `fr-CA` comme `fr`, hors d'EasyAdmin : une page en français se
+  disait en anglais, et un lecteur d'écran la lisait avec une voix anglaise.
 - La page des files montre combien de fois un message en échec a été réessayé : elle montrait 0 pour chaque message
   que Messenger avait déplacé dans le transport d'échec.
 - La page des files montre les secondes d'une attente : 60 et 119 secondes s'affichaient toutes deux `1 min`, de part

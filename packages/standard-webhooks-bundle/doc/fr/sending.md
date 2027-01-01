@@ -1,8 +1,9 @@
-<!-- phil-dev source-sha256=3f697ca1205c3ffab0778fe1740f638901450be5592626c8345e2ede512104a4 -->
+<!-- phil-dev source-sha256=9b4dee3c6f199304a4933e03ba1d18b8f4b55f512aa66c29809eb03a043fda3d -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
-l'heure courante, est envoyé en `POST` JSON qui ne suit aucune redirection et attend au plus dix secondes.
+l'heure courante, est envoyé en `POST` JSON qui ne suit aucune redirection et dure au plus dix secondes, quel que
+soit le rythme du récepteur.
 
 ```php
 use Phil\StandardWebhooksBundle\Infrastructure\Http\{DeliveryFailed, WebhookSender};
@@ -53,8 +54,23 @@ L'URL d'un récepteur contient souvent le secret du récepteur, dans son chemin 
 l'URL dans ses erreurs de transport. Le message d'une `DeliveryFailed` montre donc chaque URL comme
 `Phil\Url\ShownAddress`, par sa seule origine — `https://hooks.example.com/…`, avec le port quand il y en a un, `/…`
 tenant lieu de ce qui suivait —, sur une seule ligne d'au plus 500 octets, et l'erreur de transport n'est pas son
-exception précédente : `DeliveryFailed::$cause` en nomme la classe. Un journal ou un message Messenger en échec garde
-l'échec sans le secret du récepteur.
+exception précédente : `DeliveryFailed::$cause` en nomme la classe. L'échec, où qu'il soit journalisé ou
+gardé, ne répète jamais le secret du récepteur.
+
+Deux autres endroits contiennent l'URL entière. Le client HTTP de Symfony l'écrit au niveau `info`, sur le canal
+`http_client`, à chaque requête et à chaque réponse : exclure ce canal des gestionnaires qui gardent les journaux, y
+compris ceux qui écrivent toutes les lignes dès qu'une erreur survient. Et avec
+[`webhook.transport`](#par-le-composant-webhook), un `SendWebhookMessage` en file ou en échec porte l'abonné, URL
+comprise : qui lit la file, ou le transport des échecs, la lit.
+
+```yaml
+# config/packages/monolog.yaml
+when@prod:
+    monolog:
+        handlers:
+            main:
+                channels: ['!event', '!http_client']
+```
 
 ## Des URL de récepteurs données par d'autres
 
@@ -154,7 +170,7 @@ Les services du composant sont décorés, non remplacés :
   sérialisé avec chaque clé de signature configurée, à l'heure de l'horloge, avec l'identifiant de l'événement comme
   `webhook-id` : le même identifiant à chaque tentative d'un même événement, que la déduplication du récepteur
   absorbe. Les trois en-têtes de signature remplacent tout en-tête du même nom, quelle que soit sa casse ; la requête
-  ne suit aucune redirection et attend au plus dix secondes ;
+  ne suit aucune redirection et dure au plus dix secondes ;
 - son `webhook.transport` est enveloppé, au plus près du client HTTP, dans `GuardedWebhookTransport`, qui refuse les
   URL que `WebhookSender` refuse, sous les mêmes `allow_plain_http`, `allow_localhost` et `allowed_ports`, et échoue avec la même
   `DeliveryFailed` : une réponse hors de `2xx` donne son état, l'absence de réponse l'erreur de transport, chaque URL

@@ -7,6 +7,7 @@
  #   site    the site the page acts for
  #   shared  whether it is the shared scope
  #   scope   "shared" or "site"
+ #   may_share  whether the role of the shared templates is granted
  #}
 {% extends layout %}
 {%- set domain = 'phil_email_templates' -%}
@@ -33,7 +34,7 @@
             {{ 'admin.scope.site'|trans({'%site%': site.value}, domain) }}
         {%- endif -%}
     </p>
-    {%- if scope is same as('site') and not shared %}
+    {%- if scope is same as('site') and not shared and may_share %}
     <p>{% component (kit.Button) with {as: 'a', variant: 'outline', href: path('phil_email_templates_admin_index', {scope: 'shared'})} %}{% block content %}{{ 'admin.scope.to_shared'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
     {%- elseif scope is same as('shared') %}
     <p>{% component (kit.Button) with {as: 'a', variant: 'outline', href: path('phil_email_templates_admin_index')} %}{% block content %}{{ 'admin.scope.to_site'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>

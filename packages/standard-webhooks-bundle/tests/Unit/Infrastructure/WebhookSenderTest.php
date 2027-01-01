@@ -56,7 +56,7 @@ final class WebhookSenderTest extends TestCase
         self::assertMatchesRegularExpression('/^msg_/', $id->value);
         self::assertCount(1, $sent);
         [$method, $url, $options] = $sent[0];
-        self::assertSame(['POST', 'https://hooks.example/hook', self::BODY, 0, 2.5], [$method, $url, $options['body'], $options['max_redirects'], $options['timeout']]);
+        self::assertSame(['POST', 'https://hooks.example/hook', self::BODY, 0, 2.5, 2.5], [$method, $url, $options['body'], $options['max_redirects'], $options['timeout'], $options['max_duration']]);
         $headers = $this->headers($options['headers']);
         self::assertSame(['application/json', 'a', $id->value, (string) $now->getTimestamp()], [$headers['content-type'], $headers['x-tenant'], $headers['webhook-id'], $headers['webhook-timestamp']]);
         self::assertSame(2, substr_count($headers['webhook-signature'], 'v1,'));
@@ -77,7 +77,7 @@ final class WebhookSenderTest extends TestCase
 
         self::assertSame($id, new WebhookSender($client, new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock(), allowPrivateNetworks: true)->send('https://hooks.example/hook', self::BODY, $id, ['webhook-id' => 'msg_forged', 'Content-Type' => 'text/plain']));
         $headers = $this->headers($sent[0]['headers']);
-        self::assertSame(['msg_1', 'text/plain', 10.0], [$headers['webhook-id'], $headers['content-type'], $sent[0]['timeout']]);
+        self::assertSame(['msg_1', 'text/plain', 10.0, 10.0], [$headers['webhook-id'], $headers['content-type'], $sent[0]['timeout'], $sent[0]['max_duration']]);
         self::assertEqualsWithDelta(time(), (int) $headers['webhook-timestamp'], 5);
     }
 

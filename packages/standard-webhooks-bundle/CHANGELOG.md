@@ -18,6 +18,12 @@ The next version is 0.9.0-alpha.
 - **Break.** Deliveries go to ports 80 and 443 only: a third party's URL could reach another service of a public host.
   List the others in `allowed_ports`. `localhost`, when allowed, keeps any port.
 
+- A delivery lasts ten seconds at most in all: only the silence of the receiver was bounded, so that one answering a
+  little at a time could hold a worker, and the deliveries of the others with it.
+- The documentation says where the whole URL of a receiver, and the secret it may carry, is still written: the
+  `http_client` channel of the logs, and the `SendWebhookMessage` in the queue. It promised that no log held it. See
+  [the setting of Monolog](doc/sending.md).
+
 ### Changed
 
 - The development requirements accept `phil/secrets-rotation-bundle` 0.3, the minor version its main branch opens, as

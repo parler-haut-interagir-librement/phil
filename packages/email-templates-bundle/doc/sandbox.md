@@ -33,8 +33,11 @@ argument: `{{ total|format_currency('CAD', locale=email.locale) }}`.
 
 | Limit | Value |
 |---|---|
-| Loops nested | 2 deep — a list holds at most 1000 values, so a template walks at most a million |
+| Loops nested | 2 deep — a list holds at most 1000 values, so a template walks at most a million, 100 000 items in all per source |
 | Output of one source | `max_html_bytes`, 1 MiB by default |
+| A value a source computes — a concatenation, the result of a filter, a block captured | 1 MiB, or `max_html_bytes` when it is larger |
+| All the values a source computes | 16 MiB together, or four times `max_html_bytes` when that is larger |
+| `number_format`, `format` | 100 decimals; a padding of 1000 characters, written in the format and never `*` |
 | The whole document | `max_html_bytes` |
 | A source | 2000 characters for the subject and the preheader, 256 KiB for the body and the plain text |
 
@@ -62,10 +65,16 @@ text instead.
 
 ## Markdown
 
-A body in Markdown is rendered by Twig first, its variables escaped as HTML, then read by `phil/markup` — CommonMark and
-the GitHub extensions — and purified at its `all` level: headings, emphasis, links, lists, quotes, tables and images,
-nothing a sanitizer counts as unsafe. The bundle uses `phil/markup` rather than Twig's `markdown_to_html`, which needs a
-Markdown library of its own, and so that the purification is the one every PHIL package applies.
+A body in Markdown is rendered by Twig first, its variables escaped as HTML and as Markdown, then read by `phil/markup`
+— CommonMark and the GitHub extensions — and purified at its `all` level: headings, emphasis, links, lists, quotes,
+tables and images, nothing a sanitizer counts as unsafe. The bundle uses `phil/markup` rather than Twig's
+`markdown_to_html`, which needs a Markdown library of its own, and so that the purification is the one every PHIL
+package applies.
+
+A value is text, never Markdown: `[Pay here](https://…)` as the name of a visitor is written as such, and a bare address
+in a value is not turned into a link. To link to an address given by a variable, write the link in the template, with
+`[See the order]({{ order_url }})` or `button()`; between angle brackets, `<{{ order_url }}>` is not a link. The same
+goes for what an expression computes: write `**{{ name }}**` rather than `{{ '**' ~ name ~ '**' }}`.
 
 While Markdown is read, each component is kept aside behind a placeholder of letters and digits, which Markdown leaves
 alone, then put back whole once the Markdown is HTML: a button, a table, a panel or a footer becomes a block of its own;
