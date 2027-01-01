@@ -12,7 +12,8 @@ use Phil\EmailPreview\Internal\LinkAddress;
 
 /**
  * The email has a plain-text part, and the part gives every address the HTML links to — `http:`, `https:` and
- * `mailto:`, the last without its scheme — so that a reader of the text reaches what a reader of the HTML reaches.
+ * `mailto:`, the last without its scheme — so that a reader of the text reaches what a reader of the HTML reaches. No
+ * link has a relative address, which reaches nothing in either.
  */
 final readonly class TextPart implements Rule
 {
@@ -37,6 +38,15 @@ final readonly class TextPart implements Rule
 
         foreach ($email->document->getElementsByTagName('a') as $link) {
             $href = trim($link->getAttribute('href') ?? '');
+
+            if ($this->isRelative($href) && !isset($seen[$href])) {
+                $seen[$href] = true;
+
+                yield Finding::error(self::NAME, 'A link has a relative address, which leads nowhere from an email.', LinkAddress::shown($href));
+
+                continue;
+            }
+
             $target = $this->target($href);
 
             if (null === $target || isset($seen[$href])) {
@@ -49,6 +59,15 @@ final readonly class TextPart implements Rule
                 yield Finding::error(self::NAME, 'The plain-text part does not give the address of a link.', LinkAddress::shown($href));
             }
         }
+    }
+
+    /**
+     * Without a scheme, `//a.test/` included: an email has no address of its own to read the rest from. A fragment leads
+     * to a place in the email itself.
+     */
+    private function isRelative(string $href): bool
+    {
+        return '' !== $href && 1 !== preg_match('/^(?:#|[a-z][a-z0-9+.\-]*:)/i', $href);
     }
 
     /**

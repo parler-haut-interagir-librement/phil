@@ -88,6 +88,8 @@ item by a dash or its number, the cells of a data table separated by `|`, those 
 as written, its blank lines included. The head, the styles, the scripts and every element marked `hidden` or
 `data-text="skip"` are left out. A template writes its own in `text`.
 
+Write the whole address of a link: a relative one leads nowhere from an email, and only its words are kept.
+
 ## Embedded images
 
 The images a template declares in `embeds` are read by the `EmbedLoader`, by default `DirectoryEmbedLoader` under

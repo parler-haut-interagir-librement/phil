@@ -26,7 +26,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Phil\EmailPreview\Contract\Rule` | A check of an email: `name()` and `check()`, which yields its findings. |
 | `Phil\EmailPreview\Rule\DefaultRules` | `all()`: the six rules below, in the order of the report. |
-| `Phil\EmailPreview\Rule\TextPart` | `text-part`: a plain-text part that gives every `http:`, `https:` and `mailto:` address of the HTML; a `mailto:` address is looked for without its scheme. |
+| `Phil\EmailPreview\Rule\TextPart` | `text-part`: a plain-text part that gives every `http:`, `https:` and `mailto:` address of the HTML; a `mailto:` address is looked for without its scheme. No link has a relative address. |
 | `Phil\EmailPreview\Rule\OneClickUnsubscribe` | `one-click-unsubscribe`: on a bulk sending, `List-Unsubscribe` with an `https:` address in angle brackets, and `List-Unsubscribe-Post` equal to `POST_VALUE`, `List-Unsubscribe=One-Click`. |
 | `Phil\EmailPreview\Rule\TrackingPixel` | `tracking-pixel`: no remote image of one pixel or less on both sides, by its `width` and `height` attributes or its style, and no remote image address that holds a recipient token, as is or with any of its characters percent-encoded. `cid:` and `data:` images are not remote. |
 | `Phil\EmailPreview\Rule\NoStyleElement` | `no-style-element`: no `<style>` element; one finding gives their count. |

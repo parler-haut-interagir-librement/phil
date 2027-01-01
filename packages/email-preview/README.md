@@ -13,7 +13,7 @@ The HTML is read by the HTML5 parser of PHP (`Dom\HTMLDocument`), as a browser r
 
 | Rule | Checks | Result |
 |---|---|---|
-| `text-part` | The email has a plain-text part, and it gives the address of every `http:`, `https:` and `mailto:` link of the HTML. | Error |
+| `text-part` | The email has a plain-text part, and it gives the address of every `http:`, `https:` and `mailto:` link of the HTML. No link has a relative address. | Error |
 | `one-click-unsubscribe` | An email sent in bulk has `List-Unsubscribe` with an `https:` address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). | Error |
 | `tracking-pixel` | No remote image of one pixel or less, by its attributes or its style, and no image address that carries a value of the recipient. | Error |
 | `no-style-element` | No `<style>` element remains: the styles are inlined. | Error |

@@ -17,6 +17,11 @@ The next version is 0.1.7-alpha.
   not read as words, and `[recipient]` stands for each recipient token in what any rule quotes, the rules of an
   application included. A report kept in a log held the address of the person, or the link that unsubscribes them.
 
+### Changed
+
+- `text-part` reports a link whose address is relative, such as `/account`: it leads nowhere from an email, and the
+  plain-text part left it out without a word.
+
 ### Fixed
 
 - `tracking-pixel` finds a recipient token of which only some characters are encoded, such as `ana%2Bclub@a.test`.

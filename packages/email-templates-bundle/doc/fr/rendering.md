@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d7a2878d3998211e65b7b5e3b1a3c77c8339235446f8feb33eced0dcd69579a -->
+<!-- phil-dev source-sha256=7fe305de09a41570eb8351f5332f9b5eea578a2998f3a9f19b60ad79469e8bef -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -91,6 +91,9 @@ entre crochets, un élément de liste précédé d'un tiret ou de son numéro, l
 par `|`, celles d'une table de mise en page — `role="presentation"` — chacune sur sa ligne, une image par son texte
 de remplacement, un filet par `----`, un bloc `pre` tel quel, lignes vides comprises. L'en-tête, les styles, les
 scripts et chaque élément marqué `hidden` ou `data-text="skip"` sont omis. Un gabarit écrit la sienne dans `text`.
+
+Écrivez l'adresse complète d'un lien : une adresse relative ne mène nulle part depuis un courriel, et seuls ses mots
+sont gardés.
 
 ## Les images intégrées
 

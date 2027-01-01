@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38e487cfd94a00c5ad0bbceaee86deae2267a109c872bbbcebd7621255cb1414 -->
+<!-- phil-dev source-sha256=d7e54052174a33ba43adc10d71cbc56f040e09224f4d70fe7fbd27397238bbae -->
 # phil/email-preview
 
 **Repérez ce qui casse un courriel avant son envoi : une partie texte absente, aucun désabonnement en un clic, des pixels
@@ -14,7 +14,7 @@ Le HTML est lu par l'analyseur HTML5 de PHP (`Dom\HTMLDocument`), comme le lit u
 
 | Règle | Vérifie | Résultat |
 |---|---|---|
-| `text-part` | Le courriel a une partie en texte brut, et elle donne l'adresse de chaque lien `http:`, `https:` et `mailto:` du HTML. | Erreur |
+| `text-part` | Le courriel a une partie en texte brut, et elle donne l'adresse de chaque lien `http:`, `https:` et `mailto:` du HTML. Aucun lien n'a une adresse relative. | Erreur |
 | `one-click-unsubscribe` | Un courriel envoyé en masse a `List-Unsubscribe` avec une adresse `https:` et `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). | Erreur |
 | `tracking-pixel` | Aucune image distante d'un pixel ou moins, par ses attributs ou son style, et aucune adresse d'image qui porte une valeur du destinataire. | Erreur |
 | `no-style-element` | Aucun élément `<style>` ne reste : les styles sont intégrés aux éléments. | Erreur |
