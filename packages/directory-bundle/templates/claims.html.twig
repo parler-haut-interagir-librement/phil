@@ -18,4 +18,21 @@
     {% else %}
         <p>{{ 'phil_directory.claims_none'|trans }}</p>
     {% endfor %}
+    {% if answered %}
+        <section class="phil-directory-claims-answered" aria-labelledby="phil-directory-claims-answered">
+            <h2 id="phil-directory-claims-answered">{{ 'phil_directory.claims_answered'|trans }}</h2>
+            <p>{{ 'phil_directory.claims_answered_help'|trans({'%count%': proof_months}) }}</p>
+            <ul>
+                {% for decided in answered %}
+                    <li>
+                        <h3><a href="{{ path('phil_directory_' ~ genre.key ~ '_edit', {id: decided.id}) }}">{{ decided.title }}</a></h3>
+                        <p>{{ 'phil_directory.claim_by'|trans({'%user%': decided.claim.claimant, '%date%': decided.claim.askedAt|date('Y-m-d')}) }}</p>
+                        <p class="phil-directory-claim-proof">{{ decided.claim.proof|nl2br }}</p>
+                        <p>{{ ('phil_directory.claim_answer_' ~ decided.claim.status.value)|trans({'%date%': decided.claim.decidedAt|date('Y-m-d')}) }}</p>
+                        {% if decided.claim.reason %}<p class="phil-directory-claim-reason">{{ decided.claim.reason|nl2br }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 {% endblock %}

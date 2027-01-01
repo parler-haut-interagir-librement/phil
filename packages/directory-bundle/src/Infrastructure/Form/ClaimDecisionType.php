@@ -6,6 +6,7 @@ namespace Phil\DirectoryBundle\Infrastructure\Form;
 
 use Override;
 use Phil\DirectoryBundle\Domain\Enum\ClaimRole;
+use Phil\DirectoryBundle\Domain\Enum\FormerAuthor;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -18,7 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * What an administrator answers to a claim: accepted, as an editor or as the owner, or refused with a reason, which a
- * refusal alone needs.
+ * refusal alone needs. When the listing has an author, the option `author`, accepting an owner also says what becomes of
+ * them: nothing is chosen beforehand.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -41,16 +43,40 @@ final class ClaimDecisionType extends AbstractType
                 'data' => ClaimRole::Editor,
                 'expanded' => true,
                 'choice_label' => static fn (ClaimRole $role): string => 'phil_directory.claim_role_'.$role->value,
-            ])
+            ]);
+
+        if (null !== $options['author']) {
+            // Not required by the browser, which would hold back a refusal or an editor.
+            $builder->add('former_author', EnumType::class, [
+                'label' => 'phil_directory.claim_former_author',
+                'label_translation_parameters' => ['%author%' => $options['author']],
+                'class' => FormerAuthor::class,
+                'expanded' => true,
+                'required' => false,
+                'placeholder' => false,
+                'choice_label' => static fn (FormerAuthor $former): string => 'phil_directory.claim_former_author_'.$former->value,
+            ]);
+        }
+
+        $builder
             ->add('accept', SubmitType::class, ['label' => 'phil_directory.claim_accept'])
             ->add('reason', WordsType::class, ['label' => 'phil_directory.claim_reason', 'required' => false])
             ->add('refuse', SubmitType::class, ['label' => 'phil_directory.claim_refuse']);
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
-            $reason = $event->getForm()->get('reason');
+            $form = $event->getForm();
+            $reason = $form->get('reason');
 
-            if (self::refuses($event->getForm()->get('refuse')) && null === $reason->getData()) {
-                $reason->addError($this->errors->error('phil_directory.words_empty'));
+            if (self::refuses($form->get('refuse'))) {
+                if (null === $reason->getData()) {
+                    $reason->addError($this->errors->error('phil_directory.words_empty'));
+                }
+
+                return;
+            }
+
+            if ($form->has('former_author') && ClaimRole::Owner === $form->get('role')->getData() && null === $form->get('former_author')->getData()) {
+                $form->get('former_author')->addError($this->errors->error('phil_directory.claim_former_author_missing'));
             }
         });
     }
@@ -63,6 +89,7 @@ final class ClaimDecisionType extends AbstractType
     #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefault('translation_domain', 'phil_directory');
+        $resolver->setDefaults(['translation_domain' => 'phil_directory', 'author' => null]);
+        $resolver->setAllowedTypes('author', ['string', 'null']);
     }
 }

@@ -43,6 +43,7 @@ use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
+use Phil\DirectoryBundle\Infrastructure\Console\PurgeClaimsCommand;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\DependencyInjection\DirectoryServices;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
@@ -180,7 +181,14 @@ final class InfrastructureTest extends TestCase
         self::assertTrue($container->getDefinition(DirectoryRoutes::class)->hasTag('routing.loader'));
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineClaimRepository::class)->getArguments());
         self::assertSame(DoctrineClaimRepository::class, (string) $container->getAlias(ClaimRepository::class));
-        self::assertSame(3, $container->getDefinition(Claims::class)->getArgument('$maxWaiting'));
+        self::assertSame([3, 6], [$container->getDefinition(Claims::class)->getArgument('$maxWaiting'), $container->getDefinition(Claims::class)->getArgument('$proofMonths')]);
+        self::assertEquals([new Reference(Claims::class)], $container->getDefinition(PurgeClaimsCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(PurgeClaimsCommand::class)->hasTag('console.command'));
+
+        foreach ([1, 120] as $months) {
+            self::assertSame($months, $this->load(['claim_proof_months' => $months])->getDefinition(Claims::class)->getArgument('$proofMonths'));
+        }
+
         self::assertTrue($container->getDefinition(Claims::class)->isPublic());
         self::assertTrue($container->getDefinition(Claims::class)->isAutowired());
         self::assertSame([[]], $container->getDefinition(ClaimId::class)->getTag(IdentifierTypesPass::TAG));
@@ -316,7 +324,7 @@ final class InfrastructureTest extends TestCase
 
     public function testABadConfigurationIsRefused(): void
     {
-        foreach ([['genres' => ['podcast' => ['title' => 'x']]], ['genres' => ['podcast' => ['path' => '', 'title' => 'x']]], ['admin_role' => ''], ['words' => ['edit' => '']], ['words' => ['claims' => '']], ['waiting_claims' => 0], ['page_size' => 0], ['page_size' => 501]] as $config) {
+        foreach ([['genres' => ['podcast' => ['title' => 'x']]], ['genres' => ['podcast' => ['path' => '', 'title' => 'x']]], ['admin_role' => ''], ['words' => ['edit' => '']], ['words' => ['claims' => '']], ['waiting_claims' => 0], ['claim_proof_months' => 0], ['claim_proof_months' => 121], ['page_size' => 0], ['page_size' => 501]] as $config) {
             try {
                 $this->load($config);
                 self::fail(json_encode($config, \JSON_THROW_ON_ERROR));

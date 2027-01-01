@@ -37,6 +37,7 @@ use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
+use Phil\DirectoryBundle\Infrastructure\Console\PurgeClaimsCommand;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
@@ -89,7 +90,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and,
  * when they are installed, the directory's module of `phil/privacy-bundle` and what `phil/search-bundle` leaves out.
  *
- * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}}
+ * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, claim_proof_months: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}}
  */
 final class DirectoryServices
 {
@@ -171,7 +172,7 @@ final class DirectoryServices
             ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), $config['page_size'], new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true)
             ->addTag('controller.service_arguments');
-        self::registerClaims($container, $config['waiting_claims']);
+        self::registerClaims($container, $config['waiting_claims'], $config['claim_proof_months']);
         $container->register(NearbyController::class, NearbyController::class)
             ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference('form.factory'), new Reference('twig'), new Reference(Geocoder::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true)
@@ -200,7 +201,7 @@ final class DirectoryServices
         }
     }
 
-    private static function registerClaims(ContainerBuilder $container, int $waiting): void
+    private static function registerClaims(ContainerBuilder $container, int $waiting, int $proofMonths): void
     {
         $container->register(DoctrineClaimRepository::class, DoctrineClaimRepository::class)
             ->setArguments([new Reference('doctrine.orm.entity_manager')]);
@@ -208,7 +209,11 @@ final class DirectoryServices
         $container->register(Claims::class, Claims::class)
             ->setAutowired(true)
             ->setArgument('$maxWaiting', $waiting)
+            ->setArgument('$proofMonths', $proofMonths)
             ->setPublic(true);
+        $container->register(PurgeClaimsCommand::class, PurgeClaimsCommand::class)
+            ->setArguments([new Reference(Claims::class)])
+            ->addTag('console.command');
         $container->register(ClaimController::class, ClaimController::class)
             ->setArguments([new Reference(Claims::class), new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true)

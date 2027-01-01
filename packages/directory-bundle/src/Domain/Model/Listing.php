@@ -9,6 +9,7 @@ use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
+use Phil\DirectoryBundle\Domain\Enum\FormerAuthor;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\IndexingConsent\Contract\HasIndexingConsent;
@@ -256,7 +257,7 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
         }
 
         if (\count($this->editors) >= self::MAX_EDITORS) {
-            throw ListingRefused::because(\sprintf('A listing has %d editors at most.', self::MAX_EDITORS));
+            throw $this->tooManyEditors();
         }
 
         $this->editors[] = $user;
@@ -268,18 +269,36 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     }
 
     /**
-     * Gives the listing to another author; the one before, if any, stays an editor.
+     * Gives the listing to another author.
+     *
+     * @param ?FormerAuthor $former what becomes of the one before; `null` only when there is none
+     *
+     * @throws ListingRefused when nobody said it, or when the one before would be an editor too many
      */
-    public function handOver(string $user): void
+    public function handOver(string $user, ?FormerAuthor $former): void
     {
         $user = $this->user($user);
-        $former = $this->author;
-        $this->removeEditor($user);
-        $this->author = $user;
 
-        if (null !== $former) {
-            $this->addEditor($former);
+        if ($user === $this->author) {
+            return;
         }
+
+        if (null !== $this->author && !$former instanceof FormerAuthor) {
+            throw ListingRefused::because('The listing has an author: say what becomes of them.');
+        }
+
+        $editors = array_values(array_diff($this->editors, [$user]));
+
+        if (null !== $this->author && FormerAuthor::Editor === $former) {
+            $editors[] = $this->author;
+        }
+
+        if (\count($editors) > self::MAX_EDITORS) {
+            throw $this->tooManyEditors();
+        }
+
+        $this->author = $user;
+        $this->editors = $editors;
     }
 
     /**
@@ -320,6 +339,11 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
         if ('' === trim($user) || \strlen($user) > self::MAX_USER_BYTES) {
             throw ListingRefused::because(\sprintf('A user is named by an identifier of 1 to %d bytes.', self::MAX_USER_BYTES));
         }
+    }
+
+    private function tooManyEditors(): ListingRefused
+    {
+        return ListingRefused::because(\sprintf('A listing has %d editors at most.', self::MAX_EDITORS));
     }
 
     private function user(string $user): string

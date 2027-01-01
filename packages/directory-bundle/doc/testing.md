@@ -3,7 +3,7 @@
 | Area | What is covered |
 |---|---|
 | `Listing` | The genre and the author set once, the editors and their bounds, who may edit, an erased user forgotten, closed and reopened, the key and the date of an import |
-| The claims, the refusals, the reports | Asked, withdrawn, accepted and refused once; what a listing hidden by the moderation shows; what an export gives and an erasure takes |
+| The claims, the refusals, the reports | Asked, withdrawn, accepted and refused once; what becomes of the former author; a proof kept to the day its period ends, then deleted; what a listing hidden by the moderation shows; what an export gives and an erasure takes |
 | The listings by distance | The order and the bounds, a city found, unknown or failing; the Stimulus controller, under Node's test runner (`tests/js`) |
 | The six pipelines | Mapping, merging and normalizing the contact, the address, the location, the related listings, what the genre adds and the editor, half a position |
 | Relations | `Relations` by key and by genre, a relation named like a genre, the titles of `RelatedListings`, the shape of `related` refused when it is not lists by relation |

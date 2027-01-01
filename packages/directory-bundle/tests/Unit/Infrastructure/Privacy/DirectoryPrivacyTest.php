@@ -157,7 +157,7 @@ final class DirectoryPrivacyTest extends TestCase
 
         self::assertSame(['claims' => [
             ['listing' => $listing->toString(), 'status' => 'pending', 'askedAt' => '2027-01-01T12:00:00+00:00', 'decidedAt' => null, 'proof' => 'Notre site.', 'reason' => null],
-            ['listing' => $refused->listing()->toString(), 'status' => 'refused', 'askedAt' => '2027-01-01T12:00:00+00:00', 'decidedAt' => '2027-01-02T12:00:00+00:00', 'proof' => null, 'reason' => 'Une autre personne.'],
+            ['listing' => $refused->listing()->toString(), 'status' => 'refused', 'askedAt' => '2027-01-01T12:00:00+00:00', 'decidedAt' => '2027-01-02T12:00:00+00:00', 'proof' => 'Le courriel du club.', 'reason' => 'Une autre personne.'],
         ]], $privacy->export(DataSubject::fromString('ada')));
 
         $privacy->erase(DataSubject::fromString('ada'));

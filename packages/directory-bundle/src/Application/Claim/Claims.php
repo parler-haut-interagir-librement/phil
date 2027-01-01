@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Application\Claim;
 
+use DateInterval;
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\ContentBundle\Application\Exception\WriteConflict;
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
@@ -13,6 +16,7 @@ use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Event\ClaimDecided;
 use Phil\DirectoryBundle\Application\Event\ListingClaimed;
 use Phil\DirectoryBundle\Domain\Enum\ClaimRole;
+use Phil\DirectoryBundle\Domain\Enum\FormerAuthor;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingClaim;
@@ -26,6 +30,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * The claims on the listings: someone signed in says that a listing online is theirs and what proves it, and an
  * administrator makes them an editor or the owner, or refuses with a reason. Nothing is decided without an
  * administrator.
+ *
+ * What proves a claim stays for some months after the answer, for the administrators to settle a disagreement, then
+ * `forgetAnswered()` deletes it.
  */
 final readonly class Claims
 {
@@ -41,11 +48,13 @@ final readonly class Claims
         private EventDispatcherInterface $events,
         /** How many claims of a person wait at once. */
         private int $maxWaiting,
+        /** How many months the proof and the reason stay after the answer. */
+        private int $proofMonths,
     ) {
     }
 
     /**
-     * The claim of a person on a listing, whatever became of it.
+     * The latest claim of a person on a listing, whatever became of it.
      */
     public function of(ContentReference $reference, Actor $actor): ?ListingClaim
     {
@@ -90,15 +99,8 @@ final readonly class Claims
                     throw ListingRefused::because(\sprintf('This person may not claim the listing now: %s.', $obstacle->value));
                 }
 
-                $claim = $this->of($reference, $actor);
-
-                if ($claim instanceof ListingClaim) {
-                    $claim->askAgain($words, $this->clock->now());
-                } else {
-                    $claim = new ListingClaim($this->directory->listing($reference)->id(), $user, $words, $this->clock->now());
-                    $this->claims->add($claim);
-                }
-
+                $claim = new ListingClaim($this->directory->listing($reference)->id(), $user, $words, $this->clock->now());
+                $this->claims->add($claim);
                 $this->transaction->flush();
 
                 return $claim;
@@ -111,7 +113,7 @@ final readonly class Claims
     }
 
     /**
-     * Takes back a claim that waits: nothing of it is kept.
+     * Takes back a claim that waits: nothing of it is kept. Those answered before stay.
      */
     public function withdraw(ContentReference $reference, Actor $actor): void
     {
@@ -134,22 +136,54 @@ final readonly class Claims
         return $this->claims->waiting($genre, self::SHOWN);
     }
 
+    /**
+     * The claims on the listings of a genre whose proof is still kept, the 50 answered last first.
+     *
+     * @return list<ListingClaim>
+     */
+    public function answered(string $genre): array
+    {
+        return $this->claims->answered($genre, $this->forgottenUntil(), self::SHOWN);
+    }
+
+    /**
+     * Deletes the proof and the reason of the claims answered long enough ago; the answer and its date stay.
+     *
+     * @return int how many claims changed
+     */
+    public function forgetAnswered(): int
+    {
+        return $this->claims->forgetAnswered($this->forgottenUntil());
+    }
+
+    /**
+     * How many months the proof and the reason of a claim stay after the answer.
+     */
+    public function proofMonths(): int
+    {
+        return $this->proofMonths;
+    }
+
     public function find(ClaimId $id): ListingClaim
     {
         return $this->claims->find($id) ?? throw ListingRefused::because(\sprintf('No claim is named %s.', $id->toString()));
     }
 
     /**
-     * Makes the person an editor of the listing, or its owner: its author, the one before staying an editor.
+     * Makes the person an editor of the listing, or its owner: its author.
      *
-     * @throws ListingRefused when the claim is decided already, or the listing has as many editors as it may
+     * @param ?FormerAuthor $former what becomes of the author when the person becomes the owner; `null` is refused when
+     *                              the listing has one
+     *
+     * @throws ListingRefused when the claim is decided already, when nobody said what becomes of the author, or when
+     *                        the listing has as many editors as it may
      */
-    public function accept(ClaimId $id, ClaimRole $role, Actor $actor): void
+    public function accept(ClaimId $id, ClaimRole $role, Actor $actor, ?FormerAuthor $former = null): void
     {
-        $this->decide($id, $actor, function (ListingClaim $claim, Listing $listing) use ($role): void {
+        $this->decide($id, $actor, function (ListingClaim $claim, Listing $listing) use ($role, $former): void {
             match ($role) {
                 ClaimRole::Editor => $listing->addEditor($claim->claimant()),
-                ClaimRole::Owner => $listing->handOver($claim->claimant()),
+                ClaimRole::Owner => $listing->handOver($claim->claimant(), $former),
             };
             $claim->accept($this->clock->now());
         });
@@ -162,6 +196,24 @@ final readonly class Claims
     {
         $words = Words::of($reason);
         $this->decide($id, $actor, fn (ListingClaim $claim) => $claim->refuse($words, $this->clock->now()));
+    }
+
+    /**
+     * The latest moment a claim was answered at for its proof to have been kept long enough.
+     */
+    private function forgottenUntil(): DateTimeImmutable
+    {
+        $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'));
+        $kept = new DateInterval(\sprintf('P%dM', $this->proofMonths));
+        $until = $now->sub($kept);
+
+        // Six months before 31 August is 31 February, which PHP reads as 3 March: too late a day, whose proofs would go
+        // early.
+        while ($until->add($kept) > $now) {
+            $until = $until->sub(new DateInterval('P1D'));
+        }
+
+        return $until;
     }
 
     /**

@@ -6,7 +6,7 @@
 | `Domain\Model\Listing` | Doctrine entity | The root: genre, author, editors, who finds it (`HasIndexingConsent`), whether it is closed or hidden, when it was written and last confirmed |
 | `Domain\Model\ListingDimension` | Doctrine entity | A version, stage and locale of a listing |
 | `Domain\Model\ListingClaim` | Doctrine entity | A person's claim on a listing: its proof, where it stands, the answer |
-| `Domain\Enum\ClaimStatus`, `ClaimRole` | enums | Where a claim stands; what an accepted one makes of the person |
+| `Domain\Enum\ClaimStatus`, `ClaimRole`, `FormerAuthor` | enums | Where a claim stands; what an accepted one makes of the person, and of the author before them |
 | `Domain\Repository\ClaimRepository` | interface | The claims on the listings |
 | `Domain\ValueObject\ClaimId`, `Words` | `final readonly class` | The UUID of a claim; what a person writes to another, 1 to 2000 characters |
 | `Domain\ValueObject\ListingId` | `final readonly class` | The UUID of a listing |
@@ -31,6 +31,7 @@
 | `Application\UserErasure` | interface | Erases a user's identifier from the listings and their versions |
 | `Application\RelatedLookup` | interface | The listings of a genre whose live rows name a listing under a relation |
 | `Application\Capability\*Pipeline` | data mapper, merger, normalizer | The six capabilities in content-bundle |
+| `Infrastructure\Console\PurgeClaimsCommand` | console command | `phil:directory:purge-claims`: deletes the proofs of the claims answered long enough ago |
 | `Infrastructure\Doctrine\BinaryKeysListener` | listener | `genre`, `author`, `import_key`, `claimant` and `edited_by` in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` after the mapping listener of content-bundle ([installation.md](installation.md#collation-of-the-keys)) |
 | `Infrastructure\Doctrine\*CapabilityMapping` | capability mapping | The columns of the six capabilities |
 | `Infrastructure\Doctrine\DoctrineUserErasure` | `final readonly class` | `UserErasure` on the Doctrine ORM |

@@ -57,7 +57,7 @@ Les pages produisent le rendu de `@PhilDirectory/index`, `show`, `form`, `editor
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions`, `refusal`, `publish` et `refuse` (des formulaires) |
 | `claim` | `genre`, `id`, `title`, `claim` (`ListingClaim`, ou `null`), `obstacle` (`writes`, `waits`, `too_many` ou `null`), `form`, `withdraw` |
-| `claims` | `genre`, `claims` (chacune avec `claim`, `id`, `title` et `form`), `errors` |
+| `claims` | `genre`, `claims` (chacune avec `claim`, `id`, `title` et `form`), `errors`, `answered` (chacune avec `claim`, `id` et `title`), `proof_months` |
 | `nearby` | `genre`, `form`, `listings` (`NearbyListing`), `cut`, `max`, `city`, `radius`, `within`, `reach` |
 
 ## Traductions

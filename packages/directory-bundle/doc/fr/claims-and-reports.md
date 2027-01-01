@@ -54,11 +54,21 @@ déjà. Elle dit ce qui montre que la fiche est la sienne ; un administrateur r�
 `podcasts/claims`, qui montre les 50 plus anciennes en attente :
 
 - **acceptée, comme rédactrice** : la personne modifie dès lors la fiche ;
-- **acceptée, comme propriétaire** : la personne en devient l'auteur, et l'auteur précédent reste rédacteur ;
-- **refusée**, avec un motif que la personne lit sur la page de sa demande. Elle peut demander de nouveau.
+- **acceptée, comme propriétaire** : la personne en devient l'auteur. L'administrateur dit ce que devient l'auteur
+  précédent, rédacteur de la fiche ou sans plus aucun accès ; rien n'est choisi d'avance, et la réponse est refusée tant
+  que ce n'est pas dit ;
+- **refusée**, avec un motif que la personne lit sur la page de sa demande. Elle peut demander de nouveau, ce qui fait une
+  autre demande.
 
-Rien ne se décide sans un administrateur. Une personne a au plus une demande par fiche, qu'elle peut retirer pendant
-qu'elle attend, et `waiting_claims` demandes en attente à la fois. Une fiche qui n'est pas en ligne, ou que la
+```php
+$claims->accept($claim->id(), ClaimRole::Owner, $admin, FormerAuthor::Removed);
+```
+
+Plus bas, la même page montre les 50 demandes répondues en dernier, avec leur preuve, tant qu'elle est gardée : ce qu'il
+faut à un administrateur pour régler un désaccord.
+
+Rien ne se décide sans un administrateur. Une personne a au plus une demande en attente par fiche, qu'elle peut retirer,
+et `waiting_claims` demandes en attente à la fois. Une fiche qui n'est pas en ligne, ou que la
 modération a cachée, est introuvable.
 
 Le bundle n'envoie aucun message. Trois événements disent ce qui s'est passé une fois que c'est écrit, avec des
@@ -72,7 +82,15 @@ identifiants seulement :
 
 ### Ce qu'une demande garde
 
-La table `phil_directory_claim` garde qui a demandé, pour quelle fiche, la preuve, les dates et la réponse. La preuve est
-effacée dès qu'il y a une réponse, et toute la demande quand elle est retirée. Une demande qui a eu sa réponse reste
-jusqu'à l'effacement du compte. L'exportation et l'effacement de `phil/privacy-bundle`, et `Directory::eraseUser()`, les
+La table `phil_directory_claim` garde qui a demandé, pour quelle fiche, la preuve, les dates et la réponse. La preuve et
+le motif d'un refus restent `claim_proof_months` mois après la réponse, six par défaut. Les pages cessent alors de montrer
+la preuve, et cette commande, lancée chaque nuit par cron, efface les deux ; restent qui a demandé, pour quelle fiche,
+quand, la réponse et sa date :
+
+```sh
+bin/console phil:directory:purge-claims
+```
+
+**Sans cette commande, les preuves ne sont jamais effacées.** Une demande retirée pendant qu'elle attend est effacée tout
+de suite. Ce qui reste d'une demande répondue est gardé jusqu'à l'effacement du compte. L'exportation et l'effacement de `phil/privacy-bundle`, et `Directory::eraseUser()`, les
 couvrent.

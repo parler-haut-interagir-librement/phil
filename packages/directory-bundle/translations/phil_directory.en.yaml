@@ -52,7 +52,7 @@ phil_directory:
     claim_title: "Claim the listing “%name%”"
     claim_how: "An administrator reads your claim, then answers it here."
     claim_proof: What shows that this listing is yours
-    claim_proof_help: "Your role, a page of the official site that names you, an address to reach you. This text is deleted as soon as an administrator has answered."
+    claim_proof_help: "Your role, a page of the official site that names you, an address to reach you. This text is deleted %count% month after the answer.|Your role, a page of the official site that names you, an address to reach you. This text is deleted %count% months after the answer."
     claim_send: Send the claim
     claim_waits: "Your claim of %date% waits for an administrator."
     claim_withdraw: Withdraw my claim
@@ -64,11 +64,19 @@ phil_directory:
     claim_by: "Claimed by %user% on %date%."
     claim_role: This person becomes
     claim_role_editor: An editor of the listing
-    claim_role_owner: The owner of the listing, its current author staying an editor
+    claim_role_owner: The owner of the listing
+    claim_former_author: "If they become the owner, the current author, %author%"
+    claim_former_author_editor: Stays as an editor of the listing
+    claim_former_author_removed: No longer has access to the listing
+    claim_former_author_missing: "Choose what becomes of the current author."
     claim_accept: Accept
     claim_reason: Reason of a refusal, which the person will read
     claim_refuse: Refuse
     claim_editors_full: "This listing already has as many editors as it may. Remove one before accepting."
+    claims_answered: Answered claims
+    claims_answered_help: "What supports a claim and the reason of a refusal stay here for %count% month after the answer, the time to settle a disagreement.|What supports a claim and the reason of a refusal stay here for %count% months after the answer, the time to settle a disagreement."
+    claim_answer_accepted: "Accepted on %date%."
+    claim_answer_refused: "Refused on %date%."
     claim_decided: "Another administrator already answered this claim."
     nearby: By distance
     nearby_title: "%genre% by distance"

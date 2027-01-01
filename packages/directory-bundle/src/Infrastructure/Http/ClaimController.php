@@ -12,6 +12,8 @@ use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Genres;
 use Phil\DirectoryBundle\Domain\Enum\ClaimRole;
+use Phil\DirectoryBundle\Domain\Enum\FormerAuthor;
+use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
@@ -63,7 +65,7 @@ final readonly class ClaimController
 
         [$reference, $title] = $this->online($genre, $id, $request->getLocale());
         $form = $this->forms->createNamedBuilder('claim', FormType::class)
-            ->add('proof', WordsType::class, ['label' => 'phil_directory.claim_proof', 'help' => 'phil_directory.claim_proof_help'])
+            ->add('proof', WordsType::class, ['label' => 'phil_directory.claim_proof', 'help' => 'phil_directory.claim_proof_help', 'help_translation_parameters' => ['%count%' => $this->claims->proofMonths()]])
             ->getForm()
             ->handleRequest($request);
         $withdraw = $this->forms->createNamedBuilder('withdraw', FormType::class)->add('confirm', HiddenType::class)->getForm()->handleRequest($request);
@@ -113,7 +115,7 @@ final readonly class ClaimController
             throw new NotFoundHttpException(\sprintf('The genre "%s" has no claim %s.', $genre, $claim));
         }
 
-        $form = $this->decision($asked)->handleRequest($request);
+        $form = $this->decision($asked, $listing)->handleRequest($request);
 
         if (!$form->isSubmitted()) {
             return $this->back($genre, 'claims');
@@ -145,7 +147,8 @@ final readonly class ClaimController
         }
 
         $role = $form->get('role')->getData();
-        $this->claims->accept($claim->id(), $role instanceof ClaimRole ? $role : ClaimRole::Editor, $actor);
+        $former = $form->has('former_author') ? $form->get('former_author')->getData() : null;
+        $this->claims->accept($claim->id(), $role instanceof ClaimRole ? $role : ClaimRole::Editor, $actor, $former instanceof FormerAuthor ? $former : null);
     }
 
     /**
@@ -157,25 +160,38 @@ final readonly class ClaimController
 
         foreach ($this->claims->waiting($genre) as $waiting) {
             $mine = $claim instanceof ListingClaim && $claim->id()->equals($waiting->id());
-            $id = $waiting->listing()->toString();
-            $claims[] = [
-                'claim' => $waiting,
-                'id' => $id,
-                'title' => $this->directory->title(ContentReference::of(Directory::RESOURCE_KEY, $id), $request->getLocale()) ?? $id,
-                'form' => ($mine && $answered instanceof FormInterface ? $answered : $this->decision($waiting))->createView(),
+            $listing = $this->directory->listing(ContentReference::of(Directory::RESOURCE_KEY, $waiting->listing()->toString()));
+            $claims[] = $this->shown($waiting, $request) + [
+                'form' => ($mine && $answered instanceof FormInterface ? $answered : $this->decision($waiting, $listing))->createView(),
             ];
         }
 
-        return $this->render('claims', ['genre' => $this->genres->get($genre), 'claims' => $claims, 'errors' => $answered?->createView()], $answered instanceof FormInterface);
+        return $this->render('claims', [
+            'genre' => $this->genres->get($genre),
+            'claims' => $claims,
+            'errors' => $answered?->createView(),
+            'answered' => array_map(fn (ListingClaim $claim): array => $this->shown($claim, $request), $this->claims->answered($genre)),
+            'proof_months' => $this->claims->proofMonths(),
+        ], $answered instanceof FormInterface);
+    }
+
+    /**
+     * @return array{claim: ListingClaim, id: string, title: string}
+     */
+    private function shown(ListingClaim $claim, Request $request): array
+    {
+        $id = $claim->listing()->toString();
+
+        return ['claim' => $claim, 'id' => $id, 'title' => $this->directory->title(ContentReference::of(Directory::RESOURCE_KEY, $id), $request->getLocale()) ?? $id];
     }
 
     /**
      * @return FormInterface<array<string, mixed>|null>
      */
-    private function decision(ListingClaim $claim): FormInterface
+    private function decision(ListingClaim $claim, Listing $listing): FormInterface
     {
         // A page holds several: each has its own name, so that no two fields share an identifier.
-        return $this->forms->createNamed('decision_'.$claim->id()->toString(), ClaimDecisionType::class);
+        return $this->forms->createNamed('decision_'.$claim->id()->toString(), ClaimDecisionType::class, null, ['author' => $listing->author()]);
     }
 
     /**

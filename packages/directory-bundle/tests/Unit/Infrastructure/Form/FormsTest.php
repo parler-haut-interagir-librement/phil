@@ -14,6 +14,7 @@ use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
 use Phil\IndexingConsent\Indexing;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -219,6 +220,53 @@ final class FormsTest extends TestCase
         $role = $form->createView()->children['role'];
 
         self::assertSame([true, ['phil_directory.claim_role_editor', 'phil_directory.claim_role_owner']], [$role->vars['expanded'], $this->labels($role)]);
+        self::assertFalse($form->get('reason')->isRequired());
+        self::assertSame('phil_directory', $form->getConfig()->getOption('translation_domain'));
+    }
+
+    public function testTheAnswerToAClaimOnAListingWithAnAuthorSaysWhatBecomesOfThem(): void
+    {
+        $former = $this->decision()->get('former_author');
+        $view = $former->createView();
+
+        self::assertSame(['phil_directory.claim_former_author_editor', 'phil_directory.claim_former_author_removed'], $this->labels($view), 'No choice says nothing.');
+        self::assertCount(2, $view->children);
+        self::assertSame([true, false, null], [$view->vars['expanded'], $former->isRequired(), $former->getData()]);
+        self::assertSame(['phil_directory.claim_former_author', ['%author%' => 'ada']], [$former->getConfig()->getOption('label'), $former->getConfig()->getOption('label_translation_parameters')]);
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->forms()->create(ClaimDecisionType::class, null, ['author' => 1]);
+    }
+
+    /**
+     * @param array<string, string> $answer
+     * @param array<string, string> $errors
+     */
+    #[TestWith([['role' => 'editor', 'accept' => ''], []])]
+    #[TestWith([['role' => 'owner', 'accept' => ''], ['former_author' => 'Choisissez.']])]
+    #[TestWith([['role' => 'owner', 'former_author' => 'removed', 'accept' => ''], []])]
+    #[TestWith([['role' => 'owner', 'reason' => 'Non.', 'refuse' => ''], []])]
+    #[TestWith([['role' => 'owner', 'refuse' => ''], ['reason' => 'Vide.']])]
+    public function testWhatAnAnswerToAClaimLacks(array $answer, array $errors): void
+    {
+        self::assertSame($errors, $this->errors($this->decision()->submit($answer)));
+    }
+
+    public function testWithoutAnAuthorNothingIsAskedAboutThem(): void
+    {
+        $form = $this->forms()->create(ClaimDecisionType::class)->submit(['role' => 'owner', 'accept' => '']);
+
+        self::assertTrue($form->isValid());
+        self::assertFalse($form->has('former_author'));
+        self::assertSame([false, true], [ClaimDecisionType::refuses($form->get('refuse')), ClaimDecisionType::refuses($this->decision()->submit(['refuse' => ''])->get('refuse'))]);
+    }
+
+    /**
+     * @return FormInterface<array<string, mixed>|null>
+     */
+    private function decision(): FormInterface
+    {
+        return $this->forms()->create(ClaimDecisionType::class, null, ['author' => 'ada']);
     }
 
     private function forms(): FormFactoryInterface
@@ -229,6 +277,8 @@ final class FormsTest extends TestCase
             'phil_directory.name_too_long' => "Le nom d'une fiche compte au plus %max% caractères.",
             'phil_directory.slug_too_long' => "L'adresse d'une fiche compte au plus %max% caractères.",
             'phil_directory.editor_too_long' => 'Cet identifiant est trop long.',
+            'phil_directory.claim_former_author_missing' => 'Choisissez.',
+            'phil_directory.words_empty' => 'Vide.',
         ], 'fr', 'phil_directory');
 
         return Forms::createFormFactoryBuilder()->addTypes([new ListingType($translator), new EditorsType($translator), new WordsType($translator), new ClaimDecisionType($translator)])->getFormFactory();

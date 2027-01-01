@@ -32,7 +32,11 @@ table of their own: see
 - `reports` of a genre: someone signed in reports a listing as out of date, with `phil/moderation-bundle`, whose
   moderators hide it and restore it without touching the choice of its author.
 - `claims` of a genre: someone signed in says that a listing is theirs and what proves it; an administrator makes them an
-  editor or the owner, or refuses with a reason. The proof is deleted once the claim is answered.
+  editor or the owner, or refuses with a reason. Before giving the listing to an owner, the administrator says whether
+  its author stays an editor or no longer has access.
+- `claim_proof_months`, 6 by default: how long the proof of a claim and the reason of a refusal stay after the answer, for
+  the administrators to settle a disagreement. The command `phil:directory:purge-claims`, to run every night, then deletes
+  them; the answer and its date remain.
 - `contacts` of a genre: a listing has several contact cards, one per person or role, in the order its author chooses,
   each reserved unless it is made public. `phil/privacy-bundle` exports a card to its person and erases it from every
   version.
@@ -69,7 +73,7 @@ table of their own: see
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
-- Requires `psr/clock`, `psr/event-dispatcher` and `symfony/workflow`.
+- Requires `psr/clock`, `psr/event-dispatcher`, `symfony/console` and `symfony/workflow`.
 - The export of `phil/privacy-bundle` says whether a listing is closed, and since when, whether it is
   hidden, when it was confirmed, why a version was refused, and the claims of the person. Its erasure deletes the
   claims.
