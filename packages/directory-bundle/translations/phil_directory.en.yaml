@@ -87,3 +87,26 @@ phil_directory:
     nearby_cut: "This page shows %max% listings at most."
     nearby_none: No listing has a position.
     nearby_all: The whole list
+    unlisted: "Only people who have the address of the listing will find it: the site and the search engines do not list it."
+    unlisted_later: "Once it is saved, you choose who finds it."
+    unlisted_change: Choose who finds it
+    contacts: People to reach
+    contacts_help: "One card per person or per role. To add more than one, save, then fill in the empty card that follows. The page shows only the cards you make public."
+    contact_number: "Card %number%"
+    contact_public: Show this card to everyone
+    contact_account: Account of this person on the site (identifier)
+    contact_account_help: "Optional, and never shown on the page. When this account is erased, the card is too."
+    contact_empty: "Write the name of the person, their role, or a way to reach them."
+    prices: Prices
+    prices_help: "One line per price. To add more, save, then fill in the empty lines that follow."
+    price_number: "Price %number%"
+    price_label: Who or what it is for
+    price_amount: Amount
+    price_currency: Currency
+    price_free: Free
+    price_note: Short note (optional)
+    price_label_empty: "Say who or what this price is for."
+    price_amount_empty: "Write an amount greater than zero, or tick “Free”."
+    price_free_amount: "This price has an amount: clear it, or untick “Free”."
+    position: Rank on the page
+    entry_remove: Remove

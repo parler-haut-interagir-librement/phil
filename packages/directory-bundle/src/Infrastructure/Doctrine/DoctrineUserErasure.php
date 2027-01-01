@@ -13,7 +13,7 @@ use Phil\DirectoryBundle\Domain\Model\ListingDimension;
 
 /**
  * `UserErasure` on the Doctrine ORM, in one transaction, through the entities so that those already loaded stay
- * true: the versions whose `edited_by` names the user, and the listings, read one at a time — the editors are a JSON
+ * true: the versions whose `edited_by` names the user or that have contact cards, and the listings, read one at a time — the editors are a JSON
  * list, which no portable query searches —, each forgotten.
  *
  * The walk is flushed every `BATCH` entities, and the listings and versions it loaded are then detached, so that the
@@ -39,15 +39,12 @@ final readonly class DoctrineUserErasure implements UserErasure
             $versions = $this->entityManager->createQueryBuilder()
                 ->select('d')
                 ->from(ListingDimension::class, 'd')
-                ->where('d.editedBy = :user')
+                ->where('d.editedBy = :user OR d.contacts IS NOT NULL')
                 ->setParameter('user', $user)
                 ->getQuery();
 
             foreach ($versions->toIterable() as $version) {
-                if ($version instanceof ListingDimension) {
-                    $version->setEditedBy(null);
-                    // Written to them, it may name them.
-                    $version->forgetRefusal();
+                if ($version instanceof ListingDimension && $version->forget($user)) {
                     ++$changed;
                 }
 

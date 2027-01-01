@@ -1,0 +1,15 @@
+{% trans_default_domain 'phil_directory' %}
+{# The entries of a list, each a group a screen reader names by its number. #}
+<fieldset aria-describedby="{{ entries.vars.id }}_help">
+    <legend>{{ title }}</legend>
+    <p id="{{ entries.vars.id }}_help">{{ help }}</p>
+    {{ form_errors(entries) }}
+    {% for entry in entries %}
+        <fieldset class="phil-directory-{{ kind }}-entry">
+            <legend>{{ ('phil_directory.' ~ kind ~ '_number')|trans({'%number%': loop.index}) }}</legend>
+            {{ form_errors(entry) }}
+            {{ form_widget(entry) }}
+        </fieldset>
+    {% endfor %}
+    {% do entries.setRendered() %}
+</fieldset>

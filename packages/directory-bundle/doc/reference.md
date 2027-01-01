@@ -21,12 +21,13 @@
 | `Application\DraftRefusal`, `NearbyListing` | `final readonly class` | Why a draft was refused, and when; a listing with its position and its distance |
 | `Application\Claim\Claims`, `ClaimObstacle` | `final readonly class`, enum | Every action on claims; why a person may not claim a listing now |
 | `Application\Event\DraftRefused`, `ListingClaimed`, `ClaimDecided` | events | What an application tells people of ([claims-and-reports.md](claims-and-reports.md#claims)) |
-| `Application\GenreData` | `final readonly class` | Checks and reads what a genre adds: fields, categories, opening hours |
+| `Application\GenreData` | `final readonly class` | Checks and reads what a genre adds: fields, categories, opening hours, contact cards, prices |
 | `Application\ListingCategory` | `final readonly class` | A category of a genre, named in a language, with its depth |
 | `Application\Import\ListingImporter` | `final readonly class` | Creates listings in a batch ([import.md](import.md)) |
 | `Application\Import\ImportedListing`, `ImportReport` | `final readonly class` | A listing to import; what the import did with each |
 | `Application\Contract\ImportedListings` | interface | The listings an import created, by key |
-| `Application\Contract\GenreFields`, `GenreCategories`, `GenreHours` | interfaces | Where a genre takes its fields, its categories and its hours |
+| `Application\Contract\GenreFields`, `GenreCategories`, `GenreHours`, `GenrePrices` | interfaces | Where a genre takes its fields, its categories, its hours and its prices |
+| `Domain\ValueObject\ListingContact` | `final readonly class` | A contact card of a listing, public or reserved, and the account of its person |
 | `Application\UserErasure` | interface | Erases a user's identifier from the listings and their versions |
 | `Application\RelatedLookup` | interface | The listings of a genre whose live rows name a listing under a relation |
 | `Application\Capability\*Pipeline` | data mapper, merger, normalizer | The six capabilities in content-bundle |
@@ -41,11 +42,13 @@
 | `Infrastructure\Taxonomy\TaxonomyGenreCategories` | `final readonly class` | `GenreCategories` on `phil/taxonomy-bundle` |
 | `Infrastructure\Taxonomy\AssignPublishedCategories` | listener | Puts a listing in the categories of the version published |
 | `Infrastructure\OpeningHours\LibraryGenreHours` | `final readonly class` | `GenreHours` on `phil/opening-hours` |
+| `Infrastructure\Money\LibraryGenrePrices`, `PriceLine` | `final readonly class` | `GenrePrices` on `phil/money`; a price: its label, its amount or free, its note |
 | `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | The export and the erasure of `phil/privacy-bundle`, module `directory` |
 | `Infrastructure\Search\VisibleListings` | `final readonly class` | Leaves the unlisted listings out of the results of `phil/search-bundle` |
 | `Infrastructure\Security\Actors` | `final readonly class` | The actor of the current request |
 | `Infrastructure\Security\ListingVoter` | voter | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | form types | A listing; its editors, who finds it and whether it is closed |
+| `Infrastructure\Form\ListingContactType`, `PriceLineType` | form types | A contact card and a price in the form of a listing |
 | `Infrastructure\Http\DirectoryController` | controller | The pages of a genre and of a listing |
 | `Infrastructure\Form\WordsType`, `ClaimDecisionType`, `NearbyType` | form types | What is written to another person; the answer to a claim; how far, and from which city |
 | `Infrastructure\Http\ClaimController`, `NearbyController` | controllers | The claims of a genre; its listings by distance |

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit;
 
+use Phil\Contact\ContactCard;
 use Phil\ContentBundle\Domain\Content\DimensionContent;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
+use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
@@ -18,7 +20,10 @@ use Phil\DirectoryBundle\Domain\Capability\GenreDataTrait;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Infrastructure\Money\LibraryGenrePrices;
+use Phil\DirectoryBundle\Infrastructure\Money\PriceLine;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
+use Phil\IndexingConsent\Indexing;
 use Phil\LocaleDimensions\Version;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -26,6 +31,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+#[CoversClass(Genre::class)]
 #[CoversClass(GenreData::class)]
 #[CoversClass(GenreDataPipeline::class)]
 #[CoversTrait(GenreDataTrait::class)]
@@ -39,11 +45,11 @@ final class GenreDataTest extends TestCase
         $localized = $this->row();
         $target = $this->row();
         $pipeline = new GenreDataPipeline();
-        $empty = ['fields' => [], 'categories' => [], 'openingHours' => null];
-        $data = ['fields' => ['founded' => 1902], 'categories' => ['a', 'b'], 'openingHours' => self::HOURS];
+        $empty = ['fields' => [], 'categories' => [], 'openingHours' => null, 'contacts' => [], 'prices' => []];
+        $data = ['fields' => ['founded' => 1902], 'categories' => ['a', 'b'], 'openingHours' => self::HOURS, 'contacts' => [['public' => true]], 'prices' => [['label' => 'A']]];
         self::assertSame($empty, $pipeline->normalize($shared));
 
-        $pipeline->map($shared, $localized, ['fields' => ['founded' => 1902, 3 => 'x']] + $data);
+        $pipeline->map($shared, $localized, ['fields' => ['founded' => 1902, 3 => 'x'], 'contacts' => [5 => ['public' => true, 2 => 'x']]] + $data);
         self::assertSame([$data, $empty], [$pipeline->normalize($shared), $pipeline->normalize($localized)]);
 
         $pipeline->merge($target, $shared);
@@ -53,7 +59,7 @@ final class GenreDataTest extends TestCase
 
         $pipeline->map($shared, $localized, []);
         self::assertSame($data, $pipeline->normalize($shared));
-        $pipeline->map($shared, $localized, ['fields' => null, 'categories' => null, 'openingHours' => null]);
+        $pipeline->map($shared, $localized, ['fields' => null, 'categories' => null, 'openingHours' => null, 'contacts' => null, 'prices' => null]);
         self::assertSame($empty, $pipeline->normalize($shared));
     }
 
@@ -75,11 +81,16 @@ final class GenreDataTest extends TestCase
     {
         $all = new Genre('shop', 'shops', 'Shops', 'shop', 'shops', true);
         $none = new Genre('club', 'clubs', 'Clubs');
+        $cards = new Genre('club', 'clubs', 'Clubs', contacts: true, prices: true);
 
         yield 'text' => ['"fields" is an array.', $none, ['fields' => 'x']];
         yield 'no fields' => ['The listings of the genre "club" have no fields of its own.', $none, ['fields' => ['a' => 1]]];
         yield 'no categories' => ['The listings of the genre "club" have no categories.', $none, ['categories' => ['a']]];
         yield 'no hours' => ['The listings of the genre "club" have no opening hours.', $none, ['openingHours' => self::HOURS]];
+        yield 'no cards' => ['The listings of the genre "club" have no contact cards.', $none, ['contacts' => [['card' => ['name' => 'Ada']]]]];
+        yield 'no prices' => ['The listings of the genre "club" have no prices.', $none, ['prices' => [['label' => 'A', 'free' => true]]]];
+        yield 'prices not installed' => ['The prices of the genre "club" need phil/money-bundle.', $cards, ['prices' => [['label' => 'A', 'free' => true]]]];
+        yield 'a card that is not read' => ['A contact is a card', $cards, ['contacts' => ['x']]];
         yield 'a category that is no name' => ['A category is named by its key or its identifier.', $all, ['categories' => [3]]];
         yield 'fields not installed' => ['The fields of the genre "shop" need phil/custom-fields-bundle.', $all, ['fields' => []]];
         yield 'categories not installed' => ['The categories of the genre "shop" need phil/taxonomy-bundle.', $all, ['categories' => ['a']]];
@@ -135,6 +146,49 @@ final class GenreDataTest extends TestCase
         self::assertSame([[], []], [$data->fields($none, $stored), $data->categories($none, $reference, $stored, 'fr')]);
     }
 
+    public function testTheContactCardsAndThePricesAreCheckedAndRead(): void
+    {
+        $data = new GenreData(prices: new LibraryGenrePrices());
+        $genre = new Genre('club', 'clubs', 'Clubs', contacts: true, prices: true);
+        $none = new Genre('club', 'clubs', 'Clubs');
+        $stored = $data->checked($genre, [
+            'contacts' => [['card' => ['name' => 'Ada'], 'public' => true], ['card' => ['name' => 'Grace']]],
+            'prices' => [['label' => 'A', 'amount' => '5', 'currency' => 'CAD']],
+        ], true);
+
+        self::assertSame([['label' => 'A', 'free' => false, 'amount' => '5.00', 'currency' => 'CAD', 'note' => null]], $stored['prices']);
+        self::assertIsArray($stored['contacts']);
+        self::assertSame([true, false], array_column($stored['contacts'], 'public'));
+        self::assertEquals([ContactCard::of('Ada')], $data->contacts($genre, $stored));
+        self::assertEquals([PriceLine::from(['label' => 'A', 'amount' => '5', 'currency' => 'CAD'])], $data->prices($genre, $stored));
+        self::assertSame([[], []], [$data->contacts($genre, []), $data->prices($genre, [])]);
+        self::assertSame([[], []], [$data->contacts($none, $stored), $data->prices($none, $stored)]);
+        // Without the bundle that reads them, what is stored is not shown.
+        self::assertSame([], new GenreData()->prices($genre, $stored));
+    }
+
+    #[DataProvider('items')]
+    public function testACardAndAPriceAreArrays(string $key): void
+    {
+        $this->expectException(InvalidContent::class);
+        $this->expectExceptionMessageIsOrContains('"'.$key.'" is a list of arrays.');
+        new GenreDataPipeline()->map($this->row(), $this->row(), [$key => ['x']]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function items(): iterable
+    {
+        yield 'contacts' => ['contacts'];
+        yield 'prices' => ['prices'];
+    }
+
+    public function testAGenreSaysWhoFindsANewListing(): void
+    {
+        self::assertSame([Indexing::Unlisted, Indexing::Listed], [new Genre('club', 'clubs', 'Clubs')->indexing(), new Genre('shop', 'shops', 'Shops', listed: true)->indexing()]);
+    }
+
     public function testARowThatHoldsNoGenreDataIsLeftAlone(): void
     {
         $row = $this->row();
@@ -142,7 +196,7 @@ final class GenreDataTest extends TestCase
         $pipeline = new GenreDataPipeline();
         $pipeline->merge($row, $other);
         $pipeline->merge($other, $row);
-        self::assertSame(['fields' => [], 'categories' => [], 'openingHours' => null], $pipeline->normalize($row));
+        self::assertSame(['fields' => [], 'categories' => [], 'openingHours' => null, 'contacts' => [], 'prices' => []], $pipeline->normalize($row));
         self::assertSame([], $pipeline->normalize($other));
     }
 

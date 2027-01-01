@@ -87,7 +87,7 @@ related listings and of the sitemap.
 
 ## What its genre adds
 
-`fields`, `categories` and `openingHours` are taken when the genre has the option
+`fields`, `categories`, `openingHours`, `contacts` and `prices` are taken when the genre has the option
 ([configuration](configuration.md#what-a-genre-adds)), and refused with a `ListingRefused` otherwise. Each replaces what
 was there; `null` clears it, and its absence keeps it. The required fields of the schema are checked when a listing is
 created, given or not.
@@ -113,6 +113,47 @@ whether these details will be public.
 It is `false` by default: listings already published may hold details no page showed. Turn it on for businesses and
 places; warn the authors first.
 
+## Contact cards of people and roles
+
+With `contacts: true`, a listing has up to 50 contact cards, in the order its author chooses: the person who answers the
+press, the one who takes the bookings. Each has a name, a title, email addresses, phone numbers, web addresses and
+messaging handles, and is **reserved unless its box is ticked**: a reserved card is read in the form and in the draft
+only, by those who write the listing and the administrators. `contact_details` changes nothing for them.
+
+```php
+use Phil\Contact\ContactCard;
+use Phil\Contact\Email;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
+
+$directory->edit($reference, 'en', ['contacts' => [
+    ListingContact::of(ContactCard::of('Ada', title: 'Press', emails: [Email::of('press@example.org')]), public: true)->toArray(),
+    ListingContact::of(ContactCard::of('Grace', title: 'Bookings'), account: 'grace')->toArray(),
+]], $actor);
+```
+
+`account` is the identifier of the person on the site, when they have one: it is what gives them their card in an
+export, and deletes it in an [erasure](#user-identifiers-and-their-erasure). It is never public.
+
+`Directory::find()` and `served()` give the public cards only, without the accounts. The rows `published()` and `nearby()`
+return, and the live version read through `ContentManager` of `phil/content-bundle`, **hold every card**: pass
+`getContacts()` through `ListingContact::shown()` before showing them or putting them in an API.
+
+## Prices
+
+With `prices: true`, a listing has up to 50 prices, in the order its author chooses. Each has a label, an exact amount
+with its currency or "free", and a short note. The page shows them as a list of terms, which a screen reader reads price
+by price and a narrow screen shows without scrolling sideways.
+
+```php
+$directory->edit($reference, 'en', ['prices' => [
+    ['label' => 'Adult', 'amount' => '25.50', 'currency' => 'CAD', 'note' => 'Taxes included'],
+    ['label' => 'Under 12', 'free' => true],
+]], $actor);
+```
+
+An amount is a string, never a float. Zero is refused: what costs nothing says `free`, and a price nobody knows is left
+out.
+
 ## Closed listings
 
 What a listing lists may close for good. Its author or an administrator says so on the page of its editors, with the day
@@ -136,9 +177,13 @@ publication: it is the listing's, not a version's.
 
 | Choice | The list of its genre, the related listings | The search of the site | The sitemap | Its page |
 |---|---|---|---|---|
-| `Listed`, by default | shown | found | listed | indexed |
+| `Listed` | shown | found | listed | indexed |
 | `NotIndexed` | shown | found | left out | `noindex, noarchive` |
 | `Unlisted` | left out | left out | left out | `noindex, noarchive` |
+
+**A new listing is `Unlisted`**, whether a person or `Directory::create()` writes it: publishing it gives its page an
+address, and its author decides when others find it. The form says so, and where to change it. A genre with
+[`listed: true`](configuration.md#what-a-genre-adds) starts its listings as `Listed`.
 
 The search of the site is `phil/search-bundle`, which `phil/content-bundle` feeds. `VisibleListings` leaves the unlisted
 listings out of its results at each search, so that the choice needs no new index. An application that reads the index
@@ -240,11 +285,12 @@ The identifiers are kept as long as the listing and its versions are, which is f
 
 With `phil/privacy-bundle` installed, its access and erasure requests cover the directory, as Law 25 and the GDPR
 require: `Infrastructure\Privacy\DirectoryPrivacy`, the module `directory`, exports the listings the person wrote or
-edits, with their role, every version they signed with what it says and why it was refused, and their
-[claims](claims-and-reports.md#claims), without naming the others; its erasure takes their identifier off the listings
-and the versions, with the reasons of their refusals, and deletes their claims. The data subject is the identifier the
-actor carries, `getUserIdentifier()`: an application whose requests name the person otherwise, and one without that
-bundle, erases the identifier itself:
+edits, with their role, every version they signed with what it says and why it was refused, their
+[claims](claims-and-reports.md#claims) and their contact cards, without naming the others; its erasure takes their
+identifier off the listings and the versions, with the reasons of their refusals, and deletes their claims and their
+contact cards, in every version. A card is theirs when its account is their identifier, or one of its email addresses
+is. The data subject is the identifier the actor carries, `getUserIdentifier()`: an application whose requests name the
+person otherwise, and one without that bundle, erases the identifier itself:
 
 ```php
 $directory->eraseUser('ada@example.com');   // how many listings and versions changed, and claims went

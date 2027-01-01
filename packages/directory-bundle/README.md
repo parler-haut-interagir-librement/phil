@@ -36,6 +36,7 @@ phil/address-bundle and phil/geo-bundle.
 | The sitemap: one section per genre | Implemented and tested |
 | The export and the erasure of `phil/privacy-bundle`, when installed | Implemented and tested |
 | Fields, categories and opening hours by genre, each with its own optional bundle | Implemented and tested |
+| Contact cards, public or reserved, and prices by genre | Implemented and tested |
 | Listings published and withdrawn at a set moment, with `phil/scheduled-transitions-bundle` | Implemented and tested |
 | The address and the contact card on the page, by genre | Implemented and tested |
 | Closed listings, since a day when it is known | Implemented and tested |
@@ -94,7 +95,8 @@ phil_directory:
 PHP 8.5 or later; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` and
 `phil/ddd-bundle` 0.1; `phil/indexing-consent` 0.1; Doctrine ORM 3.7; Symfony 8.2.2 (form, routing, security-core); Twig
 3.32.1. A genre with fields, categories or opening hours needs `phil/custom-fields-bundle` 0.2, `phil/taxonomy-bundle`
-0.2.2 or `phil/opening-hours-bundle` 0.2.2. `phil/sitemap` lists the pages when `phil/sitemap-bundle` is installed.
+0.2.2 or `phil/opening-hours-bundle` 0.2.2, and one with prices `phil/money-bundle` 0.2.3. `phil/sitemap` lists the
+pages when `phil/sitemap-bundle` is installed.
 
 ## Contributing
 

@@ -18,6 +18,12 @@ trait GenreDataTrait
     /** @var array<string, mixed>|null */
     private ?array $openingHours = null;
 
+    /** @var list<array<string, mixed>>|null */
+    private ?array $contacts = null;
+
+    /** @var list<array<string, mixed>>|null */
+    private ?array $prices = null;
+
     /**
      * @return array<string, mixed>
      */
@@ -64,5 +70,37 @@ trait GenreDataTrait
     public function setOpeningHours(?array $openingHours): void
     {
         $this->openingHours = $openingHours;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getContacts(): array
+    {
+        return $this->contacts ?? [];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $contacts
+     */
+    public function setContacts(array $contacts): void
+    {
+        $this->contacts = [] === $contacts ? null : $contacts;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getPrices(): array
+    {
+        return $this->prices ?? [];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $prices
+     */
+    public function setPrices(array $prices): void
+    {
+        $this->prices = [] === $prices ? null : $prices;
     }
 }

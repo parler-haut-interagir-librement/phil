@@ -10,6 +10,7 @@ use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
+use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
@@ -72,6 +73,60 @@ final class DirectoryPrivacyTest extends TestCase
         self::assertCount(2, (array) $privacy->export(DataSubject::fromString('grace'))['listings']);
     }
 
+    public function testTheContactCardsOfThePersonAreExportedAndErasedWhoeverWroteThem(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $manager = ListingSchema::manager($connection, false);
+
+        foreach (ListingSchema::of($connection, false)->getTables() as $table) {
+            $connection->createSchemaManager()->createTable($table);
+        }
+
+        $listing = $this->listing($manager, 'club', 'grace');
+        $ada = ['card' => ['name' => 'Ada'], 'public' => true, 'account' => 'ada'];
+        $reserved = ['card' => ['name' => 'Ada L.'], 'account' => 'ada'];
+        $grace = ['card' => ['name' => 'Grace'], 'public' => false, 'account' => 'grace'];
+        $rows = [
+            $this->version($manager, $listing, DimensionKey::unlocalized(Stage::Draft, Version::of(1)), 'grace'),
+            $this->version($manager, $listing, DimensionKey::unlocalized(Stage::Live, Version::of(1)), 'grace'),
+            $this->version($manager, $listing, DimensionKey::unlocalized(Stage::Draft, Version::of(2)), 'alan'),
+        ];
+        $rows[0]->setContacts([$ada, $grace]);
+        $rows[1]->setContacts([$ada, $grace]);
+        $rows[2]->setContacts([$reserved]);
+        $manager->flush();
+        $manager->clear();
+
+        $privacy = new DirectoryPrivacy($manager, new DoctrineUserErasure($manager), new ContentNormalizer([new GenreDataPipeline()]));
+        $id = $listing->id()->toString();
+
+        // The same card in two versions is given once.
+        self::assertEqualsCanonicalizing([
+            ['listing' => $id, 'public' => true, 'card' => ['name' => 'Ada']],
+            ['listing' => $id, 'public' => false, 'card' => ['name' => 'Ada L.']],
+        ], $privacy->export(DataSubject::fromString('ada'))['contacts'] ?? null);
+
+        // Whoever wrote a version is given it without the accounts of the others.
+        $versions = $privacy->export(DataSubject::fromString('grace'))['versions'] ?? [];
+        self::assertIsArray($versions);
+        self::assertCount(2, $versions);
+
+        foreach ($versions as $version) {
+            self::assertIsArray($version);
+            self::assertIsArray($version['content']);
+            self::assertIsArray($version['content']['contacts']);
+            self::assertSame([null, 'grace'], array_column($version['content']['contacts'], 'account'));
+            self::assertSame([['name' => 'Ada'], ['name' => 'Grace']], array_column($version['content']['contacts'], 'card'));
+        }
+
+        $privacy->erase(DataSubject::fromString('ada'));
+        $manager->clear();
+
+        self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
+        self::assertStringNotContainsString('Ada', json_encode($connection->fetchFirstColumn('SELECT contacts FROM phil_directory_listing_dimension WHERE contacts IS NOT NULL'), \JSON_THROW_ON_ERROR));
+        self::assertCount(1, (array) $privacy->export(DataSubject::fromString('grace'))['contacts']);
+    }
+
     private function listing(EntityManager $manager, string $genre, string $author): Listing
     {
         $listing = new Listing();
@@ -82,11 +137,13 @@ final class DirectoryPrivacyTest extends TestCase
         return $listing;
     }
 
-    private function version(EntityManager $manager, Listing $listing, DimensionKey $key, string $editedBy): void
+    private function version(EntityManager $manager, Listing $listing, DimensionKey $key, string $editedBy): ListingDimension
     {
         $version = new ListingDimension($listing, $key);
         $version->setEditedBy($editedBy);
 
         $manager->persist($version);
+
+        return $version;
     }
 }

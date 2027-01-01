@@ -6,7 +6,7 @@ namespace Phil\DirectoryBundle\Domain\Capability;
 
 /**
  * A row that holds what the genre of its listing adds, each optional: the values of the genre's own fields, the
- * categories the listing is in, and its opening hours. Shared by every locale.
+ * categories the listing is in, its opening hours, its contact cards and its prices. Shared by every locale.
  */
 interface GenreDataCapable
 {
@@ -39,4 +39,24 @@ interface GenreDataCapable
      * @param array<string, mixed>|null $openingHours
      */
     public function setOpeningHours(?array $openingHours): void;
+
+    /**
+     * @return list<array<string, mixed>> as `ListingContact` writes them, those that are reserved included
+     */
+    public function getContacts(): array;
+
+    /**
+     * @param list<array<string, mixed>> $contacts
+     */
+    public function setContacts(array $contacts): void;
+
+    /**
+     * @return list<array<string, mixed>> as `GenrePrices` writes them
+     */
+    public function getPrices(): array;
+
+    /**
+     * @param list<array<string, mixed>> $prices
+     */
+    public function setPrices(array $prices): void;
 }

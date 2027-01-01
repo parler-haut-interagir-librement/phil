@@ -24,9 +24,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 
 /**
- * The application of `App`, in French and English, with the three bundles a genre takes its data from: museums have
+ * The application of `App`, in French and English, with the four bundles a genre takes its data from: museums have
  * fields of their own, categories and opening hours, their list leaves out the closed ones and their pages show how to
- * reach them; clubs have nothing more.
+ * reach them; clubs have nothing more; people have contact cards and prices, and nobody finds their listings at first.
  * The environment `scheduled` adds the scheduled transitions and the search, on the database it is given.
  */
 final class TestKernel extends Kernel
@@ -109,11 +109,13 @@ final class TestKernel extends Kernel
         $container->extension('phil_content', ['locales' => ['fr' => [], 'en' => ['fr']]]);
         $container->extension('phil_custom_fields', ['schemas' => ['museum' => ['fields' => '%kernel.project_dir%/config/custom_fields/museum.json']]]);
         $container->extension('phil_opening_hours', ['default_timezone' => 'America/Toronto']);
+        $container->extension('phil_money', ['currencies' => ['CAD', 'USD']]);
         $container->extension('phil_directory', [
             'allow_localhost' => true,
             'genres' => [
-                'museum' => ['path' => 'musees', 'title' => 'Musées', 'fields' => 'museum', 'categories' => 'musees', 'opening_hours' => true, 'list_closed' => false, 'contact_details' => true],
-                'club' => ['path' => 'clubs', 'title' => 'Clubs', 'nearby' => true],
+                'museum' => ['path' => 'musees', 'title' => 'Musées', 'fields' => 'museum', 'categories' => 'musees', 'opening_hours' => true, 'list_closed' => false, 'contact_details' => true, 'listed' => true],
+                'club' => ['path' => 'clubs', 'title' => 'Clubs', 'nearby' => true, 'listed' => true],
+                'person' => ['path' => 'personnes', 'title' => 'Personnes', 'contacts' => true, 'prices' => true],
             ],
             'relations' => ['meets_at' => ['from' => 'club', 'to' => 'museum', 'title' => 'Se réunit à', 'inverse_title' => 'Clubs']],
             'page_size' => 2,

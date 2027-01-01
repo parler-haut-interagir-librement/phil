@@ -30,6 +30,7 @@ use Phil\DirectoryBundle\Domain\Capability\LocationCapable;
 use Phil\DirectoryBundle\Domain\Capability\LocationTrait;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedTrait;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
 use Phil\DirectoryBundle\Domain\ValueObject\Words;
 
 /**
@@ -72,6 +73,28 @@ final class ListingDimension extends AbstractDimensionContent implements Workflo
     {
         $this->refusalReason = null;
         $this->refusedAt = null;
+    }
+
+    /**
+     * Forgets a user who is erased: who wrote the version, the reason of its refusal, which may name them, and their
+     * contact cards. Whether the version changed.
+     */
+    public function forget(string $user): bool
+    {
+        $wrote = $user === $this->getEditedBy();
+        $contacts = $this->getContacts();
+        $kept = array_values(array_filter($contacts, static fn (array $contact): bool => !ListingContact::isOf($contact, $user)));
+
+        if ($wrote) {
+            $this->setEditedBy(null);
+            $this->forgetRefusal();
+        }
+
+        if ($kept !== $contacts) {
+            $this->setContacts($kept);
+        }
+
+        return $wrote || $kept !== $contacts;
     }
 
     public function refusalReason(): ?string

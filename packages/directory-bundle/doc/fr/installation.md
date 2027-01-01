@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90e8005a9315dfbd5f2a46cfc65f868b39111fcbf656366dae1d8f364060f6a9 -->
+<!-- phil-dev source-sha256=a83be34144fbcb4ea434db19b38e767bdc99fce7c04f624df2524aa9c86c6e38 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -15,6 +15,7 @@
 | `symfony/security-core` | ^8.2 | La personne connectée, et le *voter* |
 | `symfony/workflow`, `psr/clock`, `psr/event-dispatcher` | ^8.2.2, ^1.0, ^1.0 | La publication que suivent les catégories ; la date d'une nouvelle fiche ; les événements qu'une application écoute |
 | `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | facultatifs : ^0.2, ^0.2.2, ^0.2.2 | Ce qu'un genre ajoute : champs, catégories, heures d'ouverture ([Configuration](configuration.md#ce-quun-genre-ajoute)) |
+| `phil/money-bundle` | facultatif : ^0.2.3 | Les prix d'un genre ([Fiches](listings.md#les-prix)) |
 | `phil/scheduled-transitions-bundle` | facultatif : ^0.3 | Les fiches publiées et retirées à un moment choisi ([Fiches](listings.md#publier-et-retirer-à-un-moment-choisi)) |
 | `phil/moderation-bundle` | facultatif : ^0.6 | Les fiches signalées comme n'étant plus à jour ([Les signalements](claims-and-reports.md#les-signalements)) |
 | `phil/search-bundle` | facultatif : ^0.6 | La recherche du site, qui laisse de côté les fiches non listées |
@@ -108,7 +109,7 @@ ramenez les lignes à l'orthographe de l'identifiant d'utilisateur par un `UPDAT
 
 #### Mise à niveau depuis 0.4
 
-La version 0.5 ajoute six colonnes à la table des fiches et cinq à la table de leurs lignes, et crée la table des
+La version 0.5 ajoute six colonnes à la table des fiches et sept à la table de leurs lignes, et crée la table des
 demandes, vide tant qu'aucun genre n'active [`claims`](claims-and-reports.md#les-demandes). Aucune ligne n'est réécrite.
 Après `composer update`, avec une copie de sûreté de la base :
 
@@ -135,6 +136,8 @@ ALTER TABLE phil_directory_listing_dimension
     ADD fields JSON DEFAULT NULL,
     ADD categories JSON DEFAULT NULL,
     ADD opening_hours JSON DEFAULT NULL,
+    ADD contacts JSON DEFAULT NULL,
+    ADD prices JSON DEFAULT NULL,
     ADD refusal_reason LONGTEXT DEFAULT NULL,
     ADD refused_at DATETIME DEFAULT NULL;
 CREATE TABLE phil_directory_claim (
@@ -165,6 +168,8 @@ ALTER TABLE phil_directory_listing_dimension
     ADD fields JSON DEFAULT NULL,
     ADD categories JSON DEFAULT NULL,
     ADD opening_hours JSON DEFAULT NULL,
+    ADD contacts JSON DEFAULT NULL,
+    ADD prices JSON DEFAULT NULL,
     ADD refusal_reason TEXT DEFAULT NULL,
     ADD refused_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL;
 CREATE TABLE phil_directory_claim (
@@ -191,6 +196,8 @@ CREATE UNIQUE INDEX phil_directory_listing_import ON phil_directory_listing (imp
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN fields CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN categories CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN opening_hours CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN contacts CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN prices CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing ADD COLUMN hidden BOOLEAN DEFAULT 0 NOT NULL;
 ALTER TABLE phil_directory_listing ADD COLUMN confirmed_at DATETIME DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN refusal_reason CLOB DEFAULT NULL;
@@ -201,8 +208,9 @@ CREATE INDEX phil_directory_claim_claimant ON phil_directory_claim (claimant);
 CREATE INDEX phil_directory_claim_waiting ON phil_directory_claim (status, asked_at);
 ```
 
-Les fiches existantes sont ouvertes, et ce que le site montre ne change pas. Leur `created_at` reste vide : rien ne dit
-quand elles ont été rédigées.
+Les fiches existantes sont ouvertes, gardent qui les trouve, et ce que le site montre ne change pas. Seule une fiche
+écrite après la mise à niveau n'est pas listée, sauf si son genre a [`listed:
+true`](configuration.md#ce-quun-genre-ajoute). Leur `created_at` reste vide : rien ne dit quand elles ont été rédigées.
 
 La page d'une fiche ne montre toujours ni son adresse ni les moyens de la joindre : un genre les montre avec
 [`contact_details`](configuration.md#ce-quun-genre-ajoute). Une application qui remplace `show.html.twig` ou

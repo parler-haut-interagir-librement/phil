@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Application;
 
+use Phil\Contact\ContactCard;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Contract\GenreFields;
 use Phil\DirectoryBundle\Application\Contract\GenreHours;
+use Phil\DirectoryBundle\Application\Contract\GenrePrices;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
 
 /**
  * What a genre adds to its listings when the configuration says so: fields of its own (phil/custom-fields-bundle),
- * categories (phil/taxonomy-bundle) and opening hours (phil/opening-hours-bundle). Checks what is written under
- * `fields`, `categories` and `openingHours`, and reads it back for a page. Data a genre no longer takes stays stored,
+ * categories (phil/taxonomy-bundle), opening hours (phil/opening-hours-bundle), contact cards and prices
+ * (phil/money-bundle). Checks what is written under `fields`, `categories`, `openingHours`, `contacts` and `prices`, and reads it back for a page. Data a genre no longer takes stays stored,
  * and is neither shown nor written again.
  */
 final readonly class GenreData
@@ -22,6 +25,7 @@ final readonly class GenreData
         private ?GenreFields $fields = null,
         private ?GenreCategories $categories = null,
         private ?GenreHours $hours = null,
+        private ?GenrePrices $prices = null,
     ) {
     }
 
@@ -41,6 +45,8 @@ final readonly class GenreData
         $fields = $this->given($data, 'fields');
         $categories = $this->given($data, 'categories');
         $hours = $this->given($data, 'openingHours');
+        $contacts = $this->given($data, 'contacts');
+        $prices = $this->given($data, 'prices');
 
         if (null !== $genre->fields && ($new || \array_key_exists('fields', $data))) {
             $data['fields'] = $this->fields?->stored($genre->fields, $fields, $before) ?? throw $this->missing($genre, 'fields', 'phil/custom-fields-bundle');
@@ -60,6 +66,20 @@ final readonly class GenreData
             }
 
             $data['openingHours'] = $this->hours?->stored($hours) ?? throw $this->missing($genre, 'opening hours', 'phil/opening-hours-bundle');
+        }
+
+        if ([] !== $contacts) {
+            $data['contacts'] = $genre->contacts
+                ? array_map(static fn (ListingContact $contact): array => $contact->toArray(), ListingContact::list($contacts))
+                : throw $this->none($genre, 'contact cards');
+        }
+
+        if ([] !== $prices) {
+            if (!$genre->prices) {
+                throw $this->none($genre, 'prices');
+            }
+
+            $data['prices'] = $this->prices?->stored($prices) ?? throw $this->missing($genre, 'prices', 'phil/money-bundle');
         }
 
         return $data;
@@ -89,6 +109,32 @@ final readonly class GenreData
         $stored = $this->given($data, 'openingHours');
 
         return !$genre->openingHours || [] === $stored ? null : $this->hours?->read($stored);
+    }
+
+    /**
+     * The contact cards everyone sees, in their order.
+     *
+     * @param array<string, mixed> $data normalized
+     *
+     * @return list<ContactCard>
+     */
+    public function contacts(Genre $genre, array $data): array
+    {
+        return $genre->contacts
+            ? array_map(static fn (ListingContact $contact): ContactCard => $contact->card, ListingContact::list(ListingContact::shown($this->given($data, 'contacts'))))
+            : [];
+    }
+
+    /**
+     * The prices, in their order, as the objects a page reads.
+     *
+     * @param array<string, mixed> $data normalized
+     *
+     * @return list<object>
+     */
+    public function prices(Genre $genre, array $data): array
+    {
+        return $genre->prices ? $this->prices?->read($this->given($data, 'prices')) ?? [] : [];
     }
 
     /**

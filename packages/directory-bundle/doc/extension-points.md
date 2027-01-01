@@ -39,9 +39,9 @@ read from the security token's `getUserIdentifier()`. See [Listings](listings.md
 | `Phil\DirectoryBundle\Application\UserErasure` | `DoctrineUserErasure` | `erase(string $user): int` — takes a user's identifier off every listing and version, in one transaction; returns how many changed |
 | `Phil\DirectoryBundle\Application\RelatedLookup` | `DoctrineRelatedLookup` | `pointingAt(string $genre, string $relation, string $resourceId): array` — the listings of a genre whose relation points at a resource |
 
-The ports of what a genre adds are in `Application\Contract`: `GenreFields`, `GenreCategories` and `GenreHours`, each
-registered when a genre has the option, and `ImportedListings`, which finds the listings an import created. An alias of
-the application's replaces them.
+The ports of what a genre adds are in `Application\Contract`: `GenreFields`, `GenreCategories`, `GenreHours` and
+`GenrePrices`, each registered when a genre has the option, and `ImportedListings`, which finds the listings an import
+created. An alias of the application's replaces them.
 
 ## Services
 

@@ -90,6 +90,8 @@ abstract class UpgradeTestCase extends TestCase
         self::assertSame(['Le Bois', '45.5,-73.6'], [$site->data['excerptTitle'], $site->data['location']]);
         self::assertSame([false, null, null], [$site->listing->isClosed(), $site->listing->closedOn(), $site->listing->createdAt()]);
         self::assertSame([[], [], null], [$site->data['fields'], $site->data['categories'], $site->data['openingHours']]);
+        self::assertSame([[], []], [$site->data['contacts'], $site->data['prices']]);
+        self::assertSame(Indexing::Listed, $site->listing->indexing(), 'Who found a listing still does.');
         self::assertSame('Un brouillon', $directory->draft($site->reference, 'fr')['excerptDescription']);
         self::assertCount(1, $directory->published('larp_site', 'fr', withClosed: false), 'What was listed still is.');
         self::assertCount(0, $directory->published('podcast', 'fr'), 'What was not published is not.');
@@ -99,13 +101,15 @@ abstract class UpgradeTestCase extends TestCase
         self::assertSame([['grace'], Indexing::NotIndexed], [$directory->listing($larp)->editors(), $directory->listing($larp)->indexing()]);
 
         $directory->close($site->reference, null, $admin);
-        $directory->publish($site->reference, 'fr', $admin);
+        $directory->edit($site->reference, 'fr', ['contacts' => [['card' => ['name' => 'Ada'], 'public' => true], ['card' => ['name' => 'Grace'], 'account' => 'grace']]], $admin);
 
         $this->manager->clear();
 
         self::assertTrue($this->listing($directory, $site->reference)->isClosed());
         self::assertSame('Un brouillon', $directory->find('larp_site', 'le-bois', 'fr')?->data['excerptDescription']);
         self::assertCount(2, $directory->history($site->reference, 'fr'));
+        self::assertCount(2, (array) $directory->draft($site->reference, 'fr')['contacts']);
+        self::assertCount(1, (array) $directory->find('larp_site', 'le-bois', 'fr')->data['contacts']);
     }
 
     private function listing(Directory $directory, ContentReference $reference): Listing

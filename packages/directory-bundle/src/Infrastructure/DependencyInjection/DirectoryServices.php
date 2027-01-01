@@ -22,6 +22,7 @@ use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Contract\GenreFields;
 use Phil\DirectoryBundle\Application\Contract\GenreHours;
+use Phil\DirectoryBundle\Application\Contract\GenrePrices;
 use Phil\DirectoryBundle\Application\Contract\ImportedListings;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Genre;
@@ -50,12 +51,15 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
+use Phil\DirectoryBundle\Infrastructure\Form\ListingContactType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\DirectoryBundle\Infrastructure\Form\PriceLineType;
 use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
 use Phil\DirectoryBundle\Infrastructure\Http\ClaimController;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\Http\NearbyController;
 use Phil\DirectoryBundle\Infrastructure\Moderation\ListingModerationTarget;
+use Phil\DirectoryBundle\Infrastructure\Money\LibraryGenrePrices;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
@@ -67,6 +71,8 @@ use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
 use Phil\Geo\Geocoding\Geocoder;
 use Phil\ModerationBundle\Application\Submissions;
+use Phil\MoneyBundle\Application\AcceptedCurrencies;
+use Phil\MoneyBundle\Infrastructure\Form\MoneyType;
 use Phil\OpeningHoursBundle\Infrastructure\Form\OpeningHoursType;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TaxonomyBundle\Application\Taxonomy;
@@ -83,7 +89,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and,
  * when they are installed, the directory's module of `phil/privacy-bundle` and what `phil/search-bundle` leaves out.
  *
- * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}}
+ * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}}
  */
 final class DirectoryServices
 {
@@ -104,7 +110,7 @@ final class DirectoryServices
         $genres = [];
 
         foreach ($config['genres'] as $key => $genre) {
-            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed'], $genre['contact_details'], $genre['claims'], $genre['reports'], $genre['nearby']]);
+            $genres[] = new Definition(Genre::class, [$key, $genre['path'], $genre['title'], $genre['fields'], $genre['categories'], $genre['opening_hours'], $genre['list_closed'], $genre['contact_details'], $genre['claims'], $genre['reports'], $genre['nearby'], $genre['listed'], $genre['contacts'], $genre['prices']]);
         }
 
         $container->register(Genres::class, Genres::class)->setArguments([$genres]);
@@ -155,7 +161,7 @@ final class DirectoryServices
             ->setArguments([new Reference(Directory::class), $config['admin_role'], new Reference('security.role_hierarchy', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->addTag('security.voter');
 
-        foreach ([ListingType::class, EditorsType::class, WordsType::class, ClaimDecisionType::class] as $type) {
+        foreach ([ListingType::class, ListingContactType::class, EditorsType::class, WordsType::class, ClaimDecisionType::class] as $type) {
             $container->register($type, $type)
                 ->setArguments([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->addTag('form.type');
@@ -214,8 +220,8 @@ final class DirectoryServices
      *
      * @internal
      *
-     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}> $genres
-     * @param Closure(class-string): bool                                                                                                                                                                               $installed whether a class of the bundle exists
+     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}> $genres
+     * @param Closure(class-string): bool                                                                                                                                                                                                                           $installed whether a class of the bundle exists
      *
      * @throws InvalidConfigurationException when a genre asks for it and the bundle is not installed
      */
@@ -237,8 +243,8 @@ final class DirectoryServices
      *
      * @internal
      *
-     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}> $genres
-     * @param Closure(class-string): bool                                                                                                                                                                               $installed whether a class of these bundles exists
+     * @param array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}> $genres
+     * @param Closure(class-string): bool                                                                                                                                                                                                                           $installed whether a class of these bundles exists
      *
      * @throws InvalidConfigurationException when a genre asks for a bundle that is not installed
      */
@@ -270,9 +276,18 @@ final class DirectoryServices
             $container->setAlias(GenreHours::class, LibraryGenreHours::class);
         }
 
+        if (array_any($genres, static fn (array $genre): bool => $genre['prices'])) {
+            self::requires($installed(MoneyType::class), 'prices', 'phil/money-bundle');
+            $container->register(LibraryGenrePrices::class, LibraryGenrePrices::class);
+            $container->setAlias(GenrePrices::class, LibraryGenrePrices::class);
+            $container->register(PriceLineType::class, PriceLineType::class)
+                ->setArguments([new Reference(AcceptedCurrencies::class), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->addTag('form.type');
+        }
+
         $container->register(GenreData::class, GenreData::class)->setArguments(array_map(
             static fn (string $port): Reference => new Reference($port, ContainerInterface::NULL_ON_INVALID_REFERENCE),
-            [GenreFields::class, GenreCategories::class, GenreHours::class],
+            [GenreFields::class, GenreCategories::class, GenreHours::class, GenrePrices::class],
         ));
     }
 

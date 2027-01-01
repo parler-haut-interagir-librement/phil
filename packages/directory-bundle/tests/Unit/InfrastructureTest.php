@@ -23,6 +23,7 @@ use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Contract\GenreFields;
 use Phil\DirectoryBundle\Application\Contract\GenreHours;
+use Phil\DirectoryBundle\Application\Contract\GenrePrices;
 use Phil\DirectoryBundle\Application\Contract\ImportedListings;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Genre;
@@ -58,11 +59,13 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\DirectoryBundle\Infrastructure\Form\PriceLineType;
 use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
 use Phil\DirectoryBundle\Infrastructure\Http\ClaimController;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\Http\NearbyController;
 use Phil\DirectoryBundle\Infrastructure\Moderation\ListingModerationTarget;
+use Phil\DirectoryBundle\Infrastructure\Money\LibraryGenrePrices;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
@@ -75,6 +78,7 @@ use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
 use Phil\Geo\Geocoding\Geocoder;
 use Phil\ModerationBundle\Infrastructure\DependencyInjection\ModerationServices;
+use Phil\MoneyBundle\Application\AcceptedCurrencies;
 use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -125,7 +129,7 @@ final class InfrastructureTest extends TestCase
         $genres = $container->getDefinition(Genres::class)->getArgument(0);
         self::assertIsArray($genres);
         self::assertInstanceOf(Definition::class, $genres[0]);
-        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true, false, false, false, false]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
+        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true, false, false, false, false, false, false, false]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
         self::assertTrue($container->getDefinition(Directory::class)->isAutowired());
         self::assertTrue($container->getDefinition(Directory::class)->isPublic());
         self::assertFalse($container->getDefinition(Directory::class)->getArgument('$publishEveryChange'));
@@ -232,6 +236,7 @@ final class InfrastructureTest extends TestCase
             'fields' => [GenreFields::class, CustomGenreFields::class, [new Reference(Schemas::class), new Reference(FieldValues::class)]],
             'categories' => [GenreCategories::class, TaxonomyGenreCategories::class, [new Reference(Taxonomy::class), new Reference(TaxonomyRepository::class)]],
             'opening_hours' => [GenreHours::class, LibraryGenreHours::class, []],
+            'prices' => [GenrePrices::class, LibraryGenrePrices::class, []],
         ];
         $optional = array_map(static fn (string $port): Reference => new Reference($port, ContainerInterface::NULL_ON_INVALID_REFERENCE), array_column($ports, 0));
 
@@ -240,7 +245,7 @@ final class InfrastructureTest extends TestCase
         self::assertEquals($optional, $none->getDefinition(GenreData::class)->getArguments());
         self::assertFalse($none->hasDefinition(AssignPublishedCategories::class));
 
-        foreach (['fields' => 'shop', 'categories' => 'shops', 'opening_hours' => true] as $option => $value) {
+        foreach (['fields' => 'shop', 'categories' => 'shops', 'opening_hours' => true, 'prices' => true] as $option => $value) {
             $container = $this->load(['genres' => ['podcast' => $podcast, 'shop' => ['path' => 'shops', 'title' => 'Shops', $option => $value]]]);
 
             foreach ($ports as $other => [$port, $adapter]) {
@@ -255,6 +260,12 @@ final class InfrastructureTest extends TestCase
             self::assertSame('fields' === $option, $container->getDefinition($adapter)->isLazy());
             self::assertSame('fields' === $option ? [['interface' => GenreFields::class]] : [], $container->getDefinition($adapter)->getTag('proxy'));
             self::assertSame('categories' === $option, $container->hasDefinition(AssignPublishedCategories::class));
+            self::assertSame('prices' === $option, $container->hasDefinition(PriceLineType::class));
+
+            if ('prices' === $option) {
+                self::assertEquals([new Reference(AcceptedCurrencies::class), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(PriceLineType::class)->getArguments());
+                self::assertTrue($container->getDefinition(PriceLineType::class)->hasTag('form.type'));
+            }
 
             if ('categories' === $option) {
                 self::assertSame([['event' => 'workflow.phil_content.completed.publish']], $container->getDefinition(AssignPublishedCategories::class)->getTag('kernel.event_listener'));
@@ -270,14 +281,15 @@ final class InfrastructureTest extends TestCase
     }
 
     /**
-     * @param array{fields?: string, categories?: string, opening_hours?: bool} $option
+     * @param array{fields?: string, categories?: string, opening_hours?: bool, prices?: bool} $option
      */
     #[TestWith([['fields' => 'shop'], 'The option "fields" of a genre needs phil/custom-fields-bundle: run "composer require phil/custom-fields-bundle".'])]
     #[TestWith([['categories' => 'shops'], 'The option "categories" of a genre needs phil/taxonomy-bundle: run "composer require phil/taxonomy-bundle".'])]
     #[TestWith([['opening_hours' => true], 'The option "opening_hours" of a genre needs phil/opening-hours-bundle: run "composer require phil/opening-hours-bundle".'])]
+    #[TestWith([['prices' => true], 'The option "prices" of a genre needs phil/money-bundle: run "composer require phil/money-bundle".'])]
     public function testAGenreThatNeedsABundleThatIsNotInstalledSaysWhich(array $option, string $message): void
     {
-        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false];
+        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false, 'listed' => false, 'contacts' => false, 'prices' => false];
 
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageIsOrContains($message);
@@ -286,7 +298,7 @@ final class InfrastructureTest extends TestCase
 
     public function testTheListingsAreModeratedWhenAGenreLetsItsReadersReportThem(): void
     {
-        $genre = ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false];
+        $genre = ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false, 'listed' => false, 'contacts' => false, 'prices' => false];
         $container = new ContainerBuilder();
         DirectoryServices::registerReports($container, ['club' => $genre], 'fr', static fn (string $class): bool => false);
         self::assertFalse($container->hasDefinition(ListingModerationTarget::class));

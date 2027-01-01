@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26bbd5aca77ef8da23bc2b6febeea1b90d6f1c2bdcfd149dc36169ea16a0ccad -->
+<!-- phil-dev source-sha256=744776d48bfd8667448ed8457f92ea23ef9d18d09bbce989bac1fac2120a71ab -->
 # phil/directory-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
@@ -39,6 +39,7 @@ phil/contact-bundle, phil/address-bundle et phil/geo-bundle.
 | Le plan du site : une section par genre | Implémenté et testé |
 | L'exportation et l'effacement de `phil/privacy-bundle`, s'il est installé | Implémenté et testé |
 | Champs, catégories et heures d'ouverture par genre, chacun avec son propre bundle facultatif | Implémenté et testé |
+| Cartes de contact, publiques ou réservées, et prix par genre | Implémenté et testé |
 | Les fiches publiées et retirées à un moment choisi, avec `phil/scheduled-transitions-bundle` | Implémenté et testé |
 | L'adresse et la fiche de contact sur la page, selon le genre | Implémenté et testé |
 | Les fiches fermées, depuis un jour quand il est connu | Implémenté et testé |
@@ -97,8 +98,8 @@ phil_directory:
 PHP 8.5 ou plus récent ; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` et
 `phil/ddd-bundle` 0.1 ; `phil/indexing-consent` 0.1 ; Doctrine ORM 3.7 ; Symfony 8.2.2 (form, routing, security-core) ;
 Twig 3.32.1. Un genre qui a des champs, des catégories ou des heures d'ouverture exige `phil/custom-fields-bundle` 0.2,
-`phil/taxonomy-bundle` 0.2.2 ou `phil/opening-hours-bundle` 0.2.2. `phil/sitemap` énumère les pages lorsque
-`phil/sitemap-bundle` est installé.
+`phil/taxonomy-bundle` 0.2.2 ou `phil/opening-hours-bundle` 0.2.2, et un genre qui a des prix `phil/money-bundle` 0.2.3.
+`phil/sitemap` énumère les pages lorsque `phil/sitemap-bundle` est installé.
 
 ## Contribuer
 

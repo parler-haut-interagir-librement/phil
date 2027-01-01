@@ -33,6 +33,11 @@ table of their own: see
   moderators hide it and restore it without touching the choice of its author.
 - `claims` of a genre: someone signed in says that a listing is theirs and what proves it; an administrator makes them an
   editor or the owner, or refuses with a reason. The proof is deleted once the claim is answered.
+- `contacts` of a genre: a listing has several contact cards, one per person or role, in the order its author chooses,
+  each reserved unless it is made public. `phil/privacy-bundle` exports a card to its person and erases it from every
+  version.
+- `prices` of a genre, with `phil/money-bundle`: named prices, each an exact amount with its currency or free, and a
+  note.
 - `nearby` of a genre: its listings by distance. The browser sorts them from the visitor's position, which is never
   sent; with a geocoder, the server sorts them from a city.
 - The events `DraftRefused`, `ListingClaimed` and `ClaimDecided`, for an application to tell people.
@@ -55,6 +60,10 @@ table of their own: see
 
 ### Changed
 
+- **A new listing is unlisted**: only those who have its address find it, until its author decides otherwise. A genre
+  that lists businesses only keeps the former behavior with `listed: true`. The listings already written do not change.
+- `ImportedListing::$indexing` is `null` by default, for what a new listing of its genre has: an import of pages that
+  were public names `Indexing::Listed`.
 - Declares `ext-ctype`, which reads the page number of the query string, and `ext-mbstring`, which counts the characters
   of what a person writes.
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.

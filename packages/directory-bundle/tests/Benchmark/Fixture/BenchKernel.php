@@ -87,8 +87,8 @@ final class BenchKernel extends Kernel
         $container->extension('phil_content', ['locales' => ['fr' => []]]);
         $container->extension('phil_directory', [
             'genres' => [
-                'larp' => ['path' => 'gn', 'title' => 'GN'],
-                'larp_site' => ['path' => 'terrains', 'title' => 'Terrains de GN'],
+                'larp' => ['path' => 'gn', 'title' => 'GN', 'listed' => true],
+                'larp_site' => ['path' => 'terrains', 'title' => 'Terrains de GN', 'listed' => true],
             ],
             'relations' => [
                 'played_at' => ['from' => 'larp', 'to' => 'larp_site', 'title' => 'Joué à', 'inverse_title' => 'GN joués ici'],

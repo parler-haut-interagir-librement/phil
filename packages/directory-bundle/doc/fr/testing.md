@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6eb4f0561cb9fa88d67a5193059fdb5e2096e322b6f65aa24f81261ab33959e -->
+<!-- phil-dev source-sha256=bf40c233b78a8764d219c410652196b57167809b3aeadab888b372a5cbbe676a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -10,6 +10,7 @@
 | Les relations | `Relations` par clé et par genre, une relation nommée comme un genre, les titres de `RelatedListings`, la forme de `related` refusée lorsqu'elle n'est pas faite de listes par relation |
 | `BinaryKeysListener` | `genre`, `author`, `import_key` et `edited_by` en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB avec l'écouteur de mappage de content-bundle, la collation par défaut sur SQLite, où des valeurs qui ne diffèrent que par la casse ou l'accent sont quatre lignes, les options qu'un champ a déjà conservées, `editedBy` laissé tel quel lorsqu'il n'est pas mappé, une autre entité laissée telle quelle, et l'écouteur exécuté après l'écouteur de mappage dans le noyau de test |
 | Ce qu'un genre ajoute | `GenreData` avec et sans chaque bundle ; dans une application, le formulaire, la page, les refus, la liste coupée par catégorie, les catégories qui suivent ce qui est publié et une fusion |
+| Les cartes de contact et les prix | Le formulaire sans JavaScript : ordre, retrait, erreurs sur leur champ ; les cartes réservées jamais sur une page publique ; une carte exportée à sa personne et effacée de toutes les versions ; montants exacts, zéro refusé |
 | Les fiches fermées | Qui le dit, le jour refusé lorsqu'il est à venir, la page, les listes, un genre qui les laisse de côté |
 | Un moment choisi | Une fiche publiée puis retirée par la commande de `phil/scheduled-transitions-bundle` : la liste, la catégorie, la page, les fiches liées, le plan du site et la recherche, avant et après ; un brouillon modifié depuis reste hors ligne ; la recherche ne trouve pas une fiche non listée |
 | L'adresse et la fiche de contact | Montrées pour un genre qui le demande, pas pour un autre ; aucune section quand il n'y a rien |

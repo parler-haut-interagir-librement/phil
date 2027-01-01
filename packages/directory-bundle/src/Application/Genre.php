@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Application;
 
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\IndexingConsent\Indexing;
 
 /**
  * A genre of the directory: its key, the path its pages are served under, its title, and what it adds to its listings —
- * the schema of its own fields, the key of the category whose branch holds its categories, opening hours —, and what its
- * pages show.
+ * the schema of its own fields, the key of the category whose branch holds its categories, opening hours, contact cards,
+ * prices —, what its pages show, and who finds a new one.
  */
 final readonly class Genre
 {
@@ -34,8 +35,21 @@ final readonly class Genre
         public bool $reports = false,
         /** Whether the genre has a page of its listings by distance. */
         public bool $nearby = false,
+        /** Whether a new listing is listed at once; otherwise only those who have its address find it. */
+        public bool $listed = false,
+        /** Whether a listing has contact cards, each public or reserved. */
+        public bool $contacts = false,
+        public bool $prices = false,
     ) {
         $this->key = Listing::genreKey($key);
         $this->path = trim($path, '/');
+    }
+
+    /**
+     * Who finds a new listing of the genre, until its author decides.
+     */
+    public function indexing(): Indexing
+    {
+        return $this->listed ? Indexing::Listed : Indexing::Unlisted;
     }
 }

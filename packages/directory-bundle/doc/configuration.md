@@ -29,7 +29,7 @@ phil_directory:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed`, `contact_details`, `claims`, `reports` and `nearby`: see [What a genre adds](#what-a-genre-adds). |
+| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed`, `contact_details`, `claims`, `reports`, `nearby`, `contacts`, `prices` and `listed`: see [What a genre adds](#what-a-genre-adds). |
 | `relations` | none | The relations between genres, by key — the same form as a genre's. Each has a `from` and a `to` genre, both declared, a `title` and an `inverse_title`, and `multiple`, `true` by default. See below. |
 | `admin_role` | `ROLE_ADMIN` | The role that administers the directory: it publishes, changes every listing and names editors on any of them. |
 | `publish_every_change` | `false` | Publish the change of an author or an editor at once instead of keeping it as a draft for an administrator. |
@@ -73,9 +73,15 @@ phil_directory:
 | `claims` | `false` | Whether someone signed in may say that a listing is theirs, for an administrator to decide ([Claims](claims-and-reports.md#claims)) | — |
 | `reports` | `false` | Whether someone signed in may report a listing as out of date ([Reports](claims-and-reports.md#reports)) | `phil/moderation-bundle` |
 | `nearby` | `false` | Whether the genre has a page of its listings by distance ([Listings by distance](nearby.md)) | — |
+| `contacts` | `false` | Contact cards, one per person or role, each public or reserved ([Listings](listings.md#contact-cards-of-people-and-roles)) | — |
+| `prices` | `false` | The prices, in the form and on the page ([Listings](listings.md#prices)) | `phil/money-bundle` |
+| `listed` | `false` | Whether a new listing is listed at once, rather than found only by those who have its address ([Listings](listings.md#who-finds-a-listing)) | — |
 
-- The first three belong to the version, as every field does: an author's change waits as a draft unless
-  `publish_every_change` is on. They are shared by every locale.
+- The fields, the categories, the hours, the contact cards and the prices belong to the version, as every field does: an
+  author's change waits as a draft unless `publish_every_change` is on. They are shared by every locale.
+- `listed: true` is for a genre that lists businesses only. A listing about a person, a group or a place where someone
+  lives is found by others when its author says so.
+- The currencies of the prices are those of `phil_money.currencies`, in their order.
 - The form offers the public fields of the schema, and the page shows those the visitor may see that have a value: an
   empty field is not shown. A schema with a secret field is refused, since versions keep the values in clear.
 - The categories are a branch of the site's tree: `museums` is the key of the category they are under, which is not

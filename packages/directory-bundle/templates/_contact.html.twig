@@ -1,0 +1,17 @@
+{# How to reach someone: what their contact card says, without their name. #}
+{% if contact.emails or contact.phones or contact.urls or contact.handles %}
+    <ul>
+        {% for email in contact.emails %}
+            <li><a href="{{ email.link }}">{{ email }}</a></li>
+        {% endfor %}
+        {% for phone in contact.phones %}
+            <li>{{ ('phone_role.' ~ phone.role.value)|trans({}, 'phil_contact') }} <a href="{{ phone.number.format(enum('Phil\\Phone\\PhoneFormat').Rfc3966) }}">{{ phone.number.format(enum('Phil\\Phone\\PhoneFormat').International) }}</a></li>
+        {% endfor %}
+        {% for web in contact.urls %}
+            <li><a href="{{ web.url }}" rel="ugc nofollow noopener noreferrer">{{ web.url.display }}</a></li>
+        {% endfor %}
+        {% for handle in contact.handles %}
+            <li>{{ handle.type.label ?? handle.type.name }} {% if handle.link %}<a href="{{ handle.link }}" rel="ugc nofollow noopener noreferrer">{{ handle.display }}</a>{% else %}{{ handle.display }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endif %}

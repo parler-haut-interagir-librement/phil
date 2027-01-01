@@ -41,6 +41,9 @@ final class PhilDirectoryBundle extends AbstractBundle
                             ->booleanNode('claims')->info('Whether someone signed in may claim a listing, for an administrator to decide.')->defaultFalse()->end()
                             ->booleanNode('reports')->info('Whether the page of a listing offers to report it as out of date, with phil/moderation-bundle.')->defaultFalse()->end()
                             ->booleanNode('nearby')->info('Whether the genre has a page of its listings by distance.')->defaultFalse()->end()
+                            ->booleanNode('listed')->info('Whether a new listing is listed at once: for genres that list businesses only. Otherwise only those who have its address find it, until its author decides.')->defaultFalse()->end()
+                            ->booleanNode('contacts')->info('Whether a listing has contact cards, one per person or role, each public or reserved to those who write the listing.')->defaultFalse()->end()
+                            ->booleanNode('prices')->info('Whether a listing has prices, with phil/money-bundle.')->defaultFalse()->end()
                         ->end()
                     ->end()
                 ->end()
@@ -131,7 +134,7 @@ final class PhilDirectoryBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}} $config */
+        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool, listed: bool, contacts: bool, prices: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}} $config */
         DirectoryServices::register($builder, $config);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28150cdc27e2cc44bc21458f993a61dec3d5a870f97c693bc6d487a47caf418b -->
+<!-- phil-dev source-sha256=1ed0558913a822c8bd795068c5deaf6cc5eeec88e865c02f3de7426037ccc81e -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -22,12 +22,13 @@
 | `Application\DraftRefusal`, `NearbyListing` | `final readonly class` | Pourquoi un brouillon a été refusé, et quand ; une fiche avec sa position et sa distance |
 | `Application\Claim\Claims`, `ClaimObstacle` | `final readonly class`, énumération | Chaque action sur les demandes ; pourquoi une personne ne peut pas demander une fiche maintenant |
 | `Application\Event\DraftRefused`, `ListingClaimed`, `ClaimDecided` | événements | Ce qu'une application annonce aux personnes ([claims-and-reports.md](claims-and-reports.md#les-demandes)) |
-| `Application\GenreData` | `final readonly class` | Vérifie et lit ce qu'un genre ajoute : champs, catégories, heures d'ouverture |
+| `Application\GenreData` | `final readonly class` | Vérifie et lit ce qu'un genre ajoute : champs, catégories, heures d'ouverture, cartes de contact, prix |
 | `Application\ListingCategory` | `final readonly class` | Une catégorie d'un genre, nommée dans une langue, avec sa profondeur |
 | `Application\Import\ListingImporter` | `final readonly class` | Crée des fiches par lot ([import.md](import.md)) |
 | `Application\Import\ImportedListing`, `ImportReport` | `final readonly class` | Une fiche à importer ; ce que l'importation a fait de chacune |
 | `Application\Contract\ImportedListings` | interface | Les fiches qu'une importation a créées, par clé |
-| `Application\Contract\GenreFields`, `GenreCategories`, `GenreHours` | interfaces | D'où un genre tient ses champs, ses catégories et ses heures |
+| `Application\Contract\GenreFields`, `GenreCategories`, `GenreHours`, `GenrePrices` | interfaces | D'où un genre tient ses champs, ses catégories, ses heures et ses prix |
+| `Domain\ValueObject\ListingContact` | `final readonly class` | Une carte de contact d'une fiche, publique ou réservée, et le compte de sa personne |
 | `Application\UserErasure` | interface | Efface l'identifiant d'un utilisateur des fiches et de leurs versions |
 | `Application\RelatedLookup` | interface | Les fiches d'un genre dont les lignes actives nomment une fiche sous une relation |
 | `Application\Capability\*Pipeline` | association de données, fusion, normalisation | Les six capacités dans content-bundle |
@@ -42,11 +43,13 @@
 | `Infrastructure\Taxonomy\TaxonomyGenreCategories` | `final readonly class` | `GenreCategories` sur `phil/taxonomy-bundle` |
 | `Infrastructure\Taxonomy\AssignPublishedCategories` | écouteur | Met une fiche dans les catégories de la version publiée |
 | `Infrastructure\OpeningHours\LibraryGenreHours` | `final readonly class` | `GenreHours` sur `phil/opening-hours` |
+| `Infrastructure\Money\LibraryGenrePrices`, `PriceLine` | `final readonly class` | `GenrePrices` sur `phil/money` ; un prix : son libellé, son montant ou sa gratuité, sa note |
 | `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | L'exportation et l'effacement de `phil/privacy-bundle`, module `directory` |
 | `Infrastructure\Search\VisibleListings` | `final readonly class` | Retire les fiches non listées des résultats de `phil/search-bundle` |
 | `Infrastructure\Security\Actors` | `final readonly class` | L'acteur de la requête courante |
 | `Infrastructure\Security\ListingVoter` | *voter* | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | types de formulaire | Une fiche ; ses rédacteurs, qui la trouve et si elle est fermée |
+| `Infrastructure\Form\ListingContactType`, `PriceLineType` | types de formulaire | Une carte de contact et un prix dans le formulaire d'une fiche |
 | `Infrastructure\Http\DirectoryController` | contrôleur | Les pages d'un genre et d'une fiche |
 | `Infrastructure\Form\WordsType`, `ClaimDecisionType`, `NearbyType` | types de formulaire | Ce qui s'écrit à une autre personne ; la réponse à une demande ; jusqu'où, et depuis quelle ville |
 | `Infrastructure\Http\ClaimController`, `NearbyController` | contrôleurs | Les demandes d'un genre ; ses fiches par distance |
