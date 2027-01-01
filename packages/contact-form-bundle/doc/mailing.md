@@ -29,6 +29,9 @@ transport still queues nothing of a message: through `MailerInterface`, the queu
 email with the visitor's name, address and message in its context, kept by the transport and by its failure transport
 until someone retries or removes it.
 
+A refusal is logged by its class and code. The answer of the mail server is left out, since it may quote addresses: look
+for it in the server's own log.
+
 What stays the application's: the mailer's own configuration — DSN, `X-Transport`, `envelope`, `headers` —, which the
 transports apply as they would to any email, and the emails it sends itself. A controller of the application that
 calls `ContactMailer::send()` catches `TransportExceptionInterface`, as the bundle's page does, and the

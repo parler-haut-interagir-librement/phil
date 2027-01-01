@@ -26,6 +26,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -115,11 +116,11 @@ final class ContactFormControllerTest extends TestCase
 
     public function testATransportThatIsDownLeavesTheFormFilledAndIsLogged(): void
     {
-        $response = $this->controller(new RecordingMailer(down: true))(Request::create('/contact', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.']]));
+        $response = $this->controller(new RecordingMailer('550 <ada@example.com> refused for <info@example.com>'))(Request::create('/contact', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.']]));
 
         self::assertSame(503, $response->getStatusCode());
         self::assertSame('page:name,email,subject,message|sent:no|failed:yes', $response->getContent());
-        self::assertSame(['error A contact message could not be sent: {reason} Connection refused.'], $this->logger->logged);
+        self::assertSame(['error A contact message could not be sent: {error}, code {code}. '.json_encode(['error' => TransportException::class, 'code' => 550], \JSON_THROW_ON_ERROR)], $this->logger->logged);
         self::assertFalse($response->headers->has('Retry-After'));
     }
 
@@ -131,7 +132,7 @@ final class ContactFormControllerTest extends TestCase
         self::assertSame(503, $response->getStatusCode());
         self::assertSame('page:name,email,subject,message|sent:no|failed:yes', $response->getContent());
         self::assertContains($response->headers->get('Retry-After'), ['89', '90']);
-        self::assertSame(['warning A contact message could not be sent: the rate limit of the mail transport is exceeded. '], $this->logger->logged);
+        self::assertSame(['warning A contact message could not be sent: the rate limit of the mail transport is exceeded. []'], $this->logger->logged);
 
         $past = $this->controller(new RecordingMailer(limitedUntil: new DateTimeImmutable('-1 minute')))(Request::create('/contact', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.']]));
         self::assertSame('1', $past->headers->get('Retry-After'));

@@ -6,6 +6,16 @@ All notable changes to `phil/contact-form-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- The log of a refused message holds the class and the code of the failure, no longer the text of the mail server, which
+  may quote the addresses of the visitor and of the site. Lines already written are not cleaned. An alert that reads
+  `reason` in the context now reads `error` and `code`.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

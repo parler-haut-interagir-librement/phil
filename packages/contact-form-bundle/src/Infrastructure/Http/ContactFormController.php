@@ -19,9 +19,9 @@ use Twig\Environment;
 /**
  * The contact page: the form, then — once the message is sent — a redirection to the page with `?sent=1`, so that
  * reloading sends nothing twice. A message the mail transport refuses leaves the form filled, with a message that
- * asks to try again, and is logged without its content. A transport past the limit of its own rate limiter — the
- * `rate_limiter` of a Mailer transport — answers the same, with a `Retry-After` of the seconds until the limiter allows
- * another message.
+ * asks to try again, and is logged without its content nor the answer of the mail server, which may quote addresses. A
+ * transport past the limit of its own rate limiter — the `rate_limiter` of a Mailer transport — answers the same, with a
+ * `Retry-After` of the seconds until the limiter allows another message.
  */
 final readonly class ContactFormController
 {
@@ -48,7 +48,7 @@ final readonly class ContactFormController
 
                 return new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?sent=1', Response::HTTP_SEE_OTHER);
             } catch (TransportExceptionInterface $transportException) {
-                $this->logger->error('A contact message could not be sent: {reason}', ['reason' => $transportException->getMessage()]);
+                $this->logger->error('A contact message could not be sent: {error}, code {code}.', ['error' => $transportException::class, 'code' => $transportException->getCode()]);
                 $failed = true;
             } catch (RateLimitExceededException $rateLimitExceeded) {
                 $this->logger->warning('A contact message could not be sent: the rate limit of the mail transport is exceeded.');

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75a1c717db08ae7b2695b5efbbcd23f359a1c454718ee49c107b36d6e7384a9e -->
+<!-- phil-dev source-sha256=09dd3f6b018fe515c1da226e3d74e4e2a4744c4aba7781aaef20c60cc2a63525 -->
 # Envoi du courriel
 
 `ContactMailer` envoie un `TemplatedEmail` :
@@ -30,6 +30,9 @@ répond par un `503` avec le formulaire encore rempli. Une application qui dirig
 Messenger asynchrone ne met quand même rien d'un message en file d'attente : par `MailerInterface`, le message mis en
 file contiendrait le courriel non produit, avec le nom, l'adresse et le message du visiteur dans son contexte, gardé par
 le transport et par son transport d'échecs jusqu'à ce que quelqu'un le relance ou le retire.
+
+Un refus est journalisé par sa classe et son code. La réponse du serveur de courriel est laissée de côté, car elle peut
+citer des adresses : cherchez-la dans le journal du serveur.
 
 Ce qui reste à l'application : la configuration propre du service d'envoi — DSN, `X-Transport`, `envelope`, `headers` —,
 que les transports appliquent comme à n'importe quel courriel, et les courriels qu'elle envoie elle-même. Un contrôleur

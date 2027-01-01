@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b88a450b871a7ec24f3a26a326ebff6052e131d4b0b39694f3c97b4773f35a04 -->
+<!-- phil-dev source-sha256=fe24bd17d08b94f9fe38c24e878e13ac4d761919ce5c67b0211f494bed2f3394 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/contact-form-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Sécurité
+
+- Le journal d'un message refusé porte la classe et le code de l'échec, et non plus le texte du serveur de courriel, qui
+  peut citer l'adresse du visiteur et celle du site. Les lignes déjà écrites ne sont pas nettoyées. Une alerte qui lit
+  `reason` dans le contexte lit maintenant `error` et `code`.
 
 ## 0.3.0-alpha - 2026-12-26
 
