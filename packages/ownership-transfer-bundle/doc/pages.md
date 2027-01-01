@@ -47,6 +47,7 @@ A form the library refuses comes back with the form, a message announced to scre
 | The recipient already owns the resource | 422 | `refused.to_self` |
 | A malformed member, role or reason, or a role the policy refuses | 422 | `refused.invalid` |
 | The policy refuses the recipient | 422 | `refused.recipient` |
+| On acceptance, the role promised to the owner is no longer allowed | 422 | `refused.role` |
 | The resource is already offered to someone | 409 | `refused.pending` |
 | The recipient has fifty offers waiting | 409 | `refused.offer_limit` |
 | The offer no longer waits: answered, cancelled or expired | 409 | `refused.not_pending` |

@@ -6,6 +6,16 @@ All notable changes to `phil/ownership-transfer` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- `accept()` asks the policy again whether the former owner may keep the role offered, and throws the new `RoleRefused`
+  when it may not: a role withdrawn while the offer waited was still given. The offer still waits. See
+  [Upgrading](doc/upgrading.md#from-02-to-03).
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

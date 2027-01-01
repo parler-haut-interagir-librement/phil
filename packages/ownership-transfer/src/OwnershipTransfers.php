@@ -21,6 +21,7 @@ use Phil\OwnershipTransfer\Exception\NotAllowed;
 use Phil\OwnershipTransfer\Exception\NotOwner;
 use Phil\OwnershipTransfer\Exception\OfferLimitReached;
 use Phil\OwnershipTransfer\Exception\RecipientRefused;
+use Phil\OwnershipTransfer\Exception\RoleRefused;
 use Phil\OwnershipTransfer\Exception\TransferNotFound;
 use Phil\OwnershipTransfer\Exception\TransferNotPending;
 use Phil\OwnershipTransfer\Exception\TransferPending;
@@ -144,6 +145,7 @@ final readonly class OwnershipTransfers
      * @throws NotAllowed         when the member is not the recipient
      * @throws TransferNotPending when the offer no longer waits, or the one who made it no longer owns the resource
      * @throws RecipientRefused   when the policy now refuses the recipient; the offer still waits
+     * @throws RoleRefused        when the policy no longer allows the role offered; the offer still waits
      */
     public function accept(string $transfer, string $member): Transfer
     {
@@ -157,6 +159,10 @@ final readonly class OwnershipTransfers
 
         if (!$this->policy->mayReceive($offer->resource, $member)) {
             throw RecipientRefused::for($member, $offer->resource->key());
+        }
+
+        if (null !== $offer->keptRole && !$this->policy->mayKeep($offer->resource, $offer->keptRole)) {
+            throw RoleRefused::for($offer->keptRole, $offer->resource->key());
         }
 
         $accepted = $offer->settled(Status::Accepted, $this->clock->now(), $member);

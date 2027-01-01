@@ -42,7 +42,9 @@ that:
 - the one who made the offer still owns the resource; when it does not, the offer is cancelled and
   `TransferNotPending` is thrown;
 - the policy still lets the recipient receive it; when it does not, `RecipientRefused` is thrown and the offer still
-  waits, so the recipient may accept once it is allowed.
+  waits, so the recipient may accept once it is allowed;
+- the policy still lets the former owner keep the role offered; when it does not, `RoleRefused` is thrown and the offer
+  still waits: its maker cancels it and makes another.
 
 Then the library calls the owner registry once, which makes the recipient the owner and leaves the former owner the
 role offered, and records the transfer as accepted. When the registry throws, nothing is recorded.
@@ -95,7 +97,8 @@ events.
 - `mayReceive()`: may the member become the owner of the resource? An application refuses, for instance, a member who
   already holds an active order, or one who reached the number of groups it may own. It is asked when the offer is made,
   when it is accepted, and when a transfer is forced.
-- `mayKeep()`: may the former owner keep that role on the resource?
+- `mayKeep()`: may the former owner keep that role on the resource? It is asked when the offer is made, when it is
+  accepted, and when a transfer is forced.
 - `mayForce()`: may the member move the resource without an offer?
 
 `NamedAdministrators`, the default, lets anyone receive a resource, allows the roles named (`editor` and `viewer`

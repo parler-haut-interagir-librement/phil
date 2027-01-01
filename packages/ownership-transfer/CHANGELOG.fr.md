@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51a3d19d6da20540b87ee2554ce715d1c8bc133c29d416b6210a4f1d21194a62 -->
+<!-- phil-dev source-sha256=7d33f1c35dd06202d09d90f6ce36063270d5c013c491389aa243f7e821879874 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/ownership-transfer` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- `accept()` redemande à la règle si l'ancien propriétaire peut garder le rôle offert, et lève la nouvelle
+  `RoleRefused` sinon : un rôle retiré pendant l'attente était donné quand même. L'offre attend toujours. Voir
+  [Mise à niveau](doc/fr/upgrading.md#de-la-02-à-la-03).
 
 ## 0.2.0-alpha - 2026-12-26
 

@@ -14,6 +14,7 @@ use Phil\OwnershipTransfer\Exception\NotAllowed;
 use Phil\OwnershipTransfer\Exception\NotOwner;
 use Phil\OwnershipTransfer\Exception\OfferLimitReached;
 use Phil\OwnershipTransfer\Exception\RecipientRefused;
+use Phil\OwnershipTransfer\Exception\RoleRefused;
 use Phil\OwnershipTransfer\Exception\TransferNotFound;
 use Phil\OwnershipTransfer\Exception\TransferNotPending;
 use Phil\OwnershipTransfer\Exception\TransferPending;
@@ -40,6 +41,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(NotOwner::class)]
 #[CoversClass(OfferLimitReached::class)]
 #[CoversClass(RecipientRefused::class)]
+#[CoversClass(RoleRefused::class)]
 #[CoversClass(TransferNotFound::class)]
 #[CoversClass(TransferNotPending::class)]
 #[CoversClass(TransferPending::class)]
@@ -399,6 +401,38 @@ final class OwnershipTransfersTest extends TestCase
 
         self::assertSame('ana', $this->owners->ownerOf($this->group));
         self::assertSame($offer, $transfers->pendingFor($this->group));
+    }
+
+    public function testARoleWithdrawnWhileTheOfferWaitedIsNotGiven(): void
+    {
+        $policy = new RefusingPolicy();
+        $transfers = new OwnershipTransfers($this->store, $this->owners, $this->clock, $this->events, $policy);
+        $offer = $transfers->offer($this->group, 'ana', 'bob', 'editor');
+        $policy->refusedRoles = ['editor'];
+
+        try {
+            $transfers->accept($offer->id, 'bob');
+            self::fail('A role withdrawn was given.');
+        } catch (RoleRefused $roleRefused) {
+            self::assertSame('The former owner may no longer keep the role "editor" on "group:g1".', $roleRefused->getMessage());
+        }
+
+        self::assertSame('ana', $this->owners->ownerOf($this->group));
+        self::assertSame($offer, $transfers->pendingFor($this->group));
+        self::assertCount(1, $this->events->events);
+
+        $policy->refusedRoles = [];
+        $transfers->accept($offer->id, 'bob');
+
+        self::assertSame('editor', $this->owners->roleOf($this->group, 'ana'));
+    }
+
+    public function testAnOfferWithoutARoleIsAcceptedWhateverTheRolesAllowed(): void
+    {
+        $offer = $this->transfers->offer($this->group, 'ana', 'bob');
+        $transfers = new OwnershipTransfers($this->store, $this->owners, $this->clock, null, new NamedAdministrators([], []));
+
+        self::assertSame(Status::Accepted, $transfers->accept($offer->id, 'bob')->status);
     }
 
     public function testNothingIsRecordedWhenTheRegistryFails(): void

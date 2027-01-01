@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40f5bbb15eb97fd258329795d03f62b8568fd42fb578719a5d8c6bf68af868c5 -->
+<!-- phil-dev source-sha256=38f5f8a8d49be366b63d5bff0646ceba627f7744a5ade313b548873f9f151875 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,6 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\NotOwner` | Le membre ne possède pas la ressource qu'il offre. |
 | `Exception\NotAllowed` | Le membre ne peut pas répondre, annuler ou imposer, sans raison donnée. |
 | `Exception\RecipientRefused` | La règle refuse le destinataire, sans raison donnée. |
+| `Exception\RoleRefused` | À l'acceptation, la règle ne permet plus le rôle offert à l'ancien propriétaire. |
 | `Exception\TransferNotFound` | Aucun transfert n'a cet identifiant. |
 | `Exception\TransferNotPending` | L'offre n'attend plus de réponse. |
 | `Exception\TransferPending` | La ressource est déjà offerte à quelqu'un. |

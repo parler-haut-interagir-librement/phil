@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b89ab796a4e2ab0ff63f5055e57c89aafe3a81635ee5da256900f03a48c10e6 -->
+<!-- phil-dev source-sha256=59b8597f4454316a4cb882ccb0e8b9dc00dad163461e26e7b77834ca9ef90ae2 -->
 # Pages
 
 Les pages sont des formulaires HTML simples qui marchent sans JavaScript, rendus par Twig dans la mise en page que
@@ -50,6 +50,7 @@ statut :
 | Le destinataire possède déjà la ressource | 422 | `refused.to_self` |
 | Un membre, un rôle ou une raison mal formés, ou un rôle que la règle refuse | 422 | `refused.invalid` |
 | La règle refuse le destinataire | 422 | `refused.recipient` |
+| À l'acceptation, le rôle promis au propriétaire n'est plus permis | 422 | `refused.role` |
 | La ressource est déjà offerte à quelqu'un | 409 | `refused.pending` |
 | Le destinataire a cinquante offres en attente | 409 | `refused.offer_limit` |
 | L'offre n'attend plus : répondue, annulée ou expirée | 409 | `refused.not_pending` |
