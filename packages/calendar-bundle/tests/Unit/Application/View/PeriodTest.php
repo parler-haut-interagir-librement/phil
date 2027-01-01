@@ -56,7 +56,7 @@ final class PeriodTest extends ViewTestCase
         self::assertSame(['2026-12-01', '2027-02-01', '2026-12-01'], $this->bounds(Period::coming($this->day('2026-12-01'), $this->zone)), 'across the year');
 
         $coming = Period::coming($date, $this->zone, 7);
-        self::assertSame([CalendarView::List, 7], [$coming->view, $coming->firstWeekday]);
+        self::assertSame([CalendarView::List, 7, 1], [$coming->view, $coming->firstWeekday, Period::coming($date, $this->zone)->firstWeekday]);
         self::assertSame(['00:00 America/Toronto', '00:00 America/Toronto'], [$coming->from->format('H:i e'), $coming->until->format('H:i e')]);
     }
 

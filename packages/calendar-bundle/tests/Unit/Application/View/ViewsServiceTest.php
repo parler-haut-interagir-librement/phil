@@ -233,6 +233,9 @@ final class ViewsServiceTest extends ViewTestCase
         $component->today();
         self::assertTrue($component->isComing());
 
+        $component->views = ['list', 'month', 'posters'];
+        self::assertSame(CalendarView::Month, $component->period()->view, 'the month, whatever view is offered first');
+
         $component->view = 'posters';
         self::assertSame(CalendarView::Posters, $component->listPeriod()->view, 'a view asked for is listed over its own period');
 
