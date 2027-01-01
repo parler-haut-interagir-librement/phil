@@ -69,6 +69,7 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
             })
             ->modifyTableByUnquotedName(NewsletterSchema::DELIVERIES, static function (TableEditor $table): void {
                 $table->dropIndexByUnquotedName(NewsletterSchema::DELIVERIES.'_i2')->dropColumnByUnquotedName('run_id');
+                $table->dropIndexByUnquotedName(NewsletterSchema::DELIVERIES.'_i4')->dropColumnByUnquotedName('claimed_at');
             })
             ->create();
         $manager->migrateSchema($before);

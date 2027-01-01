@@ -73,8 +73,10 @@ default.
 ### Upgrading from 0.10
 
 The tables `phil_newsletter_membership`, `phil_newsletter_delivery` and `phil_newsletter_recipient_click` gain an index
-each, by which what expires is found.
-`doctrine:migrations:diff` writes the migration; no row changes. On a large table of PostgreSQL, `CREATE INDEX` holds the
+each, by which what expires is found. `phil_newsletter_delivery` also gains the column `claimed_at`, when a worker took
+the message, and the index `phil_newsletter_delivery_i4` (`status`, `claimed_at`).
+`doctrine:migrations:diff` writes the migration; no row changes. **Migrate before the workers run the new version**: they
+write the new column. A delivery left `sending` by an older worker is closed a day after it was created. On a large table of PostgreSQL, `CREATE INDEX` holds the
 writes: choose a quiet moment, or write it with `CONCURRENTLY`, outside a transaction.
 
 **The first purge deletes every subscription asked for more than 30 days ago and never confirmed, and

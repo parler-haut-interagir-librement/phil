@@ -24,10 +24,12 @@ use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
+use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -61,6 +63,7 @@ final readonly class SendRuns
         private ?MailingListRepository $lists = null,
         private ?SenderProfiles $profiles = null,
         private ?TemplateRepository $templates = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -152,6 +155,54 @@ final readonly class SendRuns
     }
 
     /**
+     * Closes as `interrupted` the messages a worker has been sending for more than an hour: it was stopped, and nobody
+     * knows whether they left. They are not sent again, `sendInterrupted()` does it, but count as skipped, so that their
+     * run ends. A worker that was only slow still writes what became of its message.
+     *
+     * @return int how many were closed, a page at most
+     */
+    public function closeInterrupted(): int
+    {
+        $now = $this->clock->now();
+        $closed = $this->deliveries->interrupt($now->sub(new DateInterval('PT1H')), $now->sub(new DateInterval('PT24H')), self::PAGE);
+
+        foreach (array_count_values(array_map(static fn (Delivery $delivery): string => $delivery->runId ?? '', $closed)) as $run => $count) {
+            $runId = '' === $run ? null : $run;
+            $this->logger?->warning('{count} messages of the send run {run} were left by a worker that stopped while sending them: they may have left, and are not sent again.', ['count' => $count, 'run' => $runId]);
+            $this->record($runId, SendRunCounter::Skipped, $count);
+        }
+
+        return \count($closed);
+    }
+
+    /**
+     * An operator sends the interrupted messages of a run again, with the same `Message-ID`: whoever received the first
+     * may get a copy. Those of a paused run wait for it to resume. Called again, it asks again for what the queue lost.
+     *
+     * @return int how many were interrupted
+     *
+     * @throws NotFound               when there is no send run of that id
+     * @throws InvalidNewsletterValue when the run is cancelled
+     */
+    public function sendInterrupted(string $runId): int
+    {
+        $run = $this->get($runId);
+
+        if (SendRunStatus::Cancelled === $run->status) {
+            throw InvalidNewsletterValue::because('The messages of a cancelled send run are not sent again.');
+        }
+
+        $requeued = $this->deliveries->requeueInterrupted($run->id);
+        $this->runs->add($run->id, SendRunCounter::Skipped, -$requeued);
+
+        if (SendRunStatus::Paused !== $run->status) {
+            $this->queuePending($run->id);
+        }
+
+        return $requeued;
+    }
+
+    /**
      * Where the run of a delivery stands; `null` for a delivery of no run.
      */
     public function status(?string $runId): ?SendRunStatus
@@ -190,13 +241,13 @@ final readonly class SendRuns
      * Counts what became of a message of the run, then reads the run back: past a threshold of the breaker it is
      * paused, and once each of its messages was sent or skipped it is completed. A message of no run is not counted.
      */
-    public function record(?string $runId, SendRunCounter $counter): void
+    public function record(?string $runId, SendRunCounter $counter, int $by = 1): void
     {
         if (null === $runId) {
             return;
         }
 
-        $this->runs->add($runId, $counter);
+        $this->runs->add($runId, $counter, $by);
         $run = $this->runs->get($runId);
 
         if ($run instanceof SendRun) {

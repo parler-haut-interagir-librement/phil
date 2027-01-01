@@ -203,7 +203,7 @@ final class NewsletterServices
             service(SendRunRepository::class), service(DeliveryRepository::class), service('messenger.default_bus'), service('event_dispatcher'), $clock,
             true === $breaker['enabled'] ? inline_service(BreakerPolicy::class)->args([self::integer($breaker['minimum']), $breaker['transport_failure_rate'], $breaker['bounce_rate'], $breaker['complaint_rate']]) : null,
             self::beforeSending($services, $builder, self::array($config['before_sending']), $clock, self::string($config['rate_limiter_storage'])),
-            service(MailingListRepository::class), service(SenderProfiles::class), service(TemplateRepository::class),
+            service(MailingListRepository::class), service(SenderProfiles::class), service(TemplateRepository::class), service('logger')->nullOnInvalid(),
         ]);
         $services->set(Campaigns::class)->args([
             service(CampaignRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service('messenger.default_bus'), $clock,

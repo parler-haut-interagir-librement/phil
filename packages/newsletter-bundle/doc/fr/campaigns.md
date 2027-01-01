@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3aaeb1e4aacbd32c3be54d033ef8b53c451d2aef29828e2ecc58bb7665ce9eee -->
+<!-- phil-dev source-sha256=4166dfdd8faa687e959a5c1d260759a96a48aa329c4c4830ce4db6a62e860c16 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -172,7 +172,10 @@ en échec, et seul le *worker* dont la réservation aboutit continue. Quand deux
 qu'aucun abonné ne reçoive le message deux fois et que la campagne ne le compte qu'une fois. Chaque issue enregistre
 l'envoi, ce qui met fin à la réservation : envoyé, ignoré, en échec, ou remis en file pour une tentative plus tard ; une
 exception le rend tel qu'il était. Un *worker* arrêté entre la réservation et l'enregistrement laisse l'envoi à
-`sending` : aucune reprise ni nouvelle tentative ne l'envoie, et `countByStatus()` le montre.
+`sending`. Après une heure, la planification le clôt comme `interrupted`, qui compte comme ignoré, pour que l'exécution
+se termine, et le journal reçoit un avertissement avec l'exécution et leur nombre : personne ne sait si le message est
+parti. `SendRuns::sendInterrupted($runId)` renvoie ceux d'une exécution, avec le même `Message-ID`, quand vous le
+décidez. Sans le Scheduler, appelez vous-même `Campaigns::closeInterrupted()`.
 
 ## Les exécutions d'envoi et le disjoncteur
 

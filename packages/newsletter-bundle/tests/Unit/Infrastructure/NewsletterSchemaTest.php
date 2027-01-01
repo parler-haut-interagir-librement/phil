@@ -49,7 +49,7 @@ final class NewsletterSchemaTest extends TestCase
 
         self::assertCount(\count(NewsletterSchema::TABLES), $configured->getTables());
         self::assertSame(
-            ['id', 'only', 'subscriber_id', 'campaign_id', 'template', 'status', 'attempts', 'created_at', 'sent_at', 'run_id'],
+            ['id', 'only', 'subscriber_id', 'campaign_id', 'template', 'status', 'attempts', 'created_at', 'sent_at', 'run_id', 'claimed_at'],
             array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $deliveries->getColumns()),
         );
         self::assertSame(['only'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $deliveries->getIndex(NewsletterSchema::DELIVERIES.'_i1')->getIndexedColumns()));
@@ -57,7 +57,7 @@ final class NewsletterSchemaTest extends TestCase
         self::assertNull($deliveries->getPrimaryKeyConstraint(), 'A key is not added to a table that is there.');
         $names = array_map(static fn (Index $index): string => $index->getObjectName()->toString(), $deliveries->getIndexes());
         sort($names);
-        self::assertSame([NewsletterSchema::DELIVERIES.'_i0', NewsletterSchema::DELIVERIES.'_i1', NewsletterSchema::DELIVERIES.'_i2', NewsletterSchema::DELIVERIES.'_i3'], $names);
+        self::assertSame([NewsletterSchema::DELIVERIES.'_i0', NewsletterSchema::DELIVERIES.'_i1', NewsletterSchema::DELIVERIES.'_i2', NewsletterSchema::DELIVERIES.'_i3', NewsletterSchema::DELIVERIES.'_i4'], $names);
         self::assertTrue($configured->hasTable(NewsletterSchema::SUBSCRIBERS));
     }
 

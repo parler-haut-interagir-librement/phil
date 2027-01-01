@@ -9,7 +9,8 @@ use Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Asks again for the campaigns whose messages nobody queues, then starts the scheduled ones whose time has come.
+ * Asks again for the campaigns whose messages nobody queues, starts the scheduled ones whose time has come, then closes
+ * the messages whose worker stopped.
  */
 #[AsMessageHandler]
 final readonly class DispatchDueCampaignsHandler
@@ -23,5 +24,6 @@ final readonly class DispatchDueCampaignsHandler
     {
         $this->campaigns->askForStalled();
         $this->campaigns->startDue();
+        $this->campaigns->closeInterrupted();
     }
 }

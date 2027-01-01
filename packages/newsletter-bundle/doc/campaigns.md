@@ -161,7 +161,10 @@ failed, and only the worker whose claim lands goes on. When two workers are hand
 Messenger delivers again, a duplicate on the transport —, the other leaves it, so that no subscriber gets the message
 twice and the run counts it once. Every outcome saves the delivery, which ends the claim: sent, skipped, failed, or
 queued again for a later attempt; an exception gives it back as it was. A worker stopped between the claim and the
-save leaves the delivery `sending`: no resumed run or retry sends it, and `countByStatus()` shows it.
+save leaves the delivery `sending`. After an hour, the schedule closes it as `interrupted`, which counts as skipped, so
+that the run ends, and logs a warning with the run and how many: nobody knows whether the message left.
+`SendRuns::sendInterrupted($runId)` sends those of a run again, with the same `Message-ID`, when you decide so. Without
+the Scheduler, call `Campaigns::closeInterrupted()` yourself.
 
 ## Send runs and the circuit breaker
 

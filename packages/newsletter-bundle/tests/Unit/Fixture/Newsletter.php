@@ -37,6 +37,7 @@ use Phil\NewsletterBundle\Infrastructure\Dbal\DbalSubscriberRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalSuppressionRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalTemplateRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
+use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Mime\HtmlToTextConverter\HtmlToTextConverterInterface;
@@ -135,9 +136,9 @@ final class Newsletter
      * The send runs, with the circuit breaker and the check before sending given; none by default, so that a test
      * reaches them only on purpose.
      */
-    public function sendRuns(?BreakerPolicy $breaker = null, ?SendingCheck $check = null, ?SenderProfiles $profiles = null): SendRuns
+    public function sendRuns(?BreakerPolicy $breaker = null, ?SendingCheck $check = null, ?SenderProfiles $profiles = null, ?LoggerInterface $logger = null): SendRuns
     {
-        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check, $this->lists, $profiles, $this->templates);
+        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check, $this->lists, $profiles, $this->templates, $logger);
     }
 
     public function twig(): Environment

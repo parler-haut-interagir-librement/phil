@@ -40,7 +40,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | An address the newsletter refuses |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | An audience webhook the receiver did not accept |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Sends an audience event to a configured receiver, as a Standard Webhooks delivery |
-| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Starts the scheduled campaigns whose time has come |
+| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Asks again for the campaigns whose messages nobody queues, starts the scheduled ones whose time has come, then closes the messages whose worker stopped |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Reads the bounce mailbox |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | The schedule `newsletter` of Symfony Scheduler |
 | `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, a bounded share at a time |

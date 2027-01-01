@@ -51,11 +51,13 @@ phil_newsletter_delivery
   created_at bigint(-) not null
   sent_at bigint(-) null
   run_id string(32) null
+  claimed_at bigint(-) null
   primary id
   index phil_newsletter_delivery_i0 (campaign_id,status)
   index phil_newsletter_delivery_i1 (subscriber_id)
   index phil_newsletter_delivery_i2 (run_id,status,id)
   index phil_newsletter_delivery_i3 (created_at)
+  index phil_newsletter_delivery_i4 (status,claimed_at)
 phil_newsletter_link
   campaign_id string(36) not null
   link_index integer(-) not null

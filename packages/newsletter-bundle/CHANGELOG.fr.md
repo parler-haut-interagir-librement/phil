@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94a39df17ecb7b18c1877101609b44ada24a2ca03cd767df53f2beea47e8036f -->
+<!-- phil-dev source-sha256=cf29f7639a68293539058f98993944b7203938fdcc83b1a65474568c43ed3230 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,8 @@ La prochaine version est la 0.11.0-alpha.
   [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
 - **Rupture** pour un limiteur à vous : `ConfirmationThrottle::allowsConfirmation()` prend la liste en deuxième
   argument.
+- **Rupture** pour un dépôt à vous : `DeliveryRepository::claim()` prend l'instant en deuxième argument, et
+  `interrupt()` et `requeueInterrupted()` sont nouveaux. Un `match` sur `DeliveryStatus` a besoin du cas `Interrupted`.
 
 ### Corrigé
 
@@ -54,6 +56,10 @@ La prochaine version est la 0.11.0-alpha.
   ne le faisait.
 - Un profil arrivé à son plafond du jour ne dépense plus la cadence du domaine destinataire, et ses messages attendent
   tout de suite le lendemain, au lieu de redemander chaque minute.
+- Un message dont le *worker* a été arrêté pendant l'envoi est clos comme `interrupted` après une heure, avec un
+  avertissement, et son exécution se termine ; il restait `sending` pour toujours. Il ne repart pas de lui-même, car il
+  est peut-être parti : `SendRuns::sendInterrupted()` le renvoie si vous le décidez. La table des envois gagne une
+  colonne et un index : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
 
 ## 0.10.0-alpha - 2026-12-29
 

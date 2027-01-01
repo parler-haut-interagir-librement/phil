@@ -39,6 +39,8 @@ The next version is 0.11.0-alpha.
   `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
 - **Breaking** for a throttle of your own: `ConfirmationThrottle::allowsConfirmation()` takes the list as its second
   argument.
+- **Breaking** for a repository of your own: `DeliveryRepository::claim()` takes the moment as its second argument, and
+  `interrupt()` and `requeueInterrupted()` are new. A `match` over `DeliveryStatus` needs the case `Interrupted`.
 
 ### Fixed
 
@@ -48,6 +50,10 @@ The next version is 0.11.0-alpha.
   that a mailbox can tell the copy. The documentation promised it for confirmations, and nothing did it.
 - A profile at its daily ceiling no longer spends the pace of the recipient's domain, and its messages wait for the next
   day at once, instead of asking again every minute.
+- A message whose worker was stopped while sending it is closed as `interrupted` after an hour, with a warning, and its
+  send run completes; it stayed `sending` for ever. It is not sent again by itself, since it may have left:
+  `SendRuns::sendInterrupted()` does it when you decide so. The table of the deliveries gains a column and an index: see
+  [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
 
 ## 0.10.0-alpha - 2026-12-29
 

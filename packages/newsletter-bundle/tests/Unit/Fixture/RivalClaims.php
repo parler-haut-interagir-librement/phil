@@ -33,11 +33,23 @@ final readonly class RivalClaims implements DeliveryRepository
     }
 
     #[Override]
-    public function claim(string $id): bool
+    public function claim(string $id, DateTimeImmutable $now): bool
     {
-        $this->inner->claim($id);
+        $this->inner->claim($id, $now);
 
-        return $this->inner->claim($id);
+        return $this->inner->claim($id, $now);
+    }
+
+    #[Override]
+    public function interrupt(DateTimeImmutable $claimedBefore, DateTimeImmutable $createdBefore, int $limit): array
+    {
+        return $this->inner->interrupt($claimedBefore, $createdBefore, $limit);
+    }
+
+    #[Override]
+    public function requeueInterrupted(string $runId): int
+    {
+        return $this->inner->requeueInterrupted($runId);
     }
 
     #[Override]

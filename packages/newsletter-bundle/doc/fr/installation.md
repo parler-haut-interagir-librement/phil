@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74acc67a43f1c804e5098d77561c4391eb131ca64aae95b16e1ba29ec209de6c -->
+<!-- phil-dev source-sha256=401e07aed4c49c15c91d64915b4ea0c4d7b5e315079e0a0227e6da5a3e1a9790 -->
 # Installation
 
 ```sh
@@ -163,7 +163,7 @@ ensemble. Chaque *handler* du paquet le supporte :
 | `DeliverAudienceWebhook` | Chaque tentative d'un événement porte le même `webhook-id`, par lequel le destinataire écarte un doublon |
 | `FetchBounces` | Lue sous le verrou `phil_newsletter.bounce_mailbox` : un second lecteur ne traite rien, plutôt que de compter deux fois chaque rebond temporaire |
 | `SendConfirmation` | Envoyée sous un verrou de son abonnement : de deux *workers* en même temps, l'un n'envoie rien ; l'abonnement garde le moment du départ du courriel, et un message livré de nouveau ensuite n'envoie rien jusqu'à ce que la personne s'abonne de nouveau |
-| `DispatchDueCampaigns` | Une campagne que personne ne met en file est redemandée une fois par quart d'heure, qui que ce soit qui la demande. Une campagne lancée n'est plus due ; de deux *workers* en même temps, le second ne peut pas créer la même exécution d'envoi, échoue, et trouve la campagne lancée à sa nouvelle tentative |
+| `DispatchDueCampaigns` | Une campagne que personne ne met en file est redemandée une fois par quart d'heure, qui que ce soit qui la demande. Un message dont le *worker* s'est arrêté est clos une seule fois. Une campagne lancée n'est plus due ; de deux *workers* en même temps, le second ne peut pas créer la même exécution d'envoi, échoue, et trouve la campagne lancée à sa nouvelle tentative |
 
 Les deux verrous viennent de `lock.factory` quand l'application le définit, sans attente : installez `symfony/lock`, et
 donnez-lui un stockage que tous les *workers* partagent, comme Redis ou la base de données, quand ils tournent sur

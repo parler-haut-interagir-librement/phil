@@ -138,8 +138,8 @@ final class NewsletterSchema
             self::table(self::DELIVERIES, [
                 self::key('id', 32, $binary), self::string('subscriber_id', 36, false, $binary), self::string('campaign_id', 36, true, $binary), self::string('template', 64, true, $binary),
                 self::string('status', 16, false, $binary), self::column('attempts', Types::INTEGER), self::column('created_at', Types::BIGINT), self::column('sent_at', Types::BIGINT, true),
-                self::string('run_id', 32, true, $binary),
-            ], ['id'], [['campaign_id', 'status'], ['subscriber_id'], ['run_id', 'status', 'id'], ['created_at']]),
+                self::string('run_id', 32, true, $binary), self::column('claimed_at', Types::BIGINT, true),
+            ], ['id'], [['campaign_id', 'status'], ['subscriber_id'], ['run_id', 'status', 'id'], ['created_at'], ['status', 'claimed_at']]),
             self::table(self::TEMPLATES, [
                 self::key('site', 64, $binary), self::key('template_key', 64, $binary), self::string('subject', 200, false, $binary), self::column('source', Types::TEXT), self::column('updated_at', Types::BIGINT),
             ], ['site', 'template_key']),

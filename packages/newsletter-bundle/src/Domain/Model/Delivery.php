@@ -78,6 +78,11 @@ final class Delivery
         $this->status = DeliveryStatus::Bounced;
     }
 
+    public function interrupted(): void
+    {
+        $this->status = DeliveryStatus::Interrupted;
+    }
+
     public function isPending(): bool
     {
         return DeliveryStatus::Queued === $this->status || DeliveryStatus::Failed === $this->status;

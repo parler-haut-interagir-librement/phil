@@ -212,18 +212,61 @@ abstract class RepositoriesTestCase extends TestCase
 
         $this->newsletter->deliveries->create($sent);
 
-        self::assertTrue($this->newsletter->deliveries->claim('d1'));
-        self::assertFalse($this->newsletter->deliveries->claim('d1'));
-        self::assertTrue($this->newsletter->deliveries->claim('d2'));
-        self::assertFalse($this->newsletter->deliveries->claim('d3'));
-        self::assertFalse($this->newsletter->deliveries->claim('none'));
+        self::assertTrue($this->newsletter->deliveries->claim('d1', $at));
+        self::assertFalse($this->newsletter->deliveries->claim('d1', $at));
+        self::assertTrue($this->newsletter->deliveries->claim('d2', $at));
+        self::assertFalse($this->newsletter->deliveries->claim('d3', $at));
+        self::assertFalse($this->newsletter->deliveries->claim('none', $at));
         self::assertSame(DeliveryStatus::Sending, $this->newsletter->deliveries->get('d1')?->status);
         self::assertSame(1, $this->newsletter->deliveries->get('d2')?->attempts);
         self::assertSame([DeliveryStatus::Sending->value => 2, DeliveryStatus::Sent->value => 1], $this->newsletter->deliveries->countByStatus('c1'));
 
         $this->newsletter->deliveries->save(new Delivery('d1', 's1', 'c1', null, $at));
 
-        self::assertTrue($this->newsletter->deliveries->claim('d1'));
+        self::assertTrue($this->newsletter->deliveries->claim('d1', $at));
+    }
+
+    public function testTheDeliveriesOfAStoppedWorkerAreInterruptedOnceThenQueuedAgain(): void
+    {
+        $deliveries = $this->newsletter->deliveries;
+        $at = new DateTimeImmutable('@1800000000');
+        $limit = $at->modify('+1 hour');
+        $day = $at->modify('+1 day');
+        $ids = static fn (array $closed): array => array_map(static fn (Delivery $delivery): string => $delivery->id.' '.$delivery->status->value, $closed);
+
+        foreach (['first', 'second', 'later', 'queued', 'saved', 'before-1', 'before-2'] as $i => $id) {
+            $deliveries->create(new Delivery($id, 's1', 'c1', null, $at->modify('+'.$i.' seconds'), 'r1'));
+        }
+
+        foreach (['first' => 0, 'second' => 0, 'later' => 1, 'saved' => 0, 'before-1' => 0, 'before-2' => 0] as $id => $seconds) {
+            self::assertTrue($deliveries->claim($id, $limit->modify('+'.($seconds - 1).' seconds')));
+        }
+
+        $saved = $deliveries->get('saved');
+        self::assertInstanceOf(Delivery::class, $saved);
+        $saved->sent($limit);
+
+        $deliveries->save($saved);
+        self::assertNull($this->newsletter->connection->fetchOne("SELECT claimed_at FROM phil_newsletter_delivery WHERE id = 'saved'"), 'Saving ends the claim.');
+        // Claimed before the version that keeps when.
+        $this->newsletter->connection->executeStatement("UPDATE phil_newsletter_delivery SET claimed_at = NULL WHERE id LIKE 'before-%'");
+
+        self::assertSame(['first interrupted'], $ids($deliveries->interrupt($limit, $at, 1)), 'The oldest first.');
+        self::assertSame(['second interrupted', 'before-1 interrupted'], $ids($deliveries->interrupt($limit, $at->modify('+6 seconds'), 10)));
+        self::assertSame([], $deliveries->interrupt($limit, $at, 10));
+        self::assertSame(['before-2 interrupted'], $ids($deliveries->interrupt($limit, $day, 10)));
+        self::assertSame(['interrupted' => 4, 'queued' => 1, 'sending' => 1, 'sent' => 1], $deliveries->countByStatus('c1'));
+        self::assertFalse($deliveries->claim('first', $day));
+        self::assertSame([null], $this->newsletter->connection->fetchFirstColumn("SELECT DISTINCT claimed_at FROM phil_newsletter_delivery WHERE status = 'interrupted'"));
+
+        $deliveries->create(new Delivery('other', 's1', 'c1', null, $at, 'r2'));
+        $deliveries->claim('other', $at);
+        $deliveries->interrupt($limit, $at, 1);
+        self::assertSame(0, $deliveries->requeueInterrupted('none'));
+        self::assertSame(4, $deliveries->requeueInterrupted('r1'));
+        self::assertSame(0, $deliveries->requeueInterrupted('r1'));
+        self::assertSame(['before-1', 'before-2', 'first', 'queued', 'second'], $deliveries->pendingOfRun('r1', null, 10));
+        self::assertSame('interrupted', $deliveries->get('other')?->status->value);
     }
 
     public function testTheOldDeliveriesArePurgedButThoseOfARunStillQueuing(): void

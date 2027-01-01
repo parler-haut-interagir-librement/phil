@@ -159,6 +159,16 @@ final readonly class Campaigns
     }
 
     /**
+     * Closes the messages whose worker stopped while sending them, as `SendRuns::closeInterrupted()` says.
+     *
+     * @return int how many were closed
+     */
+    public function closeInterrupted(): int
+    {
+        return $this->runs->closeInterrupted();
+    }
+
+    /**
      * @return array{deliveries: array<string, int>, clicks: array<int, int>}
      */
     public function results(string $campaignId): array
