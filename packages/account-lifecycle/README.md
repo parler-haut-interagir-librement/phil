@@ -26,7 +26,7 @@ notice once the other side goes inactive or is gone. An account no notice can re
 relation ended — then it is warned all the same, after a longer notice when the policy sets one. Each action happens
 before its state is saved, at the revision it was read: a failure repeats the action on the next run, it never skips it.
 
-It is a plain PHP library on `ext-sodium`, `psr/clock` and `psr/event-dispatcher`. The application plugs in its
+It is a plain PHP library on `ext-sodium`, `psr/clock`, `psr/event-dispatcher` and `psr/log`. The application plugs in its
 accounts, its notices, its erasers — those of `phil/privacy-bundle`, for instance — and its deactivation through
 ports.
 
@@ -88,7 +88,7 @@ $runner->keepAlive($token);                 // from the keep-alive page, on POST
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`, `psr/clock` and `psr/event-dispatcher`.
+PHP 8.5 or later with `ext-sodium`, `psr/clock`, `psr/event-dispatcher` and `psr/log`.
 
 `phil/ddd` 0.1, without a framework, gives the errors of the domain the `DomainError` an application catches them by,
 and the events their `DomainEvent`.

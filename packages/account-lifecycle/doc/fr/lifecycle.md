@@ -123,3 +123,8 @@ paquet ne dit jamais le compte anonymisé.
 
 Avec un répartiteur, l'exécuteur émet `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountErased` et
 `AccountReactivated`, chacun avec l'identifiant du compte et des moments seulement.
+
+Un événement part une seule fois, après l'action. Un écouteur en panne ne l'annule pas et n'est pas rappelé : mettez sur
+une file ce qui ne doit pas se perdre. Le journal donné à l'exécuteur consigne le compte, l'événement et la classe de
+l'erreur, jamais son message, et `RunReport::$undelivered` nomme les comptes d'une tâche. Hors d'une tâche et sans
+journal, l'exception remonte à l'appelant, et l'action reste faite.

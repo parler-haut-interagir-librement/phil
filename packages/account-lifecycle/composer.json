@@ -25,7 +25,8 @@
         "ext-sodium": "*",
         "phil/ddd": "^0.1@dev",
         "psr/clock": "^1.0",
-        "psr/event-dispatcher": "^1.0"
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
@@ -46,7 +47,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

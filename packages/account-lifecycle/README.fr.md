@@ -28,7 +28,7 @@ peut joindre suit son chemin **en silence**, sauf si une relation a pris fin —
 préavis plus long si la politique en fixe un. Chaque action a lieu avant l'enregistrement de son état, à la révision
 lue : un échec répète l'action à la tâche suivante, il ne la saute jamais.
 
-C'est une bibliothèque PHP pure sur `ext-sodium`, `psr/clock` et `psr/event-dispatcher`. L'application branche ses
+C'est une bibliothèque PHP pure sur `ext-sodium`, `psr/clock`, `psr/event-dispatcher` et `psr/log`. L'application branche ses
 comptes, ses avis, ses effaceurs — ceux de `phil/privacy-bundle`, par exemple — et sa désactivation par des ports.
 
 ## État
@@ -89,7 +89,7 @@ $runner->keepAlive($token);                 // from the keep-alive page, on POST
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium`, `psr/clock` et `psr/event-dispatcher`.
+PHP 8.5 ou une version plus récente avec `ext-sodium`, `psr/clock`, `psr/event-dispatcher` et `psr/log`.
 
 `phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape, et
 aux événements leur `DomainEvent`.

@@ -12,13 +12,16 @@ final readonly class RunReport
 {
     /**
      * @param array<value-of<Action>, int> $actions
-     * @param array<string, string>        $failures the failure of each account, by identifier
+     * @param array<string, string>        $failures    the failure of each account, by identifier
+     * @param array<string, string>        $undelivered the class of the error of a listener, by identifier of the
+     *                                                  account: its action was done and counted, and is not replayed
      */
     public function __construct(
         public int $examined,
         public array $actions,
         public array $failures,
         public bool $complete,
+        public array $undelivered = [],
     ) {
     }
 
@@ -30,5 +33,10 @@ final readonly class RunReport
     public function hasFailures(): bool
     {
         return [] !== $this->failures;
+    }
+
+    public function hasUndelivered(): bool
+    {
+        return [] !== $this->undelivered;
     }
 }

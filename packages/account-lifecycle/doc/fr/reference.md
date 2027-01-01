@@ -16,7 +16,7 @@ Chaque type public du paquet, avec son rôle.
 | `EraseMode` | `Delete`, le défaut, et `Anonymize`. |
 | `Notice` et `NoticeKind` | Un avertissement ou un rappel à envoyer, avec son jeton de maintien. |
 | `KeepAliveTokens` et `KeepAliveClaim` | Les jetons du lien de maintien, et ce que dit un jeton vérifié. |
-| `RunReport` | Ce qu'une tâche a fait : comptes regardés, actions, échecs, parcours complet ou non. |
+| `RunReport` | Ce qu'une tâche a fait : comptes regardés, actions, échecs, parcours complet ou non, et comptes dont un écouteur n'a pas pu prendre l'événement. |
 | `ExemptTags` | Une règle d'exemption sur les étiquettes de l'instantané. |
 | `SharedGuardianActivity` | Une règle d'exemption qui partage l'activité entre le compte d'un enfant et ceux de ses répondants. |
 | `InMemoryLifecycleStateStore` | Les états en mémoire. |

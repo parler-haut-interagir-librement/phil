@@ -20,8 +20,10 @@ use Phil\AccountLifecycle\Event\AccountReactivated;
 use Phil\AccountLifecycle\Event\AccountWarned;
 use Phil\AccountLifecycle\Event\ReminderSent;
 use Phil\AccountLifecycle\Exception\InvalidPolicy;
+use Phil\Ddd\Event\DomainEvent;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Carries out the decisions of the lifecycle on the application's accounts.
@@ -30,6 +32,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * run, it never skips it. `run()` looks at the due states, then at the inactive accounts, by pages of 100 on their
  * identifier, each account once and `$limit` at most; `process()` looks at one account, after a sign-in; `keepAlive()`
  * keeps the account a token names — called on POST, never on GET, which mail scanners follow.
+ *
+ * An event leaves once, after the action. A listener that fails undoes nothing: the logger records it, and the report
+ * of a run names the account. Outside a run and without a logger, its exception reaches the caller.
  */
 final readonly class LifecycleRunner
 {
@@ -54,6 +59,7 @@ final readonly class LifecycleRunner
         private ?DeactivatorInterface $deactivator = null,
         iterable $exemptions = [],
         private ?EventDispatcherInterface $dispatcher = null,
+        private ?LoggerInterface $logger = null,
     ) {
         if ($lifecycle->policy->deactivateBefore instanceof DateInterval && !$deactivator instanceof DeactivatorInterface) {
             throw InvalidPolicy::because('a policy that deactivates accounts needs a deactivator');
@@ -74,8 +80,12 @@ final readonly class LifecycleRunner
         $seen = [];
         $actions = [];
         $failures = [];
+        $undelivered = [];
+        $onUndelivered = static function (string $accountId, Exception $exception) use (&$undelivered): void {
+            $undelivered[$accountId] = $exception::class;
+        };
 
-        $examine = function (string $accountId, ?AccountSnapshot $account, ?LifecycleState $state) use ($now, &$seen, &$actions, &$failures, $limit): bool {
+        $examine = function (string $accountId, ?AccountSnapshot $account, ?LifecycleState $state) use ($now, &$seen, &$actions, &$failures, $onUndelivered, $limit): bool {
             if (isset($seen[$accountId])) {
                 return true;
             }
@@ -87,7 +97,7 @@ final readonly class LifecycleRunner
             $seen[$accountId] = $accountId;
 
             try {
-                $action = $this->examine($account, $state, $now)->action;
+                $action = $this->examine($account, $state, $now, $onUndelivered)->action;
                 $actions[$action->value] = ($actions[$action->value] ?? 0) + 1;
             } catch (Exception $exception) {
                 $failures[$accountId] = $exception::class.': '.$exception->getMessage();
@@ -106,7 +116,7 @@ final readonly class LifecycleRunner
             fn (AccountSnapshot $account): bool => $examine($account->id, $account, $this->states->find($account->id)),
         );
 
-        return new RunReport(\count($seen), $actions, $failures, $complete);
+        return new RunReport(\count($seen), $actions, $failures, $complete, $undelivered);
     }
 
     /**
@@ -114,7 +124,7 @@ final readonly class LifecycleRunner
      */
     public function process(string $accountId): Decision
     {
-        return $this->examine($this->accounts->find($accountId), $this->states->find($accountId), $this->clock->now());
+        return $this->examine($this->accounts->find($accountId), $this->states->find($accountId), $this->clock->now(), null);
     }
 
     /**
@@ -135,7 +145,7 @@ final readonly class LifecycleRunner
 
         // The activity first: if the state cannot be removed, the next decision reactivates the account all the same.
         $this->accounts->markActive($state->accountId, $now);
-        $this->reactivate($state, true, $now);
+        $this->reactivate($state, true, $now, null);
 
         return true;
     }
@@ -169,12 +179,15 @@ final readonly class LifecycleRunner
         return true;
     }
 
-    private function examine(?AccountSnapshot $account, ?LifecycleState $state, DateTimeImmutable $now): Decision
+    /**
+     * @param (Closure(string, Exception): void)|null $onUndelivered
+     */
+    private function examine(?AccountSnapshot $account, ?LifecycleState $state, DateTimeImmutable $now, ?Closure $onUndelivered): Decision
     {
         if (!$account instanceof AccountSnapshot) {
             if (Stage::Erasing === $state?->stage) {
                 // The eraser took the account, then failed: what it left is still to erase.
-                return $this->erase($state, $now);
+                return $this->erase($state, $now, $onUndelivered);
             }
 
             // The account left the application by another way: its state goes with it.
@@ -188,20 +201,23 @@ final readonly class LifecycleRunner
         $decision = $this->lifecycle->decide($account, $state, $this->isExempt($account), $now);
 
         if (Action::Erase === $decision->action) {
-            return $this->erase($decision->requireState(), $now);
+            return $this->erase($decision->requireState(), $now, $onUndelivered);
         }
 
         match ($decision->action) {
             Action::None => $decision->state instanceof LifecycleState && $decision->state !== $state ? $this->states->save($decision->state) : null,
-            Action::Warn, Action::Remind => $this->notify($account, $decision->requireState(), $decision->reminder, $now),
-            Action::Deactivate => $this->deactivate($decision->requireState(), $now),
-            Action::Reactivate => $this->reactivate($decision->requireState(), false, $now),
+            Action::Warn, Action::Remind => $this->notify($account, $decision->requireState(), $decision->reminder, $now, $onUndelivered),
+            Action::Deactivate => $this->deactivate($decision->requireState(), $now, $onUndelivered),
+            Action::Reactivate => $this->reactivate($decision->requireState(), false, $now, $onUndelivered),
         };
 
         return $decision;
     }
 
-    private function notify(AccountSnapshot $account, LifecycleState $state, ?int $reminder, DateTimeImmutable $now): void
+    /**
+     * @param (Closure(string, Exception): void)|null $onUndelivered
+     */
+    private function notify(AccountSnapshot $account, LifecycleState $state, ?int $reminder, DateTimeImmutable $now, ?Closure $onUndelivered): void
     {
         if (!$state->silent) {
             $this->notices->send(new Notice(
@@ -217,31 +233,36 @@ final readonly class LifecycleRunner
         }
 
         $this->states->save($state);
-        $this->dispatcher?->dispatch(null === $reminder
+        $this->announce(null === $reminder
             ? new AccountWarned($account->id, $state->eraseAt, $state->silent, $now)
-            : new ReminderSent($account->id, $reminder, $state->eraseAt, $now));
+            : new ReminderSent($account->id, $reminder, $state->eraseAt, $now), $account->id, $onUndelivered);
     }
 
-    private function deactivate(LifecycleState $state, DateTimeImmutable $now): void
+    /**
+     * @param (Closure(string, Exception): void)|null $onUndelivered
+     */
+    private function deactivate(LifecycleState $state, DateTimeImmutable $now, ?Closure $onUndelivered): void
     {
         $this->deactivator($state)->deactivate($state->accountId);
         $this->states->save($state);
-        $this->dispatcher?->dispatch(new AccountDeactivated($state->accountId, $state->eraseAt, $now));
+        $this->announce(new AccountDeactivated($state->accountId, $state->eraseAt, $now), $state->accountId, $onUndelivered);
     }
 
     /**
      * Erases the account once the right to is taken: the state saved as erasing, at the revision the decision read —
      * a reactivation since then makes it stale, and none can remove it after. The account is then read again, so that
      * activity recorded before the claim releases it; the decision that follows is returned.
+     *
+     * @param (Closure(string, Exception): void)|null $onUndelivered
      */
-    private function erase(LifecycleState $state, DateTimeImmutable $now): Decision
+    private function erase(LifecycleState $state, DateTimeImmutable $now, ?Closure $onUndelivered): Decision
     {
         if (Stage::Erasing !== $state->stage) {
             $claimed = $this->states->save($state->erasing());
             $account = $this->accounts->find($state->accountId);
 
             if (!$account instanceof AccountSnapshot || Action::Erase !== $this->lifecycle->decide($account, $state, $this->isExempt($account), $now)->action) {
-                return $this->examine($account, $this->states->save($state->atRevision($claimed->revision)), $now);
+                return $this->examine($account, $this->states->save($state->atRevision($claimed->revision)), $now, $onUndelivered);
             }
 
             $state = $claimed;
@@ -251,12 +272,15 @@ final readonly class LifecycleRunner
 
         $this->eraser->erase($state->accountId, $mode);
         $this->states->remove($state);
-        $this->dispatcher?->dispatch(new AccountErased($state->accountId, $mode, $now));
+        $this->announce(new AccountErased($state->accountId, $mode, $now), $state->accountId, $onUndelivered);
 
         return new Decision(Action::Erase, $state, null);
     }
 
-    private function reactivate(LifecycleState $state, bool $keptAlive, DateTimeImmutable $now): void
+    /**
+     * @param (Closure(string, Exception): void)|null $onUndelivered
+     */
+    private function reactivate(LifecycleState $state, bool $keptAlive, DateTimeImmutable $now, ?Closure $onUndelivered): void
     {
         $wasDeactivated = Stage::Deactivated === $state->stage;
 
@@ -265,7 +289,30 @@ final readonly class LifecycleRunner
         }
 
         $this->states->remove($state);
-        $this->dispatcher?->dispatch(new AccountReactivated($state->accountId, $wasDeactivated, $keptAlive, $now));
+        $this->announce(new AccountReactivated($state->accountId, $wasDeactivated, $keptAlive, $now), $state->accountId, $onUndelivered);
+    }
+
+    /**
+     * @param (Closure(string, Exception): void)|null $onUndelivered where a run gathers what a listener failed to
+     *                                                               take; null outside a run
+     */
+    private function announce(DomainEvent $event, string $accountId, ?Closure $onUndelivered): void
+    {
+        try {
+            $this->dispatcher?->dispatch($event);
+        } catch (Exception $exception) {
+            if (!$onUndelivered instanceof Closure && !$this->logger instanceof LoggerInterface) {
+                throw $exception;
+            }
+
+            // The class alone: the message of a listener may quote an address.
+            $this->logger?->error('A listener failed on an event of the account lifecycle; the action stands.', [
+                'account' => $accountId,
+                'event' => $event::class,
+                'error' => $exception::class,
+            ]);
+            $onUndelivered?->__invoke($accountId, $exception);
+        }
     }
 
     /**

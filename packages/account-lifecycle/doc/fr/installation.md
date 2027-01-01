@@ -40,6 +40,7 @@ $runner = new LifecycleRunner(
     $deactivator,                                // DeactivatorInterface, required when the policy deactivates
     [new ExemptTags('service', 'admin', 'paying')],
     $dispatcher,                                 // Psr\EventDispatcher\EventDispatcherInterface, optional
+    $logger,                                     // Psr\Log\LoggerInterface, facultatif : les écouteurs en panne
 );
 ```
 

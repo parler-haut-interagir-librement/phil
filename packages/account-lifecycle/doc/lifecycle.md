@@ -118,3 +118,8 @@ account anonymized.
 
 With a dispatcher, the runner dispatches `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountErased` and
 `AccountReactivated`, each with the account identifier and moments only.
+
+An event is sent once, after the action. A listener that fails does not undo it and is not called again: put what must
+not be lost on a queue. The logger given to the runner records the account, the event and the class of the error, never
+its message, and `RunReport::$undelivered` names the accounts of a run. Outside a run and without a logger, the
+exception reaches the caller, and the action stands all the same.
