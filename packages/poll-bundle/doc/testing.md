@@ -27,7 +27,8 @@ skipped.
 The suite `tests/Browser` opens the pages of that application in Chrome, through Panther and the chromedriver of the
 system, with each kit: every kind of ballot filled and sent with the keyboard alone, a blank ballot, a ballot refused
 and its alert, the form disabled for someone signed out and once the poll is closed, and the names and roles Chrome
-computes for the groups, the controls and the bars. It runs apart, with the other browser suites:
+computes for the groups, the controls and the bars. Without a Chrome session, these tests are skipped, and
+`composer test:browser` fails. It runs apart, with the other browser suites:
 
 ```sh
 composer test:browser

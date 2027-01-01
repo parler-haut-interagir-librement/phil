@@ -11,7 +11,8 @@
 | `tests/Browser` | A page of the back-office in a real Chrome, served by PHP's built-in server with EasyAdmin's built stylesheet: the background, the text, the accent, the sidebar, an alert, a badge, a table border and the corners computed from the PHIL UX roles in the light scheme, the dark roles in the dark scheme, and a style of the application winning over the theme |
 
 Installed on its own, where FrameworkBundle is a development requirement, the functional suite is skipped. The browser
-suite needs the chromedriver of the system and runs apart, at the end of a batch.
+suite needs the chromedriver of the system and runs apart, at the end of a batch: without a Chrome session its tests are
+skipped, and `composer test:browser` fails.
 
 ```sh
 vendor/bin/phpunit packages/ux-easyadmin-bundle/tests

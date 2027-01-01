@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1049019b901b5621988cf283fb2c7f155e9dfb446a89ec730e8846e3d150fc84 -->
+<!-- phil-dev source-sha256=dc266b0bc80b5b0f88eda73d2cdfb3f95c7295111ae4b82fed679bcfb1585dc2 -->
 # Tests
 
 ## Les tests du bundle
@@ -30,8 +30,8 @@ nomment un serveur ; sans elles, ces tests sont sautés.
 La suite `tests/Browser` ouvre les pages de cette application dans Chrome, par Panther et le chromedriver du système,
 avec chaque kit : chaque sorte de bulletin remplie et envoyée au clavier seulement, un bulletin blanc, un bulletin
 refusé et son alerte, le formulaire désactivé pour une personne non connectée et une fois le sondage fermé, et les noms
-et les rôles que calcule Chrome pour les groupes, les contrôles et les barres. Elle tourne à part, avec les autres
-suites de navigateur :
+et les rôles que calcule Chrome pour les groupes, les contrôles et les barres. Sans session Chrome, ces essais sont
+sautés, et `composer test:browser` échoue. Elle tourne à part, avec les autres suites de navigateur :
 
 ```sh
 composer test:browser
