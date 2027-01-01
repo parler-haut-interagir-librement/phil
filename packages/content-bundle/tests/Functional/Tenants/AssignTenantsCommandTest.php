@@ -92,6 +92,7 @@ final class AssignTenantsCommandTest extends SitesTestCase
         $connection = $this->entityManager()->getConnection();
         $connection->executeStatement("DELETE FROM phil_content_route WHERE slug = 'contact'");
         $connection->executeStatement("UPDATE phil_content_route SET resource_id = ?, tenant_key = ''", [$globex->resourceId]);
+
         $unaddressed = $this->on('acme', function (): ContentReference {
             $page = $this->contents()->create('site_page', 'fr', ['bodySource' => 'Sans adresse.']);
             $this->contents()->publish($page, 'fr');

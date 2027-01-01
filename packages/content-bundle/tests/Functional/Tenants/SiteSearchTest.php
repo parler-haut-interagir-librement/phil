@@ -29,8 +29,8 @@ final class SiteSearchTest extends SitesTestCase
         $shared = $this->publish('globex', 'deux', 'Des lutins partout.', 'shared_page');
 
         $shown = 'shared_page-'.$shared->resourceId.'-fr';
-        self::assertEqualsCanonicalizing([$shown, self::digest('acme').'site_page-'.$acme->resourceId.'-fr'], $this->on('acme', $this->find(...)));
-        self::assertEqualsCanonicalizing([$shown, self::digest('globex').'site_page-'.$globex->resourceId.'-fr'], $this->on('globex', $this->find(...)));
+        self::assertEqualsCanonicalizing([$shown, $this->digest('acme').'site_page-'.$acme->resourceId.'-fr'], $this->on('acme', $this->find(...)));
+        self::assertEqualsCanonicalizing([$shown, $this->digest('globex').'site_page-'.$globex->resourceId.'-fr'], $this->on('globex', $this->find(...)));
         self::assertSame([$shown], $this->find(), 'Outside any site.');
         self::assertCount(1, $this->on('acme', fn (): array => $this->find(['tenant' => 'acme'])));
     }
@@ -63,7 +63,7 @@ final class SiteSearchTest extends SitesTestCase
 
         self::assertNotNull($document);
         self::assertSame(['kind' => 'site_page', 'locale' => 'fr', 'reference' => $page->toString(), 'tenant' => 'acme'], $document->filters);
-        self::assertSame(self::digest('acme').'site_page-'.$page->resourceId.'-fr', $document->id);
+        self::assertSame($this->digest('acme').'site_page-'.$page->resourceId.'-fr', $document->id);
     }
 
     public function testADeletedContentLeavesTheIndex(): void
@@ -86,12 +86,12 @@ final class SiteSearchTest extends SitesTestCase
 
     public function testADocumentOfAnotherProviderIsKept(): void
     {
-        $ids = ['T-page-1', 'listing-4', self::digest('acme').'site_page-1-fr', self::digest('globex').'site_page-1-fr'];
+        $ids = ['T-page-1', 'listing-4', $this->digest('acme').'site_page-1-fr', $this->digest('globex').'site_page-1-fr'];
 
         self::assertSame(\array_slice($ids, 0, 3), $this->on('acme', fn (): array => $this->service(ContentDocumentProvider::class)->visible($ids)));
     }
 
-    private static function digest(string $site): string
+    private function digest(string $site): string
     {
         return 'T-'.substr(hash('sha256', $site), 0, 32).'-';
     }

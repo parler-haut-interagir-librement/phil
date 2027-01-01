@@ -62,7 +62,7 @@ final readonly class PreviewLinks
         #[SensitiveParameter]
         array $previousSecrets = [],
     ) {
-        $this->keys = array_map(self::key(...), [$secret, ...$previousSecrets]);
+        $this->keys = array_map($this->key(...), [$secret, ...$previousSecrets]);
     }
 
     /**
@@ -92,7 +92,7 @@ final readonly class PreviewLinks
             && array_any($this->keys, fn (string $key): bool => hash_equals($this->signature($key, $scope, $reference, $locale, $expires), $signature));
     }
 
-    private static function key(#[SensitiveParameter] string $secret): string
+    private function key(#[SensitiveParameter] string $secret): string
     {
         if ('' === $secret) {
             throw new InvalidArgumentException('A secret of the preview links is empty: see "phil_content.preview.secret" and "phil_content.preview.previous_secrets".');

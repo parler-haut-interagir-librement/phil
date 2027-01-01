@@ -127,7 +127,7 @@ final readonly class ContentDocumentProvider implements DocumentProvider, Visibl
 
         $reference = $this->roots->referenceOf($resource->root());
 
-        $prefix = $this->belongsToTenant($resource) ? self::prefix($this->tenant($resource) ?? '') : '';
+        $prefix = $this->belongsToTenant($resource) ? $this->prefix($this->tenant($resource) ?? '') : '';
 
         return $prefix.$reference->resourceKey.'-'.$reference->resourceId.'-'.($resource->dimension()->locale->value ?? '');
     }
@@ -141,7 +141,7 @@ final readonly class ContentDocumentProvider implements DocumentProvider, Visibl
     public function visible(array $ids): array
     {
         $active = $this->tenants?->active();
-        $own = null === $active ? null : self::prefix($active);
+        $own = null === $active ? null : $this->prefix($active);
 
         return array_values(array_filter($ids, static fn (string $id): bool => 1 !== preg_match(self::TENANT_ID, $id) || (null !== $own && str_starts_with($id, $own))));
     }
@@ -179,7 +179,7 @@ final readonly class ContentDocumentProvider implements DocumentProvider, Visibl
         return $this->read(fn (): ?string => $this->tenants?->owner($row->root()));
     }
 
-    private static function prefix(string $tenant): string
+    private function prefix(string $tenant): string
     {
         return 'T-'.substr(hash('sha256', $tenant), 0, 32).'-';
     }

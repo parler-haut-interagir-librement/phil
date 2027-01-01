@@ -162,6 +162,7 @@ final class PublicationEndpointsTest extends TestCase
         $this->manager->edit($page, 'en', ['slug' => 'hello', 'seoCanonicalUrl' => 'https://elsewhere.example/hello']);
         $this->manager->publish($page, 'fr');
         $this->manager->publish($page, 'en');
+
         $sitemap = new Sitemap();
 
         new ContentUrlProvider($this->contents->locales, $this->resourceRoutes, $this->published, $this->urls)->provide($sitemap, null);

@@ -43,7 +43,7 @@ final readonly class ReferenceList
 
             if (isset($given[$id])) {
                 if ($json->encode([$given[$id]]) !== $json->encode([$reference])) {
-                    throw InvalidReference::because(\sprintf('two different references share the id "%s": %s', $id, self::toldApart($given[$id], $reference)));
+                    throw InvalidReference::because(\sprintf('two different references share the id "%s": %s', $id, $this->toldApart($given[$id], $reference)));
                 }
 
                 continue;
@@ -92,11 +92,11 @@ final readonly class ReferenceList
     /**
      * The two references by their title; by their year too, then their first author, when that is what differs.
      */
-    private static function toldApart(Reference $first, Reference $second): string
+    private function toldApart(Reference $first, Reference $second): string
     {
-        $titles = [self::title($first), self::title($second)];
+        $titles = [$this->title($first), $this->title($second)];
         $years = [$first->date(DateVariable::Issued)?->startYear(), $second->date(DateVariable::Issued)?->startYear()];
-        $authors = [self::firstAuthor($first), self::firstAuthor($second)];
+        $authors = [$this->firstAuthor($first), $this->firstAuthor($second)];
 
         if ($titles[0] !== $titles[1] || ($years[0] === $years[1] && $authors[0] === $authors[1])) {
             return implode(' and ', $titles);
@@ -116,22 +116,22 @@ final readonly class ReferenceList
         return implode(' and ', $named);
     }
 
-    private static function title(Reference $reference): string
+    private function title(Reference $reference): string
     {
-        $title = self::printable($reference->title());
+        $title = $this->printable($reference->title());
 
         return null === $title ? 'an untitled reference' : '"'.$title.'"';
     }
 
-    private static function firstAuthor(Reference $reference): ?string
+    private function firstAuthor(Reference $reference): ?string
     {
-        return self::printable((Creators::of($reference)[0] ?? null)?->familyName());
+        return $this->printable((Creators::of($reference)[0] ?? null)?->familyName());
     }
 
     /**
      * One line of at most 120 columns, for a message; null when nothing is left to read.
      */
-    private static function printable(?string $text): ?string
+    private function printable(?string $text): ?string
     {
         $text = trim((string) preg_replace('/[\p{C}\s]+/u', ' ', $text ?? ''));
 

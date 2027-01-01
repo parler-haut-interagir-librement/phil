@@ -82,7 +82,7 @@ final readonly class ContentUrlProvider implements UrlProvider
                 foreach ($listed as $content) {
                     $reference = $content->reference->toString();
 
-                    if (isset($addresses[$reference]) && !self::isCanonicalElsewhere($content, $addresses[$reference])) {
+                    if (isset($addresses[$reference]) && !$this->isCanonicalElsewhere($content, $addresses[$reference])) {
                         $pages[$reference][$locale->value] = [$addresses[$reference], $content->publishedAt()];
                     }
                 }
@@ -96,7 +96,7 @@ final readonly class ContentUrlProvider implements UrlProvider
      * Whether the page names a page of another host as the one to index: a sitemap lists canonical pages only. A
      * canonical address on the same host is the site's own choice.
      */
-    private static function isCanonicalElsewhere(PublishedContent $content, string $address): bool
+    private function isCanonicalElsewhere(PublishedContent $content, string $address): bool
     {
         $canonical = $content->content instanceof SeoCapable ? $content->content->getSeoCanonicalUrl() : null;
 

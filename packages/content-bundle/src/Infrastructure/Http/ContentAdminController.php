@@ -358,7 +358,7 @@ final readonly class ContentAdminController
             'refusal' => $refusal === $error?->getMessage() ? null : $refusal,
             'error' => $error?->getMessage(),
             'stale' => $stale,
-            'current' => $stale ? self::saidOtherwise($draft, $submitted ?? []) : [],
+            'current' => $stale ? $this->saidOtherwise($draft, $submitted ?? []) : [],
             'revision' => $stale ? $current : $revision ?? $current,
             'done' => '' === $done ? null : $done,
             'named' => $this->copies->named($content, $locale),
@@ -399,7 +399,7 @@ final readonly class ContentAdminController
      *
      * @return array<string, mixed>
      */
-    private static function saidOtherwise(array $draft, array $submitted): array
+    private function saidOtherwise(array $draft, array $submitted): array
     {
         $changed = array_intersect_key($draft, ChangedFields::of($submitted, $draft));
 
