@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FontsBundle\Tests\Unit;
 
 use Override;
+use Phil\Fonts\EmbeddingUsage;
 use Phil\Fonts\FontStyle;
 use Phil\Fonts\Format;
 use Phil\Fonts\Licence\LicenceRecord;
@@ -72,6 +73,20 @@ final class FontCatalogueTest extends TestCase
         file_put_contents($directory.'/B.ttf', Fonts::trueType('B'));
 
         self::assertCount(1, $catalogue->entries());
+    }
+
+    public function testAFontReplacedIsReadAgainAfterAReset(): void
+    {
+        $directory = Directory::with(['A.ttf' => Fonts::trueType('A', fsType: 0)]);
+        $catalogue = new FontCatalogue($directory);
+        self::assertSame(EmbeddingUsage::Installable, $catalogue->face('A')->embedding->usage);
+
+        file_put_contents($directory.'/A.ttf', Fonts::trueType('A', fsType: 2));
+        self::assertSame(EmbeddingUsage::Installable, $catalogue->face('A')->embedding->usage);
+
+        $catalogue->reset();
+
+        self::assertSame(EmbeddingUsage::Restricted, $catalogue->face('A')->embedding->usage);
     }
 
     public function testADirectoryWrittenWithATrailingSlash(): void

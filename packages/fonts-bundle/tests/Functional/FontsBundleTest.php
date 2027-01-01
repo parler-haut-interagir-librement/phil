@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ServicesResetterInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
@@ -56,6 +57,20 @@ final class FontsBundleTest extends KernelTestCase
         self::assertInstanceOf(FontCatalogue::class, $catalogue);
         self::assertSame(['Example Sans.ttf'], array_map(static fn (CatalogueEntry $entry): string => $entry->path, $catalogue->entries()));
         self::assertInstanceOf(PdfFonts::class, self::getContainer()->get(PdfFonts::class));
+    }
+
+    public function testAProcessThatStaysOpenReadsTheFontsAgainAtTheNextRequest(): void
+    {
+        $catalogue = self::getContainer()->get(FontCatalogue::class);
+        $resetter = self::getContainer()->get('services_resetter');
+        self::assertInstanceOf(FontCatalogue::class, $catalogue);
+        self::assertInstanceOf(ServicesResetterInterface::class, $resetter);
+        self::assertNull($catalogue->find('Replaced Sans'));
+
+        new Filesystem()->dumpFile(self::FONTS.'/Example Sans.ttf', Fonts::trueType('Replaced Sans'));
+        $resetter->reset();
+
+        self::assertNotNull($catalogue->find('Replaced Sans'));
     }
 
     public function testTheTwigFunctionWritesTheRules(): void

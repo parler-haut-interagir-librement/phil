@@ -63,6 +63,16 @@ final class FontCatalogue
     }
 
     /**
+     * Forgets the files read, so that the next request or message of a process that stays open reads them again.
+     *
+     * @internal called by the container
+     */
+    public function reset(): void
+    {
+        $this->entries = null;
+    }
+
+    /**
      * The files that could not be read.
      *
      * @return list<CatalogueEntry>

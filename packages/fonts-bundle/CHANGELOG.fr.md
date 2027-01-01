@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e0ffc4ea7d2d52c8191a1f12fd53cc5b7f1815698366dd8475a05812b060a85 -->
+<!-- phil-dev source-sha256=667ff5d204012d83539049dfe161523c5823f5a6b5c9d3198bab70b8333650ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.4-alpha.
 
 - Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
   ainsi que 0.8.
+
+### Corrigé
+
+- Dans un processus qui reste ouvert, comme un consommateur Messenger, le catalogue est relu à chaque requête ou
+  message : une police remplacée gardait sa licence et ses droits d'intégration jusqu'au redémarrage.
 
 ## 0.1.3-alpha - 2026-12-26
 

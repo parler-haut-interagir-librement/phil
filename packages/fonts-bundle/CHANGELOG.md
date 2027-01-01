@@ -14,6 +14,11 @@ The next version is 0.1.4-alpha.
 
 - The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
+### Fixed
+
+- In a process that stays open, such as a Messenger worker, the catalogue is read again at each request or message: a
+  font replaced kept its former licence and embedding rights until a restart.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Security

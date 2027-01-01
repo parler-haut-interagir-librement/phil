@@ -38,6 +38,7 @@ final class FontsServices
             ->setPublic(true);
         $container->register(FontCatalogue::class, FontCatalogue::class)
             ->setArguments([$config['directory'], new Reference(FontFiles::class)])
+            ->addTag('kernel.reset', ['method' => 'reset'])
             ->setPublic(true);
         $container->register(FontFaces::class, FontFaces::class)
             ->setArguments([new Reference(FontCatalogue::class), $config['public_path'], FontDisplay::from($config['font_display'])])
