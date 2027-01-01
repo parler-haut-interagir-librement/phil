@@ -120,6 +120,9 @@ does exactly that).
 Decoded to PHP arrays, `{}` and `[]` are the same value: an empty `data` is accepted as an empty object, and an
 empty body fails on its missing `type`. Any other member of the body is ignored.
 
+An integer of `data` that does not fit in 64 bits is given as a string of its digits. A sender does better to write such
+a reference as a string.
+
 ### `audience`
 
 `audience` is an extension to the recommended envelope. When one key signs for many receivers, a delivery

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e99a44694beac2c7c028097938262394da3858c8f67993eb423a81936daf6170 -->
+<!-- phil-dev source-sha256=adf0f4400b1d0afaecf5be9bbdd5f6765471c717074842e95278a8baefc512a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/standard-webhooks` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- La documentation demande une paire de clés `v1a` par récepteur, ou une `audience`, et dit que Standard Webhooks 1.4.0
+  déprécie `v1a`.
+
+### Corrigé
+
+- Un entier de `data` au-delà de 64 bits est lu comme le texte de ses chiffres. Il devenait un nombre à virgule, et deux
+  références différentes pouvaient être égales.
 
 ## 0.2.0-alpha - 2026-12-16
 

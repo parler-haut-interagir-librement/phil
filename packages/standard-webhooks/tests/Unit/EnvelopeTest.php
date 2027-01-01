@@ -115,4 +115,41 @@ final class EnvelopeTest extends TestCase
 
         Envelope::fromJson('{"type":"a"}')->assertAddressedTo('receiver-1');
     }
+
+    public function testAnIntegerPast64BitsIsReadAsItsDigits(): void
+    {
+        $data = Envelope::fromJson('{"type":"a","data":{"id":12345678901234567890,"next":12345678901234567891,"low":-12345678901234567890,"order":{"ids":[99999999999999999999]}}}')->data;
+
+        self::assertSame(['id' => '12345678901234567890', 'next' => '12345678901234567891', 'low' => '-12345678901234567890', 'order' => ['ids' => ['99999999999999999999']]], $data);
+    }
+
+    public function testTheLargestIntegerStaysAnInteger(): void
+    {
+        self::assertSame(['id' => \PHP_INT_MAX, 'price' => 1.5], Envelope::fromJson('{"type":"a","data":{"id":9223372036854775807,"price":1.5}}')->data);
+        self::assertSame(['id' => '9223372036854775808'], Envelope::fromJson('{"type":"a","data":{"id":9223372036854775808}}')->data);
+    }
+
+    public function testALongNumberOutsideDataLeavesItEmpty(): void
+    {
+        self::assertSame([], Envelope::fromJson('{"type":"1234567890123456789"}')->data);
+        self::assertSame([], Envelope::fromJson('{"type":"1234567890123456789","data":null}')->data);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function fieldsWrittenAsALargeNumber(): iterable
+    {
+        yield 'type' => ['{"type":99999999999999999999}'];
+        yield 'timestamp' => ['{"type":"a","timestamp":99999999999999999999}'];
+        yield 'audience' => ['{"type":"a","audience":99999999999999999999}'];
+        yield 'data' => ['{"type":"a","data":99999999999999999999}'];
+    }
+
+    #[DataProvider('fieldsWrittenAsALargeNumber')]
+    public function testALargeNumberIsNoString(string $body): void
+    {
+        $this->expectException(InvalidWebhookValue::class);
+        Envelope::fromJson($body);
+    }
 }

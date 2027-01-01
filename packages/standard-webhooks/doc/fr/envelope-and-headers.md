@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=848cc56b8c21db7bb42a921549c0634b76ed056f42538a4b9cd62f65d24af6fb -->
+<!-- phil-dev source-sha256=3f272c46bac694c5f6c60917a886324eed8cc7ce842a890268077c19a954a5ed -->
 # Enveloppe et en-têtes
 
 **État : implémenté et testé.** Classes sous `Phil\StandardWebhooks`.
@@ -121,6 +121,9 @@ facultative. **Ne la lisez qu'une fois la signature vérifiée, à partir du mê
 
 Décodés en tableaux PHP, `{}` et `[]` sont la même valeur : un `data` vide est accepté comme objet vide, et un corps
 vide échoue sur son `type` absent. Tout autre membre du corps est ignoré.
+
+Un entier de `data` qui ne tient pas dans 64 bits est donné comme le texte de ses chiffres. Un expéditeur fait mieux
+d'écrire une telle référence comme un texte.
 
 ### `audience`
 

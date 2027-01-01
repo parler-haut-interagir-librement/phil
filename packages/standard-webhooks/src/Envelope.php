@@ -18,6 +18,8 @@ use Phil\StandardWebhooks\Exception\WebhookRejected;
  * under the signature, a delivery received by one receiver still verifies at another for as long as the
  * timestamp tolerance lasts. A receiver that expects an audience refuses an envelope that does not name it.
  *
+ * An integer of `data` past 64 bits is given as a string of its digits.
+ *
  * The body and `data` are JSON objects; a non-empty list is refused. Decoded to arrays, `{}` and `[]` are the
  * same value, so an empty body fails on its missing `type` and an empty `data` is accepted as an empty object.
  */
@@ -68,7 +70,26 @@ final readonly class Envelope
             throw InvalidWebhookValue::because('The webhook envelope "audience" is a string.');
         }
 
+        // Nineteen digits are the shortest integer that may not fit in 64 bits.
+        if (1 === preg_match('/[0-9]{19}/', $rawBody)) {
+            $data = self::exactData($rawBody);
+        }
+
         return new self($type, $timestamp, $data, $audience);
+    }
+
+    /**
+     * Reads "data" again with each integer past 64 bits as its digits: a float would make two references equal. The
+     * other fields stay those of the first reading, where such a number is refused rather than taken for a string.
+     *
+     * @return array<mixed>
+     */
+    private static function exactData(string $rawBody): array
+    {
+        /** @var array{data?: array<mixed>|null} $decoded */
+        $decoded = json_decode($rawBody, true, 64, \JSON_THROW_ON_ERROR | \JSON_BIGINT_AS_STRING);
+
+        return $decoded['data'] ?? [];
     }
 
     /**
