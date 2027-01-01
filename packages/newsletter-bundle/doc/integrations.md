@@ -33,8 +33,9 @@ With `phil/privacy-bundle` installed, `NewsletterPrivacy` answers its access and
 lists each subscription — address, state, dates, lists —, the messages sent and the clicks counted per recipient; the
 erasure deletes them all, and leaves a suppressed address as its keyed hash.
 
-The export holds the history of the consents too. The erasure adds a withdrawal to it and keeps it as proof, the address
-reduced to its keyed hash, until [its deletion](subscriptions.md#the-proof-of-consent).
+The export holds the history of the consents too, each with the name its list had at that time, `list`, and its present
+one, `list_name_now`. The erasure adds a withdrawal to it and keeps it as proof, the address reduced to its keyed hash,
+until [its deletion](subscriptions.md#the-proof-of-consent).
 
 The erasure also forgets an external id that waits for a confirmation: used later, the link of that confirmation ties
 the address to nobody.

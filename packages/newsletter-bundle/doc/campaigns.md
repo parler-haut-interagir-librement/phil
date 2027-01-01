@@ -160,8 +160,11 @@ Before any of these checks, the worker claims the delivery: it becomes `sending`
 failed, and only the worker whose claim lands goes on. When two workers are handed the same `SendDelivery` — a message
 Messenger delivers again, a duplicate on the transport —, the other leaves it, so that no subscriber gets the message
 twice and the run counts it once. Every outcome saves the delivery, which ends the claim: sent, skipped, failed, or
-queued again for a later attempt; an exception gives it back as it was. A worker stopped between the claim and the
-save leaves the delivery `sending`: no resumed run or retry sends it, and `countByStatus()` shows it.
+queued again for a later attempt; an exception gives it back as it was. A worker stopped between the claim and the save
+leaves the delivery `sending`. After an hour, the schedule closes it as `interrupted`, which counts as skipped, so that
+the run ends, and logs a warning with the run and how many: nobody knows whether the message left.
+`SendRuns::sendInterrupted($runId)` sends those of a run again, with the same `Message-ID`, when you decide so. Without
+the Scheduler, call `Campaigns::closeInterrupted()` yourself.
 
 ## Send runs and the circuit breaker
 
@@ -281,9 +284,10 @@ ceiling and its pace per recipient domain, counted for each domain on its own on
 pool the workers share. A list names its profile; a campaign may name another; a template sent on its own goes out
 with the default profile.
 
-Each message carries the profile's sender, `List-Unsubscribe` and `List-Unsubscribe-Post`, `List-Id`,
-`Precedence: bulk` for a campaign, the delivery's id as Mailer metadata, which a provider's webhook sends back, and,
-with `bounces.verp`, a return path that names the delivery.
+Each message carries the profile's sender, `List-Unsubscribe` and `List-Unsubscribe-Post`, `List-Id`, `Precedence: bulk`
+for a campaign, the delivery's id as Mailer metadata, which a provider's webhook sends back, and, with `bounces.verp`, a
+return path that names the delivery. Its `Message-ID` is drawn from the delivery and stays the same when it is sent
+again. Some providers write their own instead.
 
 ## The identification of the sender
 

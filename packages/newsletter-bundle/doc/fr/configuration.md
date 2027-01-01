@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1306d29227b743b031c8d06da838c857ec129284de18daf120b4236bf780e29c -->
+<!-- phil-dev source-sha256=c135c65bc02829dbd6c5b062b1d5e69c82b3eeffe3aa8e17864c9ec06efb8cae -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -90,7 +90,7 @@ phil_newsletter:
 | `subscription.rate_limit.enabled` | `true` | Limite le formulaire d'abonnement public et les confirmations d'une double confirmation ; `rate_limit: false` désactive les limites. Voir [Les limites du formulaire](subscriptions.md#les-limites-du-formulaire). |
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
-| `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation soit envoyée au même abonné. |
+| `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation de la même liste soit envoyée au même abonné. |
 | `confirmation.expire_after` | `30 days` | Combien de temps une inscription que personne ne confirme est gardée, au moins les sept jours où son lien marche ; `null` pour toujours. Voir [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés). |
 | `retention.recipients` | `13 months` | Combien de temps les messages envoyés à chaque personne et ses clics sont gardés ; `null` pour toujours. Voir [Combien de temps c'est gardé](tracking.md#combien-de-temps-cest-gardé). |
 | `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |

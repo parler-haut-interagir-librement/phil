@@ -23,7 +23,7 @@
                     </p>
                     {% if item.body is not empty %}<p class="phil-notifications-item__body">{{ item.body }}</p>{% endif %}
                     <p class="phil-notifications-item__meta">
-                        <time datetime="{{ item.notification.updatedAt|date('c') }}">{{ item.notification.updatedAt|date('Y-m-d H:i') }}</time>
+                        <time datetime="{{ item.notification.updatedAt|date('c') }}">{{ item.notification.updatedAt|date('Y-m-d H:i T') }}</time>
                     </p>
                     <div class="phil-notifications-item__actions">
                         {% if unread %}

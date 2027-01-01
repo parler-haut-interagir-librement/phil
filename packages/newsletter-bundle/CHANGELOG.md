@@ -37,6 +37,26 @@ The next version is 0.11.0-alpha.
   `purgeRecipientClicks()`.
 - **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
   `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
+- **Breaking** for a throttle of your own: `ConfirmationThrottle::allowsConfirmation()` takes the list as its second
+  argument.
+- **Breaking** for a repository of your own: `DeliveryRepository::claim()` takes the moment as its second argument, and
+  `interrupt()` and `requeueInterrupted()` are new. A `match` over `DeliveryStatus` needs the case `Interrupted`.
+- Each proof of consent keeps the name its list had at that time, which the export gives as `list`; `list_name_now` is
+  the present one. Proofs written before have none. The table of the proofs gains the column `list_name`: see
+  [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+
+### Fixed
+
+- Someone who asks for two lists in a row gets the confirmation of each: the delay between two confirmations counted the
+  person, not the list, and the second request waited without a message.
+- A message sent a second time, after a worker stopped before it could note the first, carries the same `Message-ID`, so
+  that a mailbox can tell the copy. The documentation promised it for confirmations, and nothing did it.
+- A profile at its daily ceiling no longer spends the pace of the recipient's domain, and its messages wait for the next
+  day at once, instead of asking again every minute.
+- A message whose worker was stopped while sending it is closed as `interrupted` after an hour, with a warning, and its
+  send run completes; it stayed `sending` for ever. It is not sent again by itself, since it may have left:
+  `SendRuns::sendInterrupted()` does it when you decide so. The table of the deliveries gains a column and an index: see
+  [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
 
 ## 0.10.0-alpha - 2026-12-29
 

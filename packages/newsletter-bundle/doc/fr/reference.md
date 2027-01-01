@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22f4f83885cf55f391239e286ef6140b8519cdc8f9be2e2a2590499f90c988fd -->
+<!-- phil-dev source-sha256=b4596cbc913e82eaf9760977de24d8847c9d70eac3ecdd04b184f2524b67ad3d -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -21,7 +21,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Écrit la partie texte d'un message à partir de son HTML, l'adresse de chaque lien après ses mots |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | interface | Envoie un webhook signé d'un événement d'audience à un récepteur |
 | `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | interface | La boîte où reviennent les rebonds |
-| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | Le délai avant qu'une autre confirmation d'une double confirmation soit envoyée au même abonné |
+| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | Le délai avant qu'une autre confirmation d'une double confirmation à la même liste soit envoyée au même abonné |
 | `Phil\NewsletterBundle\Application\Contract\CurrentSite` | interface | Le site auquel une requête s'adresse |
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | interface | Choisit les destinataires d'une campagne |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | interface | Le rythme d'envoi |
@@ -41,7 +41,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | Une adresse que l'infolettre refuse |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | Un webhook d'audience que le récepteur n'a pas accepté |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Envoie un événement d'audience à un récepteur configuré, comme une livraison Standard Webhooks |
-| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Démarre les campagnes planifiées dont l'heure est venue |
+| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Redemande les campagnes dont personne ne met les messages en file, démarre les planifiées dont l'heure est venue, puis clôt les messages dont le *worker* s'est arrêté |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Lit la boîte des rebonds |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | La planification `newsletter` de Symfony Scheduler |
 | `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Supprime ce qui a expiré, une part bornée à la fois |

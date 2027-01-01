@@ -19,4 +19,7 @@ enum DeliveryStatus: string
     case Skipped = 'skipped';
     case Failed = 'failed';
     case Bounced = 'bounced';
+
+    /** Its worker stopped while sending it: nobody knows whether it left, and it is not sent again by itself. */
+    case Interrupted = 'interrupted';
 }

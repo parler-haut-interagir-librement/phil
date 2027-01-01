@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=085b5329aae427698655b3f76d5b270402f350aae36f2b52c6f98d379c25bab5 -->
+<!-- phil-dev source-sha256=3b92c588ac4cd35ad5f98d3dbde02ae7570b01a4e6d3bd31b4d8745af781837f -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -80,7 +80,7 @@ définit un :
 |---|---|---|
 | Par adresse de client, ou par réseau IPv6 /64 | 10 par heure, fenêtre glissante | `429`, `Too many attempts: please try again later.` |
 | Par adresse saisie, sur chaque site, abonnée ou non | 5 par heure, fenêtre glissante | `429`, la même page |
-| La confirmation d'une double confirmation, par abonné | une toutes les 5 minutes, seau à jetons | Aucune confirmation n'est envoyée ; la page remercie comme toujours |
+| La confirmation d'une double confirmation, par abonné et par liste | une toutes les 5 minutes, seau à jetons | Aucune confirmation n'est envoyée ; la page remercie comme toujours |
 
 L'adresse saisie est dépouillée de ses espaces et mise en minuscules, pour que ses graphies partagent leur compte, et
 elle est comptée qu'elle soit abonnée ou non : les réponses n'apprennent à personne qui est sur une liste. Un refus par le
@@ -152,6 +152,7 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 | Élément | Ce qui est gardé |
 |---|---|
 | Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
+| Liste | Son nom à ce moment, depuis la version 0.11 |
 | Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, ou `expiry` pour une demande que personne n'a confirmée |
 | Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
 | Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
@@ -177,6 +178,7 @@ foreach ($consents->history($site, 'ada@example.com') as $record) {
     $record->evidence->formVersion;     // 2026-12
     $record->evidence->implied;         // ImpliedConsent, or null
     $record->at;
+    $record->listName;                  // the name of the list at that time, or null
 }
 ```
 

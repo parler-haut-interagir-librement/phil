@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdf2a43d552ddd18cd572ee2d1b1b7e22e334093e34c64198e394f4c30562499 -->
+<!-- phil-dev source-sha256=8487f81ed301c06b4089a1762db9980f6e51acc563e5db3c180484a36d5a6f01 -->
 # Intégrations
 
 ## Les automatisations
@@ -34,8 +34,9 @@ Avec `phil/privacy-bundle` installé, `NewsletterPrivacy` répond à ses demande
 site. L'exportation liste chaque abonnement — adresse, état, dates, listes —, les messages envoyés et les clics comptés
 par destinataire ; l'effacement les supprime tous, et laisse une adresse supprimée sous forme de son empreinte à clé.
 
-L'export contient aussi l'historique des consentements. L'effacement y ajoute un retrait et le garde comme preuve,
-l'adresse réduite à son empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
+L'export contient aussi l'historique des consentements, chacun avec le nom que sa liste avait à ce moment, `list`, et
+son nom actuel, `list_name_now`. L'effacement y ajoute un retrait et le garde comme preuve, l'adresse réduite à son
+empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
 
 L'effacement oublie aussi un identifiant externe qui attend une confirmation : utilisé plus tard, le lien de cette
 confirmation ne lie l'adresse à personne.

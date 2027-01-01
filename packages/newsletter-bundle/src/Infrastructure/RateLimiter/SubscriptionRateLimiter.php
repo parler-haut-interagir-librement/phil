@@ -18,7 +18,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
  * - per network address, the client's address or its IPv6 /64 network: how many subscriptions one client posts;
  * - per address typed, on each site, whatever the client: how often one address is subscribed, subscribed already or
  *   not, so that the answer tells nobody who is on a list;
- * - the delay before another confirmation goes to the same subscriber.
+ * - the delay before another confirmation of the same list goes to the same subscriber.
  *
  * The address typed is trimmed and lowercased, so that its variants share their counts. The keys are keyed hashes: the
  * store never holds an address or an email address.
@@ -55,9 +55,9 @@ final readonly class SubscriptionRateLimiter implements ConfirmationThrottle
     }
 
     #[Override]
-    public function allowsConfirmation(string $subscriberId): bool
+    public function allowsConfirmation(string $subscriberId, string $listId): bool
     {
-        return $this->resend->create($this->key($subscriberId))->consume()->isAccepted();
+        return $this->resend->create($this->key($subscriberId."\n".$listId))->consume()->isAccepted();
     }
 
     /**

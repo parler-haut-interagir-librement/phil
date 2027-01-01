@@ -76,6 +76,18 @@ final class NotificationTest extends TestCase
         self::assertSame('n1', $notification->id);
     }
 
+    public function testAnEarlierNotificationCollapsedInOnlyCounts(): void
+    {
+        $at = new DateTimeImmutable('2026-11-08 11:00 UTC');
+        $notification = new Notification('n1', 't', '42', null, $at, '18', NotificationData::from(['event' => 1]));
+
+        $notification->collapse(new Notification('n2', 't', '42', null, $at->modify('-1 second'), '17', NotificationData::from(['event' => 2])));
+        self::assertSame([2, '18', ['event' => 1], $at], [$notification->count, $notification->actor, $notification->data->values, $notification->updatedAt]);
+
+        $notification->collapse(new Notification('n3', 't', '42', null, $at, '19', NotificationData::from(['event' => 3])));
+        self::assertSame([3, '19', ['event' => 3]], [$notification->count, $notification->actor, $notification->data->values]);
+    }
+
     public function testItIsMarkedReadOnce(): void
     {
         $notification = new Notification('n1', 't', '42', null, new DateTimeImmutable());

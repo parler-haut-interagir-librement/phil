@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56389d284a06cc0f1145ff245d3d1b949770bb3c7b8861a36080a57b7fb1977b -->
+<!-- phil-dev source-sha256=50e994bf34782de9acb0c1400a4423906b2fc2bccaf02e76169ba68885ae0a0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ La prochaine version est la 0.10.0-alpha.
 - Un résumé dont le lien de désabonnement est en HTTP n'annonce plus la désinscription en un clic de la RFC 8058, qui
   demande HTTPS : derrière une redirection vers HTTPS, le bouton du client de courriel recevait un `403`. Un
   avertissement nomme le réglage à corriger, `framework.router.default_uri`.
+- Une notification regroupée en retard, par un *worker* plus lent qu'un autre, ne fait plus reculer la date, l'acteur et
+  les données du groupe : le groupe pouvait manquer le résumé suivant. Elle compte toujours pour une de plus.
+- Le centre de notifications nomme le fuseau à côté de chaque heure : la nuit où l'heure recule, deux avis à une heure
+  d'écart se lisaient pareil. Une copie de `_list.html.twig` prend `date('Y-m-d H:i T')`.
 
 ## 0.9.0-alpha - 2026-12-29
 

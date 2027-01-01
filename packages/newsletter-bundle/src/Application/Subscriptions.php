@@ -121,7 +121,7 @@ final readonly class Subscriptions
             $this->subscribers->save($subscriber);
             $this->subscribers->saveMembership(new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now, pendingExternalId: $this->awaiting($externalId, $subscriber, $membership)));
 
-            if ($this->confirmations instanceof ConfirmationThrottle && !$this->confirmations->allowsConfirmation($subscriber->id)) {
+            if ($this->confirmations instanceof ConfirmationThrottle && !$this->confirmations->allowsConfirmation($subscriber->id, $list->id)) {
                 return SubscribeOutcome::ConfirmationDelayed;
             }
 
@@ -420,7 +420,7 @@ final readonly class Subscriptions
 
     private function prove(Subscriber $subscriber, string $listId, ConsentAct $act, ConsentEvidence $evidence, DateTimeImmutable $now): void
     {
-        $this->consents->add($subscriber->site, $subscriber->emailKey(), new ConsentRecord($listId, $act, $evidence, $now));
+        $this->consents->add($subscriber->site, $subscriber->emailKey(), new ConsentRecord($listId, $act, $evidence, $now, $this->lists->get($listId)?->name));
     }
 
     private function validated(string $email): string

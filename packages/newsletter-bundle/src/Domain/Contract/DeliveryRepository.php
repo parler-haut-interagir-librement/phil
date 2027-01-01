@@ -30,7 +30,24 @@ interface DeliveryRepository
      * Marks a delivery still to send — queued or failed — as being sent, and says whether it did: of two workers
      * handed the same message, only the one whose claim lands sends it. Saving the delivery ends the claim.
      */
-    public function claim(string $id): bool;
+    public function claim(string $id, DateTimeImmutable $now): bool;
+
+    /**
+     * Closes as interrupted the deliveries claimed before a moment and never saved since, the oldest first.
+     *
+     * @param DateTimeImmutable $createdBefore the same for a delivery whose claim has no moment, claimed before version
+     *                                         0.11: the moment before which it was created
+     *
+     * @return list<Delivery> the deliveries closed, each given to one caller only
+     */
+    public function interrupt(DateTimeImmutable $claimedBefore, DateTimeImmutable $createdBefore, int $limit): array;
+
+    /**
+     * Puts the interrupted deliveries of a send run back among those still to send.
+     *
+     * @return int how many
+     */
+    public function requeueInterrupted(string $runId): int;
 
     public function get(string $id): ?Delivery;
 

@@ -250,6 +250,7 @@ Phil\NewsletterBundle\Application\SendRuns
   argument 7: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
   argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
   argument 9: @Phil\NewsletterBundle\Domain\Contract\TemplateRepository
+  argument 10: @logger (null on invalid)
 Phil\NewsletterBundle\Application\Sending\AuthenticationWarning
   class: (none)
   public: no

@@ -89,23 +89,24 @@ final class SubscriptionRateLimiterTest extends TestCase
         self::assertFalse($limiter->allowsSubscription($request, 'default', 'b@example.com'));
     }
 
-    public function testOneConfirmationGoesToASubscriberInEachDelay(): void
+    public function testOneConfirmationOfAListGoesToASubscriberInEachDelay(): void
     {
         $limiter = $this->limiter();
 
-        self::assertTrue($limiter->allowsConfirmation('subscriber-1'));
-        self::assertFalse($limiter->allowsConfirmation('subscriber-1'));
-        self::assertTrue($limiter->allowsConfirmation('subscriber-2'));
+        self::assertTrue($limiter->allowsConfirmation('subscriber-1', 'news'));
+        self::assertFalse($limiter->allowsConfirmation('subscriber-1', 'news'));
+        self::assertTrue($limiter->allowsConfirmation('subscriber-1', 'events'));
+        self::assertTrue($limiter->allowsConfirmation('subscriber-2', 'news'));
     }
 
     public function testTheKeysAreKeyedHashesThatNameNoAddress(): void
     {
         $limiter = $this->limiter();
         $limiter->allowsSubscription($this->request('192.0.2.1'), 'default', 'Ada@example.com');
-        $limiter->allowsConfirmation('subscriber-1');
+        $limiter->allowsConfirmation('subscriber-1', 'news');
 
         $hash = static fn (string $part): string => sodium_bin2base64(hash_hmac('sha256', $part, hash_hkdf('sha256', self::SECRET, 32, 'phil_newsletter.subscription_limiter'), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
-        self::assertSame(['ip:'.$hash('192.0.2.1'), 'address:'.$hash("default\nada@example.com"), 'resend:'.$hash('subscriber-1')], $this->keys->getArrayCopy());
+        self::assertSame(['ip:'.$hash('192.0.2.1'), 'address:'.$hash("default\nada@example.com"), 'resend:'.$hash("subscriber-1\nnews")], $this->keys->getArrayCopy());
 
         foreach ($this->keys as $key) {
             self::assertStringNotContainsString('example.com', strtolower($key));

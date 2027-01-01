@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4719f11674a270831b88a1eaba7aa34afbd771787d16e335534805a690ca159 -->
+<!-- phil-dev source-sha256=940551c31fff5d0a44135474f0dbe150248f8c65875d5a921661a7a914f59d59 -->
 # Envoi
 
 ## Types
@@ -24,9 +24,12 @@ répondu} other {Une nouvelle réponse}}`.
 ### Le regroupement
 
 Avec `collapse: true`, une notification rejoint celle du destinataire qui est non lue, du même type, au même sujet et
-venue du même site : une de plus dans son compte, avec l'acteur et les données de la dernière. Sans sujet, toutes les
-notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
+venue du même site : une de plus dans son compte, avec l'acteur et les données de la plus récente. Sans sujet, toutes
+les notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
 `SubjectReference` à ce qui doit rester distinct.
+
+Le sujet décide : deux offres pour deux séances d'une même série se rejoignent si la série est leur sujet, et il ne
+reste que la plus récente. Donnez la séance comme sujet.
 
 ## Le point d'entrée
 

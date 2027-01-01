@@ -23,8 +23,12 @@ other {A new reply}}`.
 ### Collapsing
 
 With `collapse: true`, a notification joins the recipient's unread one of the same type, about the same subject and from
-the same site: one more in its count, with the later actor and data. Without a subject, every unread notification of the
-type becomes a single one, which keeps only the latest data: give a `SubjectReference` to what must stay apart.
+the same site: one more in its count, with the actor and data of the most recent one. Without a subject, every unread
+notification of the type becomes a single one, which keeps only the latest data: give a `SubjectReference` to what must
+stay apart.
+
+The subject decides: two offers for two dates of one series join when the series is their subject, and only the most
+recent date is left. Give the date as the subject.
 
 ## The entry point
 

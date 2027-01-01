@@ -170,7 +170,7 @@ final class PhilNewsletterBundle extends AbstractBundle
                             ->children()
                                 ->append($this->limit('per_ip', 'The subscriptions per client address, or IPv6 /64 network, in each interval.', 10, '1 hour'))
                                 ->append($this->limit('per_address', 'The subscriptions per address typed, on each site, subscribed or not, in each interval.', 5, '1 hour'))
-                                ->scalarNode('resend_delay')->info('The delay before another confirmation goes to the same subscriber, in the format of the Rate Limiter component.')->defaultValue('5 minutes')->cannotBeEmpty()->end()
+                                ->scalarNode('resend_delay')->info('The delay before another confirmation of the same list goes to the same subscriber, in the format of the Rate Limiter component.')->defaultValue('5 minutes')->cannotBeEmpty()->end()
                             ->end()
                         ->end()
                     ->end()

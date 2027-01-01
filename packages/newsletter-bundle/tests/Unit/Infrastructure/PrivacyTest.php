@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Infrastructure;
 
 use Phil\NewsletterBundle\Application\Consents;
+use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
+use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy;
@@ -60,7 +65,7 @@ final class PrivacyTest extends TestCase
                 ['list' => 'gone', 'status' => 'unsubscribed', 'since' => '2026-11-13T10:00:00+00:00'],
                 ['list' => 'The news', 'status' => 'active', 'since' => '2026-11-13T10:00:00+00:00'],
             ],
-            'consents' => [['list' => 'The news', 'act' => 'given', 'source' => 'application', 'text' => 'Send me the news.', 'form_version' => null, 'implied' => null, 'at' => '2026-11-13T10:00:00+00:00']],
+            'consents' => [['list' => 'The news', 'list_name_now' => 'The news', 'act' => 'given', 'source' => 'application', 'text' => 'Send me the news.', 'form_version' => null, 'implied' => null, 'at' => '2026-11-13T10:00:00+00:00']],
             'messages' => [['campaign' => 'c1', 'template' => null, 'status' => 'sent', 'sent_at' => '2026-11-13T10:00:00+00:00']],
             'clicks' => [['campaign' => 'c1', 'link' => 3, 'at' => '2026-11-13T10:00:00+00:00']],
         ], $subscriptions[0]);
@@ -103,6 +108,30 @@ final class PrivacyTest extends TestCase
         self::assertCount(7, $stores);
         self::assertErasureLeavesNoPersonalValue($newsletter->connection, $privacy, DataSubject::fromString('u1'), ...$stores);
         self::assertSame(['bob@example.com'], $newsletter->connection->fetchFirstColumn('SELECT email FROM '.NewsletterSchema::SUBSCRIBERS));
+    }
+
+    public function testAProofNamesItsListAsItWasThen(): void
+    {
+        $newsletter = new Newsletter();
+        $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions, new Consents($newsletter->consents, $newsletter->clock));
+        $list = $newsletter->list('news', false);
+        $newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent(), 'u1', true);
+        $newsletter->lists->save(new MailingList($list->id, $list->site, $list->key, 'Bulletin', false, $list->senderProfile, $list->createdAt));
+
+        $subscriber = $newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertNotNull($subscriber);
+        $newsletter->subscriptions->leave($subscriber->id);
+        $newsletter->consents->add(Site::default(), 'ada@example.com', new ConsentRecord($list->id, ConsentAct::Given, new ConsentEvidence(ConsentSource::Application), $newsletter->clock->now()));
+        $newsletter->consents->add(Site::default(), 'ada@example.com', new ConsentRecord('gone', ConsentAct::Withdrawn, new ConsentEvidence(ConsentSource::Application), $newsletter->clock->now(), 'Old list'));
+
+        $names = array_map(static fn (ConsentRecord $record): ?string => $record->listName, $newsletter->consents->history(Site::default(), 'ada@example.com'));
+        self::assertSame(['The news', 'Bulletin', null, 'Old list'], $names);
+
+        $export = json_encode($privacy->export(DataSubject::fromString('u1')), \JSON_THROW_ON_ERROR);
+
+        foreach (['"list":"The news","list_name_now":"Bulletin","act":"given"', '"list":"Bulletin","list_name_now":"Bulletin","act":"withdrawn"', '"list":null,"list_name_now":"Bulletin","act":"given"', '"list":"Old list","list_name_now":"gone","act":"withdrawn"'] as $proof) {
+            self::assertStringContainsString($proof, $export);
+        }
     }
 
     /**

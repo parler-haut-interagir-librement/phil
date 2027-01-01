@@ -18,6 +18,7 @@ use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
@@ -69,11 +70,16 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
             })
             ->modifyTableByUnquotedName(NewsletterSchema::DELIVERIES, static function (TableEditor $table): void {
                 $table->dropIndexByUnquotedName(NewsletterSchema::DELIVERIES.'_i2')->dropColumnByUnquotedName('run_id');
+                $table->dropIndexByUnquotedName(NewsletterSchema::DELIVERIES.'_i4')->dropColumnByUnquotedName('claimed_at');
+            })
+            ->modifyTableByUnquotedName(NewsletterSchema::CONSENTS, static function (TableEditor $table): void {
+                $table->dropColumnByUnquotedName('list_name');
             })
             ->create();
         $manager->migrateSchema($before);
         $connection->insert(NewsletterSchema::CAMPAIGNS, ['id' => 'c1', 'site' => 'default', 'list_id' => 'l1', 'subject' => 'S', 'body' => 'B', 'preheader' => '', 'click_tracking' => 'aggregate', 'status' => 'sent']);
         $connection->insert(NewsletterSchema::DELIVERIES, ['id' => 'd1', 'subscriber_id' => 's1', 'campaign_id' => 'c1', 'status' => 'sent', 'attempts' => 1, 'created_at' => 1]);
+        $connection->insert(NewsletterSchema::CONSENTS, ['id' => 'p1', 'site' => 'default', 'email_hash' => hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), 'list_id' => 'l1', 'act' => 'given', 'source' => 'form', 'recorded_at' => 1]);
         $connection->insert(NewsletterSchema::MEMBERSHIPS, ['subscriber_id' => 's1', 'list_id' => 'l1', 'status' => 'pending', 'changed_at' => 1]);
 
         $manager->migrateSchema(NewsletterSchema::configure($manager->introspectSchema(), $connection->getDatabasePlatform()));
@@ -81,6 +87,7 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
         $migrated = new Newsletter($connection, false);
         self::assertSame([null, null], [$migrated->campaigns->get('c1')?->author, $migrated->campaigns->get('c1')?->approval]);
         self::assertSame([MembershipStatus::Pending, null], [$migrated->subscribers->membership('s1', 'l1')?->status, $migrated->subscribers->membership('s1', 'l1')?->pendingExternalId]);
+        self::assertSame([null], array_map(static fn (ConsentRecord $record): ?string => $record->listName, $migrated->consents->history(Site::default(), 'ada@example.com')));
         $delivery = $migrated->deliveries->get('d1');
         self::assertInstanceOf(Delivery::class, $delivery);
         self::assertSame([DeliveryStatus::Sent, null], [$delivery->status, $delivery->runId]);

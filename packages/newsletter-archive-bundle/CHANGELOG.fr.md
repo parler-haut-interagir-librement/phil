@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6ce5216c4aebccb69341f9727a596e794466491968c7385964ed734dfa71c6d -->
+<!-- phil-dev source-sha256=2826b6cbfe71668d28f56b930bde7ac45d7e957a332dfb651fe659e14aad0aee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,7 +14,7 @@ La prochaine version est la 0.1.7-alpha.
 ### Sécurité
 
 - Exige `phil/newsletter-bundle` 0.11.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées. Exécutez sa migration, qui ajoute trois index.
+  acceptées. Exécutez sa migration, qui ajoute des colonnes et des index.
 
 ### Corrigé
 

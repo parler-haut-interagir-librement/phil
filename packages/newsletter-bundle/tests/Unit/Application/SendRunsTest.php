@@ -367,6 +367,94 @@ final class SendRunsTest extends TestCase
         self::assertSame(SendRunStatus::Completed, $this->runs()->get($id)->status);
     }
 
+    /**
+     * Nobody knows whether the message left: it is not sent again by itself.
+     */
+    public function testAMessageWhoseWorkerStoppedIsClosedAfterAnHourAndItsRunCompletes(): void
+    {
+        $ada = $this->subscribe('ada@example.com');
+        $this->subscribe('bob@example.com');
+        $id = $this->queued();
+        $deliveryId = Delivery::idFor('c1', $ada->id);
+        self::assertTrue($this->newsletter->deliveries->claim($deliveryId, $this->newsletter->clock->now()));
+        $this->deliverAll();
+
+        $status = fn (): ?string => $this->newsletter->deliveries->get($deliveryId)?->status->value;
+        $this->newsletter->clock->modify('+1 hour');
+        new DispatchDueCampaignsHandler($this->campaigns())(new DispatchDueCampaigns());
+        self::assertSame(['sending', SendRunStatus::Running], [$status(), $this->runs()->get($id)->status]);
+
+        $this->newsletter->clock->modify('+1 second');
+        $logger = new RecordingLogger();
+        $tick = new DispatchDueCampaignsHandler($this->campaigns(logger: $logger));
+        $tick(new DispatchDueCampaigns());
+        $tick(new DispatchDueCampaigns());
+        $this->deliverAll();
+
+        $run = $this->runs()->get($id);
+        self::assertSame(['interrupted', SendRunStatus::Completed, 1, 1], [$status(), $run->status, $run->count(SendRunCounter::Sent), $run->count(SendRunCounter::Skipped)]);
+        self::assertSame(['bob@example.com'], $this->recipients());
+        self::assertSame([['warning', ['count' => 1, 'run' => $id]]], array_map(static fn (array $record): array => [$record[0], $record[2]], $logger->records));
+    }
+
+    public function testAnOperatorSendsTheInterruptedMessagesOfARunAgainOnce(): void
+    {
+        $ada = $this->subscribe('ada@example.com');
+        $id = $this->queued();
+        $deliveryId = Delivery::idFor('c1', $ada->id);
+        $this->newsletter->deliveries->claim($deliveryId, $this->newsletter->clock->now());
+        $this->newsletter->clock->modify('+3601 seconds');
+        self::assertSame(1, $this->runs()->closeInterrupted());
+
+        self::assertSame(1, $this->runs()->sendInterrupted($id));
+        self::assertSame(0, $this->runs()->get($id)->count(SendRunCounter::Skipped), 'It is no longer a message left out.');
+        self::assertSame(0, $this->runs()->sendInterrupted($id));
+        self::assertEquals(array_fill(0, 3, new SendDelivery($deliveryId)), $this->newsletter->bus->messages(SendDelivery::class), 'Asked for again, in case the queue lost it.');
+        $this->deliverAll();
+
+        $run = $this->runs()->get($id);
+        self::assertSame([SendRunStatus::Completed, 1, 0], [$run->status, $run->count(SendRunCounter::Sent), $run->count(SendRunCounter::Skipped)]);
+        self::assertSame(['ada@example.com'], $this->recipients());
+        self::assertSame('<'.$deliveryId.'@example.com>', $this->newsletter->mailer->sent[0]->getHeaders()->get('Message-ID')?->getBodyAsString());
+    }
+
+    public function testThePausedRunKeepsItsInterruptedMessagesUntilItResumesAndACancelledOneRefuses(): void
+    {
+        $ada = $this->subscribe('ada@example.com');
+        $this->subscribe('bob@example.com');
+        $id = $this->queued();
+        $this->newsletter->deliveries->claim(Delivery::idFor('c1', $ada->id), $this->newsletter->clock->now());
+        $this->newsletter->clock->modify('+3601 seconds');
+        $this->runs()->closeInterrupted();
+        $this->runs()->pause($id);
+
+        $asked = fn (): int => \count($this->newsletter->bus->messages(SendDelivery::class));
+        self::assertSame(1, $this->runs()->sendInterrupted($id));
+        self::assertSame(2, $asked());
+
+        $this->runs()->resume($id);
+        self::assertSame(4, $asked());
+
+        $this->runs()->cancel($id);
+        $this->refused('The messages of a cancelled send run are not sent again.', fn (): int => $this->runs()->sendInterrupted($id));
+    }
+
+    public function testAnInterruptedMessageOfNoRunIsClosedToo(): void
+    {
+        $now = $this->newsletter->clock->now();
+
+        foreach (['d1', 'd2'] as $delivery) {
+            $this->newsletter->deliveries->create(new Delivery($delivery, 's1', null, 'welcome', $now));
+            $this->newsletter->deliveries->claim($delivery, $now);
+        }
+
+        $this->newsletter->clock->modify('+3601 seconds');
+        $logger = new RecordingLogger();
+
+        self::assertSame(2, $this->campaigns(logger: $logger)->closeInterrupted());
+        self::assertSame([['count' => 2, 'run' => null]], array_column($logger->records, 2));
+    }
+
     public function testACampaignLostForMoreThanADayIsLeftToAnOperator(): void
     {
         $this->subscribe('ada@example.com');
@@ -803,6 +891,26 @@ final class SendRunsTest extends TestCase
         return $campaign;
     }
 
+    /**
+     * Starts the campaign `c1` and queues its messages; gives the id of its run.
+     */
+    private function queued(): string
+    {
+        $this->campaigns()->sendNow($this->approved('c1'));
+        $id = SendRun::idFor('c1', 1);
+        $this->campaignHandler()(new SendCampaign('c1', $id));
+
+        return $id;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function recipients(): array
+    {
+        return array_map(static fn (Email $email): string => $email->getTo()[0]->getAddress(), $this->newsletter->mailer->sent);
+    }
+
     private function subscribe(string $email): Subscriber
     {
         $this->newsletter->subscriptions->subscribe($this->list, $email, Newsletter::consent());
@@ -818,7 +926,7 @@ final class SendRunsTest extends TestCase
         $this->tokens->setToken(new UsernamePasswordToken(new InMemoryUser($user, null, $this->granted), 'main', $this->granted));
     }
 
-    private function campaigns(ApprovalPolicy $policy = new ApprovalPolicy(), bool $withTokens = true, bool $withEvents = true): Campaigns
+    private function campaigns(ApprovalPolicy $policy = new ApprovalPolicy(), bool $withTokens = true, bool $withEvents = true, ?LoggerInterface $logger = null): Campaigns
     {
         $authorization = new readonly class($this->granted) implements AuthorizationCheckerInterface {
             /**
@@ -836,7 +944,7 @@ final class SendRunsTest extends TestCase
             }
         };
 
-        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), $policy, $authorization, $withTokens ? $this->tokens : null, $withEvents ? $this->newsletter->events : null);
+        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(logger: $logger), $policy, $authorization, $withTokens ? $this->tokens : null, $withEvents ? $this->newsletter->events : null);
     }
 
     private function runs(?BreakerPolicy $breaker = null): SendRuns

@@ -20,7 +20,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Writes the text part of a message from its HTML, the address of each link after its words |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | interface | Sends one signed webhook of an audience event to a receiver |
 | `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | interface | The mailbox the bounces come back to |
-| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | The delay before another confirmation of a double opt-in goes to the same subscriber |
+| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | The delay before another confirmation of a double opt-in to the same list goes to the same subscriber |
 | `Phil\NewsletterBundle\Application\Contract\CurrentSite` | interface | The site a request is for |
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | interface | Chooses the recipients of a campaign |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | interface | The pace of sending |
@@ -40,7 +40,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | An address the newsletter refuses |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | An audience webhook the receiver did not accept |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Sends an audience event to a configured receiver, as a Standard Webhooks delivery |
-| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Starts the scheduled campaigns whose time has come |
+| `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Asks again for the campaigns whose messages nobody queues, starts the scheduled ones whose time has come, then closes the messages whose worker stopped |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Reads the bounce mailbox |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | The schedule `newsletter` of Symfony Scheduler |
 | `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, a bounded share at a time |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7376719a97de6364cde437ebff66eb07b8e24663cca353375bfa0311915d21b6 -->
+<!-- phil-dev source-sha256=df220e5433c91bcade2490d0ff7d1dc6ef6d83f242cc23a75e9df69a3120b794 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,27 @@ La prochaine version est la 0.11.0-alpha.
 - **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
   champ caché `consent`, avec `fingerprint` pour valeur : voir
   [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
+- **Rupture** pour un limiteur à vous : `ConfirmationThrottle::allowsConfirmation()` prend la liste en deuxième
+  argument.
+- **Rupture** pour un dépôt à vous : `DeliveryRepository::claim()` prend l'instant en deuxième argument, et
+  `interrupt()` et `requeueInterrupted()` sont nouveaux. Un `match` sur `DeliveryStatus` a besoin du cas `Interrupted`.
+- Chaque preuve de consentement garde le nom que sa liste avait à ce moment, donné par l'export dans `list` ;
+  `list_name_now` est le nom actuel. Les preuves déjà écrites n'en ont pas. La table des preuves gagne la colonne
+  `list_name` : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+
+### Corrigé
+
+- Une personne qui demande deux listes de suite reçoit la confirmation de chacune : le délai entre deux confirmations
+  comptait la personne, pas la liste, et la seconde demande attendait sans courriel.
+- Un message envoyé une deuxième fois, après l'arrêt d'un *worker* avant qu'il ait noté le premier envoi, porte le même
+  `Message-ID`, pour que la boîte reconnaisse la copie. La documentation le promettait pour les confirmations, et rien
+  ne le faisait.
+- Un profil arrivé à son plafond du jour ne dépense plus la cadence du domaine destinataire, et ses messages attendent
+  tout de suite le lendemain, au lieu de redemander chaque minute.
+- Un message dont le *worker* a été arrêté pendant l'envoi est clos comme `interrupted` après une heure, avec un
+  avertissement, et son exécution se termine ; il restait `sending` pour toujours. Il ne repart pas de lui-même, car il
+  est peut-être parti : `SendRuns::sendInterrupted()` le renvoie si vous le décidez. La table des envois gagne une
+  colonne et un index : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
 
 ## 0.10.0-alpha - 2026-12-29
 

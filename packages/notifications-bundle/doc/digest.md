@@ -152,6 +152,9 @@ sending the same run: a message Messenger delivers again after a failure still r
 
 ## The retention
 
-`Retention::purge()` deletes the read and archived notifications last changed more than `retention.read_days` ago, and
-the unread ones more than `retention.unread_days` ago, a thousand at a time, up to a hundred thousand a run.
+`Retention::purge()` deletes the read and archived notifications dated more than `retention.read_days` ago, and the
+unread ones more than `retention.unread_days` ago, a thousand at a time, up to a hundred thousand a run.
 `bin/console phil:notifications:purge` runs it at once.
+
+The date that counts is that of the notification, or of the last one collapsed into it: reading or archiving it does not
+start it again. One read on its 100th day is deleted at the next run, with `read_days: 90`.

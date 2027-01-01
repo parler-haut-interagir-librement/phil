@@ -63,7 +63,8 @@ use Throwable;
  * A sender profile that does not say who sends stops the message with `SenderNotIdentified`, its delivery left queued.
  *
  * The delivery is claimed before anything else — `sending` until it is saved again —, so that of two workers handed
- * the same message, by a redelivery or a duplicate, only one sends it and counts it.
+ * the same message, by a redelivery or a duplicate, only one sends it and counts it. One whose worker stopped meanwhile
+ * is closed by `SendRuns::closeInterrupted()`.
  *
  * The email goes through Symfony Mailer's transports, never `MailerInterface`: with `SendEmailMessage` routed to a
  * Messenger transport, the address and the signed unsubscription link would wait in a second queue, and a refusal
@@ -104,7 +105,7 @@ final readonly class SendDeliveryHandler
 
         $run = null === $delivery->runId ? null : $this->runs?->find($delivery->runId);
 
-        if (SendRunStatus::Paused === $run?->status || !$this->deliveries->claim($delivery->id)) {
+        if (SendRunStatus::Paused === $run?->status || !$this->deliveries->claim($delivery->id, $this->clock->now())) {
             return;
         }
 

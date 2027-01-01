@@ -60,6 +60,7 @@ final readonly class DbalConsentRepository implements ConsentRepository
                 'site' => $site->key,
                 'email_hash' => $hash,
                 'list_id' => $record->listId,
+                'list_name' => $record->listName,
                 'act' => $record->act->value,
                 'source' => $record->evidence->source->value,
                 'wording' => $record->evidence->wording,
@@ -74,7 +75,7 @@ final readonly class DbalConsentRepository implements ConsentRepository
     public function history(Site $site, string $emailKey): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT list_id, act, source, wording, form_version, implied, recorded_at FROM %s WHERE site = ? AND email_hash IN (?) ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
+            \sprintf('SELECT list_id, list_name, act, source, wording, form_version, implied, recorded_at FROM %s WHERE site = ? AND email_hash IN (?) ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
             [$site->key, $this->hashes($site, $emailKey, [$this->key, ...$this->previousKeys])],
             [ParameterType::STRING, ArrayParameterType::STRING],
         );
@@ -84,6 +85,7 @@ final readonly class DbalConsentRepository implements ConsentRepository
             ConsentAct::from(Sql::string($row['act'])),
             self::evidence($row),
             Sql::instant($row['recorded_at']),
+            Sql::nullableString($row['list_name']),
         ), $rows);
     }
 

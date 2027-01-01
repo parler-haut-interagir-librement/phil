@@ -255,16 +255,18 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     }
 
     /**
-     * The database counts, so that two notifications collapsed at once both add one.
+     * The database counts, so that two notifications collapsed at once both add one, and keeps the actor, the data and
+     * the date of the latest, whichever is recorded last. MySQL sets the columns from left to right, each read by the
+     * next ones: `updated_at` stays after those that compare with it.
      *
      * @return bool false when the notification kept was read or archived since it was found
      */
     private function collapse(Notification $kept, Notification $later): bool
     {
         return 0 < $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET occurrences = occurrences + 1, actor = ?, data = ?, updated_at = ?, digested_at = NULL WHERE id = ? AND state = ?', self::TABLE),
-            [$later->actor, $this->json($later->data), $later->createdAt, $kept->id, NotificationState::Unread->value],
-            [ParameterType::STRING, ParameterType::STRING, self::INSTANT, ParameterType::STRING, ParameterType::STRING],
+            \sprintf('UPDATE %s SET occurrences = occurrences + 1, actor = CASE WHEN updated_at <= ? THEN ? ELSE actor END, data = CASE WHEN updated_at <= ? THEN ? ELSE data END, updated_at = CASE WHEN updated_at <= ? THEN ? ELSE updated_at END, digested_at = NULL WHERE id = ? AND state = ?', self::TABLE),
+            [$later->createdAt, $later->actor, $later->createdAt, $this->json($later->data), $later->createdAt, $later->createdAt, $kept->id, NotificationState::Unread->value],
+            [self::INSTANT, ParameterType::STRING, self::INSTANT, ParameterType::STRING, self::INSTANT, self::INSTANT, ParameterType::STRING, ParameterType::STRING],
         );
     }
 
