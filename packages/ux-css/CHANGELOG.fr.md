@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=481fe816c91cf45fdf0ab2252f0b5d09909295deaeb6428cf4321bfdc3804d6d -->
+<!-- phil-dev source-sha256=157f2da065275538867a1f01bab90e79481968966fba8f3edff9a4ede580d8f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.9.1-alpha.
+
+### Modifié
+
+- Les dialogues, l'image de la visionneuse, les panneaux placés contre un bouton et les panneaux du haut ou du bas font
+  au plus la hauteur de l'écran quand les barres du navigateur d'un téléphone sont affichées, en `svh` : ils ne sautent
+  plus pendant que ces barres vont et viennent. Un panneau de côté, haut comme l'écran, garde `dvh`.
 
 ### Corrigé
 

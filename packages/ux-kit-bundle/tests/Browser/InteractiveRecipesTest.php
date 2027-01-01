@@ -360,6 +360,26 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * At the last slide, the button just pressed keeps the focus: it is announced as unavailable, and looks it.
+     */
+    #[DataProvider('modes')]
+    public function testTheButtonOfACarouselKeepsTheFocusAtTheLastSlide(string $page): void
+    {
+        $next = 'document.querySelector("#carousel [data-slot=carousel-next]")';
+
+        $this->open($page);
+        $this->waitUntil('!'.$next.'.hidden');
+        $this->focus('#carousel [data-slot=carousel-next]');
+        $this->press(WebDriverKeys::ENTER);
+        $this->waitUntil('document.querySelector("#carousel [data-slot=carousel-previous]").ariaDisabled === "false"');
+        $this->perform('(() => { const list = document.querySelector("#carousel [data-slot=carousel-content]"); list.scrollTo({left: (getComputedStyle(list).direction === "rtl" ? -1 : 1) * list.scrollWidth, behavior: "instant"}); })()');
+        $this->waitUntil($next.'.ariaDisabled === "true"');
+
+        $this->press(WebDriverKeys::ENTER);
+        self::assertSame([true, false, true], $this->read('[document.activeElement === '.$next.', '.$next.'.disabled, Number(getComputedStyle('.$next.').opacity) < 1]'));
+    }
+
+    /**
      * The skip link is the first stop of the keyboard, shown with the focus, and leads to the main content (WCAG 2.4.1).
      */
     #[DataProvider('modes')]

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d744651d4f8ddf8b4107e56e8b936982dd7ab0ed1822fd7cb84b2d7b900f48ee -->
+<!-- phil-dev source-sha256=033a8eda947140033a6837bbfa61fcd0a56290bda5df6fb94b652c94d35c99b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,8 +42,17 @@ La prochaine version est la 0.11.1-alpha.
   roulement de tambour : ils sont dits ensemble ; un message donné deux fois est dit chaque fois ; les célébrations se
   font aussi discrètes quand le stockage de session est plein ; avec `autoplay` et un premier message vide, le suivant
   s'affiche sans JavaScript.
+- `Celebration` finit après sa `duration` sur un appareil lent aussi, où elle durait jusqu'à plusieurs fois plus
+  longtemps : une image compte pour le temps qu'elle a pris, et les pièces avancent autant. Le temps où l'onglet est
+  caché ne compte toujours pas.
+- `Carousel` : le bouton pressé jusqu'à la dernière diapositive garde le focus, qui retournait en haut de la page. Il est
+  `aria-disabled` plutôt que `disabled` : une règle ou un essai à vous sur `:disabled` prend `[aria-disabled="true"]`.
+  Une copie de la recette prend le nouveau contrôleur.
+- `phil:ux-kit:migrate-images` double la barre oblique inverse d'un texte, qu'un composant lit comme un échappement :
+  `C:\new` la perdait.
 - `ThemeSwitcher` : quand le navigateur refuse le stockage, le thème choisi est gardé quand le sélecteur revient dans
-  la même page, par exemple après une visite Turbo.
+  la même page, par exemple après une visite Turbo. Un stockage vidé dans un autre onglet, par `localStorage.clear()`,
+  redonne aussitôt le schéma du système.
 - `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
   ramené hors de dessous.
 - `image_check()` signale un texte de remplacement fait seulement d'espaces.

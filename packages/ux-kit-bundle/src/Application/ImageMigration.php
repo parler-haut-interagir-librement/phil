@@ -321,7 +321,8 @@ final readonly class ImageMigration
 
     /**
      * An attribute of the recipe, its value as it was, between the quotes its text does not hold; null when its text
-     * holds both kinds, or a Twig block, which a component reads as text.
+     * holds both kinds, or a Twig block, which a component reads as text. A component reads that text as the body of a
+     * Twig string, hence each backslash doubled.
      */
     private function attribute(string $name, string $value): ?string
     {
@@ -332,6 +333,8 @@ final readonly class ImageMigration
         if (($isDouble && $isSingle) || 1 === preg_match('/\{[%#]/', $text)) {
             return null;
         }
+
+        $value = implode('', array_map(static fn (string $piece): string => str_starts_with($piece, '{{') ? $piece : str_replace('\\', '\\\\', $piece), $this->pieces($value)));
 
         return $isDouble || (str_contains($value, '"') && !str_contains($value, "'")) ? $name."='".$value."'" : $name.'="'.$value.'"';
     }

@@ -111,7 +111,7 @@ rows of headers.
 
 | Elements | What they get |
 |---|---|
-| `dialog` | The whole width, at most `--phil-panel-md` or `--phil-dialog-size`, at most the height of the screen, scrolling inside; modal or not |
+| `dialog` | The whole width, at most `--phil-panel-md` or `--phil-dialog-size`, at most the height of the screen with the bars of a phone's browser shown, in `svh`, scrolling inside; modal or not |
 | `dialog > footer` | Its actions at the end of the line |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Holds the page still behind a modal |

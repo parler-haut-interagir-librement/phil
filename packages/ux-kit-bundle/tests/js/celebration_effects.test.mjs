@@ -494,7 +494,7 @@ test('painter: paints frame by frame, holds, takes up, ends and frees its bitmap
     painter.receive({ type: 'recolor', from: [], to: [] });
     painter.receive({ type: 'resume' });
     assert.equal(frames.size, 0, 'nothing to paint yet');
-    assert.equal(painter.receive({ type: 'start', id: 7, canvas, pieces: balloons(box()), width: 100, height: 50, ratio: 2, duration: 200, effect: 'balloons' }), true);
+    assert.equal(painter.receive({ type: 'start', id: 7, canvas, pieces: balloons(box()), width: 100, height: 50, ratio: 2, duration: 1100, effect: 'balloons' }), true);
     assert.deepEqual([canvas.width, canvas.height], [200, 100]);
     assert.deepEqual(context.calls[0], ['scale', 2, 2]);
     run(1);
@@ -507,7 +507,7 @@ test('painter: paints frame by frame, holds, takes up, ends and frees its bitmap
     run(1, 1000);
     assert.equal(painter.elapsed, 2 * FIRST_STEP, 'the first frame after a hold counts as one');
     run(1, 1000);
-    assert.equal(painter.elapsed, 2 * FIRST_STEP + LONGEST_STEP);
+    assert.equal(painter.elapsed, 2 * FIRST_STEP + 1000, 'a slow frame counts for the time it took');
     const before = painter.pieces.length;
     painter.receive({ type: 'pop', x: -999, y: -999 });
     assert.equal(painter.pieces.length, before);
@@ -531,6 +531,32 @@ test('painter: paints frame by frame, holds, takes up, ends and frees its bitmap
     painter.receive({ type: 'stop' });
     assert.equal(posted.length, 3, 'stopped once');
     assert.equal(painter.start({ canvas: { getContext: () => null }, pieces: [], width: 1, height: 1, duration: 1, effect: 'confetti' }), false);
+});
+
+test('painter: on a slow device, the pieces move as far as on a fast one, and the end comes on time', () => {
+    const paint = (step) => {
+        let tick;
+        const posted = [];
+        const painter = new Painter((message) => posted.push(message), { frame: (callback) => (tick = callback), cancel: () => {} });
+        const canvas = { width: 1, height: 1, getContext: () => new RecordingContext() };
+        const pieces = [{ shape: 'spark', x: 0, y: 0, vx: 0.2, vy: -0.4, size: 2, angle: 0, spin: 0.01, color: 'red', delay: 0, life: Infinity }];
+        painter.start({ id: 1, canvas, pieces, width: 100, height: 100, duration: 2000, effect: 'fireworks' });
+        let now = 0;
+        tick(now);
+
+        while (now < 1280) {
+            tick((now += step));
+        }
+
+        const { x, y, angle } = pieces[0];
+        tick((now += 2000));
+
+        return { x, y, angle, posted };
+    };
+
+    const fast = paint(LONGEST_STEP);
+    assert.deepEqual(paint(640), fast);
+    assert.deepEqual(fast.posted, [{ type: 'end', id: 1 }]);
 });
 
 test('painter: without frames of its own, a timer of about sixty a second', async () => {

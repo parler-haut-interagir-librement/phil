@@ -861,7 +861,7 @@ The controller `carousel`:
 |---|---|---|
 | Value | `orientation`, `options`, `autoplay`, `pauseLabel`, `playLabel` | As the props, `loop` read from `options` |
 | Target | `viewport`, `previous`, `next`, `toggle` | The scroller, the buttons, the pause button |
-| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | One slide at a time, the arrows, the ends disabled |
+| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | One slide at a time, the arrows, the buttons `aria-disabled` at the ends, where they keep the focus |
 | Action | `hold`, `release`, `toggleAutoplay` | Automatic play held or paused |
 | Event | `carousel:select` | `{index, count}` when the slide changes |
 
@@ -1747,7 +1747,7 @@ controller runs, its legend read by screen readers alone and three `toggle` labe
 `dark` and `system`, the last checked. Controller `theme-switcher`: the action `choose`, the targets `option`, the event
 `theme-switcher:change`, whose `detail.theme` is the choice. The choice is kept in the `localStorage` of the browser
 under `storageKey` and written on the root as `data-theme`, which phil-ux reads; `system` removes both, and the page
-follows `prefers-color-scheme` again. A choice made in another tab follows. Where the storage is refused, the choice
+follows `prefers-color-scheme` again. A choice made in another tab follows, as does a storage emptied there. Where the storage is refused, the choice
 holds for the page alone.
 
 | Prop | Default | |

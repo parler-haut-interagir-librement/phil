@@ -32,7 +32,8 @@ export default class extends Controller {
     static values = { key: { type: String, default: 'theme' }, scope: { type: String, default: '' } };
 
     #follow = (event) => {
-        if (event.key === this.keyValue) {
+        // The key is null when the other tab emptied the whole storage.
+        if (event.key === this.keyValue || event.key === null) {
             kept.delete(this.keyValue);
             this.#show(stored(storage, this.keyValue));
         }

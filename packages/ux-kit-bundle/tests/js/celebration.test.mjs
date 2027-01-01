@@ -441,8 +441,8 @@ test('celebration: holds while the tab is hidden, then takes up where it was', (
     assert.equal(frames.size, 1);
     run(1, 5000);
     assert.equal(controller.painter.elapsed, elapsed + 16, 'the first frame after the pause counts as one');
-    run(1, 5000);
-    assert.equal(controller.painter.elapsed, elapsed + 16 + 64, 'a late frame counts as 64 milliseconds at most');
+    run(1, 500);
+    assert.equal(controller.painter.elapsed, elapsed + 16 + 500, 'a late frame counts for the time it took');
     assert.equal(canvases(element).length, 1);
     controller.disconnect();
 });

@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.9.1-alpha.
 
+### Changed
+
+- The dialogs, the image of the lightbox, the panels placed against a button and the sheets at the top or at the foot
+  are at most as high as the screen with the bars of a phone's browser shown, in `svh`: they no longer jump while those
+  bars come and go. A sheet on a side, as high as the screen, keeps `dvh`.
+
 ### Fixed
 
 - A part of a page with its own `data-theme` takes the surface, the text colour and the accent of its scheme: it kept

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43e08368842f60d18a1198d5bf25b06c91f021f13be7877ca9febb6707d34373 -->
+<!-- phil-dev source-sha256=5ae60e052cd9f981b88dd9df029087fab63ba1d11f1289ddb00836706cea6282 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -873,7 +873,7 @@ Le contrôleur `carousel` :
 |---|---|---|
 | Valeur | `orientation`, `options`, `autoplay`, `pauseLabel`, `playLabel` | Comme les props, `loop` lu dans `options` |
 | Cible | `viewport`, `previous`, `next`, `toggle` | La zone qui défile, les boutons, le bouton de pause |
-| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | Une diapositive à la fois, les flèches, les extrémités désactivées |
+| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | Une diapositive à la fois, les flèches, les boutons `aria-disabled` aux extrémités, où ils gardent le focus |
 | Action | `hold`, `release`, `toggleAutoplay` | La lecture automatique retenue ou en pause |
 | Événement | `carousel:select` | `{index, count}` quand la diapositive change |
 
@@ -1776,7 +1776,7 @@ que son contrôleur démarre, sa légende lue par les lecteurs d'écran seuls et
 boutons radio, `light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les
 cibles `option`, l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le
 `localStorage` du navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system`
-retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où
+retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi, comme un stockage qu'on y vide. Là où
 le stockage est refusé, le choix ne vaut que pour la page.
 
 | Prop | Par défaut | |

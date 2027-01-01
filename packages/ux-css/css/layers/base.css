@@ -624,14 +624,14 @@ output {
 }
 
 /*
- * Dialogs. Modal or not, centred by the browser, at most the height of the screen and scrolling inside. They and the
- * backdrop fade in and out where the browser can animate the top layer; elsewhere they simply appear. A modal dialog
- * holds the page still behind it.
+ * Dialogs. Modal or not, centred by the browser, at most the height of the screen and scrolling inside; in svh, which
+ * never moves while the bars of a phone's browser come and go. They and the backdrop fade in and out where the browser
+ * can animate the top layer; elsewhere they simply appear. A modal dialog holds the page still behind it.
  */
 dialog {
     inline-size: 100%;
     max-inline-size: min(var(--phil-dialog-size, var(--phil-panel-md)), calc(100vw - var(--phil-space-xl)));
-    max-block-size: calc(100dvh - var(--phil-space-xl));
+    max-block-size: calc(100svh - var(--phil-space-xl));
     padding: var(--phil-space-lg);
     overflow: auto;
     overscroll-behavior: contain;

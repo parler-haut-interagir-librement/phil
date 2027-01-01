@@ -95,14 +95,15 @@ test('without JavaScript the buttons are hidden; connected they show and the end
     controller.connect();
     assert.equal(previous.hidden, false);
     assert.equal(next.hidden, false);
-    assert.equal(previous.disabled, true);
-    assert.equal(next.disabled, false);
+    assert.equal(previous.getAttribute('aria-disabled'), 'true');
+    assert.equal(next.getAttribute('aria-disabled'), 'false');
     assert.deepEqual(controller.dispatched[0], ['select', { detail: { index: 0, count: 3 } }]);
 
     viewport.scrollLeft = 600;
     controller.update();
-    assert.equal(previous.disabled, false);
-    assert.equal(next.disabled, true);
+    assert.equal(previous.getAttribute('aria-disabled'), 'false');
+    assert.equal(next.getAttribute('aria-disabled'), 'true');
+    assert.ok(!next.disabled, 'the button just pressed keeps the focus');
     assert.equal(controller.dispatched.length, 2);
     controller.update();
     assert.equal(controller.dispatched.length, 2);
@@ -111,8 +112,8 @@ test('without JavaScript the buttons are hidden; connected they show and the end
 test('with loop nothing is disabled and the ends wrap around', () => {
     const { controller, previous, next, viewport, scrolls } = setUp({ options: { loop: true } });
     controller.connect();
-    assert.equal(previous.disabled, false);
-    assert.equal(next.disabled, false);
+    assert.equal(previous.getAttribute('aria-disabled'), 'false');
+    assert.equal(next.getAttribute('aria-disabled'), 'false');
     controller.scrollPrev();
     assert.deepEqual(scrolls.pop(), ['to', { left: 900, behavior: 'smooth' }]);
     viewport.scrollLeft = 600;
