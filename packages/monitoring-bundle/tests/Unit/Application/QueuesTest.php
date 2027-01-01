@@ -11,13 +11,16 @@ use Phil\MonitoringBundle\Application\Queue\FailedMessage;
 use Phil\MonitoringBundle\Application\Queue\Queues;
 use Phil\MonitoringBundle\Application\Queue\QueueSummary;
 use Phil\MonitoringBundle\Application\Queue\QueueWait;
+use Phil\MonitoringBundle\Tests\Unit\Support\BrokenReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FakeReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FixedQueueWait;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
+use Phil\MonitoringBundle\Tests\Unit\Support\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\Envelope;
@@ -92,6 +95,59 @@ final class QueuesTest extends TestCase
             new QueueSummary('odd', false, null),
             new QueueSummary('missing', false, null),
         ], $queues->overview());
+    }
+
+    public function testATransportThatCannotBeReadLeavesTheOthersShown(): void
+    {
+        $error = new RuntimeException('No such transport.');
+        $unread = new RuntimeException('No such table.');
+        $receivers = new ServiceLocator([
+            'broken' => static fn (): ReceiverInterface => new BrokenReceiver(),
+            'unbuilt' => static fn (): ReceiverInterface => throw $error,
+            'async' => fn (): ReceiverInterface => $this->async,
+        ]);
+        $wait = new QueueWait(60, 0);
+        $readers = new ServiceLocator([
+            'broken' => static fn (): QueueWaitReader => new FixedQueueWait($wait),
+            'async' => static fn (): QueueWaitReader => new class($unread) implements QueueWaitReader {
+                public function __construct(
+                    private readonly RuntimeException $exception,
+                ) {
+                }
+
+                public function wait(): ?QueueWait
+                {
+                    throw $this->exception;
+                }
+            },
+        ]);
+        $logger = new RecordingLogger();
+        $queues = new Queues($receivers, ['broken', 'unbuilt', 'async'], [], $this->bus, $readers, $logger);
+
+        self::assertEquals([
+            new QueueSummary('broken', false, null, true, $wait, countFailed: true),
+            new QueueSummary('unbuilt', false, null, countFailed: true),
+            new QueueSummary('async', false, 1, waitFailed: true),
+        ], $queues->overview());
+        self::assertSame(['broken', 'unbuilt', 'async'], array_map(static fn (array $log): mixed => $log[2]['transport'] ?? null, $logger->logs));
+        self::assertSame(['error', 'The transport {transport} could not be read.', ['transport' => 'unbuilt', 'exception' => $error]], $logger->logs[1]);
+        self::assertSame($unread, $logger->logs[2][2]['exception'] ?? null);
+        self::assertTrue(new Queues($receivers, ['broken'], [], $this->bus)->overview()[0]->countFailed, 'Without a logger, the page is still shown.');
+    }
+
+    public function testTheFailedMessagesOfATransportThatCannotBeReadAreUnknownRatherThanNone(): void
+    {
+        $receivers = new ServiceLocator([
+            'broken' => fn (): ReceiverInterface => new BrokenReceiver([$this->failure]),
+            'unbuilt' => static fn (): ReceiverInterface => throw new RuntimeException('No such transport.'),
+        ]);
+        $logger = new RecordingLogger();
+        $queues = new Queues($receivers, ['broken', 'unbuilt'], ['broken', 'unbuilt'], $this->bus, logger: $logger);
+
+        self::assertNull($queues->failed('broken', 50));
+        self::assertNull($queues->failed('unbuilt', 50));
+        self::assertSame(['broken', 'unbuilt'], array_map(static fn (array $log): mixed => $log[2]['transport'] ?? null, $logger->logs));
+        self::assertNull(new Queues($receivers, ['broken'], ['broken'], $this->bus)->failed('broken', 50));
     }
 
     public function testTheFailedMessagesOfAFailureTransportWithoutTheirContent(): void

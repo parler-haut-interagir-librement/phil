@@ -103,7 +103,7 @@ final class MonitoringServices
             // The receivers and transport names are filled by MonitoringPass, which removes both services when the
             // application has no Messenger, Twig or security to serve them.
             $container->register(Queues::class, Queues::class)
-                ->setArguments([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument($waitReaders)]);
+                ->setArguments([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument($waitReaders), $logger]);
             $controller = $container->register(QueuesController::class, QueuesController::class)
                 ->setArguments([
                     new Reference(Queues::class),

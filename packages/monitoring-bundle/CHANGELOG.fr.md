@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c923f3e56357c3fc5a767a10c9b715f7be71ad637e5de93c68c5d5e407294e8 -->
+<!-- phil-dev source-sha256=b1d5342434cb3d4741926bdb9547de9dcb583e5b8a928c01f6f9a516c04be629 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.7.0-alpha.
 
+### Modifié
+
+- `Queues::failed()` répond `null` pour un transport qui n'a pas pu être lu, et `QueueSummary` le dit par
+  `countFailed` et `waitFailed`. Un gabarit à vous qui remplace `queues.html.twig` est à adapter pour les tester.
+
 ### Corrigé
 
 - La page des files montre combien de fois un message en échec a été réessayé : elle montrait 0 pour chaque message
@@ -19,6 +24,8 @@ La prochaine version est la 0.7.0-alpha.
   et d'autre d'un seuil.
 - La documentation dit ce que le nombre de messages laisse de côté avec Doctrine, ce que demandent les alertes par
   courriel, et comment retirer les messages en échec depuis la console.
+- Un transport illisible ne fait plus tomber la page des files : il est montré comme indisponible et journalisé, et
+  les autres sont montrés.
 
 ## 0.6.1-alpha - 2026-12-29
 

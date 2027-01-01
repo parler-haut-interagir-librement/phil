@@ -124,7 +124,7 @@ final class WiringTest extends TestCase
             self::assertTrue($container->getDefinition($command)->hasTag('console.command'));
         }
 
-        self::assertEquals([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument([])], $container->getDefinition(Queues::class)->getArguments());
+        self::assertEquals([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument([]), $logger], $container->getDefinition(Queues::class)->getArguments());
         self::assertEquals([
             new Reference(Queues::class),
             new Reference('security.authorization_checker'),

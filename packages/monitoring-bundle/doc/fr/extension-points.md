@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=203821ea1660821ddba64cc976960b672250cfeb425fbe79e9009797f32176e8 -->
+<!-- phil-dev source-sha256=47428877b96d7471b5f44ec5ea83c676f448016f70c201cbe64d36b66a33adfb -->
 # Points d'extension
 
 ## Une vérification à vous
@@ -84,5 +84,6 @@ dans un pool de cache, pendant une minute — plutôt que d'exécuter les vérif
 La page de maintenance est `maintenance.template` ; la page des files d'attente étend `queues.layout`. Pour modifier la
 page des files d'attente elle-même, remplacez `@PhilMonitoring/queues.html.twig` dans
 `templates/bundles/PhilMonitoringBundle/`. Ses variables sont `layout`, `queues` (une liste de `QueueSummary`, chacun
-avec son `waitMeasured` et son `wait`), `failed` (les listes de `FailedMessage` par transport d'échec), `routes` (le nom
+avec son `waitMeasured` et son `wait`, et avec `countFailed` et `waitFailed` quand ils n'ont pas pu être lus), `failed`
+(les listes de `FailedMessage` par transport d'échec, `null` pour un transport qui n'a pas pu être lu), `routes` (le nom
 de route de chaque action, par `index`, `retry` et `remove`) et `csrf_token`.

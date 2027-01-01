@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=924809c081505a0153137aeb6a3aa036ea8a47471478bee6d35ce411fb9cc68a -->
+<!-- phil-dev source-sha256=5385d7d0b3b00352c4944838f6b5f4c891ce5b80221e88aa65f0a5c3c5787d5a -->
 # Files d'attente Messenger
 
 ## La page
@@ -14,6 +14,9 @@ Importez `config/routes/queues.php` derrière le pare-feu de l'application. La p
 
 Le nombre est celui que donne le transport. Le transport Doctrine compte les messages qu'il remettrait maintenant : ni
 ceux envoyés avec un délai qui n'est pas passé, ni ceux qu'un *worker* traite.
+
+Un transport illisible est montré `unavailable`, son erreur étant journalisée ; les autres sont montrés. Chacun est lu à
+son tour : gardez des délais de connexion courts.
 
 Ni le contenu d'un message ni le texte de son erreur ne sont lus : l'un comme l'autre peut contenir des renseignements
 personnels. Utilisez `bin/console messenger:failed:show <id>` pour examiner un message, là où s'appliquent les accès de

@@ -13,6 +13,9 @@ Import `config/routes/queues.php` behind the application's firewall. The page sh
 The number is the one the transport gives. The Doctrine transport counts the messages it would deliver now: neither
 those sent with a delay that has not passed, nor those a worker is handling.
 
+A transport that cannot be read is shown as `unavailable`, its error logged; the others are shown. Each is read in turn:
+keep the connection timeouts short.
+
 Neither the content of a message nor the text of its error is read: either may carry personal data. Use
 `bin/console messenger:failed:show <id>` to look into one message, where the console's access applies.
 

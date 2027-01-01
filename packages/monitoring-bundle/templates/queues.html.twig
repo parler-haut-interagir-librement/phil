@@ -28,9 +28,10 @@
                 {% for queue in queues %}
                     <tr>
                         <td>{% if queue.failure %}{{ 'queues.failure_transport'|trans({'%transport%': queue.transport}) }}{% else %}{{ queue.transport }}{% endif %}</td>
-                        <td>{{ queue.messages ?? 'queues.not_counted'|trans }}</td>
+                        <td>{{ queue.countFailed ? 'queues.unavailable'|trans : (queue.messages ?? 'queues.not_counted'|trans) }}</td>
                         <td>
-                            {%- if not queue.waitMeasured %}{{ 'queues.not_measured'|trans }}
+                            {%- if queue.waitFailed %}{{ 'queues.unavailable'|trans }}
+                            {%- elseif not queue.waitMeasured %}{{ 'queues.not_measured'|trans }}
                             {%- elseif queue.wait is null %}{{ 'queues.none_due'|trans }}
                             {%- else %}{{ 'queues.waited'|trans({'%age%': _self.duration(queue.wait.oldestAge), '%delay%': _self.duration(queue.wait.longestDelay)}) }}{% endif -%}
                         </td>
@@ -44,7 +45,9 @@
 
     {% for transport, messages in failed %}
         <h2>{{ 'failed.title'|trans({'%transport%': transport}) }}</h2>
-        {% if messages is empty %}
+        {% if messages is null %}
+            <p>{{ 'failed.unavailable'|trans }}</p>
+        {% elseif messages is empty %}
             <p>{{ 'failed.none'|trans }}</p>
         {% else %}
             <div class="phil-monitoring-table" role="region" aria-label="{{ 'failed.title'|trans({'%transport%': transport}) }}" tabindex="0">

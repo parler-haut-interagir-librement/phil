@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.7.0-alpha.
 
+### Changed
+
+- `Queues::failed()` answers `null` for a transport that could not be read, and `QueueSummary` says so with
+  `countFailed` and `waitFailed`. A template of yours that replaces `queues.html.twig` is to test them.
+
 ### Fixed
 
 - The page of the queues shows how many times a failed message was retried: it showed 0 for every message that
@@ -18,6 +23,8 @@ The next version is 0.7.0-alpha.
   threshold.
 - The documentation says what the number of messages leaves out with Doctrine, what the alerts by email need, and how
   to remove the failed messages from the console.
+- A transport that cannot be read no longer takes down the page of the queues: it is shown as unavailable and logged,
+  and the others are shown.
 
 ## 0.6.1-alpha - 2026-12-29
 
