@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4de9a1955778111b94c12c5e872222c535ebe06d132a16f82866e4175064e654 -->
+<!-- phil-dev source-sha256=ad814a3dbe9c4b81e5e806d5d84aada0bac4867f1153ff5ff7825a69526002c4 -->
 # La caisse
 
 ## Caisses
@@ -140,6 +140,20 @@ façon ; `refundRecorded()` enregistre un remboursement fait sur le terminal. Le
 même à chaque essai d'un remboursement : redemandé sous sa clé — un deuxième toucher, une nouvelle tentative —, un
 remboursement est enregistré une fois, et un remboursement en argent comptant ne rend rien de plus et ne déplace aucun
 argent.
+
+Plusieurs remboursements en argent comptant d'un même paiement s'arrondissent chacun de leur côté, et les cents
+s'additionnent : 4,99 rendus trois fois donnent 15,00, alors qu'un seul remboursement de 14,97 donne 14,95.
+`cashRefunds()` le dit, quelles que soient les sessions qui les ont rendus :
+
+```php
+$refunds = $registerPayments->cashRefunds($payment, $session);
+
+if (!$refunds->difference()->isZero()) {
+    // 0.05 more than one refund of the whole would have given; negative when the customer got less.
+}
+```
+
+Le bundle signale l'écart et ne compense rien : quoi en faire est le choix de la boutique.
 
 ## Le rapport de fin de journée
 

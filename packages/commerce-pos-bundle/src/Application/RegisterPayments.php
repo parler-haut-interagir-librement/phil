@@ -121,6 +121,26 @@ final readonly class RegisterPayments
     }
 
     /**
+     * What the cash refunds of a payment come to, whichever session gave them, for the register to tell the cashier when
+     * their rounding adds up. Nothing is compensated: what to do with the difference is the shop's choice.
+     *
+     * @param CashSession $session the one whose register says how cash is rounded
+     */
+    public function cashRefunds(Payment $payment, CashSession $session): CashRefunds
+    {
+        $refunded = $given = Money::zero($payment->amount->currency);
+
+        foreach ($this->sessions->cashMovementsFor($payment->id) as $movement) {
+            if (CashMovementKind::Refund === $movement->kind) {
+                $given = $given->subtract($movement->amount);
+                $refunded = $refunded->subtract($movement->amount)->add($movement->rounding);
+            }
+        }
+
+        return new CashRefunds($refunded, $given, $this->rounding($session)->round($refunded));
+    }
+
+    /**
      * Records a refund made on the terminal for a recorded payment; asked again with the same idempotency key, it is
      * recorded once.
      *

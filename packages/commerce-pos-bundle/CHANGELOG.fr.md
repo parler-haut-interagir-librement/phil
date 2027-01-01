@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98246c823f65d749a37ee6c804a177c78cba5454c5964e132fe805b5f2f1fa5c -->
+<!-- phil-dev source-sha256=41eb8f0cc820a323048cb0dd32da0c237f1fcb82288a09ccdabf2018ce203b3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.1-alpha.
+La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `RegisterPayments::cashRefunds()` donne ce qu'ont donné les remboursements en argent comptant d'un paiement, dans toutes
+  les sessions, et l'écart entre l'argent rendu et ce qu'un seul remboursement du tout aurait donné : plusieurs
+  remboursements s'arrondissent chacun de leur côté. Rien n'est compensé.
 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+- **Rupture** pour un `CashSessionRepository` à vous : il donne tous les mouvements d'argent comptant d'un paiement, avec
+  `cashMovementsFor()`.
 
 ### Corrigé
 

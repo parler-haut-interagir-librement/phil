@@ -29,6 +29,11 @@ interface CashSessionRepository
     public function cashMovementOf(string $payment): ?CashMovement;
 
     /**
+     * @return list<CashMovement> every cash movement of a payment, its refunds included, in any session, oldest first
+     */
+    public function cashMovementsFor(string $payment): array;
+
+    /**
      * @param string|null $register one register's sessions only, or every register's
      *
      * @return list<CashSession> the sessions closed from the first moment included to the second excluded, oldest first

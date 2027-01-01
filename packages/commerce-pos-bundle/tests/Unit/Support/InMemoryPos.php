@@ -208,6 +208,12 @@ final class InMemoryPos implements RegisterRepository, CashSessionRepository, Re
     }
 
     #[Override]
+    public function cashMovementsFor(string $payment): array
+    {
+        return array_values(array_filter($this->movements, static fn (CashMovement $movement): bool => $movement->payment === $payment));
+    }
+
+    #[Override]
     public function addSale(RegisterSale $sale): void
     {
         $this->sales[] = $sale;
