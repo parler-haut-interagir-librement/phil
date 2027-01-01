@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa8a026dec010c1d8610fcc8bcff3c4e8ad28a4306ed2147f01a73b9532bc8e9 -->
+<!-- phil-dev source-sha256=9ee280703c81a49137b174858afc06eaddaeec2044a141e21bf7dcec204c9dee -->
 # Routes et pages
 
 ```yaml
@@ -12,7 +12,7 @@ Le chargeur ajoute sept routes pour chaque genre, nommées `phil_directory_{genr
 
 | Action | Chemin | Méthodes |
 |---|---|---|
-| `index` | `podcasts`, `podcasts?page=2` | GET |
+| `index` | `podcasts`, `podcasts?page=2`, `podcasts?category=history` | GET |
 | `new` | `podcasts/new` | GET, POST |
 | `show` | `podcasts/{slug}` | GET |
 | `edit` | `podcasts/{id}/edit` | GET, POST |
@@ -22,13 +22,16 @@ Le chargeur ajoute sept routes pour chaque genre, nommées `phil_directory_{genr
 
 `{id}` est l'UUID de la fiche, en minuscules, tel que l'accepte `Requirement::UUID` de symfony/routing ; les mots
 viennent de `words`. La page des rédacteurs porte aussi qui trouve la fiche ([Fiches](listings.md)) ; la page d'une
-fiche qui n'est pas listée répond avec `X-Robots-Tag: noindex, noarchive`. La locale est celle de la requête. Une page que personne n'a le droit de voir répond 403, une fiche inconnue 404, un
-formulaire refusé 422.
+fiche qui n'est pas listée répond avec `X-Robots-Tag: noindex, noarchive`. La locale est celle de la requête. Une page
+que personne n'a le droit de voir répond 403, une fiche inconnue 404, un formulaire refusé 422.
 
 La liste d'un genre montre `page_size` fiches par page, par *slug*, avec des liens vers la page précédente et la
 suivante (`rel="prev"`, `rel="next"`) ; `?page=` prend un nombre de 1 à 999999999 : ce qui n'est pas un nombre
 entier se lit comme la première page, un nombre hors de ces bornes comme la borne la plus proche, et une page au-delà
 de la dernière répond 404.
+
+`?category=` garde les fiches d'une catégorie du genre, par sa clé, et de celles qui sont en dessous : une catégorie que
+le genre n'a pas répond 404, et un genre sans `categories` l'ignore.
 
 ## Gabarits
 
@@ -38,8 +41,8 @@ n'est pas listée. Une application les remplace dans `templates/bundles/PhilDire
 
 | Gabarit | Variables |
 |---|---|
-| `index` | `genre`, `listings` (la page), `page` (son numéro), `next` (si une page suit) |
-| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`) |
+| `index` | `genre`, `listings` (la page), `page` (son numéro), `next` (si une page suit), `categories` (celles du genre, `ListingCategory`), `category` (celle qui est demandée, ou `null`) |
+| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`), et avec `contact_details`, `address` et `contact` quand la fiche les a |
 | `form` | `genre`, `form`, `listing`, `id` |
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions` |

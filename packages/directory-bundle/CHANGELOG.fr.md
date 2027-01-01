@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7ab7c243b0f366110f1b989df00cd3e8b7fe6311848556b27313e3e85ea278b -->
+<!-- phil-dev source-sha256=37bb3156c1a43256290bad84ae752f03dd5c3e085d1ce7d327cc232e8b50ce33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,31 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.3-alpha.
+La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes : voir
+[Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
+
+### Ajouté
+
+- `ListingImporter` crée des fiches par lot avec les adresses, l'auteur et les dates qu'elles avaient ailleurs. Une clé
+  nomme chacune, pour qu'une importation se relance sans rien créer deux fois ; une fiche refusée laisse les autres.
+- Une fiche dit que ce qu'elle présente est fermé, depuis un jour quand il est connu : `Directory::close()`, `reopen()`,
+  et deux champs sur la page de ses rédacteurs. L'option `list_closed` d'un genre laisse les fermées hors de sa liste.
+- Un genre a ses propres champs (`fields`, avec `phil/custom-fields-bundle`), des catégories qui filtrent sa liste
+  (`categories`, avec `phil/taxonomy-bundle`) et des heures d'ouverture (`opening_hours`, avec
+  `phil/opening-hours-bundle`). Sans ces options, rien ne change et aucun de ces bundles n'est nécessaire.
+- `contact_details` d'un genre : la page d'une fiche montre son adresse postale et les moyens de la joindre. C'est `false`
+  par défaut : les fiches déjà publiées peuvent contenir des coordonnées qu'aucune page ne montrait. Le formulaire dit ce
+  qu'il en est.
+- Une fiche est mise en ligne et retirée à un moment choisi avec `phil/scheduled-transitions-bundle`, prouvé sur MySQL et
+  PostgreSQL et documenté, avec la tâche de fond nécessaire.
+- `Listing::createdAt()` : quand une fiche a été rédigée, gardé à partir de cette version.
 
 ### Corrigé
 
+- La page d'une fiche retirée est introuvable : elle répondait par une erreur 500.
+- Une fiche que son auteur rend joignable seulement par son adresse n'est plus trouvée par la recherche de
+  `phil/search-bundle`.
+- `ListingVoter` dit pourquoi il refuse, dans le profileur et dans le message d'un accès refusé.
 - Un nom ou une adresse de plus de 255 caractères, et l'identifiant d'un rédacteur de plus de 255 octets, sont refusés
   sur leur propre champ du formulaire, dans la langue de la personne. La page montrait en haut le message anglais du
   modèle.
@@ -26,6 +47,10 @@ La prochaine version est la 0.4.3-alpha.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Exige `psr/clock` et `symfony/workflow`.
+- L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand.
+- Le constructeur de `Directory` prend un `ContentPublisher` et une horloge : une application qui le construit à la main,
+  plutôt que par le conteneur, les donne.
 
 ## 0.4.2-alpha - 2026-12-29
 

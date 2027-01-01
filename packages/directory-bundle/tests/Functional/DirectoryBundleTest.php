@@ -23,6 +23,7 @@ use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
+use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
@@ -45,6 +46,8 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 #[CoversClass(PhilDirectoryBundle::class)]
+#[CoversClass(Directory::class)]
+#[CoversClass(DirectoryController::class)]
 final class DirectoryBundleTest extends WebTestCase
 {
     use AssertsRawErasure;
@@ -389,8 +392,8 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertSame('directory', $privacy->module()->value);
         self::assertSame(['listings', 'versions'], array_keys($export));
         self::assertEqualsCanonicalizing([
-            ['id' => $written->resourceId, 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'listed'],
-            ['id' => $edited->resourceId, 'genre' => 'podcast', 'role' => 'editor', 'indexing' => 'listed'],
+            ['id' => $written->resourceId, 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
+            ['id' => $edited->resourceId, 'genre' => 'podcast', 'role' => 'editor', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
         ], $export['listings']);
         self::assertIsArray($export['versions']);
         $titles = [];

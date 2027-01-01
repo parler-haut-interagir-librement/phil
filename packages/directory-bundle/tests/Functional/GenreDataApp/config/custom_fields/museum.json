@@ -1,0 +1,91 @@
+{
+    "v": 1,
+    "fields": [
+        {
+            "key": "founded",
+            "type": "integer",
+            "label": "Fondation",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "min": 1600,
+            "max": 2100,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "themes",
+            "type": "multi_choice",
+            "label": "Thèmes",
+            "required": false,
+            "default": null,
+            "choices": [
+                "Art",
+                "Histoire",
+                "Science"
+            ],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "price",
+            "type": "decimal",
+            "label": "Entrée",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": "Admission"
+        },
+        {
+            "key": "note",
+            "type": "text",
+            "label": "Note interne",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "internal",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "movement",
+            "type": "text",
+            "label": "Mouvement",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null,
+            "shownWhen": {
+                "field": "themes",
+                "values": [
+                    "Art"
+                ]
+            }
+        }
+    ],
+    "relations": []
+}

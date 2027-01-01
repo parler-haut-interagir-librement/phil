@@ -29,6 +29,14 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
+    public function __construct(
+        string $environment,
+        bool $debug,
+        private readonly string $databaseUrl = 'sqlite:///%kernel.cache_dir%/directory.sqlite',
+    ) {
+        parent::__construct($environment, $debug);
+    }
+
     #[Override]
     public function getProjectDir(): string
     {
@@ -38,13 +46,13 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-directory-bundle-test/'.hash('xxh128', __DIR__).'/cache';
+        return sys_get_temp_dir().'/phil-directory-bundle-test/'.hash('xxh128', __DIR__.$this->databaseUrl).'/cache';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-directory-bundle-test/'.hash('xxh128', __DIR__).'/log';
+        return sys_get_temp_dir().'/phil-directory-bundle-test/'.hash('xxh128', __DIR__.$this->databaseUrl).'/log';
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -64,7 +72,7 @@ final class TestKernel extends Kernel
         ]);
         $container->services()->set('logger', NullLogger::class);
         $container->extension('doctrine', [
-            'dbal' => ['url' => 'sqlite:///%kernel.cache_dir%/directory.sqlite'],
+            'dbal' => ['url' => $this->databaseUrl],
             'orm' => [],
         ]);
         $container->extension('twig', ['strict_variables' => true]);

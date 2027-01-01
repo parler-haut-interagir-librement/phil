@@ -23,7 +23,7 @@ phil_directory:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`. |
+| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed` and `contact_details`: see [What a genre adds](#what-a-genre-adds). |
 | `relations` | none | The relations between genres, by key — the same form as a genre's. Each has a `from` and a `to` genre, both declared, a `title` and an `inverse_title`, and `multiple`, `true` by default. See below. |
 | `admin_role` | `ROLE_ADMIN` | The role that administers the directory: it publishes, changes every listing and names editors on any of them. |
 | `publish_every_change` | `false` | Publish the change of an author or an editor at once instead of keeping it as a draft for an administrator. |
@@ -37,6 +37,41 @@ phil_directory:
 Every listing sits in `phil_directory_listing`, with its genre in an indexed column. A genre is not a class: adding
 one is a line of configuration, and a listing keeps its genre for life. Removing a genre from the configuration hides
 its listings and leaves their rows.
+
+## What a genre adds
+
+Each option is optional and belongs to one genre. The bundle it names is needed only by a genre that has the option; the
+container says which one to require when it is missing.
+
+```yaml
+phil_directory:
+    genres:
+        museum:
+            path: museums
+            title: Museums
+            fields: museum
+            categories: museums
+            opening_hours: true
+            list_closed: false
+            contact_details: true
+```
+
+| Option | Default | What it adds | Needs |
+|---|---|---|---|
+| `fields` | none | The fields of a schema of `phil_custom_fields.schemas`, in the form and on the page | `phil/custom-fields-bundle` |
+| `categories` | none | The categories under the category of this key, in the form, on the page and as a filter of the list, `?category=` | `phil/taxonomy-bundle` |
+| `opening_hours` | `false` | The opening hours, in the form and on the page | `phil/opening-hours-bundle` |
+| `list_closed` | `true` | Whether the list of the genre shows the listings that are closed | — |
+| `contact_details` | `false` | Whether the page shows the postal address and how to reach the listing, to everyone ([Listings](listings.md#address-and-contact-card)) | — |
+
+- The first three belong to the version, as every field does: an author's change waits as a draft unless
+  `publish_every_change` is on. They are shared by every locale.
+- The form offers the public fields of the schema, and the page shows those the visitor may see that have a value: an
+  empty field is not shown. A schema with a secret field is refused, since versions keep the values in clear.
+- The categories are a branch of the site's tree: `museums` is the key of the category they are under, which is not
+  offered itself. A listing takes its categories in `phil/taxonomy-bundle`, as the resource `listing`, when the version
+  that names them is published; those it has outside the branch are left alone.
+- Taking an option off hides what is stored, and leaves it in the rows.
 
 ## Relations between genres
 

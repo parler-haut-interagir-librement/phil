@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Form;
 
+use DateTimeImmutable;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\FormErrors;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
@@ -75,6 +76,45 @@ final class FormsTest extends TestCase
         $this->forms()->create(ListingType::class, null, ['relations' => 'none']);
     }
 
+    public function testWhatAGenreAddsIsDescribedAndTyped(): void
+    {
+        $type = $this->forms()->create(ListingType::class)->getConfig()->getType();
+
+        foreach ([
+            'fields' => [3, "The schema of the genre's own fields."],
+            'categories' => ['a', "The names of the genre's categories, by identifier."],
+            'opening_hours' => [1, 'Whether the listing has opening hours.'],
+        ] as $option => [$invalid, $info]) {
+            self::assertSame($info, $type->getOptionsResolver()->getInfo($option));
+
+            try {
+                $this->forms()->create(ListingType::class, null, [$option => $invalid]);
+                self::fail($option);
+            } catch (InvalidOptionsException $refused) {
+                self::assertStringContainsString('"'.$option.'"', $refused->getMessage());
+            }
+        }
+    }
+
+    public function testAListingClosesOnADayThatHasCome(): void
+    {
+        $latest = new DateTimeImmutable('2026-12-31 02:00:00 +14:00');
+        $form = $this->forms()->create(EditorsType::class, null, ['latest_closing' => $latest]);
+        self::assertSame(['max' => '2026-12-31'], $form->get('closedOn')->getConfig()->getOption('attr'));
+        self::assertFalse($form->get('closed')->getData());
+
+        foreach (['2026-12-31' => 0, '2027-01-01' => 1, '2020-03-13' => 0, '' => 0] as $day => $errors) {
+            $form = $this->forms()->create(EditorsType::class, null, ['latest_closing' => $latest]);
+            $form->submit(['indexing' => 'listed', 'closed' => '1', 'closedOn' => $day]);
+            self::assertCount($errors, $form->get('closedOn')->getErrors(), $day);
+        }
+
+        $form = $this->forms()->create(EditorsType::class);
+        self::assertSame([], $form->get('closedOn')->getConfig()->getOption('attr'));
+        $form->submit(['indexing' => 'listed', 'closedOn' => '2027-01-01']);
+        self::assertCount(0, $form->get('closedOn')->getErrors());
+    }
+
     public function testTheFieldsOfTheEditors(): void
     {
         $form = $this->forms()->create(EditorsType::class, null, ['editors' => ['grace'], 'indexing' => Indexing::NotIndexed]);
@@ -83,6 +123,8 @@ final class FormsTest extends TestCase
             'add' => ['phil_directory.editor_to_add', false, []],
             'remove' => ['phil_directory.editors_to_remove', false, []],
             'indexing' => ['phil_directory.indexing', true, []],
+            'closed' => ['phil_directory.closed', false, []],
+            'closedOn' => ['phil_directory.closed_on', false, []],
         ], $this->fields($form));
         self::assertSame(Indexing::NotIndexed, $form->get('indexing')->getData());
 

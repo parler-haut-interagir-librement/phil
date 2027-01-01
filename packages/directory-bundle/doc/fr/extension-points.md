@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=874cadc57436070ae6674755dea8744c2bf016db2c5915ce302987936ef7c939 -->
+<!-- phil-dev source-sha256=ccf00ad886dc3e5057ae09defbafd1fd117ff3739177ee9cb94fe952fbe21482 -->
 # Points d'extension
 
 Ce qu'une application configure, remplace, décide ou utilise. Les fiches sont des contenus de `phil/content-bundle`, et
@@ -9,7 +9,7 @@ les adresses, les fiches de contact et les positions passent par `phil/address-b
 
 | Option | Ce qu'elle étend |
 |---|---|
-| `genres` | Les sortes de fiches, chacune avec son chemin et son titre |
+| `genres` | Les sortes de fiches, chacune avec son chemin et son titre, ses propres champs, catégories et heures d'ouverture, et si ses pages montrent les moyens de joindre la fiche |
 | `relations` | La façon dont les fiches d'un genre pointent vers celles d'un autre, une ou plusieurs, avec un titre dans chaque sens |
 | `admin_role` | Le rôle qui publie, modifie toutes les fiches et nomme des rédacteurs |
 | `publish_every_change` | Si une modification est publiée sur-le-champ ou conservée comme brouillon |
@@ -40,10 +40,16 @@ utilisateurs sont lus par le `getUserIdentifier()` du jeton de sécurité. Voir 
 | `Phil\DirectoryBundle\Application\UserErasure` | `DoctrineUserErasure` | `erase(string $user): int` — retire l'identifiant d'un utilisateur de toutes les fiches et de toutes les versions, en une seule transaction ; renvoie le nombre d'éléments modifiés |
 | `Phil\DirectoryBundle\Application\RelatedLookup` | `DoctrineRelatedLookup` | `pointingAt(string $genre, string $relation, string $resourceId): array` — les fiches d'un genre dont la relation pointe vers une ressource |
 
+Les ports de ce qu'un genre ajoute sont dans `Application\Contract` : `GenreFields`, `GenreCategories` et `GenreHours`,
+chacun enregistré quand un genre a l'option, et `ImportedListings`, qui trouve les fiches qu'une importation a créées. Un
+alias de l'application les remplace.
+
 ## Services
 
 | Point | Comment |
 |---|---|
-| `Directory` | Crée, modifie, nomme des rédacteurs, publie et efface des utilisateurs dans le code |
+| `Directory` | Crée, modifie, nomme des rédacteurs, dit qu'une fiche est fermée, publie et efface des utilisateurs dans le code |
+| `ListingImporter` | Crée des fiches par lot à partir des tables de l'application ([import.md](import.md)) |
 | Le plan du site | `DirectoryUrlProvider` porte l'étiquette `phil_sitemap.url_provider` : une section par genre |
-| Les capacités d'une fiche | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable` et `EditedByCapable`, associées pour `phil/content-bundle` par `phil_content.capability_mapping` |
+| Publier à un moment choisi | `PublicationSchedule` de `phil/content-bundle`, avec `phil/scheduled-transitions-bundle` ([Fiches](listings.md#publier-et-retirer-à-un-moment-choisi)) |
+| Les capacités d'une fiche | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable`, `GenreDataCapable` et `EditedByCapable`, associées pour `phil/content-bundle` par `phil_content.capability_mapping` |

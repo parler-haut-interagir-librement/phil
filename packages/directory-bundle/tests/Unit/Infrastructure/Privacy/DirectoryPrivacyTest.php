@@ -55,8 +55,8 @@ final class DirectoryPrivacyTest extends TestCase
         self::assertSame(DirectoryPrivacy::MODULE, $privacy->module()->value);
         self::assertSame(['listings', 'versions'], array_keys($export));
         self::assertEqualsCanonicalizing([
-            ['id' => $written->id()->toString(), 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'not_indexed'],
-            ['id' => $edited->id()->toString(), 'genre' => 'shop', 'role' => 'editor', 'indexing' => 'listed'],
+            ['id' => $written->id()->toString(), 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'not_indexed', 'closed' => false, 'closedOn' => null],
+            ['id' => $edited->id()->toString(), 'genre' => 'shop', 'role' => 'editor', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
         ], $export['listings']);
         self::assertEqualsCanonicalizing([
             ['listing' => $written->id()->toString(), 'locale' => null, 'stage' => 'draft', 'version' => 1, 'content' => ['editedBy' => 'ada']],

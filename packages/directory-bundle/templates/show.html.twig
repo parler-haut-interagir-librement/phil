@@ -8,15 +8,52 @@
 {% block body %}
     <article class="phil-directory-listing">
         <h1>{{ data.excerptTitle }}</h1>
+        {% if listing.closed %}<p class="phil-directory-closed">{{ listing.closedOn ? 'phil_directory.closed_since'|trans({'%date%': listing.closedOn|date('Y-m-d', false)}) : 'phil_directory.closed_mark'|trans }}</p>{% endif %}
+        {% if categories is not empty %}
+            <ul class="phil-directory-categories" aria-label="{{ 'phil_directory.categories'|trans }}">
+                {% for category in categories %}
+                    <li><a href="{{ path('phil_directory_' ~ genre.key ~ '_index', {category: category.key}) }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         {% if data.excerptDescription %}<p>{{ data.excerptDescription }}</p>{% endif %}
         {% if data.bodyHtml %}{{ data.bodyHtml|raw }}{% endif %}
         {% if data.location %}<p data-location="{{ data.location }}">{{ data.location }}</p>{% endif %}
+        {% if address or (contact and (contact.emails or contact.phones or contact.urls or contact.handles)) %}
+            <section class="phil-directory-contact">
+                <h2>{{ 'phil_directory.contact'|trans }}</h2>
+                {% if address %}<address>{% for line in address|address_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</address>{% endif %}
+                {% if contact and (contact.emails or contact.phones or contact.urls or contact.handles) %}
+                    <ul>
+                        {% for email in contact.emails %}
+                            <li><a href="{{ email.link }}">{{ email }}</a></li>
+                        {% endfor %}
+                        {% for phone in contact.phones %}
+                            <li>{{ ('phone_role.' ~ phone.role.value)|trans({}, 'phil_contact') }} <a href="{{ phone.number.format(enum('Phil\\Phone\\PhoneFormat').Rfc3966) }}">{{ phone.number.format(enum('Phil\\Phone\\PhoneFormat').International) }}</a></li>
+                        {% endfor %}
+                        {% for web in contact.urls %}
+                            <li><a href="{{ web.url }}" rel="ugc nofollow noopener noreferrer">{{ web.url.display }}</a></li>
+                        {% endfor %}
+                        {% for handle in contact.handles %}
+                            <li>{{ handle.type.label ?? handle.type.name }} {% if handle.link %}<a href="{{ handle.link }}" rel="ugc nofollow noopener noreferrer">{{ handle.display }}</a>{% else %}{{ handle.display }}{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endif %}
+        {% if fields is not empty %}{{ include('@PhilCustomFields/values.html.twig', {values: fields, heading_level: 2}, with_context: false) }}{% endif %}
+        {% if hours %}
+            <section class="phil-directory-hours">
+                <h2>{{ 'phil_directory.opening_hours'|trans }}</h2>
+                {{ include('@PhilOpeningHours/table.html.twig', {hours: hours}, with_context: false) }}
+            </section>
+        {% endif %}
         {% for group in related %}
             <section class="phil-directory-related" data-relation="{{ group.relation.key }}">
                 <h2>{{ group.title }}</h2>
                 <ul>
                     {% for content in group.listings %}
-                        <li><a href="{{ path('phil_directory_' ~ group.genre.key ~ '_show', {slug: content.content.slug.value}) }}">{{ content.title }}</a></li>
+                        <li><a href="{{ path('phil_directory_' ~ group.genre.key ~ '_show', {slug: content.content.slug.value}) }}">{{ content.title }}</a>{% if content.content.root.closed %} <em class="phil-directory-closed">{{ 'phil_directory.closed_mark'|trans }}</em>{% endif %}</li>
                     {% endfor %}
                 </ul>
             </section>

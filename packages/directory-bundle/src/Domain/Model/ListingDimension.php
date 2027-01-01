@@ -22,6 +22,8 @@ use Phil\DirectoryBundle\Domain\Capability\ContactCapable;
 use Phil\DirectoryBundle\Domain\Capability\ContactTrait;
 use Phil\DirectoryBundle\Domain\Capability\EditedByCapable;
 use Phil\DirectoryBundle\Domain\Capability\EditedByTrait;
+use Phil\DirectoryBundle\Domain\Capability\GenreDataCapable;
+use Phil\DirectoryBundle\Domain\Capability\GenreDataTrait;
 use Phil\DirectoryBundle\Domain\Capability\LocationCapable;
 use Phil\DirectoryBundle\Domain\Capability\LocationTrait;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
@@ -29,17 +31,19 @@ use Phil\DirectoryBundle\Domain\Capability\RelatedTrait;
 
 /**
  * A row of a listing, in a stage, a version and maybe a locale: its name and summary (the excerpt), its slug, its
- * description (the body), its SEO, how to reach it, its address and its place on a map, the listings it is related to, and who wrote the version.
+ * description (the body), its SEO, how to reach it, its address and its place on a map, the listings it is related to,
+ * what its genre adds, and who wrote the version.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_directory_listing_dimension')]
-final class ListingDimension extends AbstractDimensionContent implements WorkflowCapable, SeoCapable, ExcerptCapable, RoutableCapable, BodyCapable, ContactCapable, AddressCapable, LocationCapable, RelatedCapable, EditedByCapable
+final class ListingDimension extends AbstractDimensionContent implements WorkflowCapable, SeoCapable, ExcerptCapable, RoutableCapable, BodyCapable, ContactCapable, AddressCapable, LocationCapable, RelatedCapable, GenreDataCapable, EditedByCapable
 {
     use AddressTrait;
     use BodyTrait;
     use ContactTrait;
     use EditedByTrait;
     use ExcerptTrait;
+    use GenreDataTrait;
     use LocationTrait;
     use RelatedTrait;
     use RoutableTrait;

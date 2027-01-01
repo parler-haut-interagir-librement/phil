@@ -28,13 +28,18 @@ phil/address-bundle and phil/geo-bundle.
 | Part | State |
 |---|---|
 | `Listing` and `ListingDimension`: one table, genres, versions | Implemented and tested |
-| The capabilities contact, address, location, related and edited-by | Implemented and tested |
+| The capabilities contact, address, location, related, what the genre adds and edited-by | Implemented and tested |
 | `Directory`: create, edit, publish, editors, history | Implemented and tested |
 | Relations between genres, declared in the configuration, shown on both listings | Implemented and tested |
 | The forms, the controller, the routes of each genre | Implemented and tested |
 | The voter `phil_directory.edit`, `.editors`, `.publish` | Implemented and tested |
 | The sitemap: one section per genre | Implemented and tested |
 | The export and the erasure of `phil/privacy-bundle`, when installed | Implemented and tested |
+| Fields, categories and opening hours by genre, each with its own optional bundle | Implemented and tested |
+| Listings published and withdrawn at a set moment, with `phil/scheduled-transitions-bundle` | Implemented and tested |
+| The address and the contact card on the page, by genre | Implemented and tested |
+| Closed listings, since a day when it is known | Implemented and tested |
+| `ListingImporter`: listings created in a batch, with their addresses and dates | Implemented and tested |
 | Who finds a listing: listed, kept out of search engines, unlisted (phil/indexing-consent) | Implemented and tested |
 
 ## Documentation
@@ -42,8 +47,9 @@ phil/address-bundle and phil/geo-bundle.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, registering, the security the bundle reads. |
-| [Configuration](doc/configuration.md) | Genres, the administrator role, publishing, the words of the addresses. |
-| [Listings](doc/listings.md) | Writing, editing, editors, publishing, history, who may do what, who finds a listing, and erasing a user. |
+| [Configuration](doc/configuration.md) | Genres and what each adds, the administrator role, publishing, the words of the addresses. |
+| [Listings](doc/listings.md) | Writing, editing, editors, publishing, history, who may do what, who finds a listing, closed listings, and erasing a user. |
+| [Importing listings](doc/import.md) | Moving an application's own tables into the directory, with their addresses and dates. |
 | [Routes and pages](doc/routes.md) | The routes of each genre, the templates, the translations, the sitemap. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the bundle is tested, and how to run its tests. |
@@ -80,8 +86,9 @@ phil_directory:
 ## Requirements
 
 PHP 8.5 or later; `phil/content-bundle`, `phil/contact-bundle`, `phil/address-bundle`, `phil/geo-bundle` and
-`phil/ddd-bundle` 0.1; `phil/indexing-consent` 0.1; Doctrine ORM 3.7; Symfony 8.2.2 (form, routing, security-core);
-Twig 3.32.1. `phil/sitemap` lists the pages when `phil/sitemap-bundle` is installed.
+`phil/ddd-bundle` 0.1; `phil/indexing-consent` 0.1; Doctrine ORM 3.7; Symfony 8.2.2 (form, routing, security-core); Twig
+3.32.1. A genre with fields, categories or opening hours needs `phil/custom-fields-bundle` 0.2, `phil/taxonomy-bundle`
+0.2.2 or `phil/opening-hours-bundle` 0.2.2. `phil/sitemap` lists the pages when `phil/sitemap-bundle` is installed.
 
 ## Contributing
 

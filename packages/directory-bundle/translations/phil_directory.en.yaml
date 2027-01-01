@@ -5,6 +5,8 @@ phil_directory:
     description: Description
     contact: How to reach
     address: Postal address
+    contact_shown: "The page of the listing shows how to reach it and its postal address to everyone."
+    contact_kept: "The page of the listing does not show how to reach it, nor its postal address."
     location: Position
     editor_to_add: Editor to add (identifier)
     editors_to_remove: Editors to remove
@@ -26,3 +28,10 @@ phil_directory:
     name_too_long: "The name of a listing is at most %max% characters."
     slug_too_long: "The address of a listing is at most %max% characters."
     editor_too_long: "This identifier is too long."
+    categories: Categories
+    opening_hours: Opening hours
+    closed: Closed
+    closed_on: Closed since (optional)
+    closed_mark: (closed)
+    closed_since: "Closed since %date%."
+    closed_later: "The closing date is still to come."

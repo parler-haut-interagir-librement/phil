@@ -5,6 +5,8 @@ phil_directory:
     description: Description
     contact: Pour joindre
     address: Adresse postale
+    contact_shown: "La page de la fiche montre à tout le monde les moyens de vous joindre et l'adresse postale."
+    contact_kept: "La page de la fiche ne montre ni les moyens de vous joindre ni l'adresse postale."
     location: Position
     editor_to_add: Rédacteur à ajouter (identifiant)
     editors_to_remove: Rédacteurs à retirer
@@ -26,3 +28,10 @@ phil_directory:
     name_too_long: "Le nom d'une fiche compte au plus %max% caractères."
     slug_too_long: "L'adresse d'une fiche compte au plus %max% caractères."
     editor_too_long: "Cet identifiant est trop long."
+    categories: Catégories
+    opening_hours: Heures d'ouverture
+    closed: Fermé
+    closed_on: Fermé depuis le (facultatif)
+    closed_mark: (fermé)
+    closed_since: "Fermé depuis le %date%."
+    closed_later: "La date de fermeture est encore à venir."

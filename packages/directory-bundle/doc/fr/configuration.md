@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=234e1757661c5ed9c7842aad4131f72a01fb9afeab05019700995b7cf42f2b07 -->
+<!-- phil-dev source-sha256=c4e115a2c2b226a079c77ad196178498e35fcf18b5f7d62a4220970ae73b1308 -->
 # Configuration
 
 ```yaml
@@ -24,7 +24,7 @@ phil_directory:
 
 | Clé | Valeur par défaut | Signification |
 |---|---|---|
-| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`. |
+| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`, et peut avoir `fields`, `categories`, `opening_hours`, `list_closed` et `contact_details` : voir [Ce qu'un genre ajoute](#ce-quun-genre-ajoute). |
 | `relations` | aucune | Les relations entre genres, par clé — de la même forme que celle d'un genre. Chacune a un genre `from` et un genre `to`, tous deux déclarés, un `title` et un `inverse_title`, et `multiple`, `true` par défaut. Voir plus bas. |
 | `admin_role` | `ROLE_ADMIN` | Le rôle qui administre le répertoire : il publie, modifie toutes les fiches et nomme des rédacteurs sur n'importe laquelle. |
 | `publish_every_change` | `false` | Publie sur-le-champ la modification d'un auteur ou d'un rédacteur au lieu de la conserver comme brouillon pour un administrateur. |
@@ -38,6 +38,42 @@ phil_directory:
 Chaque fiche se trouve dans `phil_directory_listing`, avec son genre dans une colonne indexée. Un genre n'est pas une
 classe : en ajouter un demande une ligne de configuration, et une fiche garde son genre à vie. Retirer un genre de la
 configuration masque ses fiches et laisse leurs lignes en place.
+
+## Ce qu'un genre ajoute
+
+Chaque option est facultative et propre à un genre. Le bundle qu'elle nomme n'est nécessaire qu'à un genre qui a
+l'option ; le conteneur dit lequel installer lorsqu'il manque.
+
+```yaml
+phil_directory:
+    genres:
+        museum:
+            path: museums
+            title: Museums
+            fields: museum
+            categories: museums
+            opening_hours: true
+            list_closed: false
+            contact_details: true
+```
+
+| Option | Valeur par défaut | Ce qu'elle ajoute | Exige |
+|---|---|---|---|
+| `fields` | aucune | Les champs d'un schéma de `phil_custom_fields.schemas`, dans le formulaire et sur la page | `phil/custom-fields-bundle` |
+| `categories` | aucune | Les catégories sous la catégorie de cette clé, dans le formulaire, sur la page et comme filtre de la liste, `?category=` | `phil/taxonomy-bundle` |
+| `opening_hours` | `false` | Les heures d'ouverture, dans le formulaire et sur la page | `phil/opening-hours-bundle` |
+| `list_closed` | `true` | Si la liste du genre montre les fiches fermées | — |
+| `contact_details` | `false` | Si la page montre à tout le monde l'adresse postale et les moyens de joindre la fiche ([Fiches](listings.md#ladresse-et-la-fiche-de-contact)) | — |
+
+- Les trois premières appartiennent à la version, comme tous les champs : la modification d'un auteur attend comme brouillon, sauf
+  si `publish_every_change` est actif. Toutes les langues les partagent.
+- Le formulaire offre les champs publics du schéma, et la page montre ceux que le visiteur peut voir et qui ont une
+  valeur : un champ vide n'est pas montré. Un schéma qui a un champ secret est refusé, car les versions gardent les
+  valeurs en clair.
+- Les catégories sont une branche de l'arbre du site : `museums` est la clé de la catégorie sous laquelle elles sont, qui
+  n'est pas offerte elle-même. Une fiche prend ses catégories dans `phil/taxonomy-bundle`, comme ressource `listing`, à
+  la publication de la version qui les nomme ; celles qu'elle a hors de la branche ne sont pas touchées.
+- Retirer une option cache ce qui est enregistré, et le laisse dans les lignes.
 
 ## Les relations entre genres
 

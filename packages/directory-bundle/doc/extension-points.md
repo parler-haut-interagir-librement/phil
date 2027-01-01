@@ -8,7 +8,7 @@ addresses, contact cards and positions come through `phil/address-bundle`, `phil
 
 | Option | What it extends |
 |---|---|
-| `genres` | The kinds of listing, each with its path and title |
+| `genres` | The kinds of listing, each with its path and title, its own fields, categories and opening hours, and whether its pages show how to reach a listing |
 | `relations` | How listings of one genre point at another's, one or many, with a title each way |
 | `admin_role` | The role that publishes, changes every listing and names editors |
 | `publish_every_change` | Whether a change is published at once or kept as a draft |
@@ -39,10 +39,16 @@ read from the security token's `getUserIdentifier()`. See [Listings](listings.md
 | `Phil\DirectoryBundle\Application\UserErasure` | `DoctrineUserErasure` | `erase(string $user): int` — takes a user's identifier off every listing and version, in one transaction; returns how many changed |
 | `Phil\DirectoryBundle\Application\RelatedLookup` | `DoctrineRelatedLookup` | `pointingAt(string $genre, string $relation, string $resourceId): array` — the listings of a genre whose relation points at a resource |
 
+The ports of what a genre adds are in `Application\Contract`: `GenreFields`, `GenreCategories` and `GenreHours`, each
+registered when a genre has the option, and `ImportedListings`, which finds the listings an import created. An alias of
+the application's replaces them.
+
 ## Services
 
 | Point | How |
 |---|---|
-| `Directory` | Creates, edits, names editors, publishes and erases users in code |
+| `Directory` | Creates, edits, names editors, says a listing is closed, publishes and erases users in code |
+| `ListingImporter` | Creates listings in a batch from the application's own tables ([import.md](import.md)) |
 | The sitemap | `DirectoryUrlProvider` is tagged `phil_sitemap.url_provider`: one section per genre |
-| The capabilities of a listing | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable` and `EditedByCapable`, mapped for `phil/content-bundle` through `phil_content.capability_mapping` |
+| Publishing at a set moment | `PublicationSchedule` of `phil/content-bundle`, with `phil/scheduled-transitions-bundle` ([Listings](listings.md#publishing-and-withdrawing-at-a-set-moment)) |
+| The capabilities of a listing | `ContactCapable`, `AddressCapable`, `LocationCapable`, `RelatedCapable`, `GenreDataCapable` and `EditedByCapable`, mapped for `phil/content-bundle` through `phil_content.capability_mapping` |

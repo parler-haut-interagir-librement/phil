@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
 {
     private const array BINARY = [
-        'phil_directory_listing' => ['author', 'genre'],
+        'phil_directory_listing' => ['author', 'genre', 'import_key'],
         'phil_directory_listing_dimension' => ['edited_by'],
     ];
 

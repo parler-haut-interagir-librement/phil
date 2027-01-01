@@ -34,6 +34,14 @@ final readonly class Genres
     }
 
     /**
+     * The genre of a key, or `null` when the configuration declares none, as once it is removed.
+     */
+    public function find(string $key): ?Genre
+    {
+        return $this->genres[$key] ?? null;
+    }
+
+    /**
      * @return list<Genre>
      */
     public function all(): array
