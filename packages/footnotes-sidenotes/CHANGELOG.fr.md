@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31965e0258e726040b025ccfc9b131e600bdf4f8785e0210cdf14758885b05e9 -->
+<!-- phil-dev source-sha256=69487493f6eb3f6e4b5d290b5c2caf12d1b32485999cdc0f80ecb1f083301ea5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/footnotes-sidenotes` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- La documentation ne dit plus que le préfixe couvre les titres, et dit quand en donner deux : une traduction ou une
+  copie qui garde les identifiants de ses blocs a le même. Elle dit aussi comment numéroter les notes d'un texte brut.
+- Une longue note de marge à la fin d'un texte ne déborde plus sur ce qui suit. Un site qui a copié `notes.css` la copie
+  de nouveau ; l'espace au-dessus et au-dessous d'un tel texte peut changer un peu.
 
 ## 0.2.0-alpha - 2026-12-29
 

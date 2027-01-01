@@ -66,6 +66,13 @@ without the frame goes to, the title — the frame's and the link's —, and opt
 token is issued for that origin: an origin the embed does not allow, a theme it lacks, or a fallback that is no
 address is refused. `phil:embed:token <embed> <origin> [--theme] [--subject]` issues one from the console.
 
+A forum or an editor that removes the elements it does not know may remove the link with `<phil-embed>`. Offer the plain
+link beside the code; it carries no token:
+
+```twig
+<pre>{% apply escape %}<a href="{{ url('calendar_show', {id: event.id}) }}">{{ title }}</a>{% endapply %}</pre>
+```
+
 ## The element
 
 `<phil-embed>` is the one piece of the bundle that runs on other sites, where Stimulus is not: a custom element, in the
@@ -83,7 +90,8 @@ module the bundle's route serves.
 It creates a hidden frame, lazily loaded, without referrer. When the page says it is ready, it shows the frame, hides
 the link and dispatches `phil-embed:ready`; each height the page tells it sets the frame's and dispatches
 `phil-embed:resize` with `{height}`. If the page never says it is ready — refused framing, a network error —, the
-element removes the frame and keeps the link. `data-state` says where it is: `loading`, `ready` or `fallback`.
+element removes the frame and keeps the link. Put back in a page, or copied as Turbo does, the element starts again with
+its link shown. `data-state` says where it is: `loading`, `ready` or `fallback`.
 
 ## Comments carried by another site's forum
 

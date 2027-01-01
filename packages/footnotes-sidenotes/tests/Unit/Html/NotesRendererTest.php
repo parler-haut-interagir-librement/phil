@@ -69,6 +69,21 @@ final class NotesRendererTest extends TestCase
         self::assertStringContainsString('<a class="isNoteBacklink" href="#doc-ref-a-1" role="doc-backlink" aria-label="Back to reference 1, occurrence 1">'.self::BACK.'<sup>1</sup></a> <a class="isNoteBacklink" href="#doc-ref-a-2" role="doc-backlink" aria-label="Back to reference 1, occurrence 2">'.self::BACK.'<sup>2</sup></a>', $html);
     }
 
+    public function testATranslationWithTheSameBlocksNeedsAPrefixOfItsOwn(): void
+    {
+        $renderer = new NotesRenderer(HtmlRenderer::default());
+        $identifiers = static function (string $text, ?string $prefix) use ($renderer): array {
+            $document = F::document([F::paragraph('p', $text.F::reference('a')), F::note('n', 'a', $text)]);
+            preg_match_all('/ id="([^"]+)"/', $renderer->render($document, new NoteResolver()->resolve($document), idPrefix: $prefix), $matches);
+
+            return $matches[1];
+        };
+
+        self::assertSame($identifiers('Text', null), $identifiers('Texte', null));
+        self::assertCount(4, $identifiers('Text', 'en'));
+        self::assertSame([], array_intersect($identifiers('Text', 'en'), $identifiers('Texte', 'fr')));
+    }
+
     public function testTheLabelsAreThoseOfTheLocale(): void
     {
         $html = $this->render($this->simple(), renderer: new NotesRenderer(HtmlRenderer::default(), NoteLabels::french()));

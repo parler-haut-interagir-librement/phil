@@ -17,7 +17,8 @@ layer `phil.components`. A site's own rules, written outside any layer, win with
 
 From 72 rem wide, `hasSidenotes` keeps a column free with its end padding and each note floats into it, beside the line
 of its reference. The width and the gap are `--sidenote-column` and `--sidenote-gap`, set on `hasSidenotes`. The float is
-`inline-end`, so a right-to-left document gets its column on the left.
+`inline-end`, so a right-to-left document gets its column on the left. The wrapper is as tall as its notes, so its
+margins do not merge with those around it.
 
 ## Narrow viewports
 

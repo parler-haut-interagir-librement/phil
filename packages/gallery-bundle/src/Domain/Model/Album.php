@@ -162,11 +162,13 @@ final class Album
     }
 
     /**
-     * Gives the album another owner: the stand-in of a member who erased their account.
+     * Gives the album another owner: the stand-in of a member who erased their account. The share link they gave is
+     * revoked, since they can no longer do it.
      */
     public function handTo(string $owner, DateTimeImmutable $at): void
     {
         $this->owner = Values::member($owner);
+        $this->shareHash = null;
         $this->updatedAt = $at;
     }
 

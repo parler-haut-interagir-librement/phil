@@ -36,6 +36,19 @@ contributor of a photo take `utf8mb4_bin`, set on the mapping by `BinaryKeysList
 `Ann`, and the event `con-1` is not the event `Con-1`. The listener stays with `enabled: false` and `store: memory`,
 where the tables stay mapped. PostgreSQL and SQLite compare these identifiers byte by byte already.
 
+## Upgrading from 0.3.0
+
+Until 0.3.1, the erasure of a member left the share links of their albums open, and erasing the account again does not
+close them. Look at the albums concerned, then close their links, once; replace `former-member` by the `stand_in` of
+your configuration if you changed it. There is no migration.
+
+```sql
+SELECT id, title, visibility FROM phil_gallery_album WHERE owner = 'former-member' AND share_hash IS NOT NULL;
+UPDATE phil_gallery_album SET share_hash = NULL WHERE owner = 'former-member' AND share_hash IS NOT NULL;
+```
+
+An editor who had shared one of these albums on purpose shares it again, under a new link.
+
 ## Upgrading from 0.2
 
 Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`

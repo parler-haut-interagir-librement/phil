@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f4181c14fa61ead3449fe31c5b216e8c808df0232faedc3ea849b3fd685916e -->
+<!-- phil-dev source-sha256=9dda381e5097f696ba130472842d17c5efbd1f9427f642eec9eee228b76b7cd3 -->
 # phil/footnotes-sidenotes
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/footnotes-sidenotes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/footnotes-sidenotes)
@@ -22,8 +22,8 @@ Il s'adresse à tout texte assez long pour avoir besoin de notes : un livre, un 
 documentation. C'est une simple bibliothèque PHP sur `phil/ujo`. Elle ne conserve rien entre deux appels et est fournie
 avec deux petites feuilles de style qui habillent du HTML sémantique avec les classes de PHIL UX.
 
-Le texte d'une note passe toujours par l'assainisseur en ligne de `phil/ujo`, jamais brut. Les identifiants portent un
-préfixe : plusieurs documents peuvent donc partager une page.
+Le texte d'une note passe toujours par l'assainisseur en ligne de `phil/ujo`, jamais brut. Les identifiants des notes
+portent un préfixe : les notes de plusieurs documents peuvent donc partager une page.
 
 ## État
 

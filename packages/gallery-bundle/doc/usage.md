@@ -49,7 +49,8 @@ $takenAt = CaptureDate::of($uploadedFile->getPathname(), new DateTimeZone('Ameri
 ```
 
 `DateTimeOriginal` is read in the offset of `OffsetTimeOriginal` when the camera wrote one, else in the time zone
-given; a date left blank or zeroed is none, as is any date without `ext-exif`.
+given; a date left blank or zeroed is none, as is any date without `ext-exif`. Without an offset, a time the clock shows
+twice, when it goes back, is the first of the two.
 
 ## Smart albums
 
@@ -126,8 +127,11 @@ $maintenance->export($member);
 $maintenance->forgetMember($member);
 ```
 
-The export holds the member's albums and the photos they contributed. Their contributions still waiting are removed,
-those shown or hidden forget who added them, and their albums go to the `stand_in`.
+The export holds the member's albums and the photos they contributed. The alternative text of a photo is the one its
+page shows.
+
+The erasure removes their contributions still waiting; those shown or hidden forget who added them, and their albums go
+to the `stand_in`. The share links of those albums are revoked; an editor may share them again.
 
 With phil/privacy-bundle installed, `GalleryPrivacy` does both in a person's access and erasure requests, as the module
 `gallery`, with nothing to configure. The image itself belongs to phil/media-bundle: the export names it by its

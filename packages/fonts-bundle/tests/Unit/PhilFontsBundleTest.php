@@ -36,6 +36,7 @@ final class PhilFontsBundleTest extends TestCase
 
         self::assertSame([FontFiles::class, 'withAvailableBrotli'], $container->getDefinition(FontFiles::class)->getFactory());
         self::assertEquals(['%kernel.project_dir%/public/fonts', new Reference(FontFiles::class)], $container->getDefinition(FontCatalogue::class)->getArguments());
+        self::assertSame([['method' => 'reset']], $container->getDefinition(FontCatalogue::class)->getTag('kernel.reset'));
         self::assertEquals([new Reference(FontCatalogue::class), '/fonts', FontDisplay::Swap], $container->getDefinition(FontFaces::class)->getArguments());
         self::assertEquals([new Reference(FontCatalogue::class), '%kernel.project_dir%/config/fonts/licences.json'], $container->getDefinition(Licences::class)->getArguments());
         self::assertEquals([new Reference(FontCatalogue::class)], $container->getDefinition(ListFontsCommand::class)->getArguments());

@@ -6,6 +6,17 @@ All notable changes to `phil/footnotes-sidenotes` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- The documentation no longer says that the prefix covers the headings, and says when to give two: a translation or a
+  copy that keeps the identifiers of its blocks has the same one. It also says how to number the notes of a plain text.
+- A long margin note at the end of a text no longer runs over what follows it. A site that copied `notes.css` copies it
+  again; the space above and below such a text may change a little.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Added

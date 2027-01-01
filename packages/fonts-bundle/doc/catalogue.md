@@ -21,8 +21,8 @@ the font.`
 ## The files of the directory
 
 `FontCatalogue` reads every `.ttf`, `.otf`, `.ttc`, `.otc`, `.woff` and `.woff2` file of the configured directory and its
-folders, extension case aside, the first time it is asked, and keeps them for the rest of the request or command. A
-directory that does not exist holds no font.
+folders, extension case aside, the first time it is asked, and keeps them for the rest of the request, message or
+command; a process that stays open reads them again at the next one. A directory that does not exist holds no font.
 
 `entries()` gives one `CatalogueEntry` per file, sorted by path:
 

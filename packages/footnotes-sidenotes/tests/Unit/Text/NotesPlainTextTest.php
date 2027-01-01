@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\FootnotesSidenotes\Tests\Unit\Text;
 
+use Phil\FootnotesSidenotes\NoteOptions;
 use Phil\FootnotesSidenotes\NoteResolver;
+use Phil\FootnotesSidenotes\Restart;
 use Phil\FootnotesSidenotes\Tests\Unit\DocumentFactory as F;
 use Phil\FootnotesSidenotes\Text\NotesPlainText;
 use Phil\Ujo\Block;
@@ -35,6 +37,18 @@ final class NotesPlainTextTest extends TestCase
         ]);
 
         self::assertSame("In[1]\n\n[1] A", new NotesPlainText()->convert($document, new NoteResolver()->resolve($document)));
+    }
+
+    public function testANumberingByDocumentTellsTheNotesOfTwoChaptersApart(): void
+    {
+        $document = F::document([
+            F::heading('one', 1, 'One'), F::paragraph('p1', 'First'.F::reference('a')), F::note('na', 'a', 'A'),
+            F::heading('two', 1, 'Two'), F::paragraph('p2', 'Second'.F::reference('b')), F::note('nb', 'b', 'B'),
+        ]);
+        $byChapter = new NoteResolver(new NoteOptions(restart: Restart::Chapter));
+
+        self::assertStringEndsWith("\n\n[1] A\n[1] B", new NotesPlainText()->convert($document, $byChapter->resolve($document)));
+        self::assertStringEndsWith("\n\n[1] A\n[2] B", new NotesPlainText()->convert($document, $byChapter->withRestart(Restart::Document)->resolve($document)));
     }
 
     public function testACodeBlockKeepsItsText(): void

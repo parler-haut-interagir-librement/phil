@@ -17,8 +17,8 @@ on narrow ones, with CSS only. At the foot of the printed page, in CSS GCPM, for
 It is for anything long enough to need notes: a book, a game rulebook, a documentation page. It is a plain PHP library
 on `phil/ujo`, keeps nothing between calls, and ships two small stylesheets that dress semantic HTML with PHIL UX classes.
 
-The text of a note always goes through the inline sanitizer of `phil/ujo`, never raw. Identifiers carry a prefix, so
-several documents can share a page.
+The text of a note always goes through the inline sanitizer of `phil/ujo`, never raw. The identifiers of the
+notes carry a prefix, so the notes of several documents can share a page.
 
 ## Status
 

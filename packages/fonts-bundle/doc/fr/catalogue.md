@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16783802167e4ed295f0bf099b80ea21b8852716badcd4bdde4ec7ac37601021 -->
+<!-- phil-dev source-sha256=28d5a352d647ad7bd9f86c76763d39624e3d4ec7c62a6be1122a2ed3eba4c901 -->
 # Le catalogue
 
 ## Lire un fichier
@@ -23,7 +23,8 @@ the font.`
 
 `FontCatalogue` lit chaque fichier `.ttf`, `.otf`, `.ttc`, `.otc`, `.woff` et `.woff2` du répertoire configuré et de ses
 dossiers, sans égard à la casse de l'extension, la première fois qu'on le lui demande. Il les conserve pour le reste de
-la requête ou de la commande. Un répertoire qui n'existe pas ne contient aucune police.
+la requête, du message ou de la commande ; un processus qui reste ouvert les relit au suivant. Un répertoire qui
+n'existe pas ne contient aucune police.
 
 `entries()` donne un `CatalogueEntry` par fichier, trié par chemin :
 

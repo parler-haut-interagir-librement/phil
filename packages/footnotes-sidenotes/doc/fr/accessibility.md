@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb3fa66c0180bd4e79e2aff7af876127880d568db33ab0356db0ddc68341624b -->
+<!-- phil-dev source-sha256=76bd95c4d0800c3fdf1bb2f272ba41eb8c77c2d1944be8186791e10a9458bc9e -->
 # Accessibilité
 
 | Point | Ce que fait la sortie |
@@ -12,7 +12,7 @@
 | Sans script | Tout fonctionne : un lien, une case à cocher et du CSS |
 | Réduction des animations | La seule animation de la feuille, l'ouverture d'une note, ne s'exécute que sous `prefers-reduced-motion: no-preference` |
 | Un lien qui ouvre une note | `:target` affiche une note repliée sur un écran étroit et la marque de l'anneau de focus |
-| Plusieurs documents sur une page | Chaque identifiant commence par un préfixe ; donnez-en deux quand un document est affiché deux fois |
+| Plusieurs documents sur une page | Les identifiants des notes commencent par un préfixe ; donnez-en deux quand un document est affiché deux fois, ou à côté d'une traduction ou d'une copie qui garde les identifiants de ses blocs. Les titres et les ancres gardent le leur : deux documents qui en partagent un le donnent deux fois |
 
 ## Libellés
 

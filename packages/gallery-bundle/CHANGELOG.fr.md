@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce258ee0cc430bac104f08f5fe99b975ae3616960589adf2bce41e0682715144 -->
+<!-- phil-dev source-sha256=3df65d37b08b4900799b136d8fb9d8b168adeb71532f2109c70df14ba31487be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,11 +11,26 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.3.1-alpha.
 
+**À la mise à niveau** : fermez une fois les liens laissés ouverts par les comptes déjà effacés. Voir [Mise à niveau
+depuis 0.3.0](doc/fr/installation.md#mise-à-niveau-depuis-030). Il n'y a aucune migration.
+
+### Sécurité
+
+- L'effacement d'un membre révoque les liens de partage de ses albums : un album privé cédé au remplaçant restait ouvert
+  à qui avait son lien.
+
 ### Modifié
 
 - Les exigences de développement acceptent `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, en plus de 0.5.
 - Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+
+### Corrigé
+
+- L'export d'un membre donne le texte de remplacement affiché avec chaque photo, celui de son média quand elle n'en a
+  pas : il était vide.
+- Une photo sans décalage, prise dans l'heure que le changement d'heure répète, est datée de la première des deux dans
+  tous les fuseaux : à Paris ou à Londres, c'était la seconde. Les dates déjà gardées ne changent pas.
 
 ## 0.3.0-alpha - 2026-12-29
 

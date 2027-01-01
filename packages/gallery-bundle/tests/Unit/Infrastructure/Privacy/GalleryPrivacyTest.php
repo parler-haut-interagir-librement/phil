@@ -68,6 +68,26 @@ final class GalleryPrivacyTest extends TestCase
         self::assertEquals($report, $privacy->erase($ana));
     }
 
+    public function testTheExportGivesTheAlternativeTextThePageShows(): void
+    {
+        $world = new World(policy: new ConfiguredGalleryPolicy([World::EDITOR], true));
+        $galleries = new Galleries($world->desk);
+        $contributions = new Contributions($world->desk);
+        $camp = $galleries->create(World::EDITOR, 'Camp', null, Visibility::Members);
+        $galleries->acceptContributions($camp->id(), World::EDITOR, ContributionPolicy::Members);
+
+        $gone = $world->media->image();
+        $contributions->submit($camp->id(), 'bob', $world->media->image()->id);
+        $own = $contributions->submit($camp->id(), 'bob', $world->media->image()->id);
+        $own->describe(null, 'A lake at dawn', null);
+
+        $world->repository->save($own);
+        $contributions->submit($camp->id(), 'bob', $gone->id);
+        $world->media->forget($gone);
+
+        self::assertSame(['A medium', 'A lake at dawn', null], array_column(new GalleryMaintenance($world->desk)->export('bob')['photos'], 'alt'));
+    }
+
     public function testASubjectThatCannotBeAMemberHasNothingHere(): void
     {
         $privacy = new GalleryPrivacy(new GalleryMaintenance(new World()->desk));

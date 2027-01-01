@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1d7939be0053a3f1131abf098499757629bae83598c55ef1d6a47ffa94e635f -->
+<!-- phil-dev source-sha256=cd208f1ac87756911c47c7ae3a52472b0ff43b12edb64c7b0cac5bc4866a7699 -->
 # Intégration
 
 ## Déclarer une intégration
@@ -70,6 +70,13 @@ jeton est émis pour cette origine : une origine que l'intégration n'autorise p
 n'est pas une adresse sont refusés. `phil:embed:token <embed> <origin> [--theme] [--subject]` en émet un depuis la
 console.
 
+Un forum ou un éditeur qui retire les éléments qu'il ne connaît pas peut retirer le lien avec `<phil-embed>`. Offrez le
+lien simple à côté du code ; il ne porte aucun jeton :
+
+```twig
+<pre>{% apply escape %}<a href="{{ url('calendar_show', {id: event.id}) }}">{{ title }}</a>{% endapply %}</pre>
+```
+
 ## L'élément
 
 `<phil-embed>` est la seule pièce du bundle qui s'exécute sur d'autres sites, où Stimulus ne l'est pas : un élément
@@ -87,7 +94,8 @@ personnalisé, dans le module que sert la route du bundle.
 Il crée un cadre caché, chargé paresseusement, sans référent. Lorsque la page dit qu'elle est prête, il montre le cadre,
 cache le lien et émet `phil-embed:ready` ; chaque hauteur que la page lui communique fixe celle du cadre et émet
 `phil-embed:resize` avec `{height}`. Si la page ne dit jamais qu'elle est prête — encadrement refusé, erreur réseau —,
-l'élément retire le cadre et garde le lien. `data-state` dit où il en est : `loading`, `ready` ou `fallback`.
+l'élément retire le cadre et garde le lien. Remis dans une page, ou copié comme le fait Turbo, l'élément recommence avec
+son lien visible. `data-state` dit où il en est : `loading`, `ready` ou `fallback`.
 
 ## Commentaires portés par le forum d'un autre site
 

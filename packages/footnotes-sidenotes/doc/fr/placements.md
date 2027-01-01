@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b79b0e14308677f30faf18217cd1c0f1f0ab742f15d663f36b248181b4686ca -->
+<!-- phil-dev source-sha256=44197fec64b6923929495bd1f795a6ecbebebb467d0c1499578fc45bfd4ab023 -->
 # Emplacements
 
 `NotesRenderer::render()` prend le document, sa `Resolution`, un `Placement` et les options de la sortie.
@@ -10,7 +10,7 @@ $renderer->render($document, $notes, Placement::EndOfSection, idPrefix: 'part-2'
 | Argument | Sens |
 |---|---|
 | `$placement` | Où vont les notes, `EndOfDocument` par défaut |
-| `$idPrefix` | Le début de chaque identifiant ; tiré des blocs par défaut |
+| `$idPrefix` | Le début des identifiants des notes, pas de ceux des titres ; tiré des identifiants des blocs par défaut |
 | `$sectionLevel` | Pour `EndOfSection`, le niveau le plus profond d'un `header` de premier niveau qui ouvre une section, 2 par défaut |
 | `$headingLevel` | Le niveau du titre d'une région de notes, 2 par défaut |
 

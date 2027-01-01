@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\GalleryBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -49,7 +50,7 @@ final class CaptureDate
 
     /**
      * The instant of an EXIF date, `YYYY:MM:DD HH:MM:SS`, and its offset, `+HH:MM`; a date a camera left blank or
-     * zeroed is none.
+     * zeroed is none. Without an offset, a time the clock shows twice, when it goes back, is the first of the two.
      */
     public static function fromExif(mixed $date, mixed $offset, DateTimeZone $timezone): ?DateTimeImmutable
     {
@@ -62,6 +63,20 @@ final class CaptureDate
         $at = DateTimeImmutable::createFromFormat(self::EXIF_DATE, $date, $zone);
 
         // A date out of range, such as the zeroed one, rolls over and no longer reads the same.
-        return false === $at || $at->format(self::EXIF_DATE) !== $date ? null : $at->setTimezone(new DateTimeZone('UTC'));
+        return false === $at || $at->format(self::EXIF_DATE) !== $date ? null : self::firstPass($at)->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    /**
+     * The first of the two moments a repeated hour names; any other moment as it is. PHP gives the first in some time
+     * zones and the second in others.
+     */
+    private static function firstPass(DateTimeImmutable $moment): DateTimeImmutable
+    {
+        $zone = $moment->getTimezone();
+        $before = $moment->sub(new DateInterval('PT24H'))->getOffset();
+        // Not setTimestamp(), which falls back on the second moment in Dublin.
+        $first = new DateTimeImmutable('@'.($moment->getTimestamp() + $moment->getOffset() - $before))->setTimezone($zone);
+
+        return $first->getOffset() === $before ? $first : $moment;
     }
 }

@@ -67,6 +67,8 @@
             --sidenote-column: var(--phil-measure-narrow, 16rem);
             --sidenote-gap: var(--phil-space-lg, 1.5rem);
 
+            /* As tall as its floated notes: a long one at the end stays above what follows the text. */
+            display: flow-root;
             box-sizing: border-box;
             padding-inline-end: calc(var(--sidenote-column) + var(--sidenote-gap));
         }

@@ -10,11 +10,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+**When upgrading**: close the links left open by the accounts already erased, once. See [Upgrading from
+0.3.0](doc/installation.md#upgrading-from-030). There is no migration.
+
+### Security
+
+- The erasure of a member revokes the share links of their albums: a private album handed to the stand-in stayed open to
+  whoever held its link.
+
 ### Changed
 
 - The development requirements accept `phil/calendar-bundle` 0.6, the minor version its main branch opens, as well as
   0.5.
 - Accepts `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+
+### Fixed
+
+- The export of a member gives the alternative text shown with each photo, its medium's when it has none of its own: it
+  was empty.
+- A photo without an offset, taken in the hour a change of time repeats, is dated at the first of the two in every time
+  zone: in Paris or London it was the second. The dates already kept do not change.
 
 ## 0.3.0-alpha - 2026-12-29
 

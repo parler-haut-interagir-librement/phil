@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5be4de9266720e6a3d0e76916ee67288a0f3686c4c62d866dd851ce0f30847c -->
+<!-- phil-dev source-sha256=cd2f71f426b783b89aaceab3748ab3b2bb1366bcc69db580c68f6cfee928eb62 -->
 # Utilisation
 
 Les services publics du bundle sont `Galleries`, ce que font les éditeurs ; `Contributions`, ce qu'ajoutent les
@@ -51,7 +51,8 @@ $takenAt = CaptureDate::of($uploadedFile->getPathname(), new DateTimeZone('Ameri
 ```
 
 `DateTimeOriginal` est lu dans le décalage de `OffsetTimeOriginal` quand l'appareil en a écrit un, sinon dans le fuseau
-donné ; une date laissée vide ou à zéro n'en est pas une, pas plus que toute date sans `ext-exif`.
+donné ; une date laissée vide ou à zéro n'en est pas une, pas plus que toute date sans `ext-exif`. Sans décalage, une
+heure que l'horloge montre deux fois, quand elle recule, est la première des deux.
 
 ## Albums intelligents
 
@@ -129,8 +130,11 @@ $maintenance->export($member);
 $maintenance->forgetMember($member);
 ```
 
-L'export contient les albums du membre et les photos qu'il a ajoutées. Ses contributions encore en attente sont
-retirées, celles montrées ou masquées oublient qui les a ajoutées, et ses albums vont au `stand_in`.
+L'export contient les albums du membre et les photos qu'il a ajoutées. Le texte de remplacement d'une photo est celui que
+montre sa page.
+
+L'effacement retire ses contributions encore en attente ; celles montrées ou masquées oublient qui les a ajoutées, et ses
+albums vont au `stand_in`. Les liens de partage de ces albums sont révoqués ; un éditeur peut les partager de nouveau.
 
 Quand phil/privacy-bundle est installé, `GalleryPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
 personne, comme module `gallery`, sans rien configurer. L'image elle-même relève de phil/media-bundle : l'export la
