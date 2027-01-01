@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f28a648adefbd7c86d620c739aadc995ec6d75ab5c24346794a51215199fc39 -->
+<!-- phil-dev source-sha256=93b44298d6cc82d6a55b1c64f2b034f03223d7a20e4ba99a1b3e69b30e0a99b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/accessibility-statement` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Sécurité
+
+- Exige `phil/accessibility-check` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-18
 

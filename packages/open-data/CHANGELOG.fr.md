@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c40e4f850ebb222a306d918739430055195c022591d0f335c79efcd696473720 -->
+<!-- phil-dev source-sha256=bf6a33f15d75033b75f5e73cc31277507a4669da209ae7cdfa125558a7f1d57c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,7 +16,8 @@ La prochaine version est la 0.2.0-alpha.
 - `OpenData::publish()` compare un agrégat à ses versions encore publiées : un compte montré dans un fichier et
   supprimé dans l'autre ne trahit plus un petit compte. Le même tableau supprime les mêmes comptes, quel que soit
   l'ordre de ses lignes. Quand rien d'autre ne peut cacher un petit compte, la version est refusée avec
-  `PublicationRefused`, jusqu'au retrait de l'antérieure. Voir
+  `PublicationRefused`, jusqu'au retrait de l'antérieure. Quand le seuil a monté, les versions qui montrent un compte
+  devenu trop petit, inchangé dans la nouvelle, sont retirées par la publication elle-même. Voir
   [Agrégats de renseignements personnels](doc/fr/usage.md#agrégats-de-renseignements-personnels). Les versions déjà
   publiées ne sont pas revérifiées : comparez-les, et retirez celles qui ne diffèrent que par leurs cellules vides.
 
@@ -24,6 +25,13 @@ La prochaine version est la 0.2.0-alpha.
 
 - `EarlierCounts` et le troisième argument de `SmallCellSuppression::apply()`, les versions à comparer ; `Csv::read()`
   relit un fichier du paquet.
+- `Version::$withdrew` : les jours des versions que sa publication a retirées. La raison est dans l'historique, avec
+  chacune d'elles.
+
+### Modifié
+
+- `Contract\VersionStore::add()` prend un second argument, les copies retirées à écrire dans la même transaction que la
+  version : un magasin de l'application l'ajoute à sa signature, et garde `Version::$withdrew`.
 
 ## 0.1.1-alpha - 2026-12-26
 

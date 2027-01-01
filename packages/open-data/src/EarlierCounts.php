@@ -58,6 +58,15 @@ final readonly class EarlierCounts
         return ($this->byKey[$key] ?? null) === $count;
     }
 
+    /**
+     * @param list<string> $keys
+     * @param list<int>    $counts the count of each key, in the same order
+     */
+    public function showsOneUnder(int $threshold, array $keys, array $counts): bool
+    {
+        return array_any($keys, fn (string $key, int $row): bool => $counts[$row] > 0 && $counts[$row] < $threshold && $this->shows($key, $counts[$row]));
+    }
+
     public function showsAnother(string $key, int $count): bool
     {
         return isset($this->byKey[$key]) && $this->byKey[$key] !== $count;

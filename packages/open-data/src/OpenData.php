@@ -61,12 +61,15 @@ final readonly class OpenData
     /**
      * Publishes the rows of a dataset as its version of the day.
      *
+     * Once the threshold of an aggregate has risen, a version still published may show a count that is now too small: it
+     * is withdrawn with the publication, and `Version::$withdrew` names its day.
+     *
      * @param string                         $day  the day of the snapshot, `YYYY-MM-DD`, after the latest version and not after `$now`
      * @param iterable<array<string, mixed>> $rows each row keyed by field name, every field given
      *
      * @throws PublicationRefused when the dataset is unknown, the day comes too early or too late, or the anonymization
      *                            of an aggregate is not established, or a version still published gives one of its
-     *                            suppressed counts away
+     *                            suppressed counts away without showing it
      * @throws InvalidOpenData    when the day is not a date, a row misses a field, adds one, holds a cell its field
      *                            refuses, or repeats the dimensions of another row of an aggregate
      */
@@ -93,13 +96,18 @@ final readonly class OpenData
 
         $cells = $this->cells($dataset, $rows);
         $suppressed = 0;
+        $outdated = [];
 
         if ($dataset->isAggregate()) {
-            [$cells, $suppressed] = $this->suppressed($dataset, $cells);
+            [$cells, $suppressed, $outdated] = $this->suppressed($dataset, $cells);
         }
 
-        $version = Version::of($datasetId, $day, $now, Csv::write($dataset->fields, $cells), \count($cells), $suppressed);
-        $this->versions->add($version);
+        $version = Version::of($datasetId, $day, $now, Csv::write($dataset->fields, $cells), \count($cells), $suppressed, $outdated);
+        $reason = \sprintf('It shows a count under %d, the threshold of the version of %s.', $dataset->threshold, $day);
+        $this->versions->add($version, array_values(array_map(
+            static fn (Version $earlier): Version => $earlier->withdrawn($now, $reason),
+            array_filter($this->versions->versions($datasetId), static fn (Version $earlier): bool => \in_array($earlier->day, $outdated, true)),
+        )));
 
         return $version;
     }
@@ -241,7 +249,7 @@ final readonly class OpenData
     /**
      * @param list<list<string>> $cells
      *
-     * @return array{list<list<string>>, int}
+     * @return array{list<list<string>>, int, list<string>} the cells, how many are suppressed, and the days of the versions to withdraw
      */
     private function suppressed(Dataset $dataset, array $cells): array
     {
@@ -269,7 +277,19 @@ final readonly class OpenData
             $counts[] = (int) $count;
         }
 
-        $result = new SmallCellSuppression($dataset->threshold)->apply($dimensions, $counts, $this->earlier($dataset));
+        $keys = array_map(EarlierCounts::key(...), $dimensions);
+        $kept = [];
+        $outdated = [];
+
+        foreach ($this->earlier($dataset) as $earlier) {
+            if ($earlier->showsOneUnder($dataset->threshold, $keys, $counts)) {
+                $outdated[] = $earlier->day;
+            } else {
+                $kept[] = $earlier;
+            }
+        }
+
+        $result = new SmallCellSuppression($dataset->threshold)->apply($dimensions, $counts, $kept);
 
         $cells = array_map(
             static fn (array $row, ?int $count): array => [...\array_slice($row, 0, $countColumn), null === $count ? '' : (string) $count],
@@ -277,7 +297,7 @@ final readonly class OpenData
             $result['counts'],
         );
 
-        return [$cells, $result['primary'] + $result['complementary']];
+        return [$cells, $result['primary'] + $result['complementary'], $outdated];
     }
 
     /**

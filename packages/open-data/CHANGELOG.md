@@ -15,7 +15,8 @@ The next version is 0.2.0-alpha.
 - `OpenData::publish()` compares an aggregate with its versions still published: a count shown in one file and
   suppressed in the other no longer gives a small count away. The same table suppresses the same counts whatever the
   order of its rows. When nothing else can hide a small count, the version is refused with `PublicationRefused`, until
-  the earlier one is withdrawn. See
+  the earlier one is withdrawn. Once the threshold has risen, the versions that show a count now too small, unchanged in
+  the new one, are withdrawn by the publication itself. See
   [Aggregates of personal information](doc/usage.md#aggregates-of-personal-information). Versions published before are
   not checked again: compare them, and withdraw those that differ only by their empty cells.
 
@@ -23,6 +24,13 @@ The next version is 0.2.0-alpha.
 
 - `EarlierCounts` and the third argument of `SmallCellSuppression::apply()`, the versions to compare with; `Csv::read()`
   reads back a file of the package.
+- `Version::$withdrew`: the days of the versions its publication withdrew. The reason is in the history, with each of
+  them.
+
+### Changed
+
+- `Contract\VersionStore::add()` takes a second argument, the withdrawn copies to write in the same transaction as the
+  version: a store of the application adds it to its signature, and keeps `Version::$withdrew`.
 
 ## 0.1.1-alpha - 2026-12-26
 

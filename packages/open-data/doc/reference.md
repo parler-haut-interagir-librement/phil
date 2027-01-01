@@ -11,7 +11,7 @@ Every public type of the package, with its role.
 | `Licence` | The open licences, by SPDX identifier, with their title and address |
 | `Source` | Whether the rows come from personal information |
 | `AnonymizationStatus` | `Anonymised`, `ReassessmentDue`, `NotAnonymised` or `Unknown` |
-| `Version` | A dated snapshot: its CSV, SHA-256, size, rows, suppressed counts, and its withdrawal |
+| `Version` | A dated snapshot: its CSV, SHA-256, size, rows, suppressed counts, the days of the versions it withdrew, and its withdrawal |
 | `PublishedDataset` | A dataset with its latest version still published and the day of its earliest one |
 | `Withdrawal` | A dataset withdrawn with its versions, the reason and the status that caused it |
 | `SmallCellSuppression` | Suppresses the small counts, then the counts that would give them away, in the table or beside its earlier versions |
@@ -27,4 +27,4 @@ Every public type of the package, with its role.
 | `InMemoryVersionStore`, `InMemoryAnonymizationStatuses` | Stores for tests and scripts |
 | `Exception\OpenDataException` | Every exception of the package |
 | `Exception\InvalidOpenData` | A dataset, a field, a cell, a row or an address that breaks a rule of its form |
-| `Exception\PublicationRefused` | An unknown dataset, a day already published, past or to come, an aggregate whose anonymization is not established or whose small count an earlier version gives away, or a withdrawn version described |
+| `Exception\PublicationRefused` | An unknown dataset, a day already published, past or to come, an aggregate whose anonymization is not established or whose small count an earlier version gives away without showing it, or a withdrawn version described |

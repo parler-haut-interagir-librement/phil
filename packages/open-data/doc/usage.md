@@ -95,15 +95,31 @@ A reader also puts a new version beside those still published, so `publish()` do
 - while no count shown in both versions differs, the counts suppressed before stay so, even above the threshold;
 - when every other count of the line is already public, unchanged, nothing can hide the small one: `publish()` throws
   `PublicationRefused`, which names the day of the earlier version. Withdraw that one, or publish fewer dimensions.
-  The same goes for a small count shown before the threshold rose.
+
+Once the threshold has risen, a version still published may show a count that is now too small, unchanged in the new
+one. `publish()` withdraws each such version itself, in the same transaction as it adds the new one: its file is erased,
+its address answers 410 Gone, and the history keeps its day, with the moment and the reason. `Version::$withdrew` gives
+their days, to tell the person who publishes:
+
+```php
+foreach ($version->withdrew as $day) {
+    $notices[] = sprintf('Version of %s withdrawn. %s', $day, $openData->version($version->datasetId, $day)?->withdrawalReason);
+}
+```
+
+When another version still refuses the publication, nothing is withdrawn. A withdrawal does not reach the copies
+already downloaded. An earlier version that shows another small count for the same row, or any small count of a row
+that has left the table, stays published: after the threshold has risen, read the history, and call `withdraw()` when
+it shows one.
 
 A version withdrawn, or of other columns, is not compared. A zero suppressed for want of another count is accepted, as
 in a single table: a reader may guess it.
 
 Zeros are kept: they single out no one. `Version::$suppressed` gives the number of counts suppressed by both steps.
 
-Suppression protects one dataset and its versions. Two aggregates cut from the same population by different dimensions may still give a
-count away by difference: the analysis of the risks looks at every table published, and at what is public elsewhere.
+Suppression protects one dataset and its versions. Two aggregates cut from the same population by different dimensions
+may still give a count away by difference: the analysis of the risks looks at every table published, and at what is
+public elsewhere.
 
 ## Reviewing and withdrawing
 
@@ -122,7 +138,7 @@ withdraws too, since nothing shows that the information is still anonymized; `wi
 aggregate published until the register says it is not anonymized, or until `withdraw()` is called. A new version
 publishes the dataset again once the line is anonymized again; the withdrawn versions stay withdrawn.
 
-`withdraw()` takes down any dataset by hand, with a reason.
+`withdraw()` takes down any dataset by hand, with every version and a reason.
 
 ## Reading the register of phil/privacy-bundle
 

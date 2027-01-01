@@ -12,9 +12,12 @@ use Phil\OpenData\Version;
 interface VersionStore
 {
     /**
-     * Adds a version; a dataset holds one version per day.
+     * Adds a version; a dataset holds one version per day. In the same transaction, replaces each version it withdraws by
+     * its withdrawn copy: a file is never erased without its successor, nor left beside it.
+     *
+     * @param list<Version> $withdrawn
      */
-    public function add(Version $version): void;
+    public function add(Version $version, array $withdrawn = []): void;
 
     /**
      * Replaces a version by its withdrawn copy, whose CSV is erased.

@@ -9,5 +9,6 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests', 'config'],
     'twig' => ['paths' => ['templates']],
-    'docs' => ['translations' => 'blocking'],
+    // The package is released from its own repository: its CHANGELOG uses every section.
+    'docs' => ['translations' => 'blocking', 'public' => true],
 ];
