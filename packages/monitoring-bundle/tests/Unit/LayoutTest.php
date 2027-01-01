@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -23,6 +24,14 @@ final class LayoutTest extends TestCase
         $twig = $this->twig();
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => '/versioned/'.$path));
         self::assertStringContainsString('<link rel="stylesheet" href="/versioned/bundles/philmonitoring/monitoring.css">', $twig->render('layout.html.twig'));
+    }
+
+    #[TestWith(['fr', 'fr'])]
+    #[TestWith(['fr_CA', 'fr-CA'])]
+    public function testTheLayoutDeclaresTheLanguageOfTheRequest(string $locale, string $lang): void
+    {
+        self::assertStringContainsString('<html lang="en">', $this->twig()->render('layout.html.twig'));
+        self::assertStringContainsString('<html lang="'.$lang.'">', $this->twig()->render('layout.html.twig', ['app' => ['request' => ['locale' => $locale, 'basePath' => '']]]));
     }
 
     public function testNoPageHasAnInlineStyleWhichAStrictPolicyRefuses(): void
