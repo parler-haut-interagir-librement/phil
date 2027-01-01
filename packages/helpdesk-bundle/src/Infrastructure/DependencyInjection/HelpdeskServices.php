@@ -11,6 +11,7 @@ use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Event\MessageSent;
+use Phil\ConversationBundle\Domain\Repository\ConversationRepository;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\ConversationServices;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
@@ -115,7 +116,7 @@ final class HelpdeskServices
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(HelpdeskPrivacy::class, HelpdeskPrivacy::class)
-                ->setArguments([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class)])
+                ->setArguments([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class), new Reference(ConversationRepository::class)])
                 ->addTag(self::EXPORTER_TAG)
                 ->addTag(self::ERASER_TAG);
         }

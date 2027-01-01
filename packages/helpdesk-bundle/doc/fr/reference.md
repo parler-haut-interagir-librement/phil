@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aaba0446410e618415139aa593ac86606e1cf37f2f748d5028f5692a061cb97b -->
+<!-- phil-dev source-sha256=02956b5cd5134c003aa9fc3db2fc9e8c3251aa496b1dfeeb05a3924a73d6167a -->
 # Référence
 
 ## Bundle
@@ -63,7 +63,7 @@
 | `Infrastructure\Http\TicketLinks` | Le lien absolu vers une demande pour la personne à qui va un courriel |
 | `Infrastructure\EasyAdmin\HelpdeskAdmin` | Le lien du menu d'un tableau de bord, et les routes et la mise en page dans une interface d'administration |
 | `Infrastructure\Notifications\NotifyAssignee` | Avertit un agent d'une demande qui lui est assignée |
-| `Infrastructure\Privacy\HelpdeskPrivacy` | L'exportation et l'effacement |
+| `Infrastructure\Privacy\HelpdeskPrivacy` | L'exportation et l'effacement. L'exportation nomme le rôle de la personne dans chaque demande : `requester`, `assignee`, `agent`, ou `participant` quand elle n'en est plus l'agent ou y a seulement pris part |
 | `Infrastructure\DependencyInjection\HelpdeskServices` | Les services de la configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Lit le sous-répertoire des composants du Toolkit |
 

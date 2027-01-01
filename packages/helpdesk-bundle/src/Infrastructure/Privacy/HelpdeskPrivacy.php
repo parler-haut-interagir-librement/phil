@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Override;
 use Phil\ConversationBundle\Domain\Exception\InvalidParticipant;
+use Phil\ConversationBundle\Domain\Repository\ConversationRepository;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\HelpdeskBundle\Domain\Model\Ticket;
@@ -24,8 +25,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
  * The help desk's part of an access or erasure request, the data subject being the participant's identifier: the
- * export lists the requests the person opened, was assigned or answered as an agent, and the emails noted for those they
- * opened; the erasure wipes them as requester and as assignee — the requests stay, for the statistics of the queues —,
+ * export lists the requests the person opened, is assigned, is an agent of or took part in, and the emails noted for
+ * those they opened; the erasure wipes them as requester and as assignee — the requests stay, for the statistics of the queues —,
  * with the emails of the requests they opened and their notes as an agent. What the requests say is in their conversations, which
  * phil/conversation-bundle exports and erases.
  */
@@ -36,6 +37,7 @@ final readonly class HelpdeskPrivacy implements PersonalDataExporter, PersonalDa
     public function __construct(
         private TicketRepository $tickets,
         private MailThreadRepository $mails,
+        private ConversationRepository $conversations,
     ) {
     }
 
@@ -65,6 +67,16 @@ final readonly class HelpdeskPrivacy implements PersonalDataExporter, PersonalDa
 
             if ($ticket instanceof Ticket) {
                 $requests[$conversation->value] ??= $this->row($ticket, 'agent');
+            }
+        }
+
+        // An agent taken out of a request is no longer noted as one: only their participation remains, and nothing tells
+        // it from that of someone who never was an agent.
+        foreach ($this->conversations->conversationsOf($participant) as $entry) {
+            $conversation = $entry->conversation->id;
+
+            if (!isset($requests[$conversation->value]) && ($ticket = $this->tickets->find($conversation)) instanceof Ticket) {
+                $requests[$conversation->value] = $this->row($ticket, 'participant');
             }
         }
 

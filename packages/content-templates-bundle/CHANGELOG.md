@@ -6,6 +6,15 @@ All notable changes to `phil/content-templates-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- The development requirements accept `phil/helpdesk-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
+
 ## 0.1.3-alpha - 2026-12-29
 
 ### Changed

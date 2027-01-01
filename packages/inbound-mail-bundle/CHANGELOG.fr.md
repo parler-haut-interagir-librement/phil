@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa2e21479516558cb6c9cf9589c6ebc3d904d27dda0cf45590efe6a6849b213c -->
+<!-- phil-dev source-sha256=b8082a816eca0bbae89b1cf0237e84a659a546af59544fbe7762fce8e697ba4e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/helpdesk-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ### Corrigé
 

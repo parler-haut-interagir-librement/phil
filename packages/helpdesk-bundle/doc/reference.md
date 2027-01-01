@@ -62,7 +62,7 @@
 | `Infrastructure\Http\TicketLinks` | The absolute link to a request for the person a mail goes to |
 | `Infrastructure\EasyAdmin\HelpdeskAdmin` | The link of a dashboard's menu, and the routes and layout inside a back office |
 | `Infrastructure\Notifications\NotifyAssignee` | Notifies an agent of a request assigned to them |
-| `Infrastructure\Privacy\HelpdeskPrivacy` | The export and the erasure |
+| `Infrastructure\Privacy\HelpdeskPrivacy` | The export and the erasure. The export names the role of the person in each request: `requester`, `assignee`, `agent`, or `participant` for one they are no longer an agent of, or only took part in |
 | `Infrastructure\DependencyInjection\HelpdeskServices` | The services of the configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Reads the components subdirectory of the Toolkit |
 

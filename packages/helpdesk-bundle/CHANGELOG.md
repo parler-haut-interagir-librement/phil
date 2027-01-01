@@ -8,18 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha. See [Upgrading from 0.5.0](doc/installation.md#upgrading-from-050).
+The next version is 0.6.0-alpha. See [Upgrading from 0.5.0](doc/installation.md#upgrading-from-050).
 
 ### Changed
 
 - An agent reads a canned reply as it is written for the request, then sends that text. When it changed meanwhile, it is
   not sent and the page shows it again: the agent could send words they had not read. `Helpdesk::previewReply()` gives
   the text, and `replyWith()` takes its fingerprint.
+- **Break**: `HelpdeskPrivacy` takes the store of the conversations as its third argument.
 - The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
   as 0.9.
 
 ### Fixed
 
+- The export of a person's data gives the requests they took part in and are no longer an agent of, under the role
+  `participant`: a request assigned to someone else left it.
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
   command named several at once, which `ux:install` refuses.
 - A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page
