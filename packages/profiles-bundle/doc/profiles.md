@@ -58,11 +58,13 @@ The application declares the fields under `fields`; a member gives each a value 
 ```php
 $profiles->changeField('member-17', 'city', 'Laval');                    // the field's default audience
 $profiles->changeField('member-17', 'city', 'Laval', Audience::Public);  // an audience of its own
-$profiles->changeField('member-17', 'city', null);                       // removed
+$profiles->changeField('member-17', 'city', null);                       // erased
 ```
 
-Without an audience, a value keeps the one it has, or takes the definition's default. A field the application does
-not declare is refused. A value whose field is no longer declared stays in its table but is no longer shown.
+Without an audience, a value keeps the one it has, or takes the definition's default. Null or blank erases the value and
+keeps the audience chosen: a value given later is not shown to more people. An erased field is not shown, and
+`export()` gives it with an empty value. A field the application does not declare is refused. A value whose field is no
+longer declared stays in its table but is no longer shown.
 
 | Type | Value |
 |---|---|

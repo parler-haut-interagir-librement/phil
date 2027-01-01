@@ -62,6 +62,14 @@ abstract class RepositoryContract extends TestCase
 
         $field = $this->store()->field('ana', 'city');
         self::assertNotNull($field);
+        $field->clear(Audience::OnlyMe);
+        $this->store()->saveField($field);
+        $this->refresh();
+
+        $field = $this->store()->field('ana', 'city');
+        self::assertNotNull($field);
+        self::assertSame(['', null, Audience::OnlyMe, true], [$field->value(), $field->filterKey(), $field->audience(), $field->isEmpty()]);
+        self::assertFalse($this->store()->field('bo', 'city')?->isEmpty());
         $this->store()->removeField($field);
         $this->refresh();
         self::assertNull($this->store()->field('ana', 'city'));

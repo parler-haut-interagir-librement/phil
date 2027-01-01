@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e44db4f31a0654fa15849015187b823fc81b6645e8cffdfdec214933833aa21 -->
+<!-- phil-dev source-sha256=feb82c4ecc9775ba9ab5f638706004ce2ffa4ed59615588b0be71bbefca48393 -->
 # Profils
 
 Un membre a un seul profil. `Profiles` le modifie ; `ProfilePages` le lit pour un lecteur. L'application vérifie que le
@@ -59,11 +59,13 @@ L'application déclare les champs sous `fields` ; un membre donne à chacun une 
 ```php
 $profiles->changeField('member-17', 'city', 'Laval');                    // the field's default audience
 $profiles->changeField('member-17', 'city', 'Laval', Audience::Public);  // an audience of its own
-$profiles->changeField('member-17', 'city', null);                       // removed
+$profiles->changeField('member-17', 'city', null);                       // erased
 ```
 
-Sans audience, une valeur garde celle qu'elle a, ou prend celle par défaut de la définition. Un champ que l'application
-ne déclare pas est refusé. Une valeur dont le champ n'est plus déclaré reste dans sa table mais n'est plus montrée.
+Sans audience, une valeur garde celle qu'elle a, ou prend celle par défaut de la définition. Une valeur nulle ou vide
+efface le contenu et garde l'audience choisie : une valeur donnée plus tard n'est pas montrée à plus de gens. Un champ
+effacé n'est pas montré, et `export()` le donne avec une valeur vide. Un champ que l'application ne déclare pas est
+refusé. Une valeur dont le champ n'est plus déclaré reste dans sa table mais n'est plus montrée.
 
 | Type | Valeur |
 |---|---|

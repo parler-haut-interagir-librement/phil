@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78603c8cdfad3b59aceb730cd5157d3ada24f5e1999c84d0564582b4e5179b41 -->
+<!-- phil-dev source-sha256=48e32935bb4f0f6b508d0d92b3ea5db321ef78188caf705fbcce7f5048163f55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.5.0-alpha.
 
 - Un effacement qui échoue en chemin laisse le profil entier, au lieu de garder seulement les anciens noms : le suivant
   retire tout et émet `ProfileErased`.
+
+### Corrigé
+
+- Un champ vidé puis rempli de nouveau garde l'audience choisie par son membre, au lieu de prendre celle par défaut. Le
+  champ vidé reste dans sa table, sans sa valeur, et `export()` le donne.
 
 ## 0.4.0-alpha - 2026-12-29
 

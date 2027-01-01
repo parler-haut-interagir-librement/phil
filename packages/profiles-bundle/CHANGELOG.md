@@ -15,6 +15,11 @@ The next version is 0.5.0-alpha.
 - An erasure that fails halfway leaves the profile whole instead of keeping the former names alone: the next one removes
   everything and dispatches `ProfileErased`.
 
+### Fixed
+
+- A field emptied then filled again keeps the audience its member chose, instead of taking the default one. The emptied
+  field stays in its table, without its value, and `export()` gives it.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

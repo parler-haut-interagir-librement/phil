@@ -137,7 +137,8 @@ final readonly class Profiles
 
     /**
      * The value of a field the application declares, and who sees it: the audience given, or the field's present
-     * one, or the definition's default. Null or blank removes the value.
+     * one, or the definition's default. Null or blank erases the value and keeps the audience chosen, so that a value
+     * given later is not shown to more people.
      */
     public function changeField(string $member, string $name, ?string $value, ?Audience $audience = null): void
     {
@@ -146,11 +147,14 @@ final readonly class Profiles
         $field = $this->repository->field($profile->member(), $definition->name);
 
         if (null === $value || '' === trim($value)) {
-            if (!$field instanceof ProfileField) {
+            $kept = $audience ?? $field?->audience();
+
+            if (!$field instanceof ProfileField || null === $kept || ($field->isEmpty() && $kept === $field->audience())) {
                 return;
             }
 
-            $this->repository->removeField($field);
+            $field->clear($kept);
+            $this->repository->saveField($field);
         } elseif ($field instanceof ProfileField) {
             $field->change($definition, $value, $audience ?? $field->audience());
             $this->repository->saveField($field);

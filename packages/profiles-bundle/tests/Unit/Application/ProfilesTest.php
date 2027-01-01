@@ -14,6 +14,7 @@ use Phil\ProfilesBundle\Domain\Exception\InvalidProfile;
 use Phil\ProfilesBundle\Domain\Exception\ProfileExists;
 use Phil\ProfilesBundle\Domain\Exception\ProfileNotFound;
 use Phil\ProfilesBundle\Domain\Model\DisplayNameChange;
+use Phil\ProfilesBundle\Domain\Model\ProfileField;
 use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinitions;
 use Phil\ProfilesBundle\Domain\ValueObject\Viewer;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
@@ -236,7 +237,7 @@ final class ProfilesTest extends TestCase
 
         $repository->reset();
         $profiles->changeField('ana', 'city', null);
-        self::assertSame([1, 0, 1], [$repository->writes('removeField'), $repository->writes('saveField'), $repository->writes('save')]);
+        self::assertSame([0, 1, 1], [$repository->writes('removeField'), $repository->writes('saveField'), $repository->writes('save')]);
     }
 
     public function testANewFieldTakesTheAudienceGivenBeforeTheDefault(): void
@@ -258,13 +259,41 @@ final class ProfilesTest extends TestCase
         $this->world->profiles->changeField('ana', 'city', ' ');
         $this->world->profiles->changeField('ana', 'level', null);
 
-        self::assertSame([], $this->world->repository->fields('ana'));
+        self::assertSame([['', null], ['', null]], array_map(static fn (ProfileField $field): array => [$field->value(), $field->filterKey()], $this->world->repository->fields('ana')));
         self::assertEquals([new ProfileUpdated('ana'), new ProfileUpdated('ana')], $this->world->events->all());
+        self::assertSame([], $this->world->pages->view('ana', Viewer::member('ana'))?->fields);
 
         $this->world->events->clear();
         $this->world->profiles->changeField('ana', 'city', null);
         $this->world->profiles->changeField('ana', 'city', '');
+        $this->world->profiles->changeField('ana', 'about_work', null, Audience::OnlyMe);
         self::assertSame([], $this->world->events->all());
+        self::assertNull($this->world->repository->field('ana', 'about_work'));
+    }
+
+    public function testAFieldEmptiedThenFilledAgainKeepsTheAudienceChosen(): void
+    {
+        $profiles = $this->world->profiles;
+        $audience = fn (): ?Audience => $this->world->repository->field('ana', 'website')?->audience();
+        $profiles->create('ana', 'Ana');
+        $profiles->changeField('ana', 'website', 'https://example.org', Audience::OnlyMe);
+
+        $profiles->changeField('ana', 'website', null);
+        $profiles->changeField('ana', 'website', 'https://example.net');
+        self::assertSame(Audience::OnlyMe, $audience());
+
+        $profiles->changeField('ana', 'website', '', Audience::Members);
+        $profiles->changeField('ana', 'website', 'https://example.net');
+        self::assertSame(Audience::Members, $audience());
+
+        $profiles->changeField('ana', 'website', null);
+        $this->world->events->clear();
+        $profiles->changeField('ana', 'website', null, Audience::OnlyMe);
+        self::assertSame(Audience::OnlyMe, $audience());
+        self::assertEquals([new ProfileUpdated('ana')], $this->world->events->all());
+
+        $profiles->erase('ana');
+        self::assertSame([], $this->world->repository->fields('ana'));
     }
 
     public function testAnUndeclaredOrBadField(): void
