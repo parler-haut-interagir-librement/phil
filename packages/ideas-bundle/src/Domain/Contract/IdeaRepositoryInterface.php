@@ -24,6 +24,16 @@ interface IdeaRepositoryInterface
     public function save(Idea $idea): void;
 
     /**
+     * Changes the idea as the store holds it now, no one else changing it meanwhile: the callable is given the idea read
+     * under a lock, and it is saved when the callable returns.
+     *
+     * @param callable(Idea): void $change
+     *
+     * @return ?Idea the idea changed, or null when it is gone
+     */
+    public function change(string $id, callable $change): ?Idea;
+
+    /**
      * Removes the idea with its supports and its updates.
      */
     public function remove(Idea $idea): void;
@@ -131,6 +141,20 @@ interface IdeaRepositoryInterface
      * @return list<Support>
      */
     public function supportsAfter(string $member, int $limit, ?string $after = null): array;
+
+    /**
+     * The changes of status and the responses of an author, by identifier, from the one after `$after`.
+     *
+     * @return list<IdeaUpdate>
+     */
+    public function updatesBy(string $author, int $limit, ?string $after = null): array;
+
+    /**
+     * The consultations a member opened or closed, by identifier, from the one after `$after`.
+     *
+     * @return list<Consultation>
+     */
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array;
 
     /**
      * @param list<Support> $supports

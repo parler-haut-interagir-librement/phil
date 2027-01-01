@@ -46,6 +46,18 @@ final class InMemoryIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function change(string $id, callable $change): ?Idea
+    {
+        $idea = $this->find($id);
+
+        if ($idea instanceof Idea) {
+            $change($idea);
+        }
+
+        return $idea;
+    }
+
+    #[Override]
     public function remove(Idea $idea): void
     {
         $id = $idea->id();
@@ -218,6 +230,24 @@ final class InMemoryIdeaRepository implements IdeaRepositoryInterface
         usort($supports, static fn (Support $a, Support $b): int => $a->ideaId() <=> $b->ideaId());
 
         return \array_slice($supports, 0, $limit);
+    }
+
+    #[Override]
+    public function updatesBy(string $author, int $limit, ?string $after = null): array
+    {
+        $updates = array_filter($this->updates, static fn (IdeaUpdate $update): bool => $update->author() === $author && $update->id() > ($after ?? ''));
+        usort($updates, static fn (IdeaUpdate $a, IdeaUpdate $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($updates, 0, $limit);
+    }
+
+    #[Override]
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array
+    {
+        $consultations = array_filter($this->consultations, static fn (Consultation $consultation): bool => \in_array($member, [$consultation->openedBy(), $consultation->closedBy()], true) && $consultation->id() > ($after ?? ''));
+        usort($consultations, static fn (Consultation $a, Consultation $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($consultations, 0, $limit);
     }
 
     #[Override]

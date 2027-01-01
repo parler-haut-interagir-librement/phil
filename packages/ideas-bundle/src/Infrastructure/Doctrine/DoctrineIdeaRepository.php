@@ -6,12 +6,14 @@ namespace Phil\IdeasBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Override;
 use Phil\IdeasBundle\Domain\Contract\IdeaRepositoryInterface;
@@ -49,6 +51,38 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
     {
         $this->entityManager->persist($idea);
         $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function change(string $id, callable $change): ?Idea
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($id, $change): ?Idea {
+            $this->entityManager->flush();
+            // Takes the row until the commit, on SQLite too, which has no FOR UPDATE. It comes before any read: under
+            // REPEATABLE READ, MySQL would otherwise count the supports in a view older than the lock.
+            $this->entityManager->createQueryBuilder()
+                ->update(Idea::class, 'i')
+                ->set('i.supports', 'i.supports')
+                ->where('i.id = :id')
+                ->setParameter('id', $id)
+                ->getQuery()
+                ->execute();
+
+            /** @var ?Idea $idea */
+            $idea = $this->ideas()
+                ->where('i.id = :id')
+                ->setParameter('id', $id)
+                ->getQuery()
+                ->setHint(Query::HINT_REFRESH, true)
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->getOneOrNullResult();
+
+            if ($idea instanceof Idea) {
+                $change($idea);
+            }
+
+            return $idea;
+        });
     }
 
     #[Override]
@@ -338,6 +372,38 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
             ->setParameter('member', $member)
             ->setParameter('after', $after ?? '')
             ->orderBy('s.ideaId')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function updatesBy(string $author, int $limit, ?string $after = null): array
+    {
+        /** @var list<IdeaUpdate> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('u')
+            ->from(IdeaUpdate::class, 'u')
+            ->where('u.author = :member AND LENGTH(u.author) = LENGTH(:member)')
+            ->andWhere('u.id > :after')
+            ->setParameter('member', $author)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('u.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array
+    {
+        /** @var list<Consultation> */
+        return $this->consultations()
+            ->where('(c.openedBy = :member AND LENGTH(c.openedBy) = LENGTH(:member)) OR (c.closedBy = :member AND LENGTH(c.closedBy) = LENGTH(:member))')
+            ->andWhere('c.id > :after')
+            ->setParameter('member', $member)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('c.id')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

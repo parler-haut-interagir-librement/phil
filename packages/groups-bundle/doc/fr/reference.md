@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c171898a7e337233d3644e9c765879f9da598fa2aaac0daa20cba383bab3d9f -->
+<!-- phil-dev source-sha256=647d5d44a70e396ac54293367d9656d826fea4675e04d5278cdacfb89c799ba1 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -12,6 +12,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GroupsBundle\Application\GroupPage` | La page d'un groupe telle qu'une personne la voit. |
 | `Phil\GroupsBundle\Application\GroupModules` | Le genre `group`, le module `meetings` et ses permissions. |
 | `Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface` | Qui peut créer un groupe. |
+| `Phil\GroupsBundle\Application\CreationRefusal` | Pourquoi un membre ne peut pas créer de groupe, en anglais pour les journaux et dans la langue de la page. |
 | `Phil\GroupsBundle\Domain\Model\Group` | Un groupe, gardé dans `phil_groups_group`. |
 | `Phil\GroupsBundle\Domain\Model\Membership` | Une demande, une invitation ou une adhésion active avec son rôle, gardée dans `phil_groups_membership`. |
 | `Phil\GroupsBundle\Domain\Model\Meeting` | Une rencontre, unique ou récurrente, gardée dans `phil_groups_meeting`. |

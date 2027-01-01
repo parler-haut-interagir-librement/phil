@@ -36,7 +36,7 @@ final class CreationPolicyTest extends TestCase
         $policy = new TrustLevelCreationPolicy($this->trustLevels());
 
         self::assertNull($policy->refusal('ana'));
-        self::assertSame('Creating a group opens at the trust level "member".', $policy->refusal('bo'));
+        self::assertSame('Creating a group opens at the trust level "member".', (string) $policy->refusal('bo'));
     }
 
     public function testAnotherPrivilegeMayOpenIt(): void
@@ -44,7 +44,7 @@ final class CreationPolicyTest extends TestCase
         $levels = new TrustLevels(new TrustLadder([new Level('newcomer'), new Level('host', manual: true)], ['host_groups' => 'host']), new InMemoryTrustStore(), new MockClock());
         $policy = new TrustLevelCreationPolicy($levels, 'host_groups');
 
-        self::assertSame('Creating a group opens at the trust level "host".', $policy->refusal('ana'));
+        self::assertSame('Creating a group opens at the trust level "host".', (string) $policy->refusal('ana'));
         $levels->grant('ana', 'host', 'staff', 'Hosts.');
         self::assertNull($policy->refusal('ana'));
     }
@@ -53,6 +53,6 @@ final class CreationPolicyTest extends TestCase
     {
         $policy = new TrustLevelCreationPolicy($this->trustLevels(), 'unknown');
 
-        self::assertSame('Creating a group opens at the trust level "none".', $policy->refusal('ana'));
+        self::assertSame('No trust level opens the creation of a group.', (string) $policy->refusal('ana'));
     }
 }

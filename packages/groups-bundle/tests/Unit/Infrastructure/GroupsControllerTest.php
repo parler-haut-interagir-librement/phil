@@ -7,6 +7,7 @@ namespace Phil\GroupsBundle\Tests\Unit\Infrastructure;
 use LogicException;
 use Override;
 use Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface;
+use Phil\GroupsBundle\Application\CreationRefusal;
 use Phil\GroupsBundle\Domain\Enum\GroupRole;
 use Phil\GroupsBundle\Domain\Enum\JoinPolicy;
 use Phil\GroupsBundle\Domain\Enum\MembershipStatus;
@@ -15,14 +16,21 @@ use Phil\GroupsBundle\Domain\Model\Group;
 use Phil\GroupsBundle\Infrastructure\Http\FormError;
 use Phil\GroupsBundle\Infrastructure\Http\GroupForm;
 use Phil\GroupsBundle\Infrastructure\Http\GroupsController;
+use Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy;
 use Phil\GroupsBundle\PhilGroupsBundle;
 use Phil\GroupsBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\GroupsBundle\Tests\Unit\Fixture\FixedCsrf;
 use Phil\GroupsBundle\Tests\Unit\Fixture\World;
+use Phil\TrustLevels\InMemoryTrustStore;
+use Phil\TrustLevels\Privilege;
+use Phil\TrustLevels\TrustLadder;
+use Phil\TrustLevels\TrustLevels;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,6 +52,8 @@ use Twig\Loader\FilesystemLoader;
 
 #[CoversClass(GroupsController::class)]
 #[CoversClass(GroupForm::class)]
+#[CoversClass(CreationRefusal::class)]
+#[CoversClass(TrustLevelCreationPolicy::class)]
 #[CoversClass(FormError::class)]
 final class GroupsControllerTest extends TestCase
 {
@@ -199,6 +209,32 @@ final class GroupsControllerTest extends TestCase
 
         $this->assertRedirectsTo('/groups/chess', $response);
         self::assertSame(GroupRole::Member, $this->world->groups->roleOf($id, 'ada'));
+    }
+
+    #[TestWith(['fr', Privilege::CREATE_GROUP, 'La création d’un groupe s’ouvre au niveau de confiance « member ».'])]
+    #[TestWith(['fr', 'unknown', 'Aucun niveau de confiance ne permet de créer un groupe.'])]
+    #[TestWith(['en', Privilege::CREATE_GROUP, 'Creating a group opens at the trust level “member”.'])]
+    #[TestWith(['en', 'unknown', 'No trust level opens the creation of a group.'])]
+    public function testARefusedCreationIsSaidInTheLanguageOfThePage(string $locale, string $privilege, string $reason): void
+    {
+        $this->world = new World(new TrustLevelCreationPolicy(new TrustLevels(TrustLadder::default(), new InMemoryTrustStore(), new MockClock()), $privilege));
+
+        $response = $this->controller('eve', $locale)->create($this->post(['slug' => 'eves', 'name' => 'Eve’s', 'description' => '', 'visibility' => 'public', 'join_policy' => 'open', '_token' => 'valid-phil_groups_form']));
+
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+        self::assertStringContainsString('<p>'.$reason.'</p>', (string) $response->getContent());
+    }
+
+    public function testARefusedApprovalSaysItOnce(): void
+    {
+        $this->group('chess', Visibility::Public, JoinPolicy::Request);
+        $id = $this->id('chess');
+
+        $html = (string) $this->controller('ada', 'fr')->approve($this->post(['_token' => 'valid-phil_groups_approve_'.$id, 'member' => 'cy']), 'chess')->getContent();
+
+        self::assertStringContainsString('Seuls les organisateurs et coorganisateurs de ce groupe approuvent les demandes.', $html);
+        self::assertStringNotContainsString('Only an organizer', $html);
+        self::assertSame(1, substr_count($html, '<p>'), 'Only the way back follows.');
     }
 
     public function testApprovingNeedsAManagerAndARequest(): void

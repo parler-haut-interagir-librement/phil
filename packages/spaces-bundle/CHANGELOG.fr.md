@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=404915e0294e67af3d7f67081da756a626dcfebd1a3e2d46f82f15d6f8a1c623 -->
+<!-- phil-dev source-sha256=c09efc5bb61bc02720dbf08c65f857985b98220a8386a014ee98f3fab9dafcde -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,6 +7,15 @@ Tous les changements notables de `phil/spaces-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public
 du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/groups-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-29
 

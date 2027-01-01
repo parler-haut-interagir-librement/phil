@@ -96,6 +96,29 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         self::assertSame([2, 3], [$groups->replaceMember('Ann', 'former'), $meetings->replaceMember('Ann', 'former')]);
     }
 
+    public function testTheDateOfArrivalIsAddedToTheMembersOfTheVersionBefore(): void
+    {
+        $entityManager = $this->entityManager(new BinaryKeysListener());
+        $this->createTables($entityManager);
+        $this->populate($entityManager);
+        $entityManager->persist(new Membership(self::GROUP, 'cy', GroupRole::Member, MembershipStatus::Requested, $this->at('2026-12-01')));
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $connection = $entityManager->getConnection();
+        $connection->executeStatement('ALTER TABLE phil_groups_membership DROP COLUMN joined_at');
+
+        $manager = $connection->createSchemaManager();
+        $table = $this->schema($entityManager)->getTable('phil_groups_membership');
+        $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName('phil_groups_membership'), $table));
+        // The statement of doc/installation.md, "Upgrading from 0.5".
+        $connection->executeStatement("UPDATE phil_groups_membership SET joined_at = changed_at WHERE status = 'active'");
+
+        $groups = new DoctrineGroupRepository($entityManager);
+        $day = static fn (string $member): ?string => $groups->membership(self::GROUP, $member)?->joinedAt()?->format('Y-m-d H:i');
+        self::assertSame(['2026-12-01 10:00', '2026-12-01 10:00', null], array_map($day, ['Ann', 'bob', 'cy']));
+    }
+
     /**
      * The rows of `Ann` and of `bob`, written by the version before.
      */

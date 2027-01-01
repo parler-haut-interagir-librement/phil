@@ -115,19 +115,32 @@ final readonly class IdeaBox
 
     /**
      * Counts the supports of the idea again, marks the threshold when they reach it for the first time, and computes
-     * the Hot key at the instant given.
+     * the Hot key at the instant given, on the idea read again under a lock: of two requests at once, the second counts
+     * the support of the first and finds the threshold already marked.
+     *
+     * @param bool $active whether the change is an activity on the idea, which its latest one then follows
+     *
+     * @return ?Idea the idea as it is now, or null when it is gone
      */
-    public function recount(Idea $idea, DateTimeImmutable $now, ?EventDispatcherInterface $events): void
+    public function recount(Idea $idea, DateTimeImmutable $now, ?EventDispatcherInterface $events, bool $active = false): ?Idea
     {
-        $idea->countSupports($this->repository->countSupports($idea->id()));
         $threshold = $this->rules->responseThreshold($idea->board());
-        $reached = null !== $threshold && $idea->reachThreshold($threshold, $now);
-        $this->rekey($idea, $now);
-        $this->repository->save($idea);
+        $reached = false;
+        $changed = $this->repository->change($idea->id(), function (Idea $idea) use ($threshold, $now, $active, &$reached): void {
+            if ($active) {
+                $idea->touch($now);
+            }
+
+            $idea->countSupports($this->repository->countSupports($idea->id()));
+            $reached = null !== $threshold && $idea->reachThreshold($threshold, $now);
+            $this->rekey($idea, $now);
+        });
 
         if ($reached) {
             $events?->dispatch(new ResponseThresholdReached($idea->id(), $idea->board()));
         }
+
+        return $changed;
     }
 
     /**

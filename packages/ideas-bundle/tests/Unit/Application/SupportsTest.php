@@ -11,6 +11,7 @@ use Phil\IdeasBundle\Domain\Event\IdeaSupported;
 use Phil\IdeasBundle\Domain\Event\ResponseThresholdReached;
 use Phil\IdeasBundle\Domain\Event\SupportWithdrawn;
 use Phil\IdeasBundle\Domain\Exception\ActionNotAllowed;
+use Phil\IdeasBundle\Domain\Exception\IdeaNotFound;
 use Phil\IdeasBundle\Domain\Exception\InvalidIdea;
 use Phil\IdeasBundle\Domain\Exception\SupportRefused;
 use Phil\IdeasBundle\Domain\Model\Idea;
@@ -213,15 +214,59 @@ final class SupportsTest extends TestCase
         self::assertEquals($world->clock->now()->modify('-1 day'), $world->fresh($idea)->thresholdReachedAt());
     }
 
+    public function testTheThresholdReachedByAnotherRequestIsNotAnnouncedAgain(): void
+    {
+        $world = new World(threshold: 1);
+        $idea = $world->idea();
+        $world->events->clear();
+        $world->store->afterSaveSupport = static function () use ($world, $idea): void {
+            $world->store->afterSaveSupport = null;
+            $world->supports->support('dee', $idea->id());
+        };
+
+        self::assertSame(2, $world->supports->support('bob', $idea->id())->supports());
+
+        self::assertEquals([new ResponseThresholdReached($idea->id(), 'product'), new IdeaSupported($idea->id(), 'dee'), new IdeaSupported($idea->id(), 'bob')], $world->events->all());
+        self::assertSame(2, $world->fresh($idea)->supports());
+    }
+
+    public function testASupportOfAnIdeaDeletedMeanwhileIsTakenBack(): void
+    {
+        $world = new World();
+        $idea = $world->idea();
+        $world->store->beforeSaveSupport = static fn () => $world->repository->remove($idea);
+        $world->events->clear();
+
+        self::assertThrown(IdeaNotFound::class, $idea->id(), static fn (): Idea => $world->supports->support('bob', $idea->id()));
+        self::assertNull($world->repository->support($idea->id(), 'bob'));
+        self::assertSame([], $world->events->all());
+    }
+
+    public function testAWithdrawalFromAnIdeaDeletedMeanwhileIsNotAnnounced(): void
+    {
+        $world = new World();
+        $idea = $world->idea();
+        $world->supports->support('bob', $idea->id());
+        $world->store->beforeChange = static fn () => $world->repository->remove($idea);
+        $world->events->clear();
+
+        self::assertThrown(IdeaNotFound::class, $idea->id(), static fn (): Idea => $world->supports->withdraw('bob', $idea->id()));
+        self::assertSame([], $world->events->all());
+    }
+
     public function testAWithdrawalIsCounted(): void
     {
         $world = new World();
         $idea = $world->idea();
         $world->supports->support('bob', $idea->id());
         $world->supports->support('cy', $idea->id());
+
+        $supportedAt = $world->clock->now();
+        $world->clock->modify('+1 hour');
         $world->events->clear();
 
         self::assertSame(1, $world->supports->withdraw('bob', $idea->id())->supports());
+        self::assertEquals($supportedAt, $world->fresh($idea)->lastActivityAt(), 'a withdrawal is no activity');
         self::assertSame(1, $world->fresh($idea)->supports());
         self::assertNull($world->repository->support($idea->id(), 'bob'));
         self::assertEquals([new SupportWithdrawn($idea->id(), 'bob')], $world->events->all());

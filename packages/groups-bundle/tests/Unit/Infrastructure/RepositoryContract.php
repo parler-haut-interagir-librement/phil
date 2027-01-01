@@ -131,6 +131,46 @@ abstract class RepositoryContract extends TestCase
         self::assertNotNull($this->groupStore()->membership(self::GO, 'bo'));
     }
 
+    public function testAMemberWhoTakesARoleThenGivesItBackKeepsTheirPlace(): void
+    {
+        $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);
+        $this->member(self::CHESS, 'zed', GroupRole::Member, MembershipStatus::Active, '2026-12-01 09:00');
+        $this->member(self::CHESS, 'bo', GroupRole::Member, MembershipStatus::Active, '2026-12-01 10:00');
+        $this->member(self::CHESS, 'cy', GroupRole::Member, MembershipStatus::Active, '2026-12-01 11:00');
+        $this->member(self::CHESS, 'ana', GroupRole::Member, MembershipStatus::Active, '2026-12-01 11:00');
+
+        foreach ([GroupRole::CoOrganizer, GroupRole::Member] as $role) {
+            $zed = $this->groupStore()->membership(self::CHESS, 'zed');
+            self::assertNotNull($zed);
+            $zed->changeRole($role, $this->at('2026-12-02 09:00'));
+            $this->groupStore()->saveMembership($zed);
+            $this->refresh();
+        }
+
+        self::assertSame(['zed', 'bo', 'ana', 'cy'], array_map(static fn (Membership $row): string => $row->member(), $this->groupStore()->members(self::CHESS, 10, 0)));
+        self::assertEquals($this->at('2026-12-01 09:00'), $this->groupStore()->membership(self::CHESS, 'zed')?->joinedAt());
+    }
+
+    public function testAChangeIsGivenTheRowsOfTheStoreAndGivesItsResult(): void
+    {
+        $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);
+        $this->groupNamed(self::GO, 'go', 'Go', Visibility::Public);
+        $this->member(self::CHESS, 'bo', GroupRole::CoOrganizer, MembershipStatus::Active, '2026-12-01 09:00');
+        $this->refresh();
+        $store = $this->groupStore();
+
+        self::assertSame(
+            ['chess', null, GroupRole::CoOrganizer, null, null],
+            $store->transactional(static fn (): array => [
+                $store->lock(self::CHESS)?->slug(),
+                $store->lock('01JKGRP0000000000000000009'),
+                $store->currentMembership(self::CHESS, 'bo')?->role(),
+                $store->currentMembership(self::GO, 'bo'),
+                $store->currentMembership(self::CHESS, 'cy'),
+            ]),
+        );
+    }
+
     public function testRemovingAGroupRemovesItsMemberships(): void
     {
         $chess = $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);

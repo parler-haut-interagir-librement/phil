@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Changed
+
+- The development requirements accept `phil/helpdesk-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
+
 ### Fixed
 
 - A reply written between the quoted lines is kept whole, with the quotes it answers: `ReplyExtractor` cut it at the

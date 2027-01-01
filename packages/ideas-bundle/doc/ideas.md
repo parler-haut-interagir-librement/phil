@@ -50,8 +50,9 @@ $supports->remaining('member-4', 'product');       // null when the board sets n
 
 A support is never against, one per member and idea — supporting twice changes nothing — and never for one's own
 idea. A done, declined or merged idea takes no more supports. The count is read again from the store after each
-change. The key of the member and the idea holds even when two requests support at once, a double click say: the
-store adds the support once, and the second request changes nothing.
+change, one change of an idea at a time. Call the service outside a transaction of your own: the count and the budget
+need to see what the other requests wrote. The key of the member and the idea holds even when two requests support at
+once, a double click say: the store adds the support once, and the second request changes nothing.
 
 A board with a budget lets a member have so many supports **active** at once. A support is active while its idea is
 considered — open, under review, planned or in progress. When an idea is done or declined, it keeps its count but its
@@ -162,9 +163,10 @@ Without an event dispatcher in the container, the services run the same and disp
 their ideas again; their ideas, the updates and responses they wrote and the consultations they opened or closed go to
 the stand-in, `deleted-member` by default. It returns how many values changed hands.
 
-`IdeasMaintenance::export('member-9')` gives the ideas the member wrote and the ideas they support.
+`IdeasMaintenance::export('member-9')` gives the ideas the member wrote, the ideas they support, and the changes of
+status and responses they wrote as a moderator, each with the identifier of its idea. It also gives the consultations
+they opened or closed, with the question.
 
 With phil/privacy-bundle installed, `IdeasPrivacy` does both for the module `ideas` of an access or erasure request, the
-data subject being the member, and reports the supports deleted and the authors handed to the stand-in. The export
-leaves out the updates and the responses they wrote for the team of a board. A subject that cannot be a member, such as
-an email address, has nothing here.
+data subject being the member, and reports the supports deleted and the authors handed to the stand-in. A subject
+that cannot be a member, such as an email address, has nothing here.

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\GroupsBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Override;
 use Phil\GroupsBundle\Domain\Contract\GroupRepositoryInterface;
 use Phil\GroupsBundle\Domain\Enum\GroupRole;
@@ -22,6 +24,37 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
+    }
+
+    #[Override]
+    public function transactional(callable $work): mixed
+    {
+        return $this->entityManager->wrapInTransaction(static fn (): mixed => $work());
+    }
+
+    #[Override]
+    public function lock(string $id): ?Group
+    {
+        // Takes the row until the commit, on SQLite too, which has no FOR UPDATE. It comes before any read: under
+        // REPEATABLE READ, MySQL would otherwise count the organizers in a view older than the lock.
+        $this->entityManager->createQueryBuilder()
+            ->update(Group::class, 'g')
+            ->set('g.slug', 'g.slug')
+            ->where('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->execute();
+
+        /** @var ?Group */
+        return $this->entityManager->createQueryBuilder()
+            ->select('g')
+            ->from(Group::class, 'g')
+            ->where('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
     }
 
     #[Override]
@@ -82,6 +115,24 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
     }
 
     #[Override]
+    public function currentMembership(string $groupId, string $member): ?Membership
+    {
+        /** @var ?Membership $membership */
+        $membership = $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(Membership::class, 'm')
+            ->where('m.groupId = :group')
+            ->andWhere('m.member = :member')
+            ->setParameter('group', $groupId)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
+
+        return $membership?->member() === $member ? $membership : null;
+    }
+
+    #[Override]
     public function saveMembership(Membership $membership): void
     {
         $this->entityManager->persist($membership);
@@ -110,7 +161,7 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
             ->setParameter('organizer', GroupRole::Organizer->value)
             ->setParameter('co', GroupRole::CoOrganizer->value)
             ->orderBy('rank')
-            ->addOrderBy('m.changedAt')
+            ->addOrderBy('m.joinedAt')
             ->addOrderBy('m.member')
             ->setMaxResults($limit)
             ->setFirstResult($offset)

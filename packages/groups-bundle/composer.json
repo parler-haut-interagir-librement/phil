@@ -32,6 +32,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
+        "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2"
     },
     "require-dev": {
@@ -74,7 +75,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.5.x-dev"
+            "dev-main": "0.6.x-dev"
         }
     }
 }

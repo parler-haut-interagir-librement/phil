@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5723f347cef55cfa97c19655d29d86e851ed3cfcf27c5c0def325ec690d12635 -->
+<!-- phil-dev source-sha256=ff135f393c5f146013e532788b37276f8ed831d726a890d62f0acac74a1a829c -->
 # Installation
 
 ```sh
@@ -61,6 +61,27 @@ métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur tou
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
 octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.5
+
+`phil_groups_membership` gagne la colonne `joined_at`. `doctrine:migrations:diff` écrit la migration, sur toutes les
+bases, et laisse la colonne vide : ajoutez cette instruction à la suite, à la main.
+
+```sql
+UPDATE phil_groups_membership SET joined_at = changed_at WHERE status = 'active';
+```
+
+Un membre dont le rôle a changé avant prend la date de ce changement, la seule gardée. Exécutez la migration avant que
+le nouveau code serve une page : sans la colonne, toute lecture d'une adhésion échoue.
+
+Avant la 0.6, deux organisateurs qui partaient en même temps pouvaient laisser un groupe sans organisateur. Trouvez ces
+groupes :
+
+```sql
+SELECT g.id, g.slug FROM phil_groups_group g
+WHERE NOT EXISTS (SELECT 1 FROM phil_groups_membership m
+                  WHERE m.group_id = g.id AND m.role = 'organizer' AND m.status = 'active');
+```
 
 ### Mise à niveau depuis 0.4
 

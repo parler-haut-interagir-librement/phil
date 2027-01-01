@@ -38,6 +38,9 @@ final class Membership
     #[ORM\Column(name: 'invited_by', length: Identifier::MAX_MEMBER_LENGTH, nullable: true)]
     private ?string $invitedBy;
 
+    #[ORM\Column(name: 'joined_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $joinedAt;
+
     public function __construct(string $groupId, string $member, GroupRole $role, MembershipStatus $status, #[ORM\Column(name: 'changed_at', type: 'datetime_immutable')]
         private DateTimeImmutable $changedAt, ?string $invitedBy = null)
     {
@@ -46,6 +49,7 @@ final class Membership
         $this->role = $role->value;
         $this->status = $status->value;
         $this->invitedBy = null === $invitedBy ? null : Identifier::member($invitedBy);
+        $this->joinedAt = MembershipStatus::Active === $status ? $changedAt : null;
     }
 
     /** The request approved, or the invitation accepted. */
@@ -53,6 +57,7 @@ final class Membership
     {
         $this->status = MembershipStatus::Active->value;
         $this->changedAt = $at;
+        $this->joinedAt = $at;
     }
 
     public function changeRole(GroupRole $role, DateTimeImmutable $at): void
@@ -107,6 +112,12 @@ final class Membership
     public function changedAt(): DateTimeImmutable
     {
         return $this->changedAt;
+    }
+
+    /** When the member became active, or null while they have not. */
+    public function joinedAt(): ?DateTimeImmutable
+    {
+        return $this->joinedAt;
     }
 
     /**

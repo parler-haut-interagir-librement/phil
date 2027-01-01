@@ -71,23 +71,27 @@ final class ModelTest extends TestCase
 
         self::assertSame([self::GROUP, 'bo', GroupRole::Member, MembershipStatus::Invited, 'ana', $at], [$membership->groupId(), $membership->member(), $membership->role(), $membership->status(), $membership->invitedBy(), $membership->changedAt()]);
         self::assertFalse($membership->isActive());
+        self::assertNull($membership->joinedAt());
         self::assertFalse($membership->managesMembers());
 
         $membership->activate($later);
         self::assertTrue($membership->isActive());
-        self::assertSame($later, $membership->changedAt());
+        self::assertSame([$later, $later], [$membership->changedAt(), $membership->joinedAt()]);
         self::assertFalse($membership->isOrganizer());
         self::assertFalse($membership->managesMembers());
 
         $membership->changeRole(GroupRole::CoOrganizer, $at);
         self::assertSame(GroupRole::CoOrganizer, $membership->role());
-        self::assertSame($at, $membership->changedAt());
+        self::assertSame([$at, $later], [$membership->changedAt(), $membership->joinedAt()]);
         self::assertFalse($membership->isOrganizer());
         self::assertTrue($membership->managesMembers());
 
         $membership->changeRole(GroupRole::Organizer, $at);
         self::assertTrue($membership->isOrganizer());
-        self::assertNull(new Membership(self::GROUP, 'bo', GroupRole::Member, MembershipStatus::Active, $at)->invitedBy());
+
+        $active = new Membership(self::GROUP, 'bo', GroupRole::Member, MembershipStatus::Active, $at);
+        self::assertNull($active->invitedBy());
+        self::assertSame($at, $active->joinedAt());
     }
 
     public function testAnInactiveOrganizerIsNoOrganizer(): void

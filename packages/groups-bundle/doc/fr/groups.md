@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f4f183fc966319a61859d03a3e82e660b00cee8d23b9a5984292bcba9ca374a -->
+<!-- phil-dev source-sha256=5b59eff9288629a38a622e75c219b0a0c50b2d95ad3e8f3a322a1f71c1f65f52 -->
 # Groupes
 
 `Phil\GroupsBundle\Application\Groups` crée, révise et supprime des groupes et change leurs adhésions.
@@ -25,6 +25,9 @@ $groups->delete($group->id(), $organizer);
 `create()` interroge d'abord la politique de création ; un refus lance `ActionNotAllowed` avec la raison de la
 politique. Le créateur devient le premier organisateur, et l'espace du groupe active les `default_modules`. Un slug déjà
 utilisé lance `SlugTaken`. `delete()` retire les adhésions, les rencontres et leurs présences, et oublie l'espace.
+
+Les deux se font en entier ou pas du tout. Un magasin des espaces sur une autre connexion ne suit pas : un échec peut y
+laisser les modules d'un groupe qui n'existe pas, que rien ne montre.
 
 ## Visibilité
 
@@ -63,6 +66,10 @@ une demande ou retirer une invitation.
 dernier ne part pas, n'est pas retiré et ne se démet pas (`LastOrganizer`) ; faites d'abord d'un autre membre un
 organisateur, ce qui est la façon dont le groupe change de mains.
 
+Deux changements d'un même groupe se font l'un après l'autre : la règle tient donc quand deux organisateurs partent en
+même temps. Appelez le service hors d'une transaction à vous : sur MySQL et MariaDB, une transaction qui a déjà lu garde
+son ancienne vue.
+
 `roleOf()` donne le rôle d'un membre actif et null pour toute autre personne. `allows($groupId, $member, $permission)`
 demande à l'espace du groupe si le rôle du membre détient une permission d'un module actif ; une personne qui n'est pas
 membre actif n'en détient aucune.
@@ -74,8 +81,9 @@ des groupes restés sans organisateur. Chacun de ceux-ci diffuse aussi `GroupOrp
 un nouvel organisateur. Les groupes et les rencontres que la personne a créés, les invitations qu'elle a envoyées et les
 présences qu'elle a notées restent, et nomment `deleted-member` à sa place.
 
-`export($member)` donne les adhésions d'une personne — groupe, rôle, statut, date — et les présences notées pour elle,
-sans dire qui l'a invitée ni qui les a notées. Quand phil/privacy-bundle est installé, `GroupsPrivacy` fait les deux
+`export($member)` donne les adhésions d'une personne — groupe, rôle, statut, date du dernier changement et date
+d'arrivée — et les présences notées pour elle, sans dire qui l'a invitée ni qui les a notées. Quand
+phil/privacy-bundle est installé, `GroupsPrivacy` fait les deux
 dans les demandes d'accès et d'effacement d'une personne, comme module `groups`, sans rien configurer.
 
 ## La page et le répertoire

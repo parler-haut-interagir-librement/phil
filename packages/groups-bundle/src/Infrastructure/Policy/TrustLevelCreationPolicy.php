@@ -6,6 +6,7 @@ namespace Phil\GroupsBundle\Infrastructure\Policy;
 
 use Override;
 use Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface;
+use Phil\GroupsBundle\Application\CreationRefusal;
 use Phil\TrustLevels\Privilege;
 use Phil\TrustLevels\TrustLevels;
 
@@ -21,12 +22,16 @@ final readonly class TrustLevelCreationPolicy implements GroupCreationPolicyInte
     }
 
     #[Override]
-    public function refusal(string $member): ?string
+    public function refusal(string $member): ?CreationRefusal
     {
         if ($this->trustLevels->allows($member, $this->privilege)) {
             return null;
         }
 
-        return \sprintf('Creating a group opens at the trust level "%s".', $this->trustLevels->ladder()->minimumFor($this->privilege) ?? 'none');
+        $level = $this->trustLevels->ladder()->minimumFor($this->privilege);
+
+        return null === $level
+            ? new CreationRefusal('No trust level opens the creation of a group.', 'refused.no_level')
+            : new CreationRefusal(\sprintf('Creating a group opens at the trust level "%s".', $level), 'refused.level', ['level' => $level]);
     }
 }

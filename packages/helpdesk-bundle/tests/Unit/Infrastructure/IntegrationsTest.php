@@ -124,7 +124,7 @@ final class IntegrationsTest extends TestCase
         $desk->helpdesk->noteMail($asked, 'asked-1@mail.example');
         $desk->helpdesk->noteMail($handled, 'handled-1@mail.example');
 
-        $privacy = new HelpdeskPrivacy($desk->tickets, $desk->mails);
+        $privacy = new HelpdeskPrivacy($desk->tickets, $desk->mails, $desk->conversationStore);
         $now = '2026-11-13T10:00:00+00:00';
 
         self::assertSame('helpdesk', $privacy->module()->value);
@@ -145,10 +145,27 @@ final class IntegrationsTest extends TestCase
             'phil_helpdesk_mail' => ErasureEffect::Deleted,
             'phil_helpdesk_agent' => ErasureEffect::Deleted,
         ]], [$report->module->value, $report->effects]);
+        self::assertSame([[$asked->value, 'participant'], [$handled->value, 'participant'], [$helped->value, 'participant']], $this->roles($privacy, 'ada'), 'their conversations still hold them until phil/conversation-bundle erases them');
+        new ConversationPrivacy($desk->conversationStore, new DbalReceptionRepository($desk->connection))->erase(DataSubject::fromString('ada'));
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertNull($desk->tickets->find($asked)?->requester());
         self::assertSame(['handled-1@mail.example'], $desk->connection->fetchFirstColumn('SELECT message_id FROM phil_helpdesk_mail'), 'the mails of a request that was only assigned to them stay');
         self::assertSame('helpdesk', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
+    }
+
+    public function testTheRequestsAnAgentWasTakenOutOfAreExported(): void
+    {
+        $desk = new Desk(['billing']);
+        $left = $desk->open('ada');
+        $desk->helpdesk->reply($left, Desk::id('agent-1'), 'Looking into it.');
+        $desk->helpdesk->releaseAgent(Desk::id('agent-1'));
+
+        $current = $desk->open('bob');
+        $desk->helpdesk->reply($current, Desk::id('agent-2'), 'Hi');
+        $desk->helpdesk->reply($current, Desk::id('agent-1'), 'Hi too');
+        $desk->conversations->startGroup(Desk::id('agent-1'), [Desk::id('cy')], 'Lunch?', 'Noon?');
+
+        self::assertSame([[$current->value, 'agent'], [$left->value, 'participant']], $this->roles(new HelpdeskPrivacy($desk->tickets, $desk->mails, $desk->conversationStore), 'agent-1'));
     }
 
     /**
@@ -166,7 +183,7 @@ final class IntegrationsTest extends TestCase
 
         self::assertErasureLeavesNoPersonalValue(
             $desk->connection,
-            new HelpdeskPrivacy($desk->tickets, $desk->mails),
+            new HelpdeskPrivacy($desk->tickets, $desk->mails, $desk->conversationStore),
             DataSubject::fromString('ada'),
             PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['requester'], ['requester' => 'ada']),
             PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['assignee'], ['assignee' => 'ada']),
@@ -187,7 +204,7 @@ final class IntegrationsTest extends TestCase
         $desk = new Desk();
         $id = $desk->open('ada');
         $desk->helpdesk->reply($id, Desk::id('agent-1'), 'Looking into it.');
-        $erasers = [new HelpdeskPrivacy($desk->tickets, $desk->mails), new ConversationPrivacy($desk->conversationStore, new DbalReceptionRepository($desk->connection))];
+        $erasers = [new HelpdeskPrivacy($desk->tickets, $desk->mails, $desk->conversationStore), new ConversationPrivacy($desk->conversationStore, new DbalReceptionRepository($desk->connection))];
 
         foreach ($helpdeskFirst ? $erasers : array_reverse($erasers) as $eraser) {
             $eraser->erase(DataSubject::fromString('ada'));
@@ -262,6 +279,25 @@ final class IntegrationsTest extends TestCase
         self::assertSame('https://desk.example/help/'.$id, $links->for($ticket, Desk::id('ada')), "the requester's page, absolute");
         self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($ticket, Desk::id('agent-1')), "the agents' page for anyone else");
         self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($forgotten, Desk::id('ada')), "a requester forgotten is nobody's");
+    }
+
+    /**
+     * The requests exported for a person, each with their role in it.
+     *
+     * @return list<array{mixed, mixed}>
+     */
+    private function roles(HelpdeskPrivacy $privacy, string $person): array
+    {
+        $requests = $privacy->export(DataSubject::fromString($person))['requests'];
+        self::assertIsArray($requests);
+        $roles = [];
+
+        foreach ($requests as $request) {
+            self::assertIsArray($request);
+            $roles[] = [$request['conversation'], $request['role']];
+        }
+
+        return $roles;
     }
 
     private function notification(ConversationId $id): Notification

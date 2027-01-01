@@ -100,7 +100,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
     private function assertNothingIsOf(string $member, DoctrineIdeaRepository $ideas): void
     {
         self::assertNull($ideas->support(self::OTHER, $member), $member);
-        self::assertSame([[], [], [], []], [$ideas->supportsBy($member, 10), $ideas->supportsAfter($member, 10), $ideas->supportedAmong($member, [self::OTHER]), $ideas->ideasBy($member, 10)], $member);
+        self::assertSame([[], [], [], [], [], []], [$ideas->supportsBy($member, 10), $ideas->supportsAfter($member, 10), $ideas->supportedAmong($member, [self::OTHER]), $ideas->ideasBy($member, 10), $ideas->updatesBy($member, 10), $ideas->consultationsBy($member, 10)], $member);
         self::assertSame([0, 0], [$ideas->countActiveSupportsBy($member, 'News'), $ideas->reassign($member, 'former')], $member);
     }
 

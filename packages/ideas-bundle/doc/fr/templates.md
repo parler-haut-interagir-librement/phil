@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b9d4efb08b483439e24fb947c10984b923f33eb678bdb30d61ceecfccc257e2 -->
+<!-- phil-dev source-sha256=1a1af9bbdb530c31486e4269c06fbb4ead4a59b4fa89729ada176dbe584287e8 -->
 # Gabarits
 
 Le bundle fournit trois gabarits Twig et leurs messages en anglais et en français, dans le domaine `phil_ideas`. Il n'a
@@ -77,9 +77,10 @@ fusionner — et `comments`.
 {{ include('@PhilIdeas/support.html.twig', {idea: idea, supported: supported, action: path('idea_support', {id: idea.id}), token: token}) }}
 ```
 
-Un simple formulaire dont le bouton porte `aria-pressed` et une étiquette qui nomme l'idée : il fonctionne sans
-JavaScript, et un contrôleur Stimulus peut l'envoyer en arrière-plan et basculer `aria-pressed`. Une idée qui n'est plus
-considérée — faite, refusée, fusionnée — ne prend plus d'appui, donc son compte s'affiche sans bouton.
+Un simple formulaire dont le bouton porte `aria-pressed` et un nom accessible : il fonctionne sans JavaScript, et un
+contrôleur Stimulus peut l'envoyer en arrière-plan et basculer `aria-pressed`. Son nom commence par le compte affiché,
+puis dit ce que fait le bouton et nomme l'idée. Un contrôleur qui change le compte change aussi le nom. Une idée qui
+n'est plus considérée — faite, refusée, fusionnée — ne prend plus d'appui, donc son compte s'affiche sans bouton.
 
 ## Changer les pages
 

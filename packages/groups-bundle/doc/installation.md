@@ -61,6 +61,26 @@ On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `ut
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
 columns keep the default.
 
+### Upgrading from 0.5
+
+`phil_groups_membership` gains the column `joined_at`. `doctrine:migrations:diff` writes the migration, on every
+database, and leaves the column empty: add this statement after it, by hand.
+
+```sql
+UPDATE phil_groups_membership SET joined_at = changed_at WHERE status = 'active';
+```
+
+A member whose role changed before takes the date of that change, the only one kept. Run the migration before the new
+code serves a page: without the column, every reading of a membership fails.
+
+Until 0.6, two organizers who left at once could leave a group without any. Find those groups:
+
+```sql
+SELECT g.id, g.slug FROM phil_groups_group g
+WHERE NOT EXISTS (SELECT 1 FROM phil_groups_membership m
+                  WHERE m.group_id = g.id AND m.role = 'organizer' AND m.status = 'active');
+```
+
 ### Upgrading from 0.4
 
 Until 0.5, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`

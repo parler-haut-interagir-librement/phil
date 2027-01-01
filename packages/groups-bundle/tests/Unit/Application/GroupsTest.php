@@ -7,6 +7,7 @@ namespace Phil\GroupsBundle\Tests\Unit\Application;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface;
+use Phil\GroupsBundle\Application\CreationRefusal;
 use Phil\GroupsBundle\Application\GroupModules;
 use Phil\GroupsBundle\Application\Groups;
 use Phil\GroupsBundle\Domain\Enum\GroupRole;
@@ -30,8 +31,11 @@ use Phil\GroupsBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\GroupsBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 #[CoversClass(Groups::class)]
+#[CoversClass(CreationRefusal::class)]
 #[CoversClass(GroupNotFound::class)]
 #[CoversClass(ActionNotAllowed::class)]
 #[CoversClass(MembershipRefused::class)]
@@ -112,9 +116,37 @@ final class GroupsTest extends TestCase
             self::fail('The policy refuses bo.');
         } catch (ActionNotAllowed $actionNotAllowed) {
             self::assertSame('Not yet.', $actionNotAllowed->getMessage());
+            self::assertNull($actionNotAllowed->shown);
         }
 
         self::assertNull($world->groupRepository->findBySlug('chess'));
+    }
+
+    public function testARefusalToTranslateIsKeptForThePage(): void
+    {
+        $sentence = new CreationRefusal('Come back tomorrow.', 'site.tomorrow', domain: 'site');
+        $message = new TranslatableMessage('site.tomorrow');
+
+        foreach ([[$sentence, 'Come back tomorrow.'], [$message, 'The creation policy refuses the member.']] as [$refusal, $logged]) {
+            $world = new World(new readonly class($refusal) implements GroupCreationPolicyInterface {
+                public function __construct(private TranslatableInterface $refusal)
+                {
+                }
+
+                public function refusal(string $member): TranslatableInterface
+                {
+                    return $this->refusal;
+                }
+            });
+
+            try {
+                $world->groups->create('bo', 'chess', 'Chess');
+                self::fail('The policy refuses bo.');
+            } catch (ActionNotAllowed $actionNotAllowed) {
+                self::assertSame($logged, $actionNotAllowed->getMessage());
+                self::assertSame($refusal, $actionNotAllowed->shown);
+            }
+        }
     }
 
     public function testTheCreatorIsChecked(): void
@@ -129,6 +161,20 @@ final class GroupsTest extends TestCase
         $this->group();
 
         self::assertThrown(SlugTaken::class, 'Another group already goes by the slug "chess".', fn (): Group => $this->world->groups->create('bo', 'chess', 'Other'));
+    }
+
+    public function testAGroupThatIsGoneIsNotChanged(): void
+    {
+        $id = '01JKGRP0000000000000000009';
+
+        foreach ([
+            fn () => $this->world->groups->leave($id, 'ana'),
+            fn () => $this->world->groups->remove($id, 'ana', 'bo'),
+            fn (): Membership => $this->world->groups->changeRole($id, 'ana', 'bo', GroupRole::Member),
+            fn () => $this->world->groups->delete($id, 'ana'),
+        ] as $change) {
+            self::assertThrown(GroupNotFound::class, $id, $change);
+        }
     }
 
     public function testRevisingAGroup(): void

@@ -28,6 +28,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Environment;
 
 /**
@@ -129,7 +130,7 @@ final readonly class GroupsController
         try {
             $group = $this->groups->create($member, $form->slug, $form->name, $form->description, $form->visibility(), $form->joinPolicy());
         } catch (ActionNotAllowed $actionNotAllowed) {
-            return $this->refused('refused.create', $actionNotAllowed);
+            return $this->refused('refused.create', $actionNotAllowed->shown ?? $actionNotAllowed->getMessage());
         } catch (SlugTaken) {
             return $this->form($form->withError('slug', new FormError('form.error.slug_taken')), null);
         }
@@ -147,7 +148,7 @@ final readonly class GroupsController
         $group = $this->page($slug, $member)->group;
 
         if (GroupRole::Organizer !== $this->groups->roleOf($group->id(), $member)) {
-            return $this->refused('refused.edit', null);
+            return $this->refused('refused.edit');
         }
 
         if (!$request->isMethod('POST')) {
@@ -230,8 +231,8 @@ final readonly class GroupsController
 
         try {
             $this->groups->approve($page->group->id(), $member, $request->request->getString('member'));
-        } catch (ActionNotAllowed $actionNotAllowed) {
-            return $this->refused('refused.approve', $actionNotAllowed);
+        } catch (ActionNotAllowed) {
+            return $this->refused('refused.approve');
         } catch (InvalidGroup|MembershipRefused) {
             return $this->groupPage($page, $member, 'error.no_request');
         }
@@ -301,11 +302,11 @@ final readonly class GroupsController
     /**
      * The page that says the person may not do this, who may, and the reason the policy gave when there is one.
      */
-    private function refused(string $message, ?ActionNotAllowed $reason): Response
+    private function refused(string $message, string|TranslatableInterface|null $reason = null): Response
     {
         return $this->render('refused', [
             'message' => $message,
-            'reason' => $reason?->getMessage(),
+            'reason' => $reason,
             'back_url' => $this->urls->generate(self::DIRECTORY_ROUTE),
         ], Response::HTTP_FORBIDDEN);
     }

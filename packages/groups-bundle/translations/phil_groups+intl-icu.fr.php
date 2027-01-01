@@ -65,5 +65,7 @@ return [
     'refused.create' => 'Votre compte ne peut pas encore créer de groupe, pour la raison ci-dessous : continuez à participer à la communauté, ou écrivez à un administrateur.',
     'refused.edit' => 'Seul un organisateur de ce groupe le modifie : demandez à l’un de ses organisateurs.',
     'refused.approve' => 'Seuls les organisateurs et coorganisateurs de ce groupe approuvent les demandes.',
+    'refused.level' => 'La création d’un groupe s’ouvre au niveau de confiance « {level} ».',
+    'refused.no_level' => 'Aucun niveau de confiance ne permet de créer un groupe.',
     'refused.back' => 'Retour aux groupes',
 ];

@@ -25,6 +25,9 @@ $groups->delete($group->id(), $organizer);
 becomes the first organizer, and the group's space enables the `default_modules`. A slug already used throws
 `SlugTaken`. `delete()` removes the memberships, the meetings and their attendance, and forgets the space.
 
+Both are done whole or not at all. A store of the spaces on another connection does not follow: a failure may leave
+there the modules of a group that does not exist, which nothing shows.
+
 ## Visibility
 
 | Visibility | Directory | Card for an outsider | Content for an outsider |
@@ -61,6 +64,9 @@ invitation. `remove()` lets an organizer or co-organizer remove a member, declin
 leaves, is removed nor steps down (`LastOrganizer`); make another member an organizer first, which is how the group
 changes hands.
 
+Two changes of one group run one after the other, so this holds when two organizers leave at once. Call the service
+outside a transaction of your own: on MySQL and MariaDB, one that has already read keeps its older view.
+
 `roleOf()` gives the role of an active member and null for anyone else. `allows($groupId, $member, $permission)` asks
 the group's space whether the member's role holds a permission of an active module; a person who is not an active
 member holds none.
@@ -72,9 +78,10 @@ the groups left without an organizer. Each of those also dispatches `GroupOrphan
 new organizer. The groups and the meetings the person created, the invitations they sent and the attendance they
 recorded stay, and name `deleted-member` instead.
 
-`export($member)` gives the memberships of a person — group, role, status, date — and the attendance recorded for them,
-without who invited them or who recorded it. With phil/privacy-bundle installed, `GroupsPrivacy` does both in a person's
-access and erasure requests, as the module `groups`, with nothing to configure.
+`export($member)` gives the memberships of a person — group, role, status, date of the last change and date they
+joined — and the attendance recorded for them, without who invited them or who recorded it. With phil/privacy-bundle
+installed, `GroupsPrivacy` does both in a person's access and erasure requests, as the module `groups`, with nothing to
+configure.
 
 ## The page and the directory
 

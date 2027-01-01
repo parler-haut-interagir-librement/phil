@@ -6,6 +6,38 @@ All notable changes to `phil/groups-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+**When upgrading**: on every database, PostgreSQL included, run the migration that the next `doctrine:migrations:diff`
+writes, with the statement that fills `joined_at` added to it, before the new code serves a page. See
+[Upgrading from 0.5](doc/installation.md#upgrading-from-05).
+
+### Added
+
+- `Membership::joinedAt()`, the date a member joined, which a change of role leaves as it is; the export of a person
+  gives it as `joined_at`.
+
+### Changed
+
+- **Break**: `GroupRepositoryInterface` gains `transactional()`, `lock()` and `currentMembership()`: a store of your own
+  implements them.
+- `GroupCreationPolicyInterface::refusal()` may give a `TranslatableInterface`, such as the new `CreationRefusal`, which
+  the page says in its language; a policy that gives a string stays valid. Code that calls it itself takes both.
+- Requires `symfony/translation-contracts`.
+
+### Fixed
+
+- Two organizers who leave, are removed or step down at once no longer leave a group without any: each change of a group
+  waits for the other and reads the roles again.
+- Creating or deleting a group is done whole or not at all: a failure in between left a group without an organizer, or
+  one without its meetings.
+- The members of a group are listed by the date they joined, as documented: a change of role moved them to the end.
+- Two erasures of the same person at once announce each membership and each group orphaned once.
+- The page that refuses the creation of a group gives the reason in the language of the reader, and the one that refuses
+  an approval no longer repeats it in English. A copy of `refused.html.twig` in the application takes the change.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

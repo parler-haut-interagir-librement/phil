@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7badb513392cf9206e22fdfe754557763024ae446617bd5d349d2a75b7bc329 -->
+<!-- phil-dev source-sha256=178cb998e781f3544224938fa6e50d6384e442e21d816fdf2509cfd38e199ad7 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être pris du conteneur.
@@ -14,7 +14,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Application\Merges` | Public. Fusionne un doublon dans l'idée qu'il répète. |
 | `Application\IdeaPages` | Public. Les listes d'un tableau et sa feuille de route. |
 | `Application\Consultations` | Public, quand les consultations sont activées. Ouvre, ferme et ferme à leur échéance les consultations. |
-| `Application\IdeasMaintenance` | Public. Les clés Hot, l'oubli d'un membre effacé. |
+| `Application\IdeasMaintenance` | Public. Les clés Hot, l'export d'un membre, l'oubli d'un membre effacé. |
 | `Application\IdeaBox` | Interne. Ce que les services partagent : recherches, droits, comptes, seuil, clés Hot. |
 | `Infrastructure\Console\MaintainCommand` | La commande `phil:ideas:maintain`, avec symfony/console. |
 

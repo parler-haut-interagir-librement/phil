@@ -10,6 +10,7 @@ use Phil\IdeasBundle\Domain\Enum\IdeaStatus;
 use Phil\IdeasBundle\Domain\Event\IdeaMerged;
 use Phil\IdeasBundle\Domain\Event\ResponseThresholdReached;
 use Phil\IdeasBundle\Domain\Exception\ActionNotAllowed;
+use Phil\IdeasBundle\Domain\Exception\IdeaNotFound;
 use Phil\IdeasBundle\Domain\Model\Idea;
 use Phil\IdeasBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\IdeasBundle\Tests\Unit\Fixture\World;
@@ -97,6 +98,18 @@ final class MergesTest extends TestCase
 
         self::assertSame($into->id(), $world->fresh($older)->mergedInto());
         self::assertSame(2, $world->repository->countMergedInto($into->id()));
+    }
+
+    public function testAMergeIntoAnIdeaDeletedMeanwhileIsNotAnnounced(): void
+    {
+        $world = new World();
+        $into = $world->idea();
+        $duplicate = $world->idea('bob');
+        $world->store->beforeChange = static fn () => $world->repository->remove($into);
+        $world->events->clear();
+
+        self::assertThrown(IdeaNotFound::class, $into->id(), static fn (): Idea => $world->merges->merge('mod', $duplicate->id(), $into->id()));
+        self::assertSame([], $world->events->all());
     }
 
     public function testWhatIsNotMerged(): void

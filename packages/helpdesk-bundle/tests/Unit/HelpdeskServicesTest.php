@@ -9,6 +9,7 @@ use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Event\MessageSent;
+use Phil\ConversationBundle\Domain\Repository\ConversationRepository;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Helpdesk;
@@ -81,7 +82,7 @@ final class HelpdeskServicesTest extends TestCase
         self::assertEquals([$connection], $container->getDefinition(SchemaListener::class)->getArguments());
 
         $privacy = $container->getDefinition(HelpdeskPrivacy::class);
-        self::assertEquals([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class)], $privacy->getArguments());
+        self::assertEquals([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class), new Reference(ConversationRepository::class)], $privacy->getArguments());
         self::assertSame([[]], $privacy->getTag(HelpdeskServices::EXPORTER_TAG));
         self::assertSame([[]], $privacy->getTag(HelpdeskServices::ERASER_TAG));
     }

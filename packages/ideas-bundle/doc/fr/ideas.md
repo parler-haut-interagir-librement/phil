@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06efc139c4dc132f7e59d2f64d94534644eb1b4ce6d171c7b5cc649a6938fc45 -->
+<!-- phil-dev source-sha256=005446c59acfec01a41e051c63c1a87e23eea615cb45fbb7a1798b0fbfdd83ee -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
@@ -54,8 +54,10 @@ $supports->remaining('member-4', 'product');       // null when the board sets n
 
 Un appui n'est jamais contre, il y en a un par membre et par idée — appuyer deux fois ne change rien — et jamais pour
 sa propre idée. Une idée faite, refusée ou fusionnée ne prend plus d'appuis. Le compte est relu dans le magasin après
-chaque changement. La clé du membre et de l'idée tient même quand deux requêtes appuient en même temps, un double clic
-par exemple : le magasin ajoute l'appui une fois, et la seconde requête ne change rien.
+chaque changement, un changement d'une idée à la fois. Appelez le service hors d'une transaction à vous : le compte et
+le budget ont besoin de voir ce que les autres requêtes ont écrit. La clé du membre et de l'idée tient même quand deux
+requêtes appuient en même temps, un double clic par exemple : le magasin ajoute l'appui une fois, et la seconde requête
+ne change rien.
 
 Un tableau avec un budget laisse un membre avoir tant d'appuis **actifs** à la fois. Un appui est actif tant que son
 idée est considérée — ouverte, à l'étude, prévue ou en cours. Quand une idée est faite ou refusée, elle garde son
@@ -170,9 +172,10 @@ Sans répartiteur d'événements dans le conteneur, les services tournent de la 
 idées ; ses idées, les mises à jour et réponses qu'il a écrites et les consultations qu'il a ouvertes ou fermées vont
 au remplaçant, `deleted-member` par défaut. Elle rend le nombre de valeurs qui ont changé de mains.
 
-`IdeasMaintenance::export('member-9')` donne les idées que le membre a écrites et celles qu'il appuie.
+`IdeasMaintenance::export('member-9')` donne les idées que le membre a écrites, celles qu'il appuie, et les changements
+de statut et réponses qu'il a écrits comme modérateur, chacun avec l'identifiant de son idée. Elle donne aussi les
+consultations qu'il a ouvertes ou fermées, avec la question.
 
 Avec phil/privacy-bundle installé, `IdeasPrivacy` fait les deux pour le module `ideas` d'une demande d'accès ou
 d'effacement, la personne concernée étant le membre, et rapporte les appuis retirés et les auteurs donnés au remplaçant.
-L'export laisse de côté les mises à jour et les réponses écrites pour l'équipe d'un tableau. Une personne qui ne peut
-pas être un membre, une adresse courriel par exemple, n'a rien ici.
+Une personne qui ne peut pas être un membre, une adresse courriel par exemple, n'a rien ici.

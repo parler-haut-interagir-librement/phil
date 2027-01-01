@@ -22,6 +22,19 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     /** @var array<string, array<string, Membership>> by group, then member */
     private array $memberships = [];
 
+    /** Undoes nothing when the work throws: what it wrote stays. */
+    #[Override]
+    public function transactional(callable $work): mixed
+    {
+        return $work();
+    }
+
+    #[Override]
+    public function lock(string $id): ?Group
+    {
+        return $this->find($id);
+    }
+
     #[Override]
     public function find(string $id): ?Group
     {
@@ -68,6 +81,12 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     }
 
     #[Override]
+    public function currentMembership(string $groupId, string $member): ?Membership
+    {
+        return $this->membership($groupId, $member);
+    }
+
+    #[Override]
     public function saveMembership(Membership $membership): void
     {
         $this->memberships[$membership->groupId()][$membership->member()] = $membership;
@@ -83,7 +102,7 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     public function members(string $groupId, int $limit, int $offset): array
     {
         $members = $this->withStatus($groupId, MembershipStatus::Active);
-        usort($members, static fn (Membership $one, Membership $other): int => [self::rank($one->role()), $one->changedAt(), $one->member()] <=> [self::rank($other->role()), $other->changedAt(), $other->member()]);
+        usort($members, static fn (Membership $one, Membership $other): int => [self::rank($one->role()), $one->joinedAt(), $one->member()] <=> [self::rank($other->role()), $other->joinedAt(), $other->member()]);
 
         return \array_slice($members, $offset, $limit);
     }

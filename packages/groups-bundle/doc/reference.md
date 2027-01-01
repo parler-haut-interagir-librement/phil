@@ -11,6 +11,7 @@ Every public type of the package, with its role.
 | `Phil\GroupsBundle\Application\GroupPage` | The page of a group as one person sees it. |
 | `Phil\GroupsBundle\Application\GroupModules` | The kind `group`, the module `meetings` and its permissions. |
 | `Phil\GroupsBundle\Application\Contract\GroupCreationPolicyInterface` | Who may create a group. |
+| `Phil\GroupsBundle\Application\CreationRefusal` | Why a member may not create a group, in English for the logs and in the language of the page. |
 | `Phil\GroupsBundle\Domain\Model\Group` | A group, kept in `phil_groups_group`. |
 | `Phil\GroupsBundle\Domain\Model\Membership` | A request, an invitation or an active membership with its role, kept in `phil_groups_membership`. |
 | `Phil\GroupsBundle\Domain\Model\Meeting` | A meeting, once or recurring, kept in `phil_groups_meeting`. |
