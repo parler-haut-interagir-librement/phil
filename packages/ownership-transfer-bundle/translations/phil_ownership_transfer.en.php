@@ -52,6 +52,7 @@ return [
     'refused.offer_limit' => 'This member has too many offers waiting. Try again once they answered some.',
     'refused.not_pending' => 'This offer no longer waits for an answer.',
     'refused.recipient' => 'This member cannot receive this resource.',
+    'refused.role' => 'The role promised to the current owner is no longer allowed. Ask them to cancel this offer and make a new one.',
     'refused.not_allowed' => 'You cannot do this with this resource.',
     'refused.invalid' => 'Check the member, the role and the reason, then send the form again.',
     'refused.untrusted' => 'This form expired. Reload the page and send it again.',

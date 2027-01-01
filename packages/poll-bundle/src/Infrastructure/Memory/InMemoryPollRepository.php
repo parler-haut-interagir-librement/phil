@@ -70,6 +70,12 @@ final class InMemoryPollRepository implements PollRepository, CreatorPolls, Rese
     }
 
     #[Override]
+    public function isInTransaction(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function raiseRevision(string $id): void
     {
         if (isset($this->polls[$id])) {

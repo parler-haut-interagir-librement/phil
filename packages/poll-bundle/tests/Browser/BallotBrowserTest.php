@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\ProcessManager\WebServerManager;
+use Throwable;
 
 /**
  * The ballot and the results in a real Chrome, driven by the chromedriver of the system, drawn by the PHIL UX kit, on
@@ -50,7 +51,14 @@ final class BallotBrowserTest extends TestCase
         self::$server = new WebServerManager(__DIR__, self::HOST, self::PORT, __DIR__.'/router.php', env: ['TMPDIR' => sys_get_temp_dir()]);
         self::$server->start();
 
-        self::$browser = Client::createChromeClient(null, null, ['port' => self::DRIVER_PORT], 'http://'.self::HOST.':'.self::PORT);
+        try {
+            self::$browser = Client::createChromeClient(null, null, ['port' => self::DRIVER_PORT], 'http://'.self::HOST.':'.self::PORT);
+        } catch (Throwable $throwable) {
+            // PHPUnit does not call tearDownAfterClass() after a skip here.
+            self::$server->quit();
+            self::$server = null;
+            self::markTestSkipped('No Chrome session starts: '.strtok($throwable->getMessage(), "\n"));
+        }
     }
 
     #[Override]

@@ -47,9 +47,9 @@ final class PublicProfilesTest extends TestCase
         $links = [new ProfileLink('example.org', 'https://example.org/ana'), new ProfileLink(substr(str_repeat('a', 60).'.'.str_repeat('b', 60), 0, ProfileLink::MAX_LABEL), 'https://'.str_repeat('a', 60).'.'.str_repeat('b', 60).'.org/')];
         self::assertEquals(new SpeakerProfile('Ana', 'she/her', biography: 'Maps', links: $links), $this->read('ana'));
 
-        $this->profiles->changePronouns('ana', 'she/her');
-        $this->profiles->changeBio('ana', 'Maps');
-        $this->profiles->changeLinks('ana', ['https://example.org/ana']);
+        $this->profiles->changePronouns('ana', 'she/her', Audience::Members);
+        $this->profiles->changeBio('ana', 'Maps', Audience::Members);
+        $this->profiles->changeLinks('ana', ['https://example.org/ana'], Audience::Members);
         self::assertEquals(new SpeakerProfile('Ana'), $this->read('ana'));
 
         $this->profiles->changeAudience('ana', Audience::Members);

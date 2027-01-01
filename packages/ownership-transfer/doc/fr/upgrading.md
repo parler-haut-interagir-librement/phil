@@ -1,6 +1,12 @@
-<!-- phil-dev source-sha256=edcb0f80b5e083da46fc2eb594a69f3a4fc6f383a24edfd899d484a08208f23e -->
+<!-- phil-dev source-sha256=fb9e6f292b95cbc85ec8bc7d3ef14eb18fcc15e0664824efc3db4ba4fac045c3 -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
+
+## De la 0.2 à la 0.3
+
+`accept()` consulte de nouveau `mayKeep()` et lève `RoleRefused` quand le rôle offert n'est plus permis : une
+application qui l'appelle l'attrape, et une règle à vous s'attend à la question à l'acceptation. L'offre attend encore ;
+son auteur l'annule et en fait une autre.
 
 ## De la 0.1 à la 0.2
 

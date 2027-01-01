@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=206c24d51529e51b18821e7b1534535ea177472e2293c948bce05f424e47c1f7 -->
+<!-- phil-dev source-sha256=0226c8dad05a709dd086e81482697f651ce17ed2b9c53f394f46a6e42ec7eb71 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -12,7 +12,8 @@
 | `tests/Browser` | Une page de l'administration dans un vrai Chrome, servie par le serveur intégré de PHP avec la feuille de style construite d'EasyAdmin : le fond, le texte, l'accent, la barre latérale, une alerte, un badge, une bordure de tableau et les coins calculés à partir des rôles de PHIL UX dans le schéma clair, les rôles sombres dans le schéma sombre, et un style de l'application qui l'emporte sur le thème |
 
 Installée seule, là où FrameworkBundle est une dépendance de développement, la suite fonctionnelle est sautée. La suite
-navigateur exige le chromedriver du système et s'exécute à part, à la fin d'un lot.
+navigateur exige le chromedriver du système et s'exécute à part, à la fin d'un lot : sans session Chrome, ses essais sont
+sautés, et `composer test:browser` échoue.
 
 ```sh
 vendor/bin/phpunit packages/ux-easyadmin-bundle/tests

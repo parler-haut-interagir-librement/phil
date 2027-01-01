@@ -19,7 +19,8 @@ interface TransferPolicyInterface
     public function mayReceive(ResourceRef $resource, string $member): bool;
 
     /**
-     * Whether the former owner may keep that role on the resource once it changed hands.
+     * Whether the former owner may keep that role on the resource once it changed hands. Asked again when the offer is
+     * accepted, for a role withdrawn meanwhile.
      */
     public function mayKeep(ResourceRef $resource, string $role): bool;
 

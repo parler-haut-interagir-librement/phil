@@ -52,6 +52,7 @@ return [
     'refused.offer_limit' => 'Ce membre a trop d’offres en attente. Réessayez quand il aura répondu à quelques-unes.',
     'refused.not_pending' => 'Cette offre n’attend plus de réponse.',
     'refused.recipient' => 'Ce membre ne peut pas recevoir cette ressource.',
+    'refused.role' => 'Le rôle promis au propriétaire actuel n’est plus permis. Demandez-lui d’annuler cette offre et d’en faire une nouvelle.',
     'refused.not_allowed' => 'Vous ne pouvez pas faire cela avec cette ressource.',
     'refused.invalid' => 'Vérifiez le membre, le rôle et la raison, puis renvoyez le formulaire.',
     'refused.untrusted' => 'Ce formulaire a expiré. Rechargez la page et renvoyez-le.',

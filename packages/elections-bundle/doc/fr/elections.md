@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aec9522ebe868d43a5c15086c2aca9d222476eae30edff246c6caeb3335f6b98 -->
+<!-- phil-dev source-sha256=d2fcc9a92fc90888a85bfc5268d6b8cca44ea0e4cca4fff20184fe9c86dfc9bc -->
 # Mener une élection
 
 ## Les phases
@@ -170,8 +170,10 @@ candidatures lui passent aussi, sous son nom, sans leurs déclarations ni leurs 
 qu'un résultat publié tienne toujours. Une élection garde une candidature par membre : chaque candidat effacé est nommé
 par le remplaçant suivi de l'identifiant de la candidature, `deleted-member-01JDRZ0000000000000000001A`. Les décisions
 qu'il a prises nomment le remplaçant dans les journaux. Les bulletins restent dans phil/poll-bundle : un bulletin
-anonyme ne nomme pas d'électeur, et l'application efface un bulletin nominatif par le bundle de sondages. Le nom sous
-lequel un candidat s'est présenté reste l'étiquette de l'option du sondage.
+anonyme ne nomme pas d'électeur, et `phil/poll-bundle` efface un bulletin nominatif dans la même demande quand son option
+`privacy.account_kind` est le `member_kind` des élections : mettez-la à `member`, son défaut étant `user`, ou demandez
+l'effacement de `member:<identifiant>`. Le nom sous lequel un candidat s'est présenté reste l'étiquette de l'option du
+sondage.
 
 Quand phil/privacy-bundle est installé, `ElectionsPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
 personne, comme module `elections`, sans rien configurer.

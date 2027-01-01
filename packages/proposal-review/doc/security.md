@@ -11,6 +11,7 @@ application enforces who is who.
 - **Conflicts of interest.** A reviewer is in conflict with their own proposals, and with every proposal they or the
   organisers declared — one proposal, or every proposal of one author. In conflict, they are never assigned, never
   review, never vote on a pair that holds the proposal, and see neither its reviews nor its authors.
+  What they gave before the conflict was declared is kept, and no longer counts.
 - **Blindness.** In a blind campaign, `authorsVisibleTo()` gives no author until the proposal's decision is applied,
   and `reviewsVisibleTo()` follows the policy, so that early reviews do not sway later ones.
 - **Final decisions.** Decisions stay pending until applied together; an applied decision is not replaced.

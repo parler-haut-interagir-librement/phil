@@ -20,6 +20,7 @@ Every public type of the package, with its role.
 | `Exception\NotOwner` | The member does not own the resource it offers. |
 | `Exception\NotAllowed` | The member may not answer, cancel or force, without a reason. |
 | `Exception\RecipientRefused` | The policy refuses the recipient, without a reason. |
+| `Exception\RoleRefused` | On acceptance, the policy no longer allows the role offered to the former owner. |
 | `Exception\TransferNotFound` | No transfer has this identifier. |
 | `Exception\TransferNotPending` | The offer no longer waits for an answer. |
 | `Exception\TransferPending` | The resource is already offered to someone. |

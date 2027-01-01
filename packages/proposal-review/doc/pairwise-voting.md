@@ -39,8 +39,11 @@ Votes are cast during the review phase. A voter in conflict with either proposal
 the log with its number, its voter and its instant in UTC, and `PairwiseVoteCast` is dispatched. A log is append-only:
 a vote is never changed or removed by the engine.
 
-The engine does not decide who may vote, nor how often: the application checks that the voter is a member of the jury,
-or of the public for a public vote, and limits the rate.
+The log keeps every vote; the scores count the last one of each voter on each pair, so that the other choice replaces
+the first. A repeated vote throws `Refused`: after a double click, show it as already recorded.
+
+The engine does not decide who may vote: the application checks that the voter is a member of the jury, or of the
+public for a public vote, and limits the rate.
 
 ## Reading the scores
 
@@ -54,8 +57,10 @@ $chance = $first->chanceAgainst($second); // the model's chance that $first is p
 ```
 
 The scores are computed from the whole log each time, the strongest first; pass `\SortDirection::Ascending` for the
-weakest first. The same log always gives the same scores, so anyone holding the log can compute them again and check
-the ranking. A proposal without votes has strength 0, like the model's reference.
+weakest first. The same log always gives the same scores, so anyone holding the log can compute them again and check the
+ranking. The votes of a voter who declared a conflict with either proposal since are set aside: they stay in the log and
+no longer count, so the conflicts of the campaign are needed to compute the scores again. A proposal without votes has
+strength 0, like the model's reference.
 
 ## Tuning the model
 

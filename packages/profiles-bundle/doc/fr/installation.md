@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b043d0aed95877762b1368801e857416cf58f9ea883806cc23da1bdb53f2759 -->
+<!-- phil-dev source-sha256=286f179cc032f17c60303280e3d35a246081bfb18d1a94a951516a5995b2cb72 -->
 # Installation
 
 ```sh
@@ -44,6 +44,40 @@ métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur tou
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
 octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.4
+
+Les parties d'un nouveau profil commencent à `only_me`. Une application dont les membres s'attendent à ce que leur
+profil soit lu demande l'audience dans son formulaire et la passe à `changePronouns()`, `changeBio()`, `changeLinks()`
+et `changeField()` ; pour garder l'ancien départ d'un champ, mettez son `default_audience` à `members`. Les lignes déjà
+là gardent leur audience.
+
+Les clés par lesquelles l'annuaire trie et filtre composent les accents. Une ligne écrite avant garde son ancienne clé
+jusqu'à son prochain changement, ce qui compte surtout sur PostgreSQL et SQLite. Une migration vide les met à jour, la
+même sur chaque base de données :
+
+```php
+use Phil\ProfilesBundle\Domain\Identifier;
+
+public function postUp(Schema $schema): void
+{
+    foreach ($this->connection->fetchAllAssociative('SELECT member, sort_key FROM phil_profiles_profile') as $row) {
+        $key = Identifier::key($row['sort_key'], Identifier::MAX_SORT_KEY_LENGTH);
+
+        if ($key !== $row['sort_key']) {
+            $this->connection->update('phil_profiles_profile', ['sort_key' => $key], ['member' => $row['member']]);
+        }
+    }
+
+    foreach ($this->connection->fetchAllAssociative('SELECT member, name, filter_key FROM phil_profiles_field WHERE filter_key IS NOT NULL') as $row) {
+        $key = Identifier::key($row['filter_key']);
+
+        if ($key !== $row['filter_key']) {
+            $this->connection->update('phil_profiles_field', ['filter_key' => $key], ['member' => $row['member'], 'name' => $row['name']]);
+        }
+    }
+}
+```
 
 ### Mise à niveau depuis 0.3
 

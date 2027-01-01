@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7574a1de0db6b351432413b7b2967a966a3d4dc11bf6f9222a968898bbe62f1 -->
+<!-- phil-dev source-sha256=18c7ecfc4a2f118d7d62dae98ef21695b12c61250cef948cff299afd529bbbb1 -->
 # Transferts
 
 Un transfert fait passer une ressource d'un membre à un autre. La ressource est un `ResourceRef` : son type, comme
@@ -44,7 +44,9 @@ vérifie de nouveau que :
 
 - l'auteur de l'offre possède toujours la ressource ; sinon, l'offre est annulée et `TransferNotPending` est levée ;
 - la règle laisse toujours le destinataire la recevoir ; sinon, `RecipientRefused` est levée et l'offre attend
-  encore, si bien que le destinataire peut l'accepter une fois autorisé.
+  encore, si bien que le destinataire peut l'accepter une fois autorisé ;
+- la règle permet toujours à l'ancien propriétaire de garder le rôle offert ; sinon, `RoleRefused` est levée et l'offre
+  attend encore : son auteur l'annule et en fait une autre.
 
 La bibliothèque appelle alors une fois le registre des propriétaires, qui fait du destinataire le propriétaire et
 laisse à l'ancien propriétaire le rôle offert, puis enregistre le transfert comme accepté. Quand le registre lève une
@@ -71,8 +73,8 @@ ressource sans propriétaire peut être donnée ainsi ; le rôle est alors ignor
 est annulée. L'événement dit que le transfert a été imposé, pour que l'application prévienne l'ancien propriétaire.
 
 Le transfert est enregistré, avec l'administrateur et la raison, avant l'envoi de tout événement :
-`OwnershipTransferred` d'abord, puis celui de l'offre terminée. Un écouteur qui échoue ne fait perdre ni l'un ni
-l'autre.
+`OwnershipTransferred` d'abord, puis celui de l'offre terminée. Un écouteur qui échoue ne défait aucun
+des deux enregistrements et n'empêche pas le second événement de partir.
 
 Le nouveau propriétaire lit la raison, et `exportOf()` la lui donne ; elle reste quand un membre est oublié. Demandez à
 l'administrateur de n'y nommer personne.
@@ -100,7 +102,8 @@ mille à la fois, et envoyer leurs événements.
 - `mayReceive()` : le membre peut-il devenir propriétaire de la ressource ? Une application refuse, par exemple, le
   membre qui a déjà une commande active, ou celui qui a atteint le nombre de groupes qu'il peut posséder. Elle est
   consultée quand l'offre est faite, quand elle est acceptée et quand un transfert est imposé.
-- `mayKeep()` : l'ancien propriétaire peut-il garder ce rôle sur la ressource ?
+- `mayKeep()` : l'ancien propriétaire peut-il garder ce rôle sur la ressource ? Elle est consultée quand l'offre est
+  faite, quand elle est acceptée et quand un transfert est imposé.
 - `mayForce()` : le membre peut-il déplacer la ressource sans offre ?
 
 `NamedAdministrators`, le défaut, laisse quiconque recevoir une ressource, permet les rôles nommés (`editor` et
@@ -120,9 +123,10 @@ Les lectures donnent de 1 à 1 000 transferts, 100 par défaut ; l'historique pr
 ## Les données d'un membre
 
 `exportOf()` donne chaque transfert qu'un membre a fait, reçu ou réglé, en valeurs simples avec les dates en ISO 8601.
-`forgetMember()` annule les offres que le membre a faites ou reçues, puis retire son nom de chaque transfert : les
-transferts restent, si bien que l'historique de chaque ressource garde ses dates et ses états. `forgetResource()` retire
-chaque transfert d'une ressource que l'application a supprimée.
+`forgetMember()` annule les offres encore en attente que le membre a faites ou reçues, note comme expirées celles dont
+le délai est passé, puis retire son nom de chaque transfert : les transferts restent, si bien que l'historique de chaque
+ressource garde ses dates et ses états. `forgetResource()` retire chaque transfert d'une ressource que l'application a
+supprimée.
 
 ## Événements
 

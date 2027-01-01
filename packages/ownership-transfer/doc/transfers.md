@@ -42,7 +42,9 @@ that:
 - the one who made the offer still owns the resource; when it does not, the offer is cancelled and
   `TransferNotPending` is thrown;
 - the policy still lets the recipient receive it; when it does not, `RecipientRefused` is thrown and the offer still
-  waits, so the recipient may accept once it is allowed.
+  waits, so the recipient may accept once it is allowed;
+- the policy still lets the former owner keep the role offered; when it does not, `RoleRefused` is thrown and the offer
+  still waits: its maker cancels it and makes another.
 
 Then the library calls the owner registry once, which makes the recipient the owner and leaves the former owner the
 role offered, and records the transfer as accepted. When the registry throws, nothing is recorded.
@@ -67,7 +69,8 @@ may be given this way; the role is then ignored. An offer waiting on the resourc
 transfer was forced, so the application tells the former owner.
 
 The transfer is on record, with the administrator and the reason, before any event is sent: `OwnershipTransferred`
-first, then the event of the offer it ended. A listener that fails loses neither.
+first, then the event of the offer it ended. A listener that fails undoes neither record, and does not keep the second
+event from being sent.
 
 The new owner reads the reason, and `exportOf()` gives it to them; it stays once a member is forgotten. Ask the
 administrator to name nobody in it.
@@ -95,7 +98,8 @@ events.
 - `mayReceive()`: may the member become the owner of the resource? An application refuses, for instance, a member who
   already holds an active order, or one who reached the number of groups it may own. It is asked when the offer is made,
   when it is accepted, and when a transfer is forced.
-- `mayKeep()`: may the former owner keep that role on the resource?
+- `mayKeep()`: may the former owner keep that role on the resource? It is asked when the offer is made, when it is
+  accepted, and when a transfer is forced.
 - `mayForce()`: may the member move the resource without an offer?
 
 `NamedAdministrators`, the default, lets anyone receive a resource, allows the roles named (`editor` and `viewer`
@@ -115,9 +119,9 @@ Reads give 1 to 1 000 transfers, 100 by default; the history takes an offset.
 ## A member's data
 
 `exportOf()` gives every transfer a member gave, received or settled, as plain values with dates in ISO 8601.
-`forgetMember()` cancels the offers the member made or received, then takes its name off every transfer: the transfers
-stay, so the history of each resource keeps its dates and statuses. `forgetResource()` removes every transfer of a
-resource the application deleted.
+`forgetMember()` cancels the offers still waiting that the member made or received, records as expired those whose time
+ran out, then takes its name off every transfer: the transfers stay, so the history of each resource keeps its dates and
+statuses. `forgetResource()` removes every transfer of a resource the application deleted.
 
 ## Events
 

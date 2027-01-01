@@ -129,6 +129,90 @@ final class PairwiseVotingTest extends TestCase
         self::assertSame(['a', 'b'], array_map(static fn (PairwiseScore $score): string => $score->proposal, $empty->scores('cfp', SortDirection::Ascending)));
     }
 
+    public function testAVoteRepeatedIsRefusedAndTheOtherChoiceReplacesIt(): void
+    {
+        [$jury, $voting, $log] = $this->voting(['e1' => [], 'e2' => [], 'e3' => []]);
+        $jury->at('2026-11-12 10:00:00 UTC');
+        $logged = static fn (): int => \count($log->ofCampaign('cfp'));
+        $results = static function () use ($voting): array {
+            $results = [];
+
+            foreach ($voting->scores('cfp') as $score) {
+                $results[$score->proposal] = [$score->wins, $score->losses];
+            }
+
+            ksort($results);
+
+            return $results;
+        };
+        $voting->vote('v-1', 'cfp', 'e1', 'e2');
+
+        $this->assertRefused(static fn () => $voting->vote('v-1', 'cfp', 'e1', 'e2'), 'This voter already preferred this proposal to the other.');
+        self::assertSame(1, $logged());
+        self::assertCount(1, $jury->events->dispatched);
+
+        $voting->vote('v-1', 'cfp', 'e2', 'e1');
+        self::assertSame(2, $logged());
+        self::assertSame(['e1' => [0, 1], 'e2' => [1, 0], 'e3' => [0, 0]], $results());
+        $this->assertRefused(static fn () => $voting->vote('v-1', 'cfp', 'e2', 'e1'), 'This voter already preferred this proposal to the other.');
+
+        $voting->vote('v-1', 'cfp', 'e1', 'e2');
+        $voting->vote('v-2', 'cfp', 'e1', 'e2');
+        $voting->vote('v-1', 'cfp', 'e1', 'e3');
+        self::assertSame(['e1' => [3, 0], 'e2' => [0, 2], 'e3' => [0, 1]], $results());
+    }
+
+    public function testVotesRepeatedInAnOlderLogCountOnce(): void
+    {
+        [$jury, $voting, $log] = $this->voting(['e1' => [], 'e2' => [], 'e3' => []]);
+        $jury->at('2026-11-12 10:00:00 UTC');
+
+        foreach ([['e1', 'e2'], ['e1', 'e2'], ['e1', 'e2']] as [$winner, $loser]) {
+            $log->append('cfp', 'v-1', $winner, $loser, $jury->clock->now());
+        }
+
+        self::assertSame([1, 0], [$voting->scores('cfp')[0]->wins, $voting->scores('cfp')[0]->losses]);
+
+        // Counted three times, e1 and e2 would have been seen more than e3 and come after it for every voter.
+        $log->append('cfp', 'v-2', 'e3', 'e1', $jury->clock->now());
+        $log->append('cfp', 'v-3', 'e3', 'e1', $jury->clock->now());
+
+        $pair = $voting->nextPair('v-4', 'cfp');
+        self::assertSame('e2', $pair?->left);
+    }
+
+    public function testTheVotesOfTwoVotersWhoseIdentifiersRunIntoTheProposalsAreKeptApart(): void
+    {
+        [$jury, $voting] = $this->voting(['1a' => [], 'a' => [], 'b' => []]);
+        $jury->at('2026-11-12 10:00:00 UTC');
+        $voting->vote('v', 'cfp', '1a', 'b');
+        $voting->vote('v1', 'cfp', 'a', 'b');
+
+        self::assertSame(2, array_sum(array_map(static fn (PairwiseScore $score): int => $score->wins, $voting->scores('cfp'))));
+    }
+
+    public function testTheVotesOfAVoterInConflictSinceAreSetAside(): void
+    {
+        [$jury, $voting, $log] = $this->voting(['e1' => [], 'e2' => ['u-2'], 'e3' => []]);
+        $jury->at('2026-11-12 10:00:00 UTC');
+        $voting->vote('v-1', 'cfp', 'e1', 'e2');
+        $voting->vote('v-1', 'cfp', 'e2', 'e3');
+        $voting->vote('v-1', 'cfp', 'e3', 'e1');
+        $voting->vote('v-2', 'cfp', 'e1', 'e2');
+
+        $jury->board->declareConflict(ConflictOfInterest::withAuthor('cfp', 'v-1', 'u-2'));
+
+        $comparisons = [];
+
+        foreach ($voting->scores('cfp') as $score) {
+            $comparisons[$score->proposal] = [$score->wins, $score->losses];
+        }
+
+        ksort($comparisons);
+        self::assertSame(['e1' => [1, 1], 'e2' => [0, 1], 'e3' => [1, 0]], $comparisons);
+        self::assertCount(4, $log->ofCampaign('cfp'));
+    }
+
     public function testAnUnknownCampaignIsNotFound(): void
     {
         [, $voting] = $this->voting([]);

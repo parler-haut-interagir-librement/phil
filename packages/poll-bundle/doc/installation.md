@@ -83,6 +83,19 @@ migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:
 makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
 stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
 
+## Upgrading from 0.5
+
+- **A store of the application** adds `PollRepository::isInTransaction()`: whether a transaction is open on its
+  connection, `false` for a store without transactions.
+- **The cache of the counts**, when there is one, is cleared once: a count kept inside a transaction may still be in it.
+- **A poll counted by `nps`** on a scale other than 0 to 10 is now refused. One created before never opens its results:
+  count it by `scale`, which gives the distribution and the mean. Its ballots stay good.
+
+  ```sql
+  SELECT id, question, options FROM phil_poll WHERE counting = 'nps';
+  UPDATE phil_poll SET counting = 'scale' WHERE id = '…' AND counting = 'nps';
+  ```
+
 ## A first poll
 
 ```php

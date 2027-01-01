@@ -6,6 +6,30 @@ All notable changes to `phil/profiles-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Security
+
+- An erasure that fails halfway leaves the profile whole instead of keeping the former names alone: the next one removes
+  everything and dispatches `ProfileErased`.
+
+### Changed
+
+- **Break.** The pronouns, the bio, the links and the fields of a new profile start at `only_me` instead of `members`,
+  the default of `default_audience` too, and a change without an audience keeps the one the part has. The profiles
+  already there do not change. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+
+### Fixed
+
+- A field emptied then filled again keeps the audience its member chose, instead of taking the default one. The emptied
+  field stays in its table, without its value, and `export()` gives it.
+- The directory finds a value whose accents are written as separate characters, and sorts names so written with the
+  others. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04) for the rows already kept.
+- A name or a value that grows in lowercase or once composed no longer overflows its key, which PostgreSQL and MySQL
+  refused.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

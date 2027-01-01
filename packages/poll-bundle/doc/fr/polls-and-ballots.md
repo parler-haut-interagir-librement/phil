@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70525d6f7cf6314236b2ccf7d7add3c043f475eaaa34246229f343fd3572543c -->
+<!-- phil-dev source-sha256=eff04089ca54339028e1a60c9679fa81126c74f328704e38612df6570184db6f -->
 # Sondages et bulletins
 
 ## Créer un sondage
@@ -56,7 +56,8 @@ $polls->cast($recommend->id, $member, ['9']);
 ```
 
 `scale` compte la distribution des notes et leur moyenne ; `nps`, sur une échelle de 0 à 10 seulement, ajoute les
-promoteurs, les passifs et les détracteurs et le score : voir [Résultats](results.md).
+promoteurs, les passifs et les détracteurs et le score : voir [Résultats](results.md). Sur toute autre échelle, `nps` est
+refusé avec `InvalidPoll`, comme tout sondage dont la méthode ne sait pas dépouiller les options.
 
 ## Ouvert et fermé
 

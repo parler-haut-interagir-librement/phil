@@ -26,6 +26,7 @@ use Phil\ProposalReview\Standing;
 use Phil\ProposalReview\Tests\Unit\Fixture\Jury;
 use Phil\ProposalReview\Visibility;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SortDirection;
 
@@ -183,6 +184,69 @@ final class ReviewBoardTest extends TestCase
         self::assertFalse($assigned->board->mayReview('r-1', 'cfp', 'talk-1'));
         $assigned->board->assign('cfp', 'talk-1', 'r-1');
         self::assertTrue($assigned->board->mayReview('r-1', 'cfp', 'talk-1'));
+    }
+
+    #[DataProvider('conflictsDeclaredLate')]
+    public function testAReviewOfAReviewerInConflictSinceIsSetAside(ConflictOfInterest $conflict): void
+    {
+        $jury = $this->juryWithProposals(new ReviewPolicy(minReviews: 2, assignedOnly: false));
+        $jury->at('2026-11-12 00:00:00 UTC');
+        $jury->board->review('cfp', 'talk-2', 'r-1', $this->scores(5, 10));
+        $jury->board->review('cfp', 'talk-2', 'r-2', $this->scores(1, 0));
+        $jury->board->review('cfp', 'talk-3', 'r-1', $this->scores(5, 10));
+
+        $standing = static function (string $proposal) use ($jury): array {
+            foreach ($jury->board->standings('cfp') as $standing) {
+                if ($standing->proposal === $proposal) {
+                    return [$standing->reviews, $standing->score, $standing->enoughReviews];
+                }
+            }
+
+            self::fail('The proposal has no standing.');
+        };
+        self::assertSame([2, 0.5, true], $standing('talk-2'));
+
+        $jury->board->declareConflict($conflict);
+
+        self::assertSame([1, 0.0, false], $standing('talk-2'));
+        self::assertSame([1, 1.0, false], $standing('talk-3'));
+        self::assertCount(2, $jury->reviews->ofProposal('cfp', 'talk-2'));
+        self::assertCount(2, $jury->board->reviewsVisibleTo('r-2', 'cfp', 'talk-2'));
+    }
+
+    /**
+     * @return iterable<string, array{ConflictOfInterest}>
+     */
+    public static function conflictsDeclaredLate(): iterable
+    {
+        yield 'with the proposal' => [ConflictOfInterest::withProposal('cfp', 'r-1', 'talk-2')];
+        yield 'with its author' => [ConflictOfInterest::withAuthor('cfp', 'r-1', 'u-2')];
+    }
+
+    public function testTheReviewOfAnAuthorIsSetAside(): void
+    {
+        $jury = $this->juryWithProposals();
+        $jury->reviews->save(new Review('cfp', 'talk-1', 'u-1', $this->scores(5, 10), $jury->clock->now(), 1));
+
+        self::assertSame([0, 0, 0, 0], array_map(static fn (Standing $standing): int => $standing->reviews, $jury->board->standings('cfp')));
+    }
+
+    public function testAReviewSetAsideFreesItsPlace(): void
+    {
+        $jury = $this->juryWithProposals(new ReviewPolicy(minReviews: 1, maxReviews: 1, assignedOnly: false));
+        $jury->at('2026-11-12 00:00:00 UTC');
+
+        foreach (['talk-1', 'talk-2', 'talk-3', 'talk-4'] as $proposal) {
+            $jury->board->review('cfp', $proposal, 'r-1', $this->scores(5, 10));
+        }
+
+        self::assertFalse($jury->board->mayReview('r-2', 'cfp', 'talk-3'));
+        self::assertNull($jury->board->nextFor('r-2', 'cfp'));
+
+        $jury->board->declareConflict(ConflictOfInterest::withProposal('cfp', 'r-1', 'talk-3'));
+
+        self::assertTrue($jury->board->mayReview('r-2', 'cfp', 'talk-3'));
+        self::assertSame('talk-3', $jury->board->nextFor('r-2', 'cfp'));
     }
 
     public function testSaveAndNextGoesToTheLeastReviewedProposal(): void

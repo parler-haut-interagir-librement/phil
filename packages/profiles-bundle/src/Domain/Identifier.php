@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ProfilesBundle\Domain;
 
+use Normalizer;
 use Phil\ProfilesBundle\Domain\Exception\InvalidProfile;
 
 /**
@@ -20,6 +21,9 @@ final class Identifier
     public const int MAX_BIO_LENGTH = 5_000;
 
     public const int MAX_FIELD_NAME_LENGTH = 64;
+
+    /** The length of the key a display name sorts by, in characters. */
+    public const int MAX_SORT_KEY_LENGTH = 2 * self::MAX_DISPLAY_NAME_LENGTH;
 
     /** The longest value a one-line field holds, in characters, whatever its definition says. */
     public const int MAX_LINE_LENGTH = 255;
@@ -102,11 +106,14 @@ final class Identifier
     }
 
     /**
-     * The key a text sorts and compares by: its lowercase form, whitespace collapsed.
+     * The key a text sorts and compares by: its lowercase form, whitespace collapsed, accents composed (Unicode NFC). A
+     * few characters grow in lowercase or once composed: the key is cut to the length of its column.
      */
-    public static function key(string $text): string
+    public static function key(string $text, int $max = self::MAX_LINE_LENGTH): string
     {
-        return mb_strtolower((string) preg_replace('/\s+/u', ' ', $text));
+        $lower = mb_strtolower((string) preg_replace('/\s+/u', ' ', $text));
+
+        return mb_substr((string) Normalizer::normalize($lower, Normalizer::FORM_C), 0, $max);
     }
 
     /**

@@ -1,5 +1,11 @@
 # Upgrading
 
+## From 0.2 to 0.3
+
+`accept()` asks `mayKeep()` again and throws `RoleRefused` when the role offered is no longer allowed: an application
+that calls it catches it, and a policy of its own expects the question on acceptance. The offer still waits; its maker
+cancels it and makes another.
+
 ## From 0.1 to 0.2
 
 - **A store of the application** adds `waitingTo()` and `waitingFrom()`: the pending offers to a member, or made by them,

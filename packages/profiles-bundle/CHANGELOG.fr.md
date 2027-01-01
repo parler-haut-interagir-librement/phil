@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03a263ed209c238bf096cf6a2ceeea656936e1ba7adfd644e7dc1b09421d479f -->
+<!-- phil-dev source-sha256=8ae95db0f188ce8f099a6fce8eceb870066fdfc0dab0f5e90cac7238512b6bb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Sécurité
+
+- Un effacement qui échoue en chemin laisse le profil entier, au lieu de garder seulement les anciens noms : le suivant
+  retire tout et émet `ProfileErased`.
+
+### Modifié
+
+- **Rupture.** Les pronoms, la bio, les liens et les champs d'un nouveau profil commencent à `only_me` au lieu de
+  `members`, comme le défaut de `default_audience`, et un changement sans audience garde celle de la partie. Les profils
+  déjà là ne changent pas. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
+
+### Corrigé
+
+- Un champ vidé puis rempli de nouveau garde l'audience choisie par son membre, au lieu de prendre celle par défaut. Le
+  champ vidé reste dans sa table, sans sa valeur, et `export()` le donne.
+- L'annuaire trouve une valeur dont les accents sont écrits comme des caractères séparés, et classe les noms ainsi écrits
+  avec les autres. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04) pour les lignes déjà
+  gardées.
+- Un nom ou une valeur qui s'allonge en minuscules ou une fois composé ne dépasse plus sa clé, ce que PostgreSQL et MySQL
+  refusaient.
 
 ## 0.4.0-alpha - 2026-12-29
 

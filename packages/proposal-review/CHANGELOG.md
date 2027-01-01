@@ -6,6 +6,22 @@ All notable changes to `phil/proposal-review` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- The review of a reviewer who declared a conflict of interest after scoring no longer counts: it is kept, and left out
+  of the score, of the number of reviews and of the most reviews allowed. Standings already computed may change.
+- `PairwiseVoting::vote()` refuses the vote a voter already gave on a pair; the other choice replaces it. A repeated vote
+  counted each time.
+
+### Changed
+
+- Pairwise scores count the last vote of each voter on each pair, and set aside the votes of a voter who declared a
+  conflict with either proposal since: those of a campaign that holds such votes change. The log keeps every vote.
+
 ## 0.2.1-alpha - 2026-12-29
 
 ### Fixed

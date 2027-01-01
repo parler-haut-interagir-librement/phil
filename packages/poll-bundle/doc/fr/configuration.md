@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=910cdcf637c8d93c84752297c43ee0e1b000dc103654157a67845fc0b0d6a3c3 -->
+<!-- phil-dev source-sha256=5c0b916cbd0051b5c3aafc5d9460fed14dbceba873088eb419a1abee573c3866 -->
 # Configuration
 
 ```yaml
@@ -59,3 +59,6 @@ le gestionnaire d'entités. Un dépouillement qui tournait pendant qu'un bulleti
 plus personne ne demande, et expire avec sa durée de vie. Supprimer un sondage retire du pool les dépouillements de sa
 révision courante. Le pool ne contient que les dépouillements — quelles options ont gagné, de combien, la somme des
 notes d'une échelle —, jamais un votant, un reçu ou son empreinte, que le sondage soit anonyme ou non.
+
+Dans une transaction de l'application, chaque dépouillement lit les bulletins et rien n'est gardé : après une
+annulation, il serait servi pour le bulletin suivant.

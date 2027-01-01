@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e403ec5b219713a7b5147f56cf9780be743d974f7d1d767888d2933c1351687 -->
+<!-- phil-dev source-sha256=8a10b45267bd0ff9dc59a1750aab19d74c3bb44f1b065f9d8d5e3d72fbcbb10f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ownership-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- Une offre dont le rôle promis n'est plus permis est refusée, et la page dit quoi faire. Exige
+  `phil/ownership-transfer` 0.3.
 
 ## 0.2.0-alpha - 2026-12-26
 

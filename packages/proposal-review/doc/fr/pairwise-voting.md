@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22058753e23d4c01c4acf7228c99b5bf49d5578b82460a991198c951ae933793 -->
+<!-- phil-dev source-sha256=a211b54d80196ec293f0400e66f89ad66510351620ff7d8467396cd43a33fb21 -->
 # Vote par paires
 
 Certains jurys trouvent plus facile de comparer que de noter : lequel de ces deux costumes, de ces deux idées de jeu, de
@@ -41,8 +41,11 @@ Les votes s'expriment pendant la phase d'évaluation. Un votant en conflit avec 
 refusé. Le vote est ajouté au journal avec son numéro, son votant et son instant en UTC, et `PairwiseVoteCast` est
 réparti. Un journal est en ajout seul : le moteur ne change ni ne retire jamais un vote.
 
-Le moteur ne décide ni qui peut voter, ni combien de fois : l'application vérifie que le votant est membre du jury, ou
-du public pour un vote public, et limite le débit.
+Le journal garde chaque vote ; les notes comptent le dernier de chaque votant sur chaque paire : l'autre choix remplace
+donc le premier. Un vote répété lève `Refused` : après un double clic, montrez-le comme déjà enregistré.
+
+Le moteur ne décide pas qui peut voter : l'application vérifie que le votant est membre du jury, ou du public pour un
+vote public, et limite le débit.
 
 ## Lire les notes
 
@@ -57,7 +60,9 @@ $chance = $first->chanceAgainst($second); // the model's chance that $first is p
 
 Les notes sont calculées chaque fois à partir de tout le journal, la plus forte d'abord ; passez
 `\SortDirection::Ascending` pour la plus faible d'abord. Le même journal donne toujours les mêmes notes : quiconque
-détient le journal peut donc les recalculer et vérifier le classement. Une proposition sans vote a la force 0, comme la
+détient le journal peut donc les recalculer et vérifier le classement. Les votes d'un votant qui a depuis déclaré un
+conflit avec l'une des deux propositions sont mis de côté : ils restent dans le journal et ne comptent plus, et il faut
+donc aussi les conflits de la campagne pour recalculer les notes. Une proposition sans vote a la force 0, comme la
 référence du modèle.
 
 ## Régler le modèle

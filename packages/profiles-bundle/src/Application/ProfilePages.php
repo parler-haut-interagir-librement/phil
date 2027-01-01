@@ -65,7 +65,7 @@ final readonly class ProfilePages
         foreach ($this->fields->all() as $name => $definition) {
             $field = $values[$name] ?? null;
 
-            if (null !== $field && $field->audience()->admits($viewer, $owner)) {
+            if (null !== $field && !$field->isEmpty() && $field->audience()->admits($viewer, $owner)) {
                 $fields[$name] = new ShownField($name, $definition->type, $field->value(), $field->audience());
             }
         }

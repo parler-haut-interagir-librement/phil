@@ -44,6 +44,39 @@ On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `ut
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
 columns keep the default.
 
+### Upgrading from 0.4
+
+The parts of a new profile start at `only_me`. An application whose members expect their profile to be read asks for the
+audience in its form and passes it to `changePronouns()`, `changeBio()`, `changeLinks()` and `changeField()`; to keep
+the former start of a field, set its `default_audience` to `members`. The rows already there keep their audience.
+
+The keys the directory sorts and filters by compose the accents. A row written before keeps its former key until its
+next change, which matters above all on PostgreSQL and SQLite. An empty migration brings them up to date, the same on
+every database:
+
+```php
+use Phil\ProfilesBundle\Domain\Identifier;
+
+public function postUp(Schema $schema): void
+{
+    foreach ($this->connection->fetchAllAssociative('SELECT member, sort_key FROM phil_profiles_profile') as $row) {
+        $key = Identifier::key($row['sort_key'], Identifier::MAX_SORT_KEY_LENGTH);
+
+        if ($key !== $row['sort_key']) {
+            $this->connection->update('phil_profiles_profile', ['sort_key' => $key], ['member' => $row['member']]);
+        }
+    }
+
+    foreach ($this->connection->fetchAllAssociative('SELECT member, name, filter_key FROM phil_profiles_field WHERE filter_key IS NOT NULL') as $row) {
+        $key = Identifier::key($row['filter_key']);
+
+        if ($key !== $row['filter_key']) {
+            $this->connection->update('phil_profiles_field', ['filter_key' => $key], ['member' => $row['member'], 'name' => $row['name']]);
+        }
+    }
+}
+```
+
 ### Upgrading from 0.3
 
 Until 0.4, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`

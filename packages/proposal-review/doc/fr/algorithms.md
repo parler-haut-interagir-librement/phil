@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8411a4f1bc0977ad1152005f1c894a6b96e3655cd92a81ea08cfe4db42a2545 -->
+<!-- phil-dev source-sha256=a75dd67c36d7728441593ba68e44e6249800d08f1adb187d5bf41fd95478d883 -->
 # Algorithmes
 
 ## Les notes et leur agrégation
@@ -48,9 +48,10 @@ chaque proposition au minimum avant qu'une proposition reçoive beaucoup d'éval
 `PairwiseVoting::nextPair($voter, $campaign)` :
 
 1. Les propositions admissibles sont celles avec lesquelles le votant n'est pas en conflit.
-2. L'exposition de chacune est le nombre de votes, par n'importe qui, auxquels elle a participé.
-3. Elles sont classées par exposition, puis par le SHA-256 de la campagne, du votant, du nombre de votes que le votant a
-   exprimés et de la proposition — un départage qui diffère d'un votant à l'autre et d'un vote à l'autre, de sorte que
+2. L'exposition de chacune est le nombre de votes qui comptent, par n'importe qui, auxquels elle a participé : le
+   dernier de chaque votant sur chaque paire, sans ceux d'un votant en conflit depuis avec l'une des deux propositions.
+3. Elles sont classées par exposition, puis par le SHA-256 de la campagne, du votant, du nombre de paires que le votant a
+   jugées et de la proposition — un départage qui diffère d'un votant à l'autre et d'un vote à l'autre, de sorte que
    deux votants ne voient pas la même paire en premier, mais qu'on peut le recalculer à partir du journal —, puis par
    identifiant.
 4. La première proposition de cet ordre est jumelée à la première qui la suit dans le même ordre et que le votant n'a
@@ -62,6 +63,8 @@ l'exposition reste égale sur toute la campagne. Le coût est O(V + P log P) pou
 propositions, et O(P²) au pire, quand le votant a jugé presque toutes les paires.
 
 ## Les notes par paires
+
+`PairwiseVoting::scores()` donne au modèle les votes qui comptent, comme le tirage les lit.
 
 Le modèle donne à chaque proposition i une force p(i), et la probabilité que i soit préférée à j est
 p(i) / (p(i) + p(j)). `BradleyTerry::fit()` trouve les forces qui rendent les votes journalisés les plus probables, avec

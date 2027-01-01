@@ -6,6 +6,15 @@ All notable changes to `phil/ownership-transfer-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- An offer whose promised role is no longer allowed is refused, and the page says what to do. Requires
+  `phil/ownership-transfer` 0.3.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

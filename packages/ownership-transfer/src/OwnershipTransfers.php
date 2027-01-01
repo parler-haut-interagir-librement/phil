@@ -21,6 +21,7 @@ use Phil\OwnershipTransfer\Exception\NotAllowed;
 use Phil\OwnershipTransfer\Exception\NotOwner;
 use Phil\OwnershipTransfer\Exception\OfferLimitReached;
 use Phil\OwnershipTransfer\Exception\RecipientRefused;
+use Phil\OwnershipTransfer\Exception\RoleRefused;
 use Phil\OwnershipTransfer\Exception\TransferNotFound;
 use Phil\OwnershipTransfer\Exception\TransferNotPending;
 use Phil\OwnershipTransfer\Exception\TransferPending;
@@ -144,6 +145,7 @@ final readonly class OwnershipTransfers
      * @throws NotAllowed         when the member is not the recipient
      * @throws TransferNotPending when the offer no longer waits, or the one who made it no longer owns the resource
      * @throws RecipientRefused   when the policy now refuses the recipient; the offer still waits
+     * @throws RoleRefused        when the policy no longer allows the role offered; the offer still waits
      */
     public function accept(string $transfer, string $member): Transfer
     {
@@ -157,6 +159,10 @@ final readonly class OwnershipTransfers
 
         if (!$this->policy->mayReceive($offer->resource, $member)) {
             throw RecipientRefused::for($member, $offer->resource->key());
+        }
+
+        if (null !== $offer->keptRole && !$this->policy->mayKeep($offer->resource, $offer->keptRole)) {
+            throw RoleRefused::for($offer->keptRole, $offer->resource->key());
         }
 
         $accepted = $offer->settled(Status::Accepted, $this->clock->now(), $member);
@@ -241,10 +247,12 @@ final readonly class OwnershipTransfers
             }
         });
 
-        $this->announce($transfer);
-
-        if ($ended instanceof Transfer) {
-            $this->announce($ended);
+        try {
+            $this->announce($transfer);
+        } finally {
+            if ($ended instanceof Transfer) {
+                $this->announce($ended);
+            }
         }
 
         return $transfer;
@@ -327,17 +335,18 @@ final readonly class OwnershipTransfers
     }
 
     /**
-     * Forgets a member: the offers it made or received are cancelled, then its name is taken off every transfer. The
-     * transfers stay, so the history of each resource keeps its dates and statuses.
+     * Forgets a member: the offers it made or received are cancelled, or expired when their time ran out, then its name
+     * is taken off every transfer. The transfers stay, so the history of each resource keeps its dates and statuses.
      */
     public function forgetMember(string $member): void
     {
         Identifier::member($member);
+        $now = $this->clock->now();
 
         // Each pass ends the offers it read, so the next one reads the following ones until none is left.
         while ([] !== $offers = [...$this->store->pendingFrom($member, self::MAX_PAGE), ...$this->store->pendingTo($member, self::MAX_PAGE)]) {
             foreach ($offers as $transfer) {
-                $this->settle($transfer, Status::Cancelled, null);
+                $this->settle($transfer, $transfer->isPendingAt($now) ? Status::Cancelled : Status::Expired, null);
             }
         }
 

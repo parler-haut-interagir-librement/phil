@@ -104,40 +104,44 @@ final readonly class Profiles
     }
 
     /**
-     * The pronouns, in a part of their own, and who sees them; null or blank removes them.
+     * The pronouns, in a part of their own, and who sees them: the audience given, or the one they have, the member
+     * alone at first. Null or blank removes them.
      */
-    public function changePronouns(string $member, ?string $pronouns, Audience $audience = Audience::Members): void
+    public function changePronouns(string $member, ?string $pronouns, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changePronouns($pronouns, $audience, $this->clock->now());
+        $profile->changePronouns($pronouns, $audience ?? $profile->pronounsAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
     /**
-     * The bio, as plain text, and who sees it; null or blank removes it.
+     * The bio, as plain text, and who sees it: the audience given, or the one it has, the member alone at first. Null or
+     * blank removes it.
      */
-    public function changeBio(string $member, ?string $bio, Audience $audience = Audience::Members): void
+    public function changeBio(string $member, ?string $bio, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changeBio($bio, $audience, $this->clock->now());
+        $profile->changeBio($bio, $audience ?? $profile->bioAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
     /**
-     * The links, in the member's order, and who sees them. A link kept keeps its verification.
+     * The links, in the member's order, and who sees them: the audience given, or the one they have, the member alone at
+     * first. A link kept keeps its verification.
      *
      * @param list<string> $urls
      */
-    public function changeLinks(string $member, array $urls, Audience $audience = Audience::Members): void
+    public function changeLinks(string $member, array $urls, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changeLinks($urls, $audience, $this->clock->now());
+        $profile->changeLinks($urls, $audience ?? $profile->linksAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
     /**
      * The value of a field the application declares, and who sees it: the audience given, or the field's present
-     * one, or the definition's default. Null or blank removes the value.
+     * one, or the definition's default. Null or blank erases the value and keeps the audience chosen, so that a value
+     * given later is not shown to more people.
      */
     public function changeField(string $member, string $name, ?string $value, ?Audience $audience = null): void
     {
@@ -150,7 +154,14 @@ final readonly class Profiles
                 return;
             }
 
-            $this->repository->removeField($field);
+            $kept = $audience ?? $field->audience();
+
+            if ($field->isEmpty() && $kept === $field->audience()) {
+                return;
+            }
+
+            $field->clear($kept);
+            $this->repository->saveField($field);
         } elseif ($field instanceof ProfileField) {
             $field->change($definition, $value, $audience ?? $field->audience());
             $this->repository->saveField($field);
@@ -200,8 +211,8 @@ final readonly class Profiles
     }
 
     /**
-     * Erases the member's profile, its fields and its history of names. Without a profile, what an erasure cut short
-     * left behind is removed all the same, and no event is dispatched.
+     * Erases the member's profile, its fields and its history of names. Without a profile, what remains of the member is
+     * removed all the same, and no event is dispatched.
      */
     public function erase(string $member): void
     {

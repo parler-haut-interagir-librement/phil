@@ -10,6 +10,7 @@ use Phil\OwnershipTransfer\Exception\NotOwner;
 use Phil\OwnershipTransfer\Exception\OfferLimitReached;
 use Phil\OwnershipTransfer\Exception\OwnershipTransferExceptionInterface;
 use Phil\OwnershipTransfer\Exception\RecipientRefused;
+use Phil\OwnershipTransfer\Exception\RoleRefused;
 use Phil\OwnershipTransfer\Exception\TransferNotFound;
 use Phil\OwnershipTransfer\Exception\TransferNotPending;
 use Phil\OwnershipTransfer\Exception\TransferPending;
@@ -40,6 +41,7 @@ final class PiecesTest extends TestCase
         yield 'offer limit' => [OfferLimitReached::for('bob', 50), 'refused.offer_limit', 409];
         yield 'not pending' => [TransferNotPending::for('01JD5Z0000000000000000000A'), 'refused.not_pending', 409];
         yield 'recipient refused' => [RecipientRefused::for('bob', 'page:p1'), 'refused.recipient', 422];
+        yield 'role refused' => [RoleRefused::for('editor', 'page:p1'), 'refused.role', 422];
         yield 'not owner' => [NotOwner::of('bob', 'page:p1'), 'refused.not_allowed', 403];
         yield 'not allowed' => [NotAllowed::for('bob'), 'refused.not_allowed', 403];
         yield 'invalid' => [InvalidTransfer::because('No.'), 'refused.invalid', 422];

@@ -69,6 +69,14 @@ final class ProfileField
         return $this->filterKey;
     }
 
+    /**
+     * Whether the member erased the value; the row keeps the audience they chose for the next one.
+     */
+    public function isEmpty(): bool
+    {
+        return '' === $this->value;
+    }
+
     public function audience(): Audience
     {
         return Audience::from($this->audience);
@@ -78,6 +86,16 @@ final class ProfileField
     {
         $this->value = $definition->normalize($value);
         $this->filterKey = $definition->filterable ? Identifier::key($this->value) : null;
+        $this->audience = $audience->value;
+    }
+
+    /**
+     * Erases the value and keeps who sees the next one.
+     */
+    public function clear(Audience $audience): void
+    {
+        $this->value = '';
+        $this->filterKey = null;
         $this->audience = $audience->value;
     }
 }

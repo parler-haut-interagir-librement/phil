@@ -34,7 +34,7 @@ final class Profile
     #[ORM\Column(name: 'display_name', length: Identifier::MAX_DISPLAY_NAME_LENGTH)]
     private string $displayName;
 
-    #[ORM\Column(name: 'sort_key', length: 2 * Identifier::MAX_DISPLAY_NAME_LENGTH)]
+    #[ORM\Column(name: 'sort_key', length: Identifier::MAX_SORT_KEY_LENGTH)]
     private string $sortKey;
 
     #[ORM\Column(name: 'audience', length: 16)]
@@ -74,11 +74,11 @@ final class Profile
     ) {
         $this->member = Identifier::member($member);
         $this->displayName = $this->checkedName($displayName);
-        $this->sortKey = Identifier::key($this->displayName);
+        $this->sortKey = Identifier::key($this->displayName, Identifier::MAX_SORT_KEY_LENGTH);
         $this->audience = $audience->value;
-        $this->pronounsAudience = Audience::Members->value;
-        $this->bioAudience = Audience::Members->value;
-        $this->linksAudience = Audience::Members->value;
+        $this->pronounsAudience = Audience::OnlyMe->value;
+        $this->bioAudience = Audience::OnlyMe->value;
+        $this->linksAudience = Audience::OnlyMe->value;
         $this->updatedAt = $createdAt;
     }
 
@@ -105,7 +105,7 @@ final class Profile
 
         $previous = $this->displayName;
         $this->displayName = $displayName;
-        $this->sortKey = Identifier::key($displayName);
+        $this->sortKey = Identifier::key($displayName, Identifier::MAX_SORT_KEY_LENGTH);
         $this->updatedAt = $at;
 
         return $previous;

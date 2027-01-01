@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=075f60fa75574918d7e40e20cd32d1cdb4c18b59dd1f162c51c1124b3bedc99d -->
+<!-- phil-dev source-sha256=a70769213ed2b0ad77776b2e01289b66fb7d7aff1fae5292027ec94183a31fb7 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_profiles` :
@@ -34,7 +34,7 @@ phil_profiles:
 | `fields.*.max_length` | `120` | La plus longue valeur : des caractères pour une ligne, des octets pour un texte, jusqu'à 255 pour une ligne et 5 000 pour un texte. Une adresse compte 255 caractères au plus quoi que dise cette option ; un choix l'ignore. |
 | `fields.*.choices` | `[]` | Les valeurs d'un choix, chacune un nom en minuscules, 100 au plus ; un choix en liste une au moins. |
 | `fields.*.filterable` | `false` | Si l'annuaire filtre sur le champ ; une ligne ou un choix seulement. |
-| `fields.*.default_audience` | `members` | Qui voit une valeur à laquelle son membre ne donne aucune audience : `public`, `members` ou `only_me`. |
+| `fields.*.default_audience` | `only_me` | Qui voit une valeur à laquelle son membre ne donne aucune audience : `public`, `members` ou `only_me`. |
 | `access` | `null` | Un service qui implémente `ProfileAccessInterface` et cache un profil à un lecteur au-delà de son audience ; il remplace `user_blocks`. |
 | `user_blocks` | `null` | Un service `Phil\UserBlocks\UserBlocks` dont les blocages cachent un profil aux membres bloqués ; sans lui et sans `access`, aucun profil n'est caché au-delà de son audience. |
 | `link_verification.enabled` | `false` | Enregistre `LinkVerifier`. |

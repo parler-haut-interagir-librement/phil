@@ -12,6 +12,7 @@ use Phil\Poll\Counting\ChoiceCount;
 use Phil\Poll\Counting\InstantRunoff;
 use Phil\Poll\CountingMethods;
 use Phil\Poll\Exception\InvalidBallot;
+use Phil\Poll\Exception\InvalidPoll;
 use Phil\PollBundle\Application\CastVote;
 use Phil\PollBundle\Application\DefaultPollPolicy;
 use Phil\PollBundle\Application\Event\PollClosed;
@@ -611,5 +612,24 @@ final class PollsTest extends TestCase
     private function ref(string $reference): ResourceReference
     {
         return ResourceReference::fromString($reference);
+    }
+
+    public function testAPollItsMethodCannotCountIsRefused(): void
+    {
+        $boss = ResourceReference::of('user', 'boss');
+        $subject = ResourceReference::of('page', 'p');
+        $draft = static fn (int $from, int $to, bool $abstention = false): PollDraft => new PollDraft('Q', PollDraft::marks($from, $to), BallotKind::Scale, abstention: $abstention, counting: 'nps', subject: $subject);
+
+        try {
+            $this->polls->create($draft(1, 5), $boss);
+            self::fail('The results of this poll would never open.');
+        } catch (InvalidPoll $invalidPoll) {
+            self::assertSame('A Net Promoter Score counts the marks of a scale from 0 to 10.', $invalidPoll->getMessage());
+        }
+
+        self::assertSame([], $this->pollStore->ofSubject($subject));
+        $this->polls->create($draft(0, 10), $boss);
+        $this->polls->create($draft(0, 10, true), $boss);
+        self::assertCount(2, $this->pollStore->ofSubject($subject));
     }
 }

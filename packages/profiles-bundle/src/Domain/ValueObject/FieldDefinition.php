@@ -38,7 +38,7 @@ final readonly class FieldDefinition
         int $maxLength = 120,
         array $choices = [],
         public bool $filterable = false,
-        public Audience $defaultAudience = Audience::Members,
+        public Audience $defaultAudience = Audience::OnlyMe,
     ) {
         $this->name = Identifier::fieldName($name);
 

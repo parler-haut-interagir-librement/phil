@@ -125,6 +125,6 @@ final class InMemoryProfileRepository implements ProfileRepositoryInterface
 
     private static function key(Profile $profile): string
     {
-        return Identifier::key($profile->displayName());
+        return Identifier::key($profile->displayName(), Identifier::MAX_SORT_KEY_LENGTH);
     }
 }

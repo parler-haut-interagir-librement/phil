@@ -52,7 +52,8 @@ $polls->cast($recommend->id, $member, ['9']);
 ```
 
 `scale` counts the distribution of the marks and their mean; `nps`, on a scale from 0 to 10 only, adds the promoters,
-passives and detractors and the score: see [Results](results.md).
+passives and detractors and the score: see [Results](results.md). On any other scale, `nps` is refused with
+`InvalidPoll`, as any poll whose method cannot count its options.
 
 ## Open and closed
 

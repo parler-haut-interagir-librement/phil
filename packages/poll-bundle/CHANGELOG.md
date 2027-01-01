@@ -25,6 +25,16 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 
 - The option `privacy.account_kind`, `user` by default, for an application whose data subjects are bare identifiers, and
   the ports `VoterRecords` and `CreatorPolls`, which both stores implement.
+- **Break.** `PollRepository` gains `isInTransaction()`, which a store of the application implements: see [Upgrading from
+  0.5](doc/installation.md#upgrading-from-05).
+
+### Fixed
+
+- A count read inside a transaction is no longer kept in the cache: rolled back, it was served for the next ballot, and
+  on MySQL and MariaDB it could miss the ballots of others.
+- A poll whose counting method cannot count its options is refused when it is created, such as `nps` on a scale from 1
+  to 5: it took ballots, then its results never opened. See [Upgrading from 0.5](doc/installation.md#upgrading-from-05)
+  for the polls already created.
 
 ## 0.5.1-alpha - 2026-12-26
 

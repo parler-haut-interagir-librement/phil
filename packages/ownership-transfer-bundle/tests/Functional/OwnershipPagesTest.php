@@ -130,6 +130,23 @@ final class OwnershipPagesTest extends WebTestCase
         self::assertSame('bob', $this->kernel()->owners()->ownerOf(new ResourceRef('page', 'p1')));
     }
 
+    public function testARoleNoLongerAllowedIsToldToTheRecipient(): void
+    {
+        $this->signIn('ada');
+        $this->client->request('GET', '/transfers/resource/page/p1');
+        $this->client->submitForm('Offer the ownership', ['recipient' => 'bob', 'kept_role' => 'editor']);
+        $this->kernel()->connection()->executeStatement("UPDATE phil_ownership_transfers SET kept_role = 'owner'");
+
+        $this->signIn('bob');
+        $crawler = $this->client->request('GET', '/transfers/');
+        $this->client->click($crawler->selectLink('page:p1')->link());
+        $this->client->submitForm('Accept the ownership');
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'The role promised to the current owner is no longer allowed.');
+        self::assertSame('ada', $this->kernel()->owners()->ownerOf(new ResourceRef('page', 'p1')));
+    }
+
     public function testAnotherMemberIsRefused(): void
     {
         $this->signIn('bob');

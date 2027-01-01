@@ -10,6 +10,7 @@ use Phil\ProposalReview\Event\PairwiseVoteCast;
 use Phil\ProposalReview\Exception\InvalidInput;
 use Phil\ProposalReview\Exception\NotFound;
 use Phil\ProposalReview\Exception\Refused;
+use Phil\ProposalReview\Internal\DeclaredConflicts;
 use Phil\ProposalReview\Internal\Identifier;
 use Phil\ProposalReview\Phase;
 use Phil\ProposalReview\Proposal;
@@ -41,8 +42,8 @@ final readonly class PairwiseVoting
 
     /**
      * The next two proposals to show a voter, or null when they judged every pair they may judge. Among the proposals
-     * the voter may judge, those shown least often in the whole log come first; between equals, an order drawn from
-     * the campaign, the voter and the number of votes they cast, so that two voters do not see the same pair first and
+     * the voter may judge, those compared least often in the votes that count come first; between equals, an order drawn from
+     * the campaign, the voter and the number of pairs they judged, so that two voters do not see the same pair first and
      * the draw can be checked from the log. The first proposal in that order meets the first one the voter has not yet
      * compared it with.
      *
@@ -56,12 +57,11 @@ final readonly class PairwiseVoting
     {
         $this->board->campaign($campaign);
         $eligible = $this->eligible($voter, $campaign);
-        $log = $this->votes->ofCampaign($campaign);
         $exposure = array_fill_keys(array_map(static fn (Proposal $proposal): string => $proposal->id, $eligible), 0);
         $judged = [];
         $cast = 0;
 
-        foreach ($log as $vote) {
+        foreach ($this->counted($campaign) as $vote) {
             foreach ([$vote->winner, $vote->loser] as $proposal) {
                 if (isset($exposure[$proposal])) {
                     ++$exposure[$proposal];
@@ -94,10 +94,12 @@ final readonly class PairwiseVoting
     }
 
     /**
-     * Records that a voter preferred one proposal to another.
+     * Records that a voter preferred one proposal to another. The other choice on a pair already judged replaces the
+     * first one in the scores; the log keeps both.
      *
      * @throws NotFound
-     * @throws Refused      outside the review phase, or when the voter is in conflict with either proposal
+     * @throws Refused      outside the review phase, when the voter is in conflict with either proposal, or when they
+     *                      already gave this vote
      * @throws InvalidInput when both are the same proposal
      */
     public function vote(string $voter, string $campaign, string $winner, string $loser): Vote
@@ -118,6 +120,15 @@ final readonly class PairwiseVoting
             }
         }
 
+        $last = array_find(
+            array_reverse($this->votes->ofCampaign($campaign)),
+            fn (Vote $vote): bool => $vote->voter === $voter && $this->pair($vote->winner, $vote->loser) === $this->pair($winner, $loser),
+        );
+
+        if ($last?->winner === $winner) {
+            throw Refused::because('This voter already preferred this proposal to the other.');
+        }
+
         $vote = $this->votes->append($campaign, $voter, $winner, $loser, $this->clock->now());
         $this->events?->dispatch(new PairwiseVoteCast($campaign, $vote->sequence));
 
@@ -126,7 +137,8 @@ final readonly class PairwiseVoting
 
     /**
      * The scores of every proposal of the campaign from its whole log, the strongest first by default, between equals
-     * the first identifier.
+     * the first identifier. The last vote of each voter on each pair counts, unless they are in conflict with one of its
+     * proposals since.
      *
      * @return list<PairwiseScore>
      *
@@ -138,7 +150,7 @@ final readonly class PairwiseVoting
     {
         $this->board->campaign($campaign);
         $proposals = array_map(static fn (Proposal $proposal): string => $proposal->id, $this->proposals->ofCampaign($campaign));
-        $scores = $this->model->fit($proposals, $this->votes->ofCampaign($campaign));
+        $scores = $this->model->fit($proposals, $this->counted($campaign));
         usort($scores, static fn (PairwiseScore $a, PairwiseScore $b): int => [SortDirection::Ascending === $direction ? $a->strength <=> $b->strength : $b->strength <=> $a->strength, $a->proposal] <=> [0, $b->proposal]);
 
         return $scores;
@@ -153,6 +165,34 @@ final readonly class PairwiseVoting
             $this->proposals->ofCampaign($campaign),
             fn (Proposal $proposal): bool => !$this->board->isInConflict($voter, $proposal),
         ));
+    }
+
+    /**
+     * The votes that count: the last one of each voter on each pair, without those of a voter in conflict with either
+     * proposal since.
+     *
+     * @return list<Vote>
+     */
+    private function counted(string $campaign): array
+    {
+        $last = [];
+
+        foreach ($this->votes->ofCampaign($campaign) as $vote) {
+            $last[$vote->voter."\0".$this->pair($vote->winner, $vote->loser)] = $vote;
+        }
+
+        $proposals = [];
+
+        foreach ($this->proposals->ofCampaign($campaign) as $proposal) {
+            $proposals[$proposal->id] = $proposal;
+        }
+
+        $conflicts = new DeclaredConflicts($this->proposals);
+
+        return array_values(array_filter($last, static fn (Vote $vote): bool => !array_any(
+            [$vote->winner, $vote->loser],
+            static fn (string $id): bool => isset($proposals[$id]) && $conflicts->between($vote->voter, $proposals[$id]),
+        )));
     }
 
     private function pair(string $first, string $second): string

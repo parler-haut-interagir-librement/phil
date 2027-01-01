@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61a5554d19a2e59fc1b360c90ce5144a002d9e3e575c24a539808deb4b62c320 -->
+<!-- phil-dev source-sha256=6b6a5db1c29d1cd943b85b113f79f7e1a8d0733dcc820f31a1714e5a469b13aa -->
 # Profils
 
 Un membre a un seul profil. `Profiles` le modifie ; `ProfilePages` le lit pour un lecteur. L'application vérifie que le
@@ -15,7 +15,8 @@ La page et chacune de ses parties — les pronoms, la bio, les liens, chaque cha
 | `only_me` | Le membre seul. |
 
 Une partie est montrée quand la page et la partie admettent toutes deux le lecteur. La page d'un nouveau profil est
-`members`, sauf si `create()` reçoit une autre audience ; ses parties commencent aussi à `members`.
+`members`, sauf si `create()` reçoit une autre audience ; ses parties commencent à `only_me`, et le membre ouvre celles
+qu'il veut. Un changement sans audience garde celle de la partie.
 
 Un lecteur est un `Viewer`, construit par l'application à partir de sa propre sécurité :
 
@@ -59,11 +60,13 @@ L'application déclare les champs sous `fields` ; un membre donne à chacun une 
 ```php
 $profiles->changeField('member-17', 'city', 'Laval');                    // the field's default audience
 $profiles->changeField('member-17', 'city', 'Laval', Audience::Public);  // an audience of its own
-$profiles->changeField('member-17', 'city', null);                       // removed
+$profiles->changeField('member-17', 'city', null);                       // erased
 ```
 
-Sans audience, une valeur garde celle qu'elle a, ou prend celle par défaut de la définition. Un champ que l'application
-ne déclare pas est refusé. Une valeur dont le champ n'est plus déclaré reste dans sa table mais n'est plus montrée.
+Sans audience, une valeur garde celle qu'elle a, ou prend celle par défaut de la définition. Une valeur nulle ou vide
+efface le contenu et garde l'audience choisie : une valeur donnée plus tard n'est pas montrée à plus de gens. Un champ
+effacé n'est pas montré, et `export()` le donne avec une valeur vide. Un champ que l'application ne déclare pas est
+refusé. Une valeur dont le champ n'est plus déclaré reste dans sa table mais n'est plus montrée.
 
 | Type | Valeur |
 |---|---|
@@ -99,6 +102,7 @@ puis par membre. Chaque `DirectoryEntry` donne le membre, le nom et les pronoms 
 - Un filtre nomme un champ déclaré `filterable` — une ligne ou un choix — et sa valeur est vérifiée par le champ, puis
   comparée en entier et sans tenir compte de la casse. Un profil correspond seulement quand l'audience de cette valeur
   admet le lecteur : un filtre ne révèle jamais une valeur que le lecteur ne pourrait pas lire.
+  Les deux façons d'écrire une lettre accentuée en Unicode sont la même valeur.
 - Cinq filtres au plus, et de 1 à 100 lignes par page.
 - Un profil que son propriétaire cache au lecteur est écarté de la page, qui peut alors compter moins de lignes que
   demandé.
@@ -141,7 +145,9 @@ $profiles->erase('member-17');
 
 `erase()` supprime le profil, ses champs et son historique de noms, puis envoie `ProfileErased`. Un membre sans profil
 est effacé sans erreur ni événement.
-Un effacement interrompu est terminé par le suivant, qui supprime les champs et les noms restés sans profil.
+Les trois sont supprimés dans une seule transaction : un effacement qui échoue laisse le profil entier. L'événement part
+une fois celle-ci validée : si un écouteur échoue, l'effacement reste fait et l'événement n'est pas renvoyé. Les champs
+et les noms qu'un effacement interrompu avant la 0.5 a laissés sans profil sont supprimés par le suivant.
 
 Quand phil/privacy-bundle est installé, `ProfilesPrivacy` exporte et efface le membre dans ses demandes d'accès et
 d'effacement, comme module `profiles`, sans rien configurer.
