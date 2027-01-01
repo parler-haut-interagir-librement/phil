@@ -1,0 +1,12 @@
+{#
+ # What was just done, announced politely, in an Alert of the kit; then the errors of the forms, in an ErrorSummary that
+ # takes the focus. Context: `forms`, the views of the forms of the page.
+ #}
+{% set domain = 'phil_equipment_rental' %}
+{% set refused = forms|default([])|reduce((all, form) => all|merge(phil_equipment_rental_errors(form)), {}) %}
+{% for message in app.flashes(domain) %}
+    {% component (phil_ux_kit('Alert')) with {variant: message == 'done.nothing' ? 'warning' : 'success', role: 'status'} %}{% block content %}
+        {% component (phil_ux_kit('Alert:Description')) %}{% block content %}{{ message|trans({}, 'phil_equipment_rental') }}{% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endfor %}
+{% component (phil_ux_kit('ErrorSummary')) with {title: 'error.title'|trans({}, domain), errors: refused, id: 'rental-errors'} %}{% endcomponent %}

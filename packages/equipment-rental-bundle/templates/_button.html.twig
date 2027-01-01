@@ -1,0 +1,4 @@
+{#
+ # A Button of the kit. Context: `label`, a key of the translations; `props`, its props and its attributes.
+ #}
+{% component (phil_ux_kit('Button')) with props|default({})|merge({type: props.type|default(props.as|default('button') == 'a' ? false : 'submit')}) %}{% block content %}{{ label|trans(parameters|default({}), 'phil_equipment_rental') }}{% endblock %}{% endcomponent %}

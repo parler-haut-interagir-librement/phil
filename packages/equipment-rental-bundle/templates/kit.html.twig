@@ -1,0 +1,21 @@
+{#
+ # A kit, new or known. Context: `form`; `kit`, null for a new one.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ kit is null ? 'kit.new'|trans({}, domain) : kit.name }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: [form]}, with_context: false) }}
+    {% do form.more.setRendered %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.save'}, with_context: false) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.more', props: {variant: 'secondary', name: form.more.vars.full_name, value: '1', formnovalidate: true}}, with_context: false) }}
+    {{ form_end(form) }}
+{% endblock %}

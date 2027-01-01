@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70587a1a783e28d8ebfb86c87a92a6127bc9a784152a6fe198c490c55544050f -->
+<!-- phil-dev source-sha256=f3427774d290600c4fc0c435b0ea16bc264a8fba95c07764ed1a68b392ef65ca -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -222,6 +222,7 @@ règles que suit un changement.
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | Un moteur de vote : des bulletins vérifiés selon les règles de leur scrutin, puis dépouillés en classement. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels. |
 | [`phil/availability`](https://github.com/parler-haut-interagir-librement/availability) | Absences avec transfert vers une autre ressource, exceptions de dates et jours fériés importés depuis une URL ICS. |
+| [`phil/equipment-rental`](https://github.com/parler-haut-interagir-librement/equipment-rental) | Location d'équipement sur des ressources de réservation, lisant l'inventaire de la réserve pour louer ce qui est en stock. |
 | [`phil/booking-bundle`](https://github.com/parler-haut-interagir-librement/booking-bundle) | Rendez-vous sur phil/reservation-bundle : durées, politiques d'annulation, frais d'absence et plans de salles. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Des événements avec récurrence, lieux et hôtes dans Symfony : occurrences développées dans un budget, vues du mois à l'affiche dans un composant Live, iCalendar, flux privés. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Les participants vont ensemble à un événement : trajets aller et retour au partage des frais plafonné, places données par la personne au volant, liste d'attente, aucune adresse affichée. |
@@ -229,6 +230,7 @@ règles que suit un changement.
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | La programmation d'une convention sur le bundle de calendrier : salles et tables, séances avec places par table, inscriptions et listes d'attente, places payantes, imports, export frab. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
 | [`phil/availability-bundle`](https://github.com/parler-haut-interagir-librement/availability-bundle) | Absences, heures spéciales et jours fériés de ce qui se réserve dans Symfony : les nouvelles réservations refusées avec un message public, celles déjà faites listées. |
+| [`phil/equipment-rental-bundle`](https://github.com/parler-haut-interagir-librement/equipment-rental-bundle) | La location d'équipement dans Symfony : locations et stock verrouillés ensemble dans votre base de données, pages de comptoir pour les remises et les retours, dépôts et frais de retard. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |
 | [`phil/checkin`](https://github.com/parler-haut-interagir-librement/checkin) | L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une fois, en ligne ou hors ligne. |
 | [`phil/wallet-passes`](https://github.com/parler-haut-interagir-librement/wallet-passes) | Fabriquer, signer et mettre à jour des passes pour Apple Wallet et Google Wallet : billets, coupons, cartes, leurs liens d'ajout et le service de mise à jour. |

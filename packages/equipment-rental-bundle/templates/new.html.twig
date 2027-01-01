@@ -1,0 +1,27 @@
+{#
+ # A new rental. The button that rents comes first, since the Enter key presses the first one. Context: `form`; `next`, the
+ # next free span or null; `none`, whether none was found.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'new.title'|trans({}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: [form]}, with_context: false) }}
+    {% if next is not null or none %}
+        <p role="status">{{ (none ? 'new.next_none' : 'new.next')|trans(none ? {} : {start: next.start|format_datetime('medium', 'short', timezone: phil_equipment_rental_timezone()), end: next.end|format_datetime('medium', 'short', timezone: phil_equipment_rental_timezone())}, domain) }}</p>
+    {% endif %}
+    {% do form.more.setRendered %}
+    {% do form.suggest.setRendered %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'new.submit'}, with_context: false) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.more', props: {variant: 'secondary', name: form.more.vars.full_name, value: '1', formnovalidate: true}}, with_context: false) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.suggest', props: {variant: 'secondary', name: form.suggest.vars.full_name, value: '1', formnovalidate: true}}, with_context: false) }}
+    {{ form_end(form) }}
+{% endblock %}

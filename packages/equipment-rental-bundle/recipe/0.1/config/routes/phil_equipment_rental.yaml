@@ -1,0 +1,5 @@
+# The counter, the equipment, the kits and the renter's own rentals; the pages of the staff ask for the roles of
+# phil_equipment_rental.roles.
+phil_equipment_rental:
+    resource: '@PhilEquipmentRentalBundle/config/routes.php'
+    prefix: /rental

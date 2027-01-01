@@ -1,0 +1,4 @@
+{#
+ # A moment in the time zone of the counter and the language of the page. Context: `moment`.
+ #}
+<time datetime="{{ moment|date('c', phil_equipment_rental_timezone()) }}">{{ moment|format_datetime('medium', 'short', timezone: phil_equipment_rental_timezone()) }}</time>

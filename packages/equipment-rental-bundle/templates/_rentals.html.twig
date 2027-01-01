@@ -1,0 +1,13 @@
+{#
+ # Rentals in a Table of the kit, each with the link to its page. Context: `rentals`, `now`, `caption`.
+ #}
+{% set domain = 'phil_equipment_rental' %}
+{% set rows = [] %}
+{% for rental in rentals %}
+    {% set link %}<a href="{{ path('phil_equipment_rental_rental', {id: rental.id}) }}">{{ phil_equipment_rental_renter(rental.holder) }}</a>{% endset %}
+    {% set start %}{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.start}, with_context: false) }}{% endset %}
+    {% set end %}{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.end}, with_context: false) }}{% endset %}
+    {% set status %}{{ include('@PhilEquipmentRental/_status.html.twig', {rental: rental, now: now}, with_context: false) }}{% endset %}
+    {% set rows = rows|merge([[link, start, end, rental.lines|reduce((sum, line) => sum + line.quantity, 0), status]]) %}
+{% endfor %}
+{{ include('@PhilEquipmentRental/_table.html.twig', {caption: caption, heads: ['field.renter', 'field.start', 'field.end', 'field.pieces', 'field.status'], rows: rows}, with_context: false) }}

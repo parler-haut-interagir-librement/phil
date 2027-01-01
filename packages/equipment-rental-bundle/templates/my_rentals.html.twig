@@ -1,0 +1,32 @@
+{#
+ # The rentals of the person signed in, the latest first, to read only. Context: `rentals`, `names`, `page`, `more`, `now`.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'mine.title'|trans({}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: []}, with_context: false) }}
+    {% if rentals is empty %}
+        <p>{{ 'mine.none'|trans({}, domain) }}</p>
+    {% else %}
+        {% set rows = [] %}
+        {% for rental in rentals %}
+            {% set equipments %}
+                <ul>
+                    {% for line in rental.lines %}<li>{{ 'mine.line'|trans({quantity: line.quantity, equipment: names[line.equipment]|default(line.equipment)}, domain) }}</li>{% endfor %}
+                </ul>
+            {% endset %}
+            {% set start %}{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.start}, with_context: false) }}{% endset %}
+            {% set end %}{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.end}, with_context: false) }}{% endset %}
+            {% set status %}{{ include('@PhilEquipmentRental/_status.html.twig', {rental: rental, now: now}, with_context: false) }}{% endset %}
+            {% set rows = rows|merge([[equipments, start, end, rental.deposit is null ? '' : rental.deposit|format_money, status]]) %}
+        {% endfor %}
+        {{ include('@PhilEquipmentRental/_table.html.twig', {caption: heading, heads: ['field.equipment', 'field.start', 'field.end', 'field.deposit', 'field.status'], rows: rows}, with_context: false) }}
+    {% endif %}
+    {{ include('@PhilEquipmentRental/_pager.html.twig', {route: 'phil_equipment_rental_mine', page: page, more: more}, with_context: false) }}
+{% endblock %}

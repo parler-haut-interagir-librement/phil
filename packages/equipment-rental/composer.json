@@ -1,0 +1,47 @@
+{
+    "name": "phil/equipment-rental",
+    "description": "Equipment rental on reservation resources, reading stockroom inventory to rent what is in stock.",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/money": "^0.2@dev",
+        "phil/reservation": "^0.1.1@dev",
+        "phil/stockroom": "^0.1.2@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/service-contracts": "^3.8",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "phil/reservation-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\EquipmentRental\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\EquipmentRental\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
