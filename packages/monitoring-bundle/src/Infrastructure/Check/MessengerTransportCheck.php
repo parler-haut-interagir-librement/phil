@@ -10,7 +10,7 @@ use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 
 /**
- * A Messenger transport answers how many messages it holds, degraded above its threshold — a queue piling up, or a
+ * A Messenger transport answers how many messages it counts, degraded above its threshold — a queue piling up, or a
  * failure transport, whose threshold is usually 0, holding failed messages. A transport that cannot count is up.
  */
 final readonly class MessengerTransportCheck implements HealthCheck

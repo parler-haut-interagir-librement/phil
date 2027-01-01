@@ -6,7 +6,7 @@ namespace Phil\MonitoringBundle\Application\Queue;
 
 /**
  * One Messenger transport as the queues page shows it: its name, whether failed messages land in it, how many
- * messages it holds — null when the transport cannot count them —, and how long its due messages have waited. The
+ * messages it counts — null when it cannot —, and how long its due messages have waited. The
  * wait is measured only for a transport given a reader; measured, it is null when no message is due.
  */
 final readonly class QueueSummary

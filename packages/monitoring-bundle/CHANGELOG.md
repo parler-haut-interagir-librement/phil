@@ -16,6 +16,8 @@ The next version is 0.7.0-alpha.
   Messenger had moved to the failure transport.
 - The page of the queues shows the seconds of a wait: 60 and 119 seconds both read `1 min`, on either side of a
   threshold.
+- The documentation says what the number of messages leaves out with Doctrine, what the alerts by email need, and how
+  to remove the failed messages from the console.
 
 ## 0.6.1-alpha - 2026-12-29
 

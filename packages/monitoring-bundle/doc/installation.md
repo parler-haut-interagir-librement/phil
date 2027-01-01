@@ -15,6 +15,7 @@
 | `league/flysystem` | `^3.30` | The checks of storages; not needed without `health.flysystem`. |
 | `symfony/scheduler` | `^8.2` | The beats of scheduled messages; cron jobs beat through the command without it. |
 | `twig/twig` | `^3.21` | The maintenance page and the page of the queues; the maintenance answer is plain text without it. |
+| `twig/cssinliner-extra`, `twig/inky-extra` | `^3.31` | The alerts of late tasks by email, when `symfony/twig-bridge` is installed. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | The roles of the maintenance mode, and the page of the queues and its actions. |
 | `easycorp/easyadmin-bundle` | `^5.11.2` | The page of the queues grafted on the dashboards of an EasyAdmin back office. |
 

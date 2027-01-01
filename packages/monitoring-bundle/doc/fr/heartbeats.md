@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6eb19752d4e5db7ee5739d1e1aefe3f426ad92983842cf09a2474fb16435941 -->
+<!-- phil-dev source-sha256=d801e6a531695e25761f2bfe9564418d2bdb26ca9bb25acabd1613d3cae7f393 -->
 # Battements de cœur
 
 ## Déclarer les tâches
@@ -115,6 +115,10 @@ Elle va aux destinataires administrateurs — `framework.notifier.admin_recipien
 canal pour un canal de clavardage. Elle nomme seulement la tâche et le moment où elle était attendue. Une alerte qui ne
 peut pas être envoyée est journalisée au niveau erreur, et la tâche reste non marquée : la ronde suivante réessaie.
 Sans Notifier, les tâches en retard sont marquées et rendues à la commande, qui les affiche.
+
+Le canal « email » demande un expéditeur, `framework.mailer.envelope.sender` ou un en-tête `From`, et, dès que
+`symfony/twig-bridge` est installé, `twig/cssinliner-extra` et `twig/inky-extra` : sans eux, chaque alerte échoue et
+n'est que journalisée. Mettez une tâche en retard une fois, et vérifiez que le courriel arrive, avant de compter dessus.
 
 Les destinataires administrateurs viennent du service de l'alias `AdminRecipientsProviderInterface`, que Notifier fait
 pointer sur `notifier`. Une application qui décore `notifier` par une classe qui n'implémente pas l'interface laisse les

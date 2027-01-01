@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b610ccda453c175ba06b444a405444433727ef248f5774474b30d9323afa0dc8 -->
+<!-- phil-dev source-sha256=6c923f3e56357c3fc5a767a10c9b715f7be71ad637e5de93c68c5d5e407294e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.7.0-alpha.
   que Messenger avait déplacé dans le transport d'échec.
 - La page des files montre les secondes d'une attente : 60 et 119 secondes s'affichaient toutes deux `1 min`, de part
   et d'autre d'un seuil.
+- La documentation dit ce que le nombre de messages laisse de côté avec Doctrine, ce que demandent les alertes par
+  courriel, et comment retirer les messages en échec depuis la console.
 
 ## 0.6.1-alpha - 2026-12-29
 

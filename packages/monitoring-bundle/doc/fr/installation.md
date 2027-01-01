@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5a726e90488a465570ec8307ea5f91f8285be48a9949d4036fbb1ffbc960817 -->
+<!-- phil-dev source-sha256=f1a26cddd26b150c45643aac24ce36bbda745c70094db348fff04154d7054ba3 -->
 # Installation
 
 ## Prérequis
@@ -16,6 +16,7 @@
 | `league/flysystem` | `^3.30` | Les vérifications des stockages ; inutile sans `health.flysystem`. |
 | `symfony/scheduler` | `^8.2` | Les battements des messages planifiés ; sans lui, les tâches cron émettent leur battement par la commande. |
 | `twig/twig` | `^3.21` | La page de maintenance et la page des files d'attente ; sans lui, la réponse de maintenance est du texte brut. |
+| `twig/cssinliner-extra`, `twig/inky-extra` | `^3.31` | Les alertes par courriel des tâches en retard, quand `symfony/twig-bridge` est installé. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | Les rôles du mode maintenance, ainsi que la page des files d'attente et ses actions. |
 | `easycorp/easyadmin-bundle` | `^5.11.2` | La page des files d'attente greffée sur les tableaux de bord d'une interface d'administration EasyAdmin. |
 

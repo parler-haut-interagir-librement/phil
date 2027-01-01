@@ -1,16 +1,19 @@
-<!-- phil-dev source-sha256=4ecc3754f18af5732f2d6efb40d9ff28e1be6584bd371745f03757da759cff48 -->
+<!-- phil-dev source-sha256=924809c081505a0153137aeb6a3aa036ea8a47471478bee6d35ce411fb9cc68a -->
 # Files d'attente Messenger
 
 ## La page
 
 Importez `config/routes/queues.php` derrière le pare-feu de l'application. La page montre :
 
-- chaque transport que Messenger connaît, avec les messages qu'il contient — `not counted` pour un transport qui ne sait
+- chaque transport que Messenger connaît, avec le nombre de ses messages — `not counted` pour un transport qui ne sait
   pas compter —, les transports d'échec étant marqués, et depuis combien de temps ses messages dus attendent quand il est
   sous `queue_wait` ;
 - pour chaque transport d'échec, ses premiers messages en échec, jusqu'à `queues.failed_limit` : l'identifiant, la
   classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives
   sur ce transport, et le moment de son dernier échec.
+
+Le nombre est celui que donne le transport. Le transport Doctrine compte les messages qu'il remettrait maintenant : ni
+ceux envoyés avec un délai qui n'est pas passé, ni ceux qu'un *worker* traite.
 
 Ni le contenu d'un message ni le texte de son erreur ne sont lus : l'un comme l'autre peut contenir des renseignements
 personnels. Utilisez `bin/console messenger:failed:show <id>` pour examiner un message, là où s'appliquent les accès de
@@ -71,6 +74,14 @@ Chaque message en échec a deux formulaires, envoyés avec un jeton CSRF d'ident
 Les deux redirigent vers la page avec `303 See Other`. Un transport qui n'est pas un transport d'échec, ou un message
 absent, répond `404` ; un jeton absent ou erroné, `400`. Avec des jetons CSRF sans état, ajoutez l'identifiant à
 `framework.csrf_protection.stateless_token_ids`.
+
+Depuis la console, `bin/console messenger:failed:remove <id>` retire un message. Pour garder les échecs un temps limité,
+lancez la commande ci-dessous depuis un planificateur, pour chaque transport d'échec avec `--transport`. Ce qui est
+retiré ne peut plus être relancé, et un message sans date d'échec connue n'est jamais choisi.
+
+```sh
+bin/console messenger:failed:remove --failed-before='-30 days' --force
+```
 
 ## Qui la voit
 

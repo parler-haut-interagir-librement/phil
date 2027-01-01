@@ -110,6 +110,10 @@ for a chat channel. It names the task and the moment it was due only. An alert t
 error level, and the task stays unmarked: the next round tries again. Without Notifier, the late tasks are marked and
 returned to the command, which prints them.
 
+The "email" channel needs a sender, `framework.mailer.envelope.sender` or a `From` header, and, once
+`symfony/twig-bridge` is installed, `twig/cssinliner-extra` and `twig/inky-extra`: without them, each alert fails and is
+only logged. Make a task late once, and check that the email arrives, before counting on it.
+
 The admin recipients come from the service of the `AdminRecipientsProviderInterface` alias, which Notifier points at
 `notifier`. An application that decorates `notifier` with a class that does not implement the interface leaves the
 alerts without an admin recipient: the "email" and "sms" channels then reach no one, and each such alert is logged as a
