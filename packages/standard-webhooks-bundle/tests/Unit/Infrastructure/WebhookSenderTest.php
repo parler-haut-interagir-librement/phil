@@ -155,6 +155,56 @@ final class WebhookSenderTest extends TestCase
         $sender->send('https://hooks.example/hook', self::BODY, keys: new SigningKeys());
     }
 
+    /**
+     * @return iterable<string, array{string, list<int>, bool}>
+     */
+    public static function ports(): iterable
+    {
+        yield 'the default port of https' => ['https://hooks.example/hook', [80, 443], true];
+        yield 'the default port of https, written' => ['https://hooks.example:443/hook', [443], true];
+        yield 'the default port of http' => ['http://hooks.example/hook', [80], true];
+        yield 'the default port of http, not listed' => ['http://hooks.example/hook', [443], false];
+        yield 'the default port of https, not listed' => ['https://hooks.example/hook', [80], false];
+        yield 'another port' => ['https://hooks.example:8443/hook', [80, 443], false];
+        yield 'the port of SSH' => ['https://hooks.example:22/hook', [80, 443], false];
+        yield 'the port of Redis' => ['https://hooks.example:6379/hook', [80, 443], false];
+        yield 'another port, listed' => ['https://hooks.example:8443/hook', [443, 8443], true];
+        yield 'localhost keeps any port' => ['http://localhost:8000/hook', [443], true];
+        yield 'a name under localhost keeps any port' => ['http://app.localhost:8000/hook', [443], true];
+    }
+
+    /**
+     * @param list<int> $allowedPorts
+     */
+    #[DataProvider('ports')]
+    public function testADeliveryGoesToAnAllowedPortOnly(string $url, array $allowedPorts, bool $sent): void
+    {
+        $client = new MockHttpClient(new MockResponse('', ['http_code' => 204]));
+        $sender = new WebhookSender($client, new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock(), allowPrivateNetworks: true, allowPlainHttp: true, allowLocalhost: true, allowedPorts: $allowedPorts);
+        $failure = null;
+
+        try {
+            $sender->send($url, self::BODY, WebhookId::fromString('msg_1'));
+        } catch (DeliveryFailed $deliveryFailed) {
+            $failure = [$deliveryFailed->getMessage(), $deliveryFailed->retryable];
+        }
+
+        self::assertSame($sent ? null : ["The webhook msg_1 was not sent: the receiver's URL names a port that is not allowed.", false], $failure);
+        self::assertSame($sent ? 1 : 0, $client->getRequestsCount());
+    }
+
+    public function testByDefaultADeliveryGoesToPorts80And443Only(): void
+    {
+        $client = new MockHttpClient(static fn (): MockResponse => new MockResponse('', ['http_code' => 204]));
+        $sender = new WebhookSender($client, new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock(), allowPrivateNetworks: true, allowPlainHttp: true);
+        $sender->send('https://hooks.example/hook', self::BODY);
+        $sender->send('http://hooks.example/hook', self::BODY);
+        self::assertSame(2, $client->getRequestsCount());
+
+        $this->expectException(DeliveryFailed::class);
+        $sender->send('https://hooks.example:8443/hook', self::BODY);
+    }
+
     public function testARedirectIsNotFollowed(): void
     {
         /** @var ArrayObject<int, string> $sent */

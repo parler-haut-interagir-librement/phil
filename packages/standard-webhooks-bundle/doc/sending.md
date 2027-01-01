@@ -66,6 +66,9 @@ The sender therefore:
   the internal network by a host name, `hooks.internal.example`. `localhost` and the names under `.localhost` are
   refused too unless `allow_localhost: true`, for a receiver of the development machine, which then also needs
   `allow_private_networks: true`;
+- sends to ports 80 and 443 only, so that the URL cannot reach another service of a public host;
+  `allowed_ports: [443, 8443]` replaces the list. Another port is refused the same way, `the receiver's URL names a port
+  that is not allowed`. `localhost`, when allowed, keeps any port;
 - wraps the HTTP client in Symfony's `NoPrivateNetworkHttpClient`, which refuses a host that resolves to a loopback,
   private, link-local or reserved address, before anything is sent: a `DeliveryFailed` without a status, whose
   message says the host `is blocked`. `allow_private_networks: true` removes the guard; it needs
@@ -144,7 +147,7 @@ The component's own services are decorated, not replaced:
   attempt of one event, which the receiver's deduplication absorbs. The three signature headers replace any header of
   the same name, whatever its case; the request follows no redirect and waits ten seconds at most;
 - its `webhook.transport` is wrapped, closest to the HTTP client, in `GuardedWebhookTransport`, which refuses the URLs
-  `WebhookSender` refuses, under the same `allow_plain_http` and `allow_localhost`, and fails with the same
+  `WebhookSender` refuses, under the same `allow_plain_http`, `allow_localhost` and `allowed_ports`, and fails with the same
   `DeliveryFailed`: an answer outside `2xx` gives its status, no answer the transport error with each URL cut to its
   origin;
 - with `symfony/messenger` installed, its `webhook.messenger.send_handler` is wrapped in `RetryAfterSendWebhookHandler`:

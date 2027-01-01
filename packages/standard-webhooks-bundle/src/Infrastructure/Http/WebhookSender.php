@@ -10,8 +10,6 @@ use Phil\StandardWebhooks\WebhookId;
 use Phil\StandardWebhooks\WebhookTimestamp;
 use Phil\StandardWebhooksBundle\Application\SigningKeys;
 use Phil\StandardWebhooksBundle\Application\SigningKeySource;
-use Phil\Url\Exception\InvalidUrl;
-use Phil\Url\Url;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,7 +28,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * sent in its canonical form, so that one with a user name or a password, or whose host is an IP address — written
  * dotted, as a single number, or in IPv6 — or a single name, `https://metadata/`, is refused before any request,
  * whatever the configuration — `localhost` and the names under `.localhost` too, unless `$allowLocalhost`, for a
- * receiver of the development machine, which then also needs `$allowPrivateNetworks`; and, unless `$allowPrivateNetworks`, the client is wrapped in
+ * receiver of the development machine, which then also needs `$allowPrivateNetworks`; a port outside `$allowedPorts` is
+ * refused too, so that the URL cannot reach another service of a public host; and, unless `$allowPrivateNetworks`, the client is wrapped in
  * `NoPrivateNetworkHttpClient`, which refuses a host that resolves to a loopback, private, link-local or reserved
  * address — a cloud metadata endpoint, a service of the internal network.
  */
@@ -38,8 +37,13 @@ final readonly class WebhookSender
 {
     private ?HttpClientInterface $client;
 
+    private ReceiverAddress $receivers;
+
     private UnacknowledgedAnswer $unacknowledged;
 
+    /**
+     * @param list<int> $allowedPorts the ports of a receiver; `localhost`, when allowed, keeps any port
+     */
     public function __construct(
         ?HttpClientInterface $client,
         private Signer $signer,
@@ -47,10 +51,12 @@ final readonly class WebhookSender
         private ClockInterface $clock,
         private float $timeout = 10.0,
         bool $allowPrivateNetworks = false,
-        private bool $allowPlainHttp = false,
-        private bool $allowLocalhost = false,
+        bool $allowPlainHttp = false,
+        bool $allowLocalhost = false,
         ?LoggerInterface $logger = null,
+        array $allowedPorts = ReceiverAddress::DEFAULT_PORTS,
     ) {
+        $this->receivers = new ReceiverAddress($allowPlainHttp, $allowLocalhost, $allowedPorts);
         $this->unacknowledged = new UnacknowledgedAnswer($clock, $logger);
         $this->client = !$client instanceof HttpClientInterface || $allowPrivateNetworks ? $client : $this->guarded($client);
     }
@@ -71,11 +77,7 @@ final readonly class WebhookSender
         }
 
         $id ??= WebhookId::generate();
-        $address = $this->address($url);
-
-        if (!$address instanceof Url || ('https' !== $address->scheme && !$this->allowPlainHttp)) {
-            throw DeliveryFailed::refused($id, $this->allowPlainHttp ? "the receiver's URL is not an http or https URL to a host name" : "the receiver's URL is not an https URL to a host name");
-        }
+        $address = $this->receivers->of($id, $url);
 
         try {
             $signingKeys = ($keys ?? $this->keys)->signingKeys();
@@ -103,19 +105,6 @@ final readonly class WebhookSender
         }
 
         return $id;
-    }
-
-    /**
-     * The receiver's address, read by phil/url as a browser reads it; none when it is no http or https address to a
-     * host name.
-     */
-    private function address(string $url): ?Url
-    {
-        try {
-            return Url::fromString($url, allowLocalhost: $this->allowLocalhost);
-        } catch (InvalidUrl) {
-            return null;
-        }
     }
 
     private function guarded(HttpClientInterface $client): HttpClientInterface

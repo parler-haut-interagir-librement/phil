@@ -15,6 +15,8 @@ The next version is 0.9.0-alpha.
 - `WebhookSender::send()` takes the keys of one receiver, `$keys`, in place of the common ones: receivers that shared a
   `whsec_` secret could sign false deliveries to each other. The documentation says so
   ([several receivers](doc/sending.md#several-receivers)).
+- **Break.** Deliveries go to ports 80 and 443 only: a third party's URL could reach another service of a public host.
+  List the others in `allowed_ports`. `localhost`, when allowed, keeps any port.
 
 ### Changed
 

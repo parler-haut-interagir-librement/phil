@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea613b529638f9b2bffa60ebcbc90adfb6bde73f285279ffaa27ad2dac415c0f -->
+<!-- phil-dev source-sha256=e96faa64ee8a9c2520b10dd5441664a0ab747a6db9a17c298827381d430bfae9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.9.0-alpha.
 - `WebhookSender::send()` prend les clés d'un récepteur, `$keys`, à la place des clés communes : des récepteurs qui
   partageaient un secret `whsec_` pouvaient signer de fausses livraisons les uns aux autres. La documentation le dit
   ([plusieurs récepteurs](doc/fr/sending.md#plusieurs-récepteurs)).
+- **Rupture.** Les livraisons ne vont qu'aux ports 80 et 443 : l'URL d'un tiers pouvait atteindre un autre service d'un
+  hôte public. Donnez les autres dans `allowed_ports`. `localhost`, quand il est permis, garde tout port.
 
 ### Modifié
 

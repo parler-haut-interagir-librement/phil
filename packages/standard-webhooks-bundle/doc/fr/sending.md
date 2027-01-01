@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81969990dcd0814918933b81015b82c659adda3831a830b7acd0493e6fffcc38 -->
+<!-- phil-dev source-sha256=3f697ca1205c3ffab0778fe1740f638901450be5592626c8345e2ede512104a4 -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -71,6 +71,9 @@ code d'état ou l'erreur de transport revenant comme réponse. L'expéditeur, pa
   que soit la configuration. Nommez un récepteur du réseau interne par un nom d'hôte, `hooks.internal.example`.
   `localhost` et les noms sous `.localhost` sont aussi refusés à moins de `allow_localhost: true`, pour un récepteur
   du poste de développement, qui a alors aussi besoin de `allow_private_networks: true` ;
+- n'envoie qu'aux ports 80 et 443, pour que l'URL ne puisse pas atteindre un autre service d'un hôte public ;
+  `allowed_ports: [443, 8443]` remplace la liste. Un autre port est refusé de la même façon, `the receiver's URL names a
+  port that is not allowed`. `localhost`, quand il est permis, garde tout port ;
 - enveloppe le client HTTP dans le `NoPrivateNetworkHttpClient` de Symfony, qui refuse un hôte qui se résout en une
   adresse de bouclage, privée, de lien local ou réservée, avant que rien ne soit envoyé : un `DeliveryFailed` sans
   état, dont le message dit que l'hôte `is blocked`. `allow_private_networks: true` retire la protection ; il a
@@ -153,7 +156,7 @@ Les services du composant sont décorés, non remplacés :
   absorbe. Les trois en-têtes de signature remplacent tout en-tête du même nom, quelle que soit sa casse ; la requête
   ne suit aucune redirection et attend au plus dix secondes ;
 - son `webhook.transport` est enveloppé, au plus près du client HTTP, dans `GuardedWebhookTransport`, qui refuse les
-  URL que `WebhookSender` refuse, sous les mêmes `allow_plain_http` et `allow_localhost`, et échoue avec la même
+  URL que `WebhookSender` refuse, sous les mêmes `allow_plain_http`, `allow_localhost` et `allowed_ports`, et échoue avec la même
   `DeliveryFailed` : une réponse hors de `2xx` donne son état, l'absence de réponse l'erreur de transport, chaque URL
   réduite à son origine ;
 - avec `symfony/messenger` installé, son `webhook.messenger.send_handler` est enveloppé dans
