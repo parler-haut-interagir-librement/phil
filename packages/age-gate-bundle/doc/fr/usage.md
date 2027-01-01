@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ea465ecc8c2a48ab19acf5283b23bb8b38fc734f72df861ce1d139ff1486107 -->
+<!-- phil-dev source-sha256=6a9a7ace483f9c570409694cd7842dfabb74f9798adc78b2274e24a8ecc42f89 -->
 # Utilisation
 
 ## Le contenu restreint
@@ -30,7 +30,7 @@ visite :
 | `allowed` | L'âge minimal vaut 0, ou la tranche l'atteint. | Le contenu. |
 | `refused` | La tranche est sous l'âge minimal. | Un refus ; le formulaire disparaît pour la visite. |
 | `signal-needed` | Le visiteur n'a pas répondu. | `phil_age_gate_form()`. |
-| `undetermined` | Une tranche venue d'ailleurs chevauche l'âge minimal. | Un refus, ou un signal plus fort. |
+| `undetermined` | La tranche chevauche l'âge minimal : elle vient d'ailleurs, ou un seuil a été ajouté depuis la réponse. | Un refus, ou un signal plus fort. |
 
 ## Le voteur
 

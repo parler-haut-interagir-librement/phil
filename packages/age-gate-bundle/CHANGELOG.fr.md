@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68bc5d8e3b429629d810270e9d5476ba67a9450f5ae22e6c77c845f36134ee19 -->
+<!-- phil-dev source-sha256=76a7130c5e0d7512234a9be86ea3a0eeb4776beb202eebd540f77c3801cd304f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/age-gate-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- L'avis du formulaire dit ce qui est gardé : la tranche, la façon dont elle a été donnée et l'heure de la réponse. Il
+  ne nommait que la tranche. Une traduction de `form.privacy` faite par le site est à relire.
+- La documentation dit qu'ajouter un seuil peut rendre indéterminée une réponse déjà donnée.
 
 ## 0.1.1-alpha - 2026-12-22
 
