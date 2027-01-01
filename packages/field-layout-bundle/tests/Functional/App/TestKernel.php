@@ -54,6 +54,7 @@ final class TestKernel extends Kernel
         $container->extension('phil_field_layout', [
             'layouts' => [
                 'course' => __DIR__.'/layouts/course.yaml',
+                'ids' => __DIR__.'/layouts/ids.yaml',
                 'session' => ['file' => __DIR__.'/layouts/session.json'],
                 'learner' => ['class' => LearnerLayout::class, 'context' => ['is_staff']],
             ],

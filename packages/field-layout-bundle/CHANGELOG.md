@@ -6,6 +6,17 @@ All notable changes to `phil/field-layout-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- The ids of the tabs, tips and warnings no longer meet those of the fields: a tab named as a field took its id, and a
+  click on the label no longer reached the field. They are now `<form>-tab-<name>`, `<field>-tip` and `<field>-warning`.
+  A style sheet, a script or a link that names the former ids changes with them; the data attributes stay.
+- `phil:field-layout:lint` warns when a field is named as the help or an error of another, such as `title_help`.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Security

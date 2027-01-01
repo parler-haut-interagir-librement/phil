@@ -109,4 +109,5 @@ bin/console phil:field-layout:lint course learner
 
 The command reads each layout of every source, or those named, and builds it: a handle placed twice, a condition
 reading a later field or an unknown key is reported before a form needs the layout. It lists `OK` or `KO` per layout,
-with the reason, and exits with a failure when one is refused.
+with the reason, and exits with a failure when one is refused. Under a layout that is `OK`, it warns of a field named as
+the help or an error of another, such as `title_help` beside `title`: Symfony gives both the same id.

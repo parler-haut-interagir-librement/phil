@@ -1,0 +1,8 @@
+# A tab named as a field, and fields named as the tip and the warning of another.
+tabs:
+  - name: price
+    label: Price
+    fields:
+      - { field: price, label: Price, tip: Before taxes., warning: Booked by the office. }
+      - { field: price_tip, label: Tip }
+      - { field: price_warning, label: Warning }

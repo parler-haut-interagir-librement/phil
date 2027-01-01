@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3591e7cca3a94f238f398a33ca507d71db349d56c06ce606365eba95539a42ce -->
+<!-- phil-dev source-sha256=de970e3aec0e62384e3a9102a32dc9b3c2e19b64b1c5f9ce47405e87069c8f47 -->
 # Mises en page
 
 Une mise en page est la forme déclarée d'un formulaire d'édition : ses onglets, ses placements en rangées de quarts,
@@ -113,4 +113,5 @@ bin/console phil:field-layout:lint course learner
 La commande lit chaque mise en page de chaque source, ou celles nommées, et la construit : une poignée placée deux
 fois, une condition qui lit un champ placé plus loin ou une clé inconnue est signalée avant qu'un formulaire ait besoin
 de la mise en page. Elle affiche `OK` ou `KO` par mise en page, avec la raison, et sort en échec quand l'une est
-refusée.
+refusée. Sous une mise en page `OK`, elle avertit d'un champ qui porte le nom de l'aide ou d'une erreur d'un autre, comme
+`title_help` à côté de `title` : Symfony donne le même identifiant aux deux.

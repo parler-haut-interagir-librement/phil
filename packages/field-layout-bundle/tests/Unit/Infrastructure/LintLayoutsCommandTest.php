@@ -37,6 +37,19 @@ final class LintLayoutsCommandTest extends TestCase
         self::assertStringContainsString('1 layouts checked.', $tester->getDisplay());
     }
 
+    public function testAFieldNamedAsTheHelpOrAnErrorOfAnotherIsReported(): void
+    {
+        $tester = $this->tester([new CountingSource(['course' => $this->layout('title', 'title_help', 'title_error12', 'title_error', 'title_error1x', 'room_help')])]);
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('OK course', $display);
+        self::assertStringContainsString(' * The field "title_help" has the id of the help or of an error of the field "title".', $display);
+        self::assertStringContainsString(' * The field "title_error12" has the id of the help or of an error of the field "title".', $display);
+        self::assertSame(2, substr_count($display, 'has the id'));
+        self::assertStringContainsString('1 layouts checked.', $display);
+    }
+
     public function testARefusedLayoutAndAnUnknownOne(): void
     {
         $tester = $this->tester([new CountingSource(['course' => $this->layout(), 'broken' => 'A tab places at least one field.'], ['course', 'broken', 'gone'])]);
@@ -72,8 +85,8 @@ final class LintLayoutsCommandTest extends TestCase
         return new CommandTester($application->find('phil:field-layout:lint'));
     }
 
-    private function layout(): FieldLayout
+    private function layout(string ...$fields): FieldLayout
     {
-        return new ArrayLayoutReader()->read(['tabs' => [['name' => 'one', 'label' => 'One', 'fields' => [['field' => 'title']]]]]);
+        return new ArrayLayoutReader()->read(['tabs' => [['name' => 'one', 'label' => 'One', 'fields' => array_map(static fn (string $field): array => ['field' => $field], [] === $fields ? ['title'] : array_values($fields))]]]);
     }
 }
