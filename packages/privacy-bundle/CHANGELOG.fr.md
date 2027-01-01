@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d93c6c54fbba12e9b02d146287be75a77a09418edccf2365fabe1034e1727ea7 -->
+<!-- phil-dev source-sha256=acdfdc0a6dd77b0c40159839f696ddc4547ddbed3af851401849835e78555d69 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.7.1-alpha.
 
 - Les dépendances de développement acceptent `phil/legal-notices` 0.3, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.1 et 0.2.
+- La documentation du consentement traite des fragments ESI et des caches partagés.
 
 ### Corrigé
 

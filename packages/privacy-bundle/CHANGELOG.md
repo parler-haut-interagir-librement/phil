@@ -14,6 +14,7 @@ The next version is 0.7.1-alpha.
 
 - The development requirements accept `phil/legal-notices` 0.3, the minor version its main branch opens, as well as 0.1
   and 0.2.
+- The documentation of the consent covers ESI fragments and shared caches.
 
 ### Fixed
 
