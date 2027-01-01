@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=218474aa44746bc08d60b636085a39e63c11bbb50785936e20766f508c53a06f -->
+<!-- phil-dev source-sha256=0b545e7e8069195145389251b362d7c00b664a7f4efddd494eb309e67e139480 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/custom-fields` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- La documentation prévient que les formules calculent en nombres flottants et peuvent arrondir un montant au mauvais
+  cent. Voir [Valeurs](doc/fr/formulas.md#valeurs).
 
 ## 0.2.0-alpha - 2026-12-29
 
