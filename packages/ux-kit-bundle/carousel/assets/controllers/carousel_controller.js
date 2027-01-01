@@ -4,7 +4,8 @@ import { direction, slideLabel, standing } from './carousel_core.js';
 /*
  * The buttons, the arrows and the automatic play of a carousel whose slides are scrolled and snapped by the browser.
  * Without JavaScript the buttons stay hidden and the slides still scroll. Automatic play holds while the carousel is
- * hovered or holds the focus and while the page is hidden, and never runs under `prefers-reduced-motion`.
+ * hovered or holds the focus and while the page is hidden, and never runs under `prefers-reduced-motion`. A button that
+ * leads nowhere is `aria-disabled` rather than `disabled`, which would take the focus from the button just pressed.
  */
 export default class extends Controller {
     static targets = ['viewport', 'previous', 'next', 'toggle'];
@@ -65,11 +66,11 @@ export default class extends Controller {
         const { atStart, atEnd, index } = this.#standing;
 
         for (const button of this.previousTargets) {
-            button.disabled = atStart && !this.#loop;
+            button.setAttribute('aria-disabled', String(atStart && !this.#loop));
         }
 
         for (const button of this.nextTargets) {
-            button.disabled = atEnd && !this.#loop;
+            button.setAttribute('aria-disabled', String(atEnd && !this.#loop));
         }
 
         if (index !== this.#index) {

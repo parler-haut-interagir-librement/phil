@@ -53,7 +53,7 @@ export const SPOT_DIM = 0.45;
 /** How long the sparks of a balloon or a bubble that bursts shine, in milliseconds. */
 export const POP_LIFE = 400;
 
-/** The longest step a frame counts, in milliseconds, whatever time went by since the last one. */
+/** The longest step of the motion, in milliseconds: the time of a slower frame is walked in several. */
 export const LONGEST_STEP = 64;
 
 /** The step of the first frame, and of the first one after a pause, in milliseconds. */
@@ -660,9 +660,10 @@ export class Painter {
 
     tick(now) {
         this.request = null;
-        const step = null === this.last ? FIRST_STEP : Math.min(LONGEST_STEP, Math.max(0, now - this.last));
+        const spent = null === this.last ? FIRST_STEP : Math.max(0, now - this.last);
+        const before = this.elapsed;
         this.last = now;
-        this.elapsed += step;
+        this.elapsed += spent;
 
         if (this.halt() || this.elapsed >= this.duration) {
             this.stop();
@@ -670,7 +671,12 @@ export class Painter {
             return;
         }
 
-        advance(this.pieces, this.elapsed, step, this.physics);
+        const steps = Math.max(1, Math.ceil(spent / LONGEST_STEP));
+
+        for (let index = 1; index <= steps; ++index) {
+            advance(this.pieces, before + (spent * index) / steps, spent / steps, this.physics);
+        }
+
         draw(this.context, this.pieces, this.elapsed, this.duration, this.width, this.height, this.images);
         this.schedule();
     }

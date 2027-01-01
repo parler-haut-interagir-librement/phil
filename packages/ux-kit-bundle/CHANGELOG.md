@@ -37,8 +37,15 @@ The next version is 0.11.1-alpha.
 - `Celebration`: a second celebration no longer drops the message of the first, nor the reveal of a drum roll: they
   are said together; a message given twice is said each time; the celebrations get discreet when the session storage
   is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
+- `Celebration` ends after its `duration` on a slow device too, where it lasted up to several times as long: a frame
+  counts for the time it took, and the pieces move as far. The time the tab is hidden still does not count.
+- `Carousel`: the button pressed up to the last slide keeps the focus, which went back to the top of the page. It is
+  `aria-disabled` rather than `disabled`: a rule or a test of your own on `:disabled` takes `[aria-disabled="true"]`. A
+  copy of the recipe takes the new controller.
+- `phil:ux-kit:migrate-images` doubles the backslash of a text, which a component reads as an escape: `C:\new` lost it.
 - `ThemeSwitcher`: where the browser refuses the storage, the scheme chosen is kept when the switcher comes back in
-  the same page, after a Turbo visit for instance.
+  the same page, after a Turbo visit for instance. A storage emptied in another tab, by `localStorage.clear()`, gives the
+  scheme of the system back at once.
 - `StickyHeader`: when the header grows, on a narrower window or a zoom, the element that has the focus is scrolled
   out from under it.
 - `image_check()` reports a text alternative that holds only spaces.

@@ -298,6 +298,18 @@ final class ImageMigrationTest extends TestCase
         );
     }
 
+    public function testABackslashOfATextIsDoubledAndThatOfAnExpressionIsNot(): void
+    {
+        self::assertSame(
+            <<<'TWIG'
+                <twig:Image src="/a.png" alt="C:\\new {{ 'a\\b' }} \\" :width="1" :height="1" title='\\"' />
+                TWIG,
+            new ImageMigration()->find(<<<'HTML'
+                <img src="/a.png" alt="C:\new {{ 'a\\b' }} \" width="1" height="1" title='\"'>
+                HTML)[0]->proposal,
+        );
+    }
+
     public function testAStringOfASourceKeepsItsQuotesAndBackslashesEscaped(): void
     {
         self::assertStringContainsString(

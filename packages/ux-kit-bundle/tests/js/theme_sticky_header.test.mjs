@@ -218,6 +218,17 @@ test('theme switcher: follows a choice made in another tab, for its own key alon
     assert.equal(root.dataset.theme, 'dark');
 });
 
+test('theme switcher: a storage emptied in another tab gives the system back', () => {
+    const entries = storage({ theme: 'dark' });
+    const { controller, options } = switcher();
+    controller.connect();
+    assert.deepEqual(checked(options), ['dark']);
+    entries.clear();
+    listeners.window.get('storage')({ key: null });
+    assert.deepEqual(checked(options), ['system']);
+    assert.equal('theme' in root.dataset, false);
+});
+
 /** A page with one part of its own, and a storage that refuses every call. */
 const scene = (theme) => {
     storage({}, true);

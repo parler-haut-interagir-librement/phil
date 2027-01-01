@@ -54,6 +54,7 @@ final class ImageMigrationTest extends KitTestCase
         yield 'a text and addresses' => ['<img src="/i?a=1&amp;lang=fr" srcset="/i?a=1&amp;w=2 2x" alt="Québec &amp; Lévis &amp;amp;" width="1" height="1">'];
         yield 'an expression in a text' => ['<img src="/a.png" alt="{{ \'a & b\' }} &amp; c" width="1" height="1">'];
         yield 'quotes of the other kind in an expression' => ['<img src="/a.png" alt="&quot;{{ \'x\' }}&quot;" width="1" height="1" title="L&#39;été {{ \'y\' }}">'];
+        yield 'backslashes' => ['<img src="/a.png" alt="C:\new\\ {{ \'x\' }} \" width="1" height="1" data-x="{&quot;a&quot;:&quot;\n&quot;}" title="L\&#39;été">'];
         yield 'a value of JSON' => ['<img src="/a.png" alt="" width="1" height="1" data-x="{&quot;a&quot;:1}">'];
         yield 'a source' => ['<picture><source srcset="/i?a=1&amp;w=2 2x"><img src="/a.png" alt="L&#39;été" width="1" height="1"></picture>'];
     }

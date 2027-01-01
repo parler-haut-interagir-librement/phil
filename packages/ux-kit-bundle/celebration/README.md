@@ -276,7 +276,7 @@ twice; it stays shown; a drum roll says it when its roll ends. Messages that com
 waiting are said with it. Where motion is reduced, by the system or by
 `data-motion="reduce"` on an ancestor, nothing is drawn and nothing is moved. There is no sound until the person turns
 the sounds on by the button of `sounds`, a button with `aria-pressed`. The canvas is hidden from screen readers, lets every click through and never holds the page:
-the animation lasts a few seconds at most, holds while the tab is hidden, and its canvas is removed at the end, or as
+the animation lasts a few seconds at most, on a slow device too, holds while the tab is hidden, and its canvas is removed at the end, or as
 soon as the element leaves the page. One animation runs at a time.
 
 Nothing flashes more than twice a second, under the three flashes of WCAG 2.3.1: fireworks burst twice a second at
