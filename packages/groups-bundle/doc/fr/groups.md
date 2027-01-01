@@ -82,7 +82,8 @@ un nouvel organisateur. Les groupes et les rencontres que la personne a créés,
 présences qu'elle a notées restent, et nomment `deleted-member` à sa place.
 
 `export($member)` donne les adhésions d'une personne — groupe, rôle, statut, date du dernier changement et date
-d'arrivée — et les présences notées pour elle, sans dire qui l'a invitée ni qui les a notées. Quand phil/privacy-bundle est installé, `GroupsPrivacy` fait les deux
+d'arrivée — et les présences notées pour elle, sans dire qui l'a invitée ni qui les a notées. Quand
+phil/privacy-bundle est installé, `GroupsPrivacy` fait les deux
 dans les demandes d'accès et d'effacement d'une personne, comme module `groups`, sans rien configurer.
 
 ## La page et le répertoire
