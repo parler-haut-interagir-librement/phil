@@ -105,11 +105,17 @@ final class Notification
     }
 
     /**
-     * Takes a later, similar notification in: one more in the count, its actor, its data and its time.
+     * Takes a similar notification in: one more in the count, and its actor, its data and its time unless it is earlier
+     * than what is there, recorded late by a slower worker.
      */
     public function collapse(self $later): void
     {
         ++$this->count;
+
+        if ($later->createdAt < $this->updatedAt) {
+            return;
+        }
+
         $this->actor = $later->actor;
         $this->data = $later->data;
         $this->updatedAt = $later->createdAt;

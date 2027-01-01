@@ -78,6 +78,23 @@ abstract class RepositoryTestCase extends TestCase
         self::assertNull($repository->find('43', 'other-recipient')->actor);
     }
 
+    /**
+     * Two workers cross: the notification of 10:30 is recorded after the one of 11:00.
+     */
+    public function testANotificationCollapsedLateCountsWithoutTakingTheGroupBackInTime(): void
+    {
+        $repository = $this->repository();
+        $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00', data: ['event' => 1]), true);
+        $repository->record($this->notification('n3', '42', '2026-11-08 11:00:00', actor: '18', data: ['event' => 3]), true);
+        $kept = $repository->record($this->notification('n2', '42', '2026-11-08 10:30:00', data: ['event' => 2]), true);
+
+        self::assertSame([3, '18', ['event' => 3], '2026-11-08 11:00:00'], [$kept->count, $kept->actor, $kept->data->values, $kept->updatedAt->format('Y-m-d H:i:s')]);
+        self::assertSame(['n1'], $this->ids($repository->undigested('42', new DateTimeImmutable('2026-11-08 10:45:00 UTC'), 10)));
+
+        $same = $repository->record($this->notification('n4', '42', '2026-11-08 11:00:00', data: ['event' => 4]), true);
+        self::assertSame([4, null, ['event' => 4]], [$same->count, $same->actor, $same->data->values], 'At the same moment, the last one recorded.');
+    }
+
     public function testAReadNotificationDoesNotCollapse(): void
     {
         $repository = $this->repository();

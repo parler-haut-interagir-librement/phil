@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4719f11674a270831b88a1eaba7aa34afbd771787d16e335534805a690ca159 -->
+<!-- phil-dev source-sha256=017fe50fc06b7f9fb52f483a16735f61ac229001c6555ca161fbc5c0b37b5297 -->
 # Envoi
 
 ## Types
@@ -24,7 +24,7 @@ répondu} other {Une nouvelle réponse}}`.
 ### Le regroupement
 
 Avec `collapse: true`, une notification rejoint celle du destinataire qui est non lue, du même type, au même sujet et
-venue du même site : une de plus dans son compte, avec l'acteur et les données de la dernière. Sans sujet, toutes les
+venue du même site : une de plus dans son compte, avec l'acteur et les données de la plus récente. Sans sujet, toutes les
 notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
 `SubjectReference` à ce qui doit rester distinct.
 
