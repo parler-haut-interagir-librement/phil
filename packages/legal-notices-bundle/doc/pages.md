@@ -20,7 +20,11 @@ The page of a version shows its title, its number and where it stands — in for
 date, replaced, withdrawn —, a link to the history, the summary of its changes, a link to the next version announced,
 then its body. The privacy policy also lists the retention periods, as a table, and the consent categories with their
 cookies, unless `pages.retention_section` or `pages.consent_section` is off — for a body that places them itself with
-`${retention.<id>}` and `${consent.<key>}`.
+`${retention.<id>}` and `${consent.<key>}`. These sections are those of today: a policy replaced or withdrawn does not
+show them, and links to the version in force instead.
+
+An old version shows the values of today in its text too, unless it keeps its own: see
+[What a version keeps](configuration.md#what-a-version-keeps).
 
 The history lists the published and withdrawn versions, the newest first, with their effective dates and summaries,
 the version in force marked as the current one of the list, `aria-current="true"`.
@@ -31,6 +35,15 @@ word of its own: a site changes a text, or adds a language, with a translation f
 carries a `Content-Language`; the page in force and the history are cached for five minutes, a version for an hour, and
 each until the next version takes effect at most. A version added or withdrawn by a deployment empties no cache: the
 pages say so once their time is over.
+
+### A text in another language
+
+A body, a summary, a cookie category or its description that is not written in the language of the page is shown in the
+one it has, with its `lang` and `dir="auto"`, so that a screen reader says it with the right voice; the
+`Content-Language` of a document then names both languages, `fr-CA, en`. A text in `fr` on a page in `fr_CA` is in the
+language of the page. All of them fall back to `default_locale`, then to their first locale. Two texts have no `lang`:
+the label of a retention period without one for the locale, whose language is not known, and the periods, which are
+written in English in every language but French.
 
 ## The recipes of the kit
 
@@ -64,10 +77,14 @@ string part enabled, or a Twig extension of the class `Twig\Extra\Intl\IntlExten
 
 | Template | Context |
 |---|---|
-| `@PhilLegalNotices/document.html.twig` | `type`, `version`, `html`, `summary`, `retention`, `consent`, `now`, `in_force`, `upcoming`, `layout` |
-| `@PhilLegalNotices/history.html.twig` | `type`, `versions`, `now`, `in_force`, `upcoming`, `layout` |
+| `@PhilLegalNotices/document.html.twig` | `type`, `version`, `html` and its `html_lang`, `summary` and its `summary_lang`, `retention`, `consent` with the `label_lang` and `description_lang` of each row, `sections_current`, `now`, `in_force`, `upcoming`, `layout` |
+| `@PhilLegalNotices/history.html.twig` | `type`, `versions`, `summaries` by number — `null`, or a `text` and its `lang` —, `now`, `in_force`, `upcoming`, `layout` |
 | `@PhilLegalNotices/_links.html.twig` | none: it calls `phil_legal_notices_links()` |
 | `@PhilLegalNotices/layout.html.twig` | the blocks `title` and `content`, and the footer links |
+
+Each `…lang` is a language tag when the text is in another language than the page, `null` otherwise.
+`sections_current` is true when the page sends to the version in force for the sections of today. An application that
+overrides `document.html.twig` or `history.html.twig` takes up these variables.
 
 The layout of the bundle is a bare HTML page; the application's layout loads the stylesheet of phil/ux-css, which gives
 the recipes their look and dresses the rest of the page — headings, lists, links — without a class.

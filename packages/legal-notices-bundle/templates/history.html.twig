@@ -22,8 +22,10 @@
                 {% elseif current %}
                     {% component (phil_legal_notices_kit('Badge')) %}{% block content %}{{ 'history.in_force'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 {% endif %}
-                {% if version.summary(app.request.locale, app.request.defaultLocale) is not null %}
-                    <br>{{ version.summary(app.request.locale, app.request.defaultLocale) }}
+                {% set summary = summaries[version.number] %}
+                {% if summary is not null %}
+                    <br>{% if summary.lang %}<span lang="{{ summary.lang }}" dir="auto">{{ summary.text }}</span>{% else %}{{ summary.text }}{% endif %}
+
                 {% endif %}
             </li>
         {% endfor %}

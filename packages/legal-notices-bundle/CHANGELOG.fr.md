@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8262048875ae474b5771b6235fd5d436137a879bcf932a0747da4841d36a55f -->
+<!-- phil-dev source-sha256=cef85e0f6fc208912959e339607b1f8b4cd872e2b8c030bdedf04244e85dd356 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,7 +12,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.3.0-alpha.
 
 Gardez une seule écriture par locale dans la configuration, `fr_CA` ou `fr-CA` : avec les deux pour le même texte, le
-conteneur ne se construit plus.
+conteneur ne se construit plus. Si votre application remplace `document.html.twig` ou `history.html.twig`, reprenez le
+`lang` de chaque texte et le lien qui remplace les sections d'aujourd'hui sous une ancienne politique.
+
+### Ajouté
+
+- Une version garde les valeurs de sa publication : `values`, sous une version de la configuration, écrites par la
+  commande `phil:legal-notices:freeze <document> <numéro>`. Lancez-la avant de changer l'éditeur ou une durée de
+  conservation ; `phil:legal-notices:check` note les anciennes versions qui montrent les valeurs d'aujourd'hui, son code
+  de sortie inchangé.
 
 ### Corrigé
 
@@ -24,6 +32,14 @@ conteneur ne se construit plus.
   fois par page.
 - L'historique marque la version en vigueur comme l'élément courant de la liste, `aria-current="true"`, et non plus
   comme la page ouverte.
+- Un texte montré dans une autre langue que la page porte son `lang`, et `Content-Language` nomme les deux : un corps
+  anglais sur une page française était lu avec une voix française. Les résumés et les catégories de témoins se replient
+  sur `default_locale`, comme les corps.
+- Une politique de confidentialité remplacée ou retirée ne montre plus les durées de conservation et les témoins
+  d'aujourd'hui sous son texte : elle renvoie à la version en vigueur.
+- Le HTML d'un corps est gardé dans le cache système jusqu'au prochain `cache:clear` : il était converti et purifié à
+  chaque page montrée, plus de 50 ms pour 50 Kio. Exige `symfony/cache-contracts` ; refuse `symfony/cache` avant
+  la 8.2.2, dont les versions de sécurité corrigent les avis sur les versions antérieures.
 
 ## 0.2.5-alpha - 2026-12-29
 

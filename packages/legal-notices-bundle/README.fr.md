@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=faf77e99533a2a1703efcdfa25f5e174d4b1bfd09ade2d96b838da53b33db8f2 -->
+<!-- phil-dev source-sha256=105798eb6c4a4a79b1e07108688187a15fd33ea807ec1b8035c386265e99c22b -->
 # phil/legal-notices-bundle
 
 **Les mentions légales et la politique de confidentialité d'un site Symfony, versionnées, dans chaque locale, à
@@ -29,7 +29,7 @@ phil/markup, chaque valeur insérée est échappée, et les services ne gardent 
 | Configuration : identité, versions en ligne ou dans des fichiers, sources, conservation, consentement, pages, pied de page | Implémentée et testée |
 | Pages : la version en vigueur, chaque version, l'historique, dans chaque locale | Implémentées et testées |
 | Corps phil/markup, conservation de phil/privacy-bundle, rotation de phil/backup-bundle, catégories de consentement, liens de pied de page de phil/terms-bundle, pages de phil/sitemap-bundle, nœuds de phil/structured-data-bundle | Implémentés et testés |
-| `phil:legal-notices:check`, `phil:legal-notices:announce` et `DocumentPublished` | Implémentés et testés |
+| `phil:legal-notices:check`, `phil:legal-notices:freeze`, `phil:legal-notices:announce` et `DocumentPublished` | Implémentés et testés |
 | Les pages dessinées par les recettes `badge` et `table` du kit PHIL UX, chaque mot tiré des traductions, des listes dans la langue de la page | Implémentées et testées |
 | La recette Flex : le bundle enregistré, ses routes, une configuration avec deux brouillons et leurs corps | Implémentée et testée |
 
@@ -41,7 +41,7 @@ phil/markup, chaque valeur insérée est échappée, et les services ne gardent 
 | [Configuration](doc/fr/configuration.md) | Chaque option, les versions et les vérifications de la construction du conteneur. |
 | [Pages](doc/fr/pages.md) | Les routes, les pages, les recettes du kit, leurs gabarits et leur cache, les liens du pied de page. |
 | [Intégrations](doc/fr/integrations.md) | phil/markup, phil/privacy-bundle, consentement, phil/terms-bundle, phil/sitemap-bundle, phil/structured-data-bundle, phil/accessibility-statement-bundle, PHIL UX, EasyAdmin. |
-| [Console](doc/fr/console.md) | La vérification et les annonces. |
+| [Console](doc/fr/console.md) | La vérification, les valeurs que garde une version et les annonces. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services, ports et gabarits qu'une application remplace. |
 | [Tests](doc/fr/testing.md) | Comment le bundle est testé. |
 

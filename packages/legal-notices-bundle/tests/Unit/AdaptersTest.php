@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle\Tests\Unit;
 
 use Phil\LegalNotices\ConsentCategory;
+use Phil\LegalNotices\Contract\BodyRenderer;
 use Phil\LegalNotices\Exception\InvalidLegalNotice;
 use Phil\LegalNotices\RetentionDuration;
 use Phil\LegalNotices\RetentionKind;
+use Phil\LegalNoticesBundle\Infrastructure\Body\CachedBody;
 use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Privacy\ScheduleRetentionDurations;
@@ -18,7 +20,9 @@ use Phil\Markup\Exception\UnknownFormat;
 use Phil\Markup\Markup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
+#[CoversClass(CachedBody::class)]
 #[CoversClass(MarkupBody::class)]
 #[CoversClass(ScheduleRetentionDurations::class)]
 #[CoversClass(ConfiguredConsentCategories::class)]
@@ -44,6 +48,36 @@ final class AdaptersTest extends TestCase
             self::assertInstanceOf(UnknownFormat::class, $invalidLegalNotice->getPrevious());
             self::assertSame($invalidLegalNotice->getPrevious()->getMessage(), $invalidLegalNotice->getMessage());
         }
+    }
+
+    public function testABodyIsRenderedOnce(): void
+    {
+        $inner = new class implements BodyRenderer {
+            /** @var list<string> */
+            public array $rendered = [];
+
+            public function toHtml(string $format, string $body): string
+            {
+                $this->rendered[] = $format.': '.$body;
+
+                return 'broken' === $body && 2 > \count($this->rendered) ? throw InvalidLegalNotice::because('unreadable_body', 'Broken.') : '<p>'.$body.'</p>';
+            }
+        };
+        $body = new CachedBody($inner, new ArrayAdapter());
+
+        try {
+            $body->toHtml('text', 'broken');
+            self::fail('The body was rendered.');
+        } catch (InvalidLegalNotice $invalidLegalNotice) {
+            self::assertSame('Broken.', $invalidLegalNotice->getMessage());
+        }
+
+        self::assertSame('<p>broken</p>', $body->toHtml('text', 'broken'));
+        self::assertSame('<p>a</p>', $body->toHtml('text', 'a'));
+        self::assertSame('<p>a</p>', $body->toHtml('text', 'a'));
+        self::assertSame('<p>a</p>', $body->toHtml('markdown', 'a'));
+        self::assertSame('<p>b</p>', $body->toHtml('markdown', 'b'));
+        self::assertSame(['text: broken', 'text: broken', 'text: a', 'markdown: a', 'markdown: b'], $inner->rendered);
     }
 
     public function testTheRetentionPeriodsOfTheSchedule(): void

@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle\Tests\Unit;
 
 use DateTimeImmutable;
+use Phil\LegalNotices\Contract\RetentionDurations;
 use Phil\LegalNotices\Event\DocumentPublished;
 use Phil\LegalNotices\LegalNotices;
 use Phil\LegalNotices\PlainTextBody;
+use Phil\LegalNotices\RetentionDuration;
+use Phil\LegalNotices\RetentionKind;
 use Phil\LegalNotices\SiteIdentity;
 use Phil\LegalNoticesBundle\Application\Contract\FooterLinkProvider;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Console\CheckCommand;
+use Phil\LegalNoticesBundle\Infrastructure\Console\FreezeCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Source\ConfigDocumentSource;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\FooterLinks;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\KitComponents;
@@ -29,6 +33,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Yaml\Yaml;
 use Twig\Environment;
 use Twig\Extension\AttributeExtension;
 use Twig\Extra\String\StringExtension;
@@ -40,6 +45,7 @@ use Twig\RuntimeLoader\FactoryRuntimeLoader;
 #[CoversClass(LegalNoticesExtension::class)]
 #[CoversClass(KitComponents::class)]
 #[CoversClass(CheckCommand::class)]
+#[CoversClass(FreezeCommand::class)]
 #[CoversClass(AnnounceCommand::class)]
 final class TwigAndConsoleTest extends TestCase
 {
@@ -98,6 +104,80 @@ final class TwigAndConsoleTest extends TestCase
         self::assertSame(Command::SUCCESS, $passing->execute([]));
         self::assertStringContainsString('The public legal documents lack nothing.', $passing->getDisplay());
         self::assertSame('phil:legal-notices:check', new CheckCommand(Kit::notices())->getName());
+    }
+
+    public function testTheCheckNotesTheOldVersionsThatShowTheValuesOfToday(): void
+    {
+        $notices = $this->named('Example', [Kit::version(1, 'withdrawn', '2026-11-01', null, ['en' => '${site_name}'])]);
+        $tester = new CommandTester(new CheckCommand($notices, new MockClock(new DateTimeImmutable('2026-12-15 UTC'))));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertStringContainsString('unfrozen_placeholder (note): Version 1 in "en" names "${site_name}", which shows the value of today, not the one of its time.', $tester->getDisplay());
+        self::assertStringContainsString('7 problem(s) found.', $tester->getDisplay());
+
+        $complete = $this->named('Example', [Kit::version(1, 'withdrawn', '2026-11-01', null, ['en' => '${site_name}'])], ['publisher_name' => 'E', 'contact_email' => 'e@example.com', 'publisher_address' => 'A', 'publication_director' => 'D', 'host_name' => 'H', 'host_address' => 'HA', 'host_contact' => 'HC']);
+        $noting = new CommandTester(new CheckCommand($complete, new MockClock(new DateTimeImmutable('2026-12-15 UTC'))));
+        self::assertSame(Command::SUCCESS, $noting->execute([]));
+        self::assertStringContainsString('unfrozen_placeholder (note)', $noting->getDisplay());
+        self::assertStringContainsString('1 note(s): phil:legal-notices:freeze writes the values a version keeps.', $noting->getDisplay());
+        self::assertStringContainsString('The public legal documents lack nothing.', $noting->getDisplay());
+
+        $without = new CommandTester(new CheckCommand($complete));
+        self::assertSame(Command::SUCCESS, $without->execute([]));
+        self::assertStringNotContainsString('note', $without->getDisplay());
+    }
+
+    public function testTheValuesOfAVersionAreWrittenForItsConfiguration(): void
+    {
+        $name = "<info>50 % \"d'été\"</info>\nc:\\x";
+        $notices = $this->named('Example', [
+            Kit::version(1, 'published', '2026-11-01', null, ['en' => '${publisher_address} ${version}', 'fr_CA' => 'Par ${publisher_address}']),
+            Kit::version(2, 'draft', null, '2027-01-01', ['en' => 'Nothing']),
+        ], ['publisher_address' => $name]);
+        $tester = new CommandTester($command = new FreezeCommand($notices));
+
+        self::assertSame('phil:legal-notices:freeze', $command->getName());
+        self::assertSame(Command::SUCCESS, $tester->execute(['document' => 'legal_notice', 'number' => '1']));
+        self::assertStringStartsWith("# legal_notice, version 1\nvalues:\n    en:\n        publisher_address: \"<info>50 %% ", $tester->getDisplay());
+        $escaped = str_replace('%', '%%', $name);
+        self::assertSame(['values' => ['en' => ['publisher_address' => $escaped], 'fr_CA' => ['publisher_address' => $escaped]]], Yaml::parse($tester->getDisplay()));
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['document' => 'legal_notice', 'number' => '2']));
+        self::assertStringContainsString('Version 2 of the legal_notice names no value that may change.', $tester->getDisplay());
+    }
+
+    public function testAVersionThatIsNoneOrCannotKeepItsValuesIsRefused(): void
+    {
+        $tester = new CommandTester(new FreezeCommand($this->named('Example', [Kit::version(1, 'published', '2026-11-01', null, ['en' => '${retention.R-1}'])], retention: new RetentionDuration('R-1', 'a', RetentionKind::UntilEvent, note: str_repeat('a', 4001)))));
+
+        foreach ([['cookies', '1', '"cookies" is not a document; legal_notice and privacy_policy are.'], ['legal_notice', '2', 'The legal_notice has no version 2.'], ['legal_notice', '1x', 'The legal_notice has no version 1x.'], ['privacy_policy', '1', 'The privacy_policy has no version 1.']] as [$document, $number, $message]) {
+            self::assertSame(Command::INVALID, $tester->execute(['document' => $document, 'number' => $number]), $message);
+            self::assertStringContainsString($message, $tester->getDisplay());
+        }
+
+        self::assertSame(Command::FAILURE, $tester->execute(['document' => 'legal_notice', 'number' => '1']));
+        self::assertStringContainsString('The value of "retention.R-1" in "en" is UTF-8 text of 4000 bytes at most.', $tester->getDisplay());
+    }
+
+    /**
+     * @param list<array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, summaries: array<string, string>}> $versions
+     * @param array<string, string>                                                                                                                                                          $identity
+     */
+    private function named(string $site, array $versions, array $identity = [], ?RetentionDuration $retention = null): LegalNotices
+    {
+        $periods = new class($retention) implements RetentionDurations {
+            public function __construct(
+                private readonly ?RetentionDuration $retention,
+            ) {
+            }
+
+            public function durations(): array
+            {
+                return $this->retention instanceof RetentionDuration ? [$this->retention] : [];
+            }
+        };
+
+        return new LegalNotices(new ConfigDocumentSource(['legal_notice' => $versions]), new PlainTextBody(), new SiteIdentity([...$identity, 'site_name' => $site]), $periods);
     }
 
     public function testTheAnnouncements(): void

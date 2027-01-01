@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7dd04a7d13a78762b42718ee9141dff3bd5173e635ed578ba9cc68c6906b94ce -->
+<!-- phil-dev source-sha256=898678cf7ec36e20dc073836ea786ec0025142ad319ae300994a857c63fb2f3a -->
 # Configuration
 
 ```yaml
@@ -30,6 +30,7 @@ phil_legal_notices:
               bodies: { en: '…' }
               files: { fr: '%kernel.project_dir%/legal/notice.fr.md' }
               summaries: { en: 'The host changed.' }
+              values: {}                 # what its placeholders keep, as phil:legal-notices:freeze writes it
         privacy_policy: []
     retention:
         source: null                     # service id of a RetentionScheduleSource of phil/privacy-bundle
@@ -70,6 +71,24 @@ sont celles de la référence de phil/legal-notices.
 
 Les valeurs de la configuration sont lues par le conteneur, qui prend `%name%` pour un paramètre : les espaces réservés
 d'un corps s'écrivent donc `${name}`, que le conteneur ne touche pas.
+
+## Ce que garde une version
+
+Les paramètres d'une version prennent les valeurs d'aujourd'hui, même dans une ancienne version. Pour qu'une version
+remplacée dise encore qui publiait le site et combien de temps les renseignements étaient gardés en son temps, donnez-lui
+ses propres `values`, par locale d'un corps puis par nom :
+
+```yaml
+- number: 1
+  published_at: '2026-12-01'
+  bodies: { en: 'Published by ${publisher_name}.' }
+  values:
+      en:
+          publisher_name: "Example Inc."
+```
+
+`phil:legal-notices:freeze` écrit ce bloc pour une version : lancez-la **avant** de changer l'éditeur ou une durée. Voir
+[Console](console.md). Un `%` est doublé dans la configuration.
 
 ## Les vérifications de la construction du conteneur
 

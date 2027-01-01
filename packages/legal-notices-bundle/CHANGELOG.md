@@ -11,7 +11,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.3.0-alpha.
 
 Keep one writing per locale in the configuration, `fr_CA` or `fr-CA`: with both for the same text, the container no longer
-builds.
+builds. If your application overrides `document.html.twig` or `history.html.twig`, take up the `lang` of each text and
+the link that replaces the sections of today under an old policy.
+
+### Added
+
+- A version keeps the values it was published with: `values`, under a version of the configuration, written by the
+  command `phil:legal-notices:freeze <document> <number>`. Run it before you change the publisher or a retention period;
+  `phil:legal-notices:check` notes the old versions that show the values of today, its exit code unchanged.
 
 ### Fixed
 
@@ -21,6 +28,14 @@ builds.
   more, and the new one announced as still to come for an hour. The clock is read once per page.
 - The history marks the version in force as the current one of the list, `aria-current="true"`, no longer as the page
   open.
+- A text shown in another language than the page carries its `lang`, and `Content-Language` names both: an English body
+  on a French page was read with a French voice. The summaries and the cookie categories fall back to `default_locale`,
+  as the bodies do.
+- A privacy policy replaced or withdrawn no longer shows the retention periods and the cookies of today under its text:
+  it links to the version in force.
+- The HTML of a body is kept in the system cache until the next `cache:clear`: it was converted and purified for every
+  page shown, more than 50 ms for 50 KiB. Requires `symfony/cache-contracts`; refuses `symfony/cache` before 8.2.2,
+  whose security releases fix the advisories on the earlier versions.
 
 ## 0.2.5-alpha - 2026-12-29
 

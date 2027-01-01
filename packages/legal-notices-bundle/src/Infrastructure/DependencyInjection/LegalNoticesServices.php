@@ -17,10 +17,12 @@ use Phil\LegalNotices\LegalNotices;
 use Phil\LegalNotices\PlainTextBody;
 use Phil\LegalNotices\SiteIdentity;
 use Phil\LegalNoticesBundle\Infrastructure\Backup\BackupRetentionDurations;
+use Phil\LegalNoticesBundle\Infrastructure\Body\CachedBody;
 use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Console\CheckCommand;
+use Phil\LegalNoticesBundle\Infrastructure\Console\FreezeCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Http\DocumentController;
 use Phil\LegalNoticesBundle\Infrastructure\Privacy\ScheduleRetentionDurations;
 use Phil\LegalNoticesBundle\Infrastructure\Sitemap\LegalUrlProvider;
@@ -39,6 +41,7 @@ use Phil\StructuredDataBundle\Application\Contract\StructuredDataProvider;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -52,7 +55,7 @@ use Twig\Extra\String\StringExtension;
  * container build rather than the first request; an option that needs a package which is not installed fails it too.
  *
  * @phpstan-type BackupsConfig array{enabled: bool|null, id: string, interval: string, labels: array<string, string>}
- * @phpstan-type Version array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>}
+ * @phpstan-type Version array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>, values: array<string, array<string, string>>}
  * @phpstan-type Config array{
  *     clock: string,
  *     default_locale: string,
@@ -76,6 +79,8 @@ final class LegalNoticesServices
     public const string STRUCTURED_DATA_TAG = 'phil_structured_data.provider';
 
     public const string SITEMAP_ROUTES = RouteUrlProvider::class;
+
+    public const string BODY_CACHE = 'phil_legal_notices.body_cache';
 
     public const string INTL_EXTENSION = 'phil_legal_notices.twig.intl_extension';
 
@@ -118,7 +123,7 @@ final class LegalNoticesServices
         $notices = new Reference(LegalNotices::class);
 
         $container->register(DocumentController::class, DocumentController::class)
-            ->setArguments([$notices, new Reference('twig'), $clock, $config['pages']['layout'], $config['pages']['retention_section'], $config['pages']['consent_section']])
+            ->setArguments([$notices, new Reference('twig'), $clock, $config['pages']['layout'], $config['pages']['retention_section'], $config['pages']['consent_section'], $config['default_locale']])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
         $container->register(FooterLinks::class, FooterLinks::class)->setArguments([$notices, new Reference('router'), $clock, $config['footer']['terms_policies'], new TaggedIteratorArgument(self::FOOTER_LINK_TAG)]);
@@ -135,7 +140,8 @@ final class LegalNoticesServices
         $container->register(self::INTL_EXTENSION, IntlExtension::class)->addTag('twig.extension');
         $container->register(self::STRING_EXTENSION, StringExtension::class)->addTag('twig.extension');
 
-        $container->register(CheckCommand::class, CheckCommand::class)->setArguments([$notices])->addTag('console.command');
+        $container->register(CheckCommand::class, CheckCommand::class)->setArguments([$notices, $clock])->addTag('console.command');
+        $container->register(FreezeCommand::class, FreezeCommand::class)->setArguments([$notices])->addTag('console.command');
         $container->register(AnnounceCommand::class, AnnounceCommand::class)->setArguments([$notices, new Reference('event_dispatcher'), $clock])->addTag('console.command');
 
         if (interface_exists(UrlProvider::class)) {
@@ -208,7 +214,7 @@ final class LegalNoticesServices
      *
      * @param Version $version
      *
-     * @return array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, summaries: array<string, string>}
+     * @return array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, summaries: array<string, string>, values: array<string, array<string, string>>}
      */
     private static function version(ContainerBuilder $container, DocumentType $type, array $version): array
     {
@@ -239,18 +245,19 @@ final class LegalNoticesServices
     private static function body(ContainerBuilder $container, ?string $markup): void
     {
         if (null !== $markup) {
+            // Not kept in the cache: what a Markup of the application renders may depend on something else than the body.
             $container->register(MarkupBody::class, MarkupBody::class)->setArguments([new Reference($markup)]);
+            $container->setAlias(BodyRenderer::class, MarkupBody::class);
         } elseif (class_exists(Markup::class)) {
             $purifier = new Definition(SanitizerPurifier::class)->setFactory([SanitizerPurifier::class, 'defaultPolicies']);
             $container->register(MarkupBody::class, MarkupBody::class)->setArguments([new Definition(Markup::class, [new Definition(DefaultCompiler::class), $purifier])]);
+            $container->setDefinition(self::BODY_CACHE, new ChildDefinition('cache.system')->addTag('cache.pool'));
+            $container->register(CachedBody::class, CachedBody::class)->setArguments([new Reference(MarkupBody::class), new Reference(self::BODY_CACHE)]);
+            $container->setAlias(BodyRenderer::class, CachedBody::class);
         } else {
             $container->register(PlainTextBody::class, PlainTextBody::class);
             $container->setAlias(BodyRenderer::class, PlainTextBody::class);
-
-            return;
         }
-
-        $container->setAlias(BodyRenderer::class, MarkupBody::class);
     }
 
     /**
