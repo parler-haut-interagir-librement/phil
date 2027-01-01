@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5be4de9266720e6a3d0e76916ee67288a0f3686c4c62d866dd851ce0f30847c -->
+<!-- phil-dev source-sha256=abc84b5791b77339f6aae0394e0913f127b9dd450e184ddeba8e4b6a8151e0f0 -->
 # Utilisation
 
 Les services publics du bundle sont `Galleries`, ce que font les éditeurs ; `Contributions`, ce qu'ajoutent les
@@ -130,7 +130,8 @@ $maintenance->forgetMember($member);
 ```
 
 L'export contient les albums du membre et les photos qu'il a ajoutées. Ses contributions encore en attente sont
-retirées, celles montrées ou masquées oublient qui les a ajoutées, et ses albums vont au `stand_in`.
+retirées, celles montrées ou masquées oublient qui les a ajoutées, et ses albums vont au `stand_in`. Les liens de partage
+de ces albums sont révoqués ; un éditeur peut les partager de nouveau.
 
 Quand phil/privacy-bundle est installé, `GalleryPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
 personne, comme module `gallery`, sans rien configurer. L'image elle-même relève de phil/media-bundle : l'export la

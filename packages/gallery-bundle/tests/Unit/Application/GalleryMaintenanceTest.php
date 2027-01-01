@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\GalleryBundle\Tests\Unit\Application;
 
 use Phil\GalleryBundle\Application\Contributions;
+use Phil\GalleryBundle\Application\Exception\AlbumNotFound;
 use Phil\GalleryBundle\Application\Galleries;
 use Phil\GalleryBundle\Application\GalleryMaintenance;
+use Phil\GalleryBundle\Application\GalleryPages;
 use Phil\GalleryBundle\Domain\ContributionPolicy;
 use Phil\GalleryBundle\Domain\Exception\InvalidGallery;
 use Phil\GalleryBundle\Domain\PhotoStatus;
@@ -49,6 +51,27 @@ final class GalleryMaintenanceTest extends TestCase
         self::assertSame('stand-in', $handed->owner());
         self::assertEquals($world->clock->now(), $handed->updatedAt());
         self::assertSame(World::EDITOR, $world->repository->album($album->id())?->owner());
+    }
+
+    public function testAnErasureClosesTheShareLinksOfTheMember(): void
+    {
+        $world = new World(policy: new ConfiguredGalleryPolicy([World::EDITOR], true));
+        $galleries = new Galleries($world->desk);
+        $pages = new GalleryPages($world->desk);
+        $album = $galleries->create('ana', 'Mine', null, Visibility::Private)->id();
+        $secret = $galleries->share($album, 'ana');
+        $other = $galleries->create('bob', 'His', null, Visibility::Private)->id();
+        $otherSecret = $galleries->share($other, 'bob');
+
+        self::assertSame('Mine', $pages->album($album, null, $secret)->album->title());
+
+        new GalleryMaintenance($world->desk)->forgetMember('ana');
+
+        self::assertSame('His', $pages->album($other, null, $otherSecret)->album->title());
+
+        $this->expectException(AlbumNotFound::class);
+
+        $pages->album($album, null, $secret);
     }
 
     public function testTheDefaultStandIn(): void

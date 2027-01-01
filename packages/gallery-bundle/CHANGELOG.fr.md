@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce258ee0cc430bac104f08f5fe99b975ae3616960589adf2bce41e0682715144 -->
+<!-- phil-dev source-sha256=9bd6c588e9baf10e02e970df29520467444b7f6c22588e89cd704b0c3530504f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+**À la mise à niveau** : fermez une fois les liens laissés ouverts par les comptes déjà effacés. Voir [Mise à niveau
+depuis 0.3.0](doc/fr/installation.md#mise-à-niveau-depuis-030). Il n'y a aucune migration.
+
+### Sécurité
+
+- L'effacement d'un membre révoque les liens de partage de ses albums : un album privé cédé au remplaçant restait ouvert
+  à qui avait son lien.
 
 ### Modifié
 

@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+**When upgrading**: close the links left open by the accounts already erased, once. See [Upgrading from
+0.3.0](doc/installation.md#upgrading-from-030). There is no migration.
+
+### Security
+
+- The erasure of a member revokes the share links of their albums: a private album handed to the stand-in stayed open to
+  whoever held its link.
+
 ### Changed
 
 - The development requirements accept `phil/calendar-bundle` 0.6, the minor version its main branch opens, as well as

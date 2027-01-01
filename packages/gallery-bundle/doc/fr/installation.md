@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=079fa73e29ff019639d8d0df0c178fc19fb13cd09f0ce11948fcf02834f34a4a -->
+<!-- phil-dev source-sha256=35b521edce341824fb21c9f2fc334abb0350b39676fe07ef9a2d45f2ef49cb1e -->
 # Installation
 
 ```sh
@@ -38,6 +38,19 @@ Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les a
 possède jamais les albums d'`Ann`, et l'événement `con-1` n'est pas l'événement `Con-1`. L'écouteur reste avec `enabled:
 false` et `store: memory`, où les tables restent mappées. PostgreSQL et SQLite comparent déjà ces identifiants octet par
 octet.
+
+## Mise à niveau depuis 0.3.0
+
+Jusqu'à la 0.3.1, l'effacement d'un membre laissait ouverts les liens de partage de ses albums, et effacer de nouveau le
+compte ne les ferme pas. Regardez les albums touchés, puis fermez leurs liens, une seule fois ; remplacez
+`former-member` par le `stand_in` de votre configuration si vous l'avez changé. Il n'y a aucune migration.
+
+```sql
+SELECT id, title, visibility FROM phil_gallery_album WHERE owner = 'former-member' AND share_hash IS NOT NULL;
+UPDATE phil_gallery_album SET share_hash = NULL WHERE owner = 'former-member' AND share_hash IS NOT NULL;
+```
+
+Un éditeur qui avait partagé un de ces albums exprès le partage de nouveau, avec un nouveau lien.
 
 ## Mise à niveau depuis 0.2
 

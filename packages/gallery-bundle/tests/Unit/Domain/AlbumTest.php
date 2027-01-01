@@ -193,10 +193,13 @@ final class AlbumTest extends TestCase
     public function testHandedToAnotherOwner(): void
     {
         $album = $this->album();
+        $album->share('secret', new DateTimeImmutable('2026-12-10 UTC'));
         $album->handTo('former-member', $at = new DateTimeImmutable('2026-12-11 UTC'));
 
         self::assertSame('former-member', $album->owner());
         self::assertSame($at, $album->updatedAt());
+        self::assertFalse($album->isShared());
+        self::assertFalse($album->isSharedWith('secret'));
 
         $this->expectException(InvalidGallery::class);
 
