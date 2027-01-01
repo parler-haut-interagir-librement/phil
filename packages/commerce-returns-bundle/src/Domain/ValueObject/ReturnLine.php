@@ -125,7 +125,7 @@ final readonly class ReturnLine
         $runs = [];
         $next = 0;
 
-        foreach ([...$taken, [\PHP_INT_MAX, 0]] as [$first, $count]) {
+        foreach ($taken as [$first, $count]) {
             $run = min($first - $next, $quantity);
 
             if ($run > 0) {
@@ -136,6 +136,6 @@ final readonly class ReturnLine
             $next = max($next, $first + $count);
         }
 
-        return $runs;
+        return 0 === $quantity ? $runs : [...$runs, [$next, $quantity]];
     }
 }

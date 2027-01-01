@@ -13,7 +13,7 @@ use Phil\CouponsBundle\Domain\Contract\CouponDeliveries;
  */
 final class InMemoryCouponDeliveries implements CouponDeliveries
 {
-    /** @var array<string, true> by code */
+    /** @var array<string, string> the codes, each by itself */
     private array $sent = [];
 
     #[Override]
@@ -25,7 +25,7 @@ final class InMemoryCouponDeliveries implements CouponDeliveries
     #[Override]
     public function recordSent(Code $code): void
     {
-        $this->sent[$code->value] = true;
+        $this->sent[$code->value] = $code->value;
     }
 
     public function reset(): void

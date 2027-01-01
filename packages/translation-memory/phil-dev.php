@@ -65,6 +65,12 @@ return [
                     'return \\[\\] === \\$ordered \\? \\[\'other\'\\] : \\$ordered;',
                 ],
             ],
+            // The currencies of ICU come with ext-intl: the bundle that names them is null only on a build without its data.
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*ResourceBundle::create\\(\'en\', \'ICUDATA-curr\'\\)\\?->get\\(\'Currencies\'\\);',
+                ],
+            ],
             // The closing apostrophe of a quoted brace is searched from the character after the apostrophe: that character
             // is the brace, so a search from the one after it finds the same apostrophe.
             'IncrementInteger' => [

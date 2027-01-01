@@ -39,6 +39,9 @@ final class AmountsTest extends TestCase
         yield 'pounds and yens' => ['£5 or ¥700', '5 £ ou 700 ¥'];
         yield 'a percentage' => ['Save 15%!', 'Économisez 15 % !'];
         yield 'a percentage in words' => ['Save 15 percent.', 'Économisez 15 pour cent.'];
+        yield 'words in capitals' => ['Save 15 PERCENT, 12 DOLLARS or 9 EUROS.', 'Économisez 15 %, 12 $ ou 9 €.'];
+        yield 'a zero before' => ['Save 05%.', 'Économisez 5 %.'];
+        yield 'decimals by the comma of another language' => ['Save 12,5%.', 'Économisez 12,5 %.'];
         yield 'another order' => ['15% off $20', '20 $, moins 15 %'];
         yield 'said twice' => ['Save 15%.', 'Économisez 15 %, oui, 15 %.'];
         yield 'a tag inside' => ['Pay <b>12.50</b> CAD.', 'Payez <b>12,50</b> CAD.'];
@@ -71,6 +74,10 @@ final class AmountsTest extends TestCase
         yield 'only those that differ, once each' => ['$5, $12, $12', '5 $, 13 $, 14 $', 'The amounts differ: the source has “$12”, the target “13 $”, “14 $”.'];
         yield 'thousands read as decimals' => ['Pay $1,250.', 'Payez 1,250 $.', 'The amounts differ: the source has “$1,250”, the target “1,250 $”.'];
         yield 'cents dropped' => ['Pay $1,250.55.', 'Payez 1 250 $.', 'The amounts differ: the source has “$1,250.55”, the target “1 250 $”.'];
+        yield 'another discount in words' => ['Save 15 percent.', 'Économisez 50 pour cent.', 'The amounts differ: the source has “15 percent”, the target “50 pour cent”.'];
+        yield 'the code after the sign' => ['Pay $12 CAD.', 'Payez 12 USD.', 'The amounts differ: the source has “$12 CAD”, the target “12 USD”.'];
+        yield 'other cents' => ['Pay $12.50.', 'Payez 12,60 $.', 'The amounts differ: the source has “$12.50”, the target “12,60 $”.'];
+        yield 'the separator moved' => ['Save 12.5%.', 'Économisez 1,25 %.', 'The amounts differ: the source has “12.5%”, the target “1,25 %”.'];
         yield 'a currency with no sign' => ['Pay CHF 12.', 'Payez 12 $.', 'The amounts differ: the source has “CHF 12”, the target “12 $”.'];
     }
 

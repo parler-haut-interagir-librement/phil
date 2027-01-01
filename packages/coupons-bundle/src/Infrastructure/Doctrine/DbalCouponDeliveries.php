@@ -34,14 +34,11 @@ final readonly class DbalCouponDeliveries implements CouponDeliveries
     {
         $sentAt = Values::date($this->clock->now());
 
-        if ($this->wasSent($code)) {
-            $this->connection->update(CouponTables::DELIVERIES, ['sent_at' => $sentAt], ['code' => $code->value]);
-
-            return;
-        }
-
         try {
-            $this->connection->insert(CouponTables::DELIVERIES, ['code' => $code->value, 'sent_at' => $sentAt]);
+            // Looked for first: a refused insertion ends the transaction of PostgreSQL.
+            $this->wasSent($code)
+                ? $this->connection->update(CouponTables::DELIVERIES, ['sent_at' => $sentAt], ['code' => $code->value])
+                : $this->connection->insert(CouponTables::DELIVERIES, ['code' => $code->value, 'sent_at' => $sentAt]);
         } catch (UniqueConstraintViolationException) {
             // Another process sent it at the same moment, and recorded it.
         }

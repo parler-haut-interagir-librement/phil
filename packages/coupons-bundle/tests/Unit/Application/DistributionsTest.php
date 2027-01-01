@@ -74,7 +74,7 @@ final class DistributionsTest extends TestCase
     public function testTheSameCodesAreSentAgainOnlyWhenAsked(): void
     {
         $first = $this->distributions->distribute('winter-2026', 'members', ['member-1']);
-        $again = $this->distributions->distribute('winter-2026', 'members', ['member-1'], resend: true);
+        $again = $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-1'], resend: true);
 
         self::assertEquals($first, $again);
         self::assertSame([['member-1', $first[0]->code->value], ['member-1', $first[0]->code->value]], $this->sender->sent);

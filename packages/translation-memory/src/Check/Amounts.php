@@ -82,7 +82,7 @@ final readonly class Amounts implements Check
 
         return self::UNITS[$unit] ?? match (true) {
             '' === $unit => null,
-            1 === preg_match('/^[A-Z]{3}$/D', $unit) => $this->isCurrency($unit) ? $unit : null,
+            3 === \strlen($unit) => $this->isCurrency($unit) ? $unit : null,
             str_starts_with(strtolower($unit), 'dollar') => '$',
             str_starts_with(strtolower($unit), 'euro') => 'EUR',
             default => '%',

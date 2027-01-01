@@ -12,8 +12,8 @@ The next version is 0.4.1-alpha.
 
 ### Changed
 
-- Accepts `phil/translation-memory` 0.4, the minor version its main branch opens, as well as 0.3: the prices, currencies and
-  percentages that differ from the source are reported with the other checks.
+- Accepts `phil/translation-memory` 0.4, the minor version its main branch opens, as well as 0.3: the prices, currencies
+  and percentages that differ from the source are reported with the other checks.
 
 ### Fixed
 

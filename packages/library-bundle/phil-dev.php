@@ -20,6 +20,10 @@ return [
             'PregMatchRemoveFlags' => [
                 'ignoreSourceCodeByRegex' => ['.*preg_match\\(\'/\\^\\(\\\\d\\{9\\}\\[\\\\dX\\]\\|\\\\d\\{13\\}\\)\\$/D\', \\$digits\\).*'],
             ],
+            // The loan of a copy that is out always has the moment it went out.
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$loan->checkedOutAt\\(\\)\\?->getTimestamp\\(\\) > \\$seenAt->getTimestamp\\(\\).*'],
+            ],
             // The digit is a numeric string, which the product takes as the integer it reads.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$sum \\+= \\(\'X\' === \\$digit \\? 10 : \\(int\\) \\$digit\\) \\* \\(10 - \\$position\\);'],
