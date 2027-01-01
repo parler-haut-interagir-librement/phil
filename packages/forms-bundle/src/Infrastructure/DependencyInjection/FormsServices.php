@@ -115,6 +115,7 @@ final class FormsServices
         $container->register(SentKeys::class, SentKeys::class)->setArguments([$config['digest_key']]);
         $container->setAlias(SentForms::class, DoctrineFormRepository::class);
         $container->setAlias(AddressDigests::class, DoctrineFormRepository::class);
+
         $digester = new Reference(HmacEmailDigester::class);
         $container->register(SealedValues::class, SealedValues::class)->setArguments([$sealer])->setPublic(true);
 

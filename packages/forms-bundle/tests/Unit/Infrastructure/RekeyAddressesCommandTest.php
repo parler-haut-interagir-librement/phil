@@ -13,7 +13,6 @@ use Phil\FormsBundle\Application\SealedValues;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Exception\UnreadableValue;
 use Phil\FormsBundle\Domain\Model\Entry;
-use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\Subject\EmailDigester;
 use Phil\FormsBundle\Infrastructure\Console\RekeyAddressesCommand;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
@@ -37,17 +36,15 @@ final class RekeyAddressesCommandTest extends TestCase
 
     private DoctrineFormRepository $repository;
 
-    private Form $form;
-
     #[Override]
     protected function setUp(): void
     {
         $this->entityManager = Database::entityManager();
         $this->repository = new DoctrineFormRepository($this->entityManager);
-        $this->form = Forms::registration();
-        $this->form->identifyBy('email');
+        $form = Forms::registration();
+        $form->identifyBy('email');
 
-        $this->repository->save($this->form);
+        $this->repository->save($form);
     }
 
     public function testTheOldKeyCanLeaveOnceTheDigestsAreRecomputed(): void

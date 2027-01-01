@@ -314,7 +314,7 @@ final class VCardReader
             $last = array_key_last($values);
 
             if ([] !== $found) {
-                array_splice($values, $found[array_key_last($found)], 1);
+                array_splice($values, array_last($found), 1);
             } elseif (null !== $last && str_ends_with($values[$last], ' '.$value)) {
                 $values[$last] = rtrim(substr($values[$last], 0, -\strlen($value)));
             }

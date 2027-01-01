@@ -182,7 +182,7 @@ final readonly class CardDavClient
     {
         $operation = 'a card written';
         $href = self::own($book, $href);
-        $condition = null === $etag ? ['If-None-Match' => '*'] : ['If-Match' => self::strong($etag)];
+        $condition = null === $etag ? ['If-None-Match' => '*'] : ['If-Match' => $this->strong($etag)];
         [$status, , $headers] = $this->exchange($book, 'PUT', $href, $operation, ['Content-Type' => 'text/vcard; charset=utf-8', ...$condition], $vcard);
 
         if (412 === $status) {
@@ -207,7 +207,7 @@ final readonly class CardDavClient
     public function delete(AddressBook $book, string $href, string $etag): DeleteOutcome
     {
         $operation = 'a card deleted';
-        [$status] = $this->exchange($book, 'DELETE', self::own($book, $href), $operation, ['If-Match' => self::strong($etag)]);
+        [$status] = $this->exchange($book, 'DELETE', self::own($book, $href), $operation, ['If-Match' => $this->strong($etag)]);
 
         return match ($status) {
             200, 204 => DeleteOutcome::Deleted,
@@ -217,7 +217,7 @@ final readonly class CardDavClient
         };
     }
 
-    private static function strong(string $etag): string
+    private function strong(string $etag): string
     {
         return str_starts_with($etag, 'W/') ? throw WeakEntityTag::given() : $etag;
     }
