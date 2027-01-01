@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96bbdd15591f64206176de2b59aa86f721fc1d01f7ecdf247a36a01f7edb646a -->
+<!-- phil-dev source-sha256=bdf4e7979619f80c946c558d35e20a84c0931431a427855dae4ac60b0292ae6d -->
 # Installation
 
 ```sh
@@ -56,8 +56,8 @@ dans `assets/controllers.json` sous le nom `phil--email-address-bundle--email-ad
 bundle. `EmailAddressType` écrit ses attributs sur le champ quand `suggestions.url` est défini.
 
 La région vivante où écrit le contrôleur a la classe `phil-email-address-hint` ; stylez-la comme les autres indices du
-site. Sans JavaScript, la même suggestion ou le même avertissement devient le texte d'aide du champ une fois le
-formulaire soumis.
+site. Sans JavaScript, la même suggestion ou le même avertissement vient devant le texte d'aide du champ une
+fois le formulaire soumis.
 
 ## Les entrées de rebond
 

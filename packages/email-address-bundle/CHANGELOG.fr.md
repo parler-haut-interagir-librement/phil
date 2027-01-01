@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=243ac55fc0ede4179e2abe0bbbe6154d69b8419a974341be059a79257ee6b6da -->
+<!-- phil-dev source-sha256=fb2defac77d760e5bc69b96c76f5a590b343a7dae9e51b0dbaf82257a4008177 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.1-alpha.
 
 - `CacheBounceHistoryRepository` compte les rebonds temporaires jusqu'à la fin de la fenêtre : le cache les oubliait à
   sa dernière seconde, et jusqu'à trois jours trop tôt avec une fenêtre de 31 jours ou plus.
+- Sans JavaScript, la suggestion ou l'avertissement d'`EmailAddressType` paraît aussi sur un champ qui a un texte
+  d'aide, devant lui : il était omis.
 
 ## 0.2.0-alpha - 2026-12-26
 

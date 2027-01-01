@@ -15,6 +15,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -22,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * - in the browser, the bundle's Stimulus controller suggests the address meant when its domain is a slip of a known
  *   one, and warns about a role address, in a live region screen readers announce;
- * - without JavaScript, once the form is submitted, the same suggestion or warning is the field's help text.
+ * - without JavaScript, once the form is submitted, the same suggestion or warning comes before the field's
+ *   help text.
  *
  * Options: `list`, the list whose policy applies; `accepted`, `false` to leave the constraint out; `suggest`, `false`
  * to leave the controller out.
@@ -79,20 +81,23 @@ final class EmailAddressType extends AbstractType
     {
         $value = $form->getViewData();
 
-        if (!$form->isSubmitted() || !\is_string($value) || null !== ($view->vars['help'] ?? null)) {
+        if (!$form->isSubmitted() || !\is_string($value)) {
             return;
         }
 
-        $suggestion = $this->suggester->suggest($value);
+        $hint = $this->hint($value);
+        $help = $view->vars['help'] ?? null;
 
-        if ($suggestion instanceof EmailAddress) {
-            $view->vars['help'] = $this->trans('email_address.suggestion', ['%address%' => $suggestion->toString()]);
-        } elseif ($this->addresses->isRole($value)) {
-            $view->vars['help'] = $this->trans('email_address.role');
-        } else {
+        if (null === $hint || ($help instanceof TranslatableInterface && !$this->translator instanceof TranslatorInterface)) {
             return;
         }
 
+        // The theme writes such a help as it is, and the hint quotes what the person typed.
+        if (true === ($view->vars['help_html'] ?? false)) {
+            $hint = htmlspecialchars($hint, \ENT_QUOTES | \ENT_SUBSTITUTE);
+        }
+
+        $view->vars['help'] = rtrim($hint.' '.$this->help($help, $view));
         $view->vars['help_translation_parameters'] = [];
         $view->vars['email_address_hint'] = true;
     }
@@ -107,6 +112,42 @@ final class EmailAddressType extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'phil_email_address';
+    }
+
+    private function hint(string $address): ?string
+    {
+        $suggestion = $this->suggester->suggest($address);
+
+        if ($suggestion instanceof EmailAddress) {
+            return $this->trans('email_address.suggestion', ['%address%' => $suggestion->toString()]);
+        }
+
+        return $this->addresses->isRole($address) ? $this->trans('email_address.role') : null;
+    }
+
+    /**
+     * The help text of the field, translated here since the theme no longer gets its parameters.
+     */
+    private function help(mixed $help, FormView $view): string
+    {
+        if ($help instanceof TranslatableInterface && $this->translator instanceof TranslatorInterface) {
+            return $help->trans($this->translator);
+        }
+
+        if (!\is_string($help) || '' === $help) {
+            return '';
+        }
+
+        $domain = $view->vars['translation_domain'] ?? null;
+
+        if (false === $domain) {
+            return $help;
+        }
+
+        /** @var array<string, mixed> $parameters */
+        $parameters = $view->vars['help_translation_parameters'] ?? [];
+
+        return $this->translator?->trans($help, $parameters, \is_string($domain) ? $domain : null) ?? strtr($help, $parameters);
     }
 
     /**

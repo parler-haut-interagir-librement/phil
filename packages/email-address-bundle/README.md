@@ -11,7 +11,7 @@ suit an application without Symfony.
   other: mail server looked up or not, disposable domains, denied domains, the only domains accepted.
 - **The email field.** `EmailAddressType` suggests the address meant when its domain is a slip of a known one —
   `ada@gmial.com` — and warns about a role address such as `info@`, without refusing either: in the browser through a
-  Stimulus controller and a live region, and without JavaScript as the field's help once the form is submitted.
+  Stimulus controller and a live region, and without JavaScript in the field's help once the form is submitted.
 - **The normalized form.** `EmailAddresses` compares two addresses, keys them by a fingerprint that does not give the
   address back, and tells a role address; it keeps the dots and the `+tag` of the person's address.
 - **The bounce rules.** A hard bounce suspends the address; soft bounces count up to a threshold within a window; an

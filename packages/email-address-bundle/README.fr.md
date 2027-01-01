@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0ed37a9860335df262e326796d5720ac23515d5289f74b698b14e3249720026 -->
+<!-- phil-dev source-sha256=b58f1b0690077eab9a447fe5b4ef34e4a85c05247b13713667bc18107c43ba87 -->
 # phil/email-address-bundle
 
 **Accepte les adresses courriel selon une politique par site et par liste, suggère dans le navigateur l'adresse voulue, et
@@ -12,7 +12,7 @@ conviennent à une application sans Symfony.
   superposées : serveur de courriel recherché ou non, domaines jetables, domaines refusés, seuls domaines acceptés.
 - **Le champ de courriel.** `EmailAddressType` suggère l'adresse voulue quand son domaine est une faute de frappe d'un
   domaine connu — `ada@gmial.com` — et avertit d'une adresse de rôle comme `info@`, sans refuser ni l'une ni l'autre :
-  dans le navigateur par un contrôleur Stimulus et une région vivante, et sans JavaScript comme aide du champ une fois
+  dans le navigateur par un contrôleur Stimulus et une région vivante, et sans JavaScript dans l'aide du champ une fois
   le formulaire soumis.
 - **La forme normalisée.** `EmailAddresses` compare deux adresses, les indexe par une empreinte qui ne redonne pas
   l'adresse, et reconnaît une adresse de rôle ; il garde les points et le `+tag` de l'adresse de la personne.

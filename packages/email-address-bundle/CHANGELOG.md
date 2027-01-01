@@ -14,6 +14,8 @@ The next version is 0.2.1-alpha.
 
 - `CacheBounceHistoryRepository` counts the soft bounces to the end of the window: the cache forgot them at its last
   second, and up to three days early with a window of 31 days or more.
+- Without JavaScript, the suggestion or the warning of `EmailAddressType` shows on a field that has a help text too,
+  before it: it was left out.
 
 ## 0.2.0-alpha - 2026-12-26
 
