@@ -114,7 +114,7 @@ final readonly class Groups
     public function revise(string $groupId, string $by, string $slug, string $name, string $description, Visibility $visibility, JoinPolicy $joinPolicy): Group
     {
         $group = $this->group($groupId);
-        self::organizer($this->groups->membership($group->id(), Identifier::member($by)));
+        $this->organizer($this->groups->membership($group->id(), Identifier::member($by)));
         $other = $this->groups->findBySlug(Identifier::slug($slug));
 
         if ($other instanceof Group && $other->id() !== $group->id()) {
@@ -133,7 +133,7 @@ final readonly class Groups
     public function delete(string $groupId, string $by): void
     {
         $organizer = $this->change($groupId, function (Group $group) use ($by): Membership {
-            $organizer = self::organizer($this->groups->currentMembership($group->id(), Identifier::member($by)));
+            $organizer = $this->organizer($this->groups->currentMembership($group->id(), Identifier::member($by)));
 
             foreach ($this->meetings->ofGroup($group->id(), Meetings::MAX_PER_GROUP) as $meeting) {
                 $this->meetings->remove($meeting);
@@ -188,7 +188,7 @@ final readonly class Groups
     public function invite(string $groupId, string $by, string $member): Membership
     {
         $group = $this->group($groupId);
-        $by = self::manager($this->groups->membership($group->id(), Identifier::member($by)))->member();
+        $by = $this->manager($this->groups->membership($group->id(), Identifier::member($by)))->member();
         $member = Identifier::member($member);
         $membership = $this->groups->membership($group->id(), $member);
 
@@ -209,7 +209,7 @@ final readonly class Groups
     public function approve(string $groupId, string $by, string $member): Membership
     {
         $group = $this->group($groupId);
-        $by = self::manager($this->groups->membership($group->id(), Identifier::member($by)))->member();
+        $by = $this->manager($this->groups->membership($group->id(), Identifier::member($by)))->member();
         $membership = $this->groups->membership($group->id(), Identifier::member($member));
 
         if (MembershipStatus::Requested !== $membership?->status()) {
@@ -241,7 +241,7 @@ final readonly class Groups
     public function remove(string $groupId, string $by, string $member): void
     {
         [$membership, $by] = $this->change($groupId, function (Group $group) use ($by, $member): array {
-            $manager = self::manager($this->groups->currentMembership($group->id(), Identifier::member($by)));
+            $manager = $this->manager($this->groups->currentMembership($group->id(), Identifier::member($by)));
             $membership = $this->groups->currentMembership($group->id(), Identifier::member($member)) ?? throw MembershipRefused::because('The person has no membership in the group.');
 
             if (!$manager->isOrganizer() && $membership->managesMembers()) {
@@ -262,7 +262,7 @@ final readonly class Groups
     public function changeRole(string $groupId, string $by, string $member, GroupRole $role): Membership
     {
         [$membership, $changed] = $this->change($groupId, function (Group $group) use ($by, $member, $role): array {
-            self::organizer($this->groups->currentMembership($group->id(), Identifier::member($by)));
+            $this->organizer($this->groups->currentMembership($group->id(), Identifier::member($by)));
             $membership = $this->groups->currentMembership($group->id(), Identifier::member($member));
 
             if (true !== $membership?->isActive()) {
@@ -413,8 +413,8 @@ final readonly class Groups
         $result = $this->groups->transactional(function () use ($id, $groupId, $change): mixed {
             try {
                 return $change($this->groups->lock($id) ?? throw GroupNotFound::named($groupId));
-            } catch (GroupsExceptionInterface $refusal) {
-                return $refusal;
+            } catch (GroupsExceptionInterface $groupsException) {
+                return $groupsException;
             }
         });
 
@@ -445,7 +445,7 @@ final readonly class Groups
         });
     }
 
-    private static function manager(?Membership $membership): Membership
+    private function manager(?Membership $membership): Membership
     {
         if (true !== $membership?->managesMembers()) {
             throw ActionNotAllowed::because('Only an organizer or a co-organizer manages the members of the group.');
@@ -454,7 +454,7 @@ final readonly class Groups
         return $membership;
     }
 
-    private static function organizer(?Membership $membership): Membership
+    private function organizer(?Membership $membership): Membership
     {
         if (true !== $membership?->isOrganizer()) {
             throw ActionNotAllowed::because('Only an organizer of the group does that.');

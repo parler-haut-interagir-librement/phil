@@ -147,7 +147,7 @@ final class SavesTest extends TestCase
     {
         $this->entityManager->getConnection()->executeStatement("CREATE TRIGGER full BEFORE INSERT ON phil_groups_membership BEGIN SELECT RAISE(ABORT, 'full'); END");
 
-        self::assertThrown(DriverException::class, 'full', fn () => $this->service->create('ana', 'chess', 'Chess'));
+        self::assertThrown(DriverException::class, 'full', fn (): Group => $this->service->create('ana', 'chess', 'Chess'));
 
         self::assertSame([0, 0, 0, 0], $this->rows());
     }
@@ -156,7 +156,7 @@ final class SavesTest extends TestCase
     {
         $service = $this->groupsOver($this->entityManager, ['nowhere']);
 
-        self::assertThrown(UnknownModule::class, 'nowhere', static fn () => $service->create('ana', 'chess', 'Chess'));
+        self::assertThrown(UnknownModule::class, 'nowhere', static fn (): Group => $service->create('ana', 'chess', 'Chess'));
 
         self::assertSame([0, 0, 0, 0], $this->rows());
     }
@@ -203,7 +203,7 @@ final class SavesTest extends TestCase
 
         foreach ([
             fn () => $this->service->remove($id, 'bo', 'cy'),
-            fn () => $this->service->changeRole($id, 'bo', 'cy', GroupRole::Organizer),
+            fn (): Membership => $this->service->changeRole($id, 'bo', 'cy', GroupRole::Organizer),
             fn () => $this->service->delete($id, 'bo'),
         ] as $change) {
             self::assertThrown(ActionNotAllowed::class, 'Only an organizer', $change);
@@ -232,7 +232,7 @@ final class SavesTest extends TestCase
         $store = $this->createMock(GroupRepositoryInterface::class);
         $store->method('transactional')->willReturnCallback(static fn (callable $work): mixed => $work());
         $store->method('lock')->willReturn($chess);
-        $store->method('currentMembership')->willReturnMap([
+        $store->expects($this->atLeast(2))->method('currentMembership')->willReturnMap([
             [$chess->id(), 'bo', new Membership($chess->id(), 'bo', GroupRole::Organizer, MembershipStatus::Active, $this->at('2026-12-01 10:00'))],
             [$chess->id(), 'ana', $member],
         ]);
@@ -246,6 +246,7 @@ final class SavesTest extends TestCase
     {
         $this->service->create('ana', 'chess', 'Chess');
         $this->service->create('ana', 'go', 'Go');
+
         $clearing = new readonly class($this->entityManager) implements EventDispatcherInterface {
             public function __construct(private EntityManagerInterface $entityManager)
             {

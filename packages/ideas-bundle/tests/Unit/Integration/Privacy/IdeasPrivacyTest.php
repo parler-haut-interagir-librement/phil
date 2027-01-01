@@ -75,6 +75,7 @@ final class IdeasPrivacyTest extends TestCase
         $world->statuses->change('mod', $one->id(), IdeaStatus::Planned);
         $world->clock->modify('+1 minute');
         $world->statuses->respond('mod', $other->id(), 'We are measuring it.');
+
         $opened = $world->consultations->open('mod', 'product', 'Which first?', [$one->id(), $other->id()], closesAt: new DateTimeImmutable('2026-12-10 10:00 UTC'));
         $at = new DateTimeImmutable('2026-12-03 10:00 UTC');
         $world->repository->saveConsultation(new Consultation('01JKC00000000000000000000A', 'product', 'poll-9', 'And then?', [$one->id(), $other->id()], ConsultationBallot::Single, 'lead', $at));

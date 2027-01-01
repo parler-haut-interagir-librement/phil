@@ -99,7 +99,7 @@ final class DoctrineRepositoriesTest extends RepositoryContract
             new DoctrineGroupRepository($first)->transactional(static function () use ($first, $second): void {
                 new DoctrineGroupRepository($first)->lock(self::CHESS);
                 $late = new DoctrineGroupRepository($second);
-                self::assertThrown(DriverException::class, 'database is locked', static fn () => $late->transactional(static fn (): ?Group => $late->lock(self::CHESS)));
+                self::assertThrown(DriverException::class, 'database is locked', static fn (): mixed => $late->transactional(static fn (): ?Group => $late->lock(self::CHESS)));
             });
         } finally {
             unlink($file);
@@ -113,6 +113,7 @@ final class DoctrineRepositoriesTest extends RepositoryContract
         $group = new Group(self::CHESS, 'chess', 'Chess', '', Visibility::Public, JoinPolicy::Open, 'ana', $at);
         $store->save($group);
         $store->saveMembership(new Membership(self::CHESS, 'bo', GroupRole::Member, MembershipStatus::Active, $at));
+
         $connection = $this->entityManager->getConnection();
         $connection->executeStatement("UPDATE phil_groups_group SET name = 'Chess club'");
         $connection->executeStatement("UPDATE phil_groups_membership SET role = 'organizer'");

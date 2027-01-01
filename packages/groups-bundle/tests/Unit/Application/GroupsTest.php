@@ -170,7 +170,7 @@ final class GroupsTest extends TestCase
         foreach ([
             fn () => $this->world->groups->leave($id, 'ana'),
             fn () => $this->world->groups->remove($id, 'ana', 'bo'),
-            fn () => $this->world->groups->changeRole($id, 'ana', 'bo', GroupRole::Member),
+            fn (): Membership => $this->world->groups->changeRole($id, 'ana', 'bo', GroupRole::Member),
             fn () => $this->world->groups->delete($id, 'ana'),
         ] as $change) {
             self::assertThrown(GroupNotFound::class, $id, $change);

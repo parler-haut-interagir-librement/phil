@@ -260,6 +260,7 @@ final class SupportsTest extends TestCase
         $idea = $world->idea();
         $world->supports->support('bob', $idea->id());
         $world->supports->support('cy', $idea->id());
+
         $supportedAt = $world->clock->now();
         $world->clock->modify('+1 hour');
         $world->events->clear();

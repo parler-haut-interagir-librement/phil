@@ -107,6 +107,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
 
         $connection = $entityManager->getConnection();
         $connection->executeStatement('ALTER TABLE phil_groups_membership DROP COLUMN joined_at');
+
         $manager = $connection->createSchemaManager();
         $table = $this->schema($entityManager)->getTable('phil_groups_membership');
         $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName('phil_groups_membership'), $table));

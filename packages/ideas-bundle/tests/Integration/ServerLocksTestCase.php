@@ -87,6 +87,7 @@ abstract class ServerLocksTestCase extends TestCase
 
         $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
         $connection->executeStatement($this->waitOneSecond());
+
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
 

@@ -149,7 +149,7 @@ final class DoctrineIdeaRepositoryTest extends RepositoryContract
             new DoctrineIdeaRepository($first)->save(new Idea(self::I1, 'product', 'ana', 'A dark theme for the editor', 'Text.', $this->at('2026-12-01 10:00')));
 
             new DoctrineIdeaRepository($first)->change(self::I1, static function () use ($second): void {
-                self::assertThrown(DriverException::class, 'database is locked', static fn () => new DoctrineIdeaRepository($second)->change(self::I1, static function (): void {}));
+                self::assertThrown(DriverException::class, 'database is locked', static fn (): ?Idea => new DoctrineIdeaRepository($second)->change(self::I1, static function (): void {}));
             });
         } finally {
             unlink($file);

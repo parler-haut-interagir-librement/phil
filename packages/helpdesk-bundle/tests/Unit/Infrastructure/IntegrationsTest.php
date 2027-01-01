@@ -159,6 +159,7 @@ final class IntegrationsTest extends TestCase
         $left = $desk->open('ada');
         $desk->helpdesk->reply($left, Desk::id('agent-1'), 'Looking into it.');
         $desk->helpdesk->releaseAgent(Desk::id('agent-1'));
+
         $current = $desk->open('bob');
         $desk->helpdesk->reply($current, Desk::id('agent-2'), 'Hi');
         $desk->helpdesk->reply($current, Desk::id('agent-1'), 'Hi too');
