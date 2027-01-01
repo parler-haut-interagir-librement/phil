@@ -8,6 +8,7 @@ use LogicException;
 use Phil\StandardWebhooks\Signer;
 use Phil\StandardWebhooks\WebhookId;
 use Phil\StandardWebhooks\WebhookTimestamp;
+use Phil\StandardWebhooksBundle\Application\SigningKeys;
 use Phil\StandardWebhooksBundle\Application\SigningKeySource;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -19,8 +20,8 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * One attempt of a delivery: the body signed with the keys of the signing key source at the current time, sent as a
- * JSON `POST` that follows no redirect. A new delivery gets a new id; **a retry passes the id of the first attempt**, so that
+ * One attempt of a delivery: the body signed at the current time with the receiver's own keys, or those of the signing
+ * key source, sent as a JSON `POST` that follows no redirect. A new delivery gets a new id; **a retry passes the id of the first attempt**, so that
  * the receiver's deduplication absorbs it. The retry schedule is the application's; the wait a receiver asks for with
  * `Retry-After` is logged, and given by `DeliveryFailed::$retryAfter`.
  *
@@ -56,12 +57,14 @@ final readonly class WebhookSender
 
     /**
      * @param array<string, string> $headers more headers
+     * @param SigningKeys|null      $keys    the receiver's own keys, in place of those of the signing key source; never
+     *                                       put them in a queued message
      *
      * @return WebhookId the id of the delivery, to retry with
      *
      * @throws DeliveryFailed when the receiver does not answer `2xx`, or the store of the signing keys fails
      */
-    public function send(string $url, string $body, ?WebhookId $id = null, array $headers = []): WebhookId
+    public function send(string $url, string $body, ?WebhookId $id = null, array $headers = [], ?SigningKeys $keys = null): WebhookId
     {
         if (!$this->client instanceof HttpClientInterface) {
             throw new LogicException('Sending webhooks needs an HTTP client: enable framework.http_client.');
@@ -75,12 +78,12 @@ final readonly class WebhookSender
         }
 
         try {
-            $keys = $this->keys->signingKeys();
+            $signingKeys = ($keys ?? $this->keys)->signingKeys();
         } catch (RuntimeException $runtimeException) {
             throw DeliveryFailed::unsigned($id, $runtimeException);
         }
 
-        [$key, $others] = $keys->split();
+        [$key, $others] = $signingKeys->split();
         $signed = $this->signer->sign($id, WebhookTimestamp::fromDateTime($this->clock->now()), $body, $key, ...$others);
 
         try {

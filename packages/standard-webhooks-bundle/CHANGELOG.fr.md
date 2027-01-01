@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0359a1e9fa399ecaca9dfcf34fac3d99453013542db4ac6e095bf3f12d715479 -->
+<!-- phil-dev source-sha256=ea613b529638f9b2bffa60ebcbc90adfb6bde73f285279ffaa27ad2dac415c0f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.8.1-alpha.
+La prochaine version est la 0.9.0-alpha.
+
+### Sécurité
+
+- `WebhookSender::send()` prend les clés d'un récepteur, `$keys`, à la place des clés communes : des récepteurs qui
+  partageaient un secret `whsec_` pouvaient signer de fausses livraisons les uns aux autres. La documentation le dit
+  ([plusieurs récepteurs](doc/fr/sending.md#plusieurs-récepteurs)).
 
 ### Modifié
 

@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.8.1-alpha.
+The next version is 0.9.0-alpha.
+
+### Security
+
+- `WebhookSender::send()` takes the keys of one receiver, `$keys`, in place of the common ones: receivers that shared a
+  `whsec_` secret could sign false deliveries to each other. The documentation says so
+  ([several receivers](doc/sending.md#several-receivers)).
 
 ### Changed
 

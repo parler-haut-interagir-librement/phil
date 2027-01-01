@@ -22,6 +22,7 @@ try {
 | `$body` | The exact bytes signed and sent |
 | `$id` | `null` for a new delivery, which gets `WebhookId::generate()`; **the first attempt's id for a retry**, so that the receiver's deduplication absorbs it |
 | `$headers` | More headers; `Content-Type` replaces `application/json`, the three signature headers cannot be replaced |
+| `$keys` | The receiver's own `SigningKeys`, in place of the common ones: see [Several receivers](#several-receivers) |
 
 It returns the delivery's id; it throws `DeliveryFailed` when the receiver answers outside `2xx`, does not answer, or
 has a URL the sender refuses, or when the store of the signing keys fails past their grace. `DeliveryFailed::$retryable`
@@ -77,6 +78,23 @@ Without the `http_client` service (`framework.http_client`), `send()` throws a `
 key, too. The signing keys may come from a remote store, or a secret of Symfony's vault, rather than
 `signing_keys`: see [Configuration](configuration.md#signing-keys-from-a-remote-store).
 
+## Several receivers
+
+Every delivery is signed with the same `signing_keys`, whoever receives it, unless `send()` is given other ones. **Never
+give one `whsec_` secret to two receivers**: each could sign a false delivery to the other. Give each receiver its own
+key with `$keys`. Read it from your secret store when you send, never from the message:
+
+```php
+use Phil\StandardWebhooksBundle\Application\SigningKeys;
+
+$sender->send($receiverUrl, $body, $id, keys: SigningKeys::fromStrings([$receiverKey]));
+```
+
+With a `whsk_` key shared by several, a receiver cannot sign, but it can pass on a delivery it received, as it is, and
+the other accepts it while its timestamp is within the tolerance. Put an `audience` in the body, a different one for each
+receiver, and have each receiver require its own. `webhook.transport` always signs with the common keys: a key in a
+`Subscriber` would travel with each queued message. Use a `whsk_` key and an `audience` there.
+
 ## Through the Webhook component
 
 Symfony's Webhook component sends a `RemoteEvent` to a `Subscriber` through its `webhook.transport` service, directly
@@ -97,7 +115,7 @@ use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Symfony\Component\Webhook\Subscriber;
 
 $subscriber = new Subscriber('https://shop.example/webhooks', StandardWebhooksRequestSigner::SUBSCRIBER_SECRET);
-$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1']]);
+$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1'], 'audience' => 'shop']);
 
 $bus->dispatch(new SendWebhookMessage($subscriber, $event));   // or $transport->send($subscriber, $event)
 ```

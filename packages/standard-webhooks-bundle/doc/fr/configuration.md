@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18eae0b224963f2df80808a0ca978255a6d0701a17fcf7ba7576aee40b637836 -->
+<!-- phil-dev source-sha256=6b1fe31fcff3ea8f4292aa0f0b2583fde22495cd21d0000b5a36aad99da149e9 -->
 # Configuration
 
 ```yaml
@@ -96,7 +96,8 @@ bin/console phil:standard-webhooks:generate-key v1     # v1: one whsec_… share
 ```
 
 La commande affiche les clés une seule fois et ne garde rien : placez le secret dans le magasin de secrets de
-l'application.
+l'application. Donnez à chaque récepteur sa propre clé : voyez
+[Plusieurs récepteurs](sending.md#plusieurs-récepteurs).
 
 ## Les services
 

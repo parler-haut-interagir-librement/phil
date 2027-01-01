@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88ea383e6adeeb53d6e958a25e5cba6553426273a3cb719714dbee3d0165b4ec -->
+<!-- phil-dev source-sha256=81969990dcd0814918933b81015b82c659adda3831a830b7acd0493e6fffcc38 -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -23,6 +23,7 @@ try {
 | `$body` | Les octets exacts signés et envoyés |
 | `$id` | `null` pour une nouvelle livraison, qui reçoit `WebhookId::generate()` ; **l'identifiant de la première tentative pour une nouvelle tentative**, pour que la déduplication du récepteur l'absorbe |
 | `$headers` | Des en-têtes de plus ; `Content-Type` remplace `application/json`, les trois en-têtes de signature ne peuvent pas être remplacés |
+| `$keys` | Les `SigningKeys` propres au récepteur, à la place des clés communes : voyez [Plusieurs récepteurs](#plusieurs-récepteurs) |
 
 Il retourne l'identifiant de la livraison ; il lance `DeliveryFailed` quand le récepteur répond hors de `2xx`, ne répond
 pas, ou a une URL que l'expéditeur refuse, ou quand le magasin des clés de signature échoue au-delà de leur délai de
@@ -83,6 +84,25 @@ aussi. Les clés de signature peuvent venir d'un magasin distant, ou d'un secret
 `signing_keys` : voyez
 [Configuration](configuration.md#des-clés-de-signature-dans-un-magasin-distant).
 
+## Plusieurs récepteurs
+
+Chaque livraison est signée avec les mêmes `signing_keys`, quel que soit son destinataire, à moins d'en donner d'autres à
+`send()`. **Ne donnez jamais un même secret `whsec_` à deux récepteurs** : chacun pourrait signer une fausse livraison à
+l'autre. Donnez à chaque récepteur sa propre clé par `$keys`. Lisez-la dans votre coffre au moment d'envoyer, jamais dans
+le message :
+
+```php
+use Phil\StandardWebhooksBundle\Application\SigningKeys;
+
+$sender->send($receiverUrl, $body, $id, keys: SigningKeys::fromStrings([$receiverKey]));
+```
+
+Avec une clé `whsk_` commune à plusieurs, un récepteur ne peut pas signer, mais il peut transmettre telle quelle une
+livraison reçue, et l'autre l'accepte tant que son horodatage est dans la tolérance. Mettez une `audience` dans le corps,
+différente pour chaque récepteur, et que chacun exige la sienne. `webhook.transport` signe toujours avec les clés
+communes : une clé dans un `Subscriber` voyagerait avec chaque message en file. Employez-y une clé `whsk_` et une
+`audience`.
+
 ## Par le composant Webhook
 
 Le composant Webhook de Symfony envoie un `RemoteEvent` à un `Subscriber` par son service `webhook.transport`, en
@@ -103,7 +123,7 @@ use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Symfony\Component\Webhook\Subscriber;
 
 $subscriber = new Subscriber('https://shop.example/webhooks', StandardWebhooksRequestSigner::SUBSCRIBER_SECRET);
-$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1']]);
+$event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->format(DATE_RFC3339), 'data' => ['id' => 'inv_1'], 'audience' => 'shop']);
 
 $bus->dispatch(new SendWebhookMessage($subscriber, $event));   // or $transport->send($subscriber, $event)
 ```

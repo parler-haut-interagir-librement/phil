@@ -8,6 +8,7 @@ use ArrayObject;
 use DateTimeImmutable;
 use LogicException;
 use Phil\StandardWebhooks\Exception\WebhookException;
+use Phil\StandardWebhooks\Exception\WebhookRejected;
 use Phil\StandardWebhooks\FixedKeys;
 use Phil\StandardWebhooks\HmacSecret;
 use Phil\StandardWebhooks\Signer;
@@ -111,6 +112,47 @@ final class WebhookSenderTest extends TestCase
         }
 
         self::assertSame([['notice', 'The webhook {id} was answered {status}: its receiver asks to retry after {retry_after} seconds.', ['id' => 'msg_1', 'status' => 429, 'retry_after' => 120]]], $logger->cleanLogs());
+    }
+
+    public function testEachReceiverIsSentToWithItsOwnKeys(): void
+    {
+        $sent = [];
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {
+            $sent[] = $options;
+
+            return new MockResponse('', ['http_code' => 204]);
+        });
+        $source = new class implements SigningKeySource {
+            public function signingKeys(): SigningKeys
+            {
+                throw new RuntimeException('The store of the common keys is down.');
+            }
+        };
+        $now = new DateTimeImmutable('2026-11-03 12:00');
+        $sender = new WebhookSender($client, new Signer(), $source, $this->clock($now), allowPrivateNetworks: true);
+        $shop = HmacSecret::generate();
+        $partner = HmacSecret::generate();
+
+        $sender->send('https://shop.example/hook', self::BODY, keys: new SigningKeys($shop));
+        $sender->send('https://partner.example/hook', self::BODY, keys: new SigningKeys($partner));
+
+        $receive = function (HmacSecret $key, int $delivery) use (&$sent, $now): string {
+            $headers = $this->headers($sent[$delivery]['headers']);
+
+            return new WebhookReceiver(new FixedKeys($key), Tolerance::ofSeconds(60))->receive(WebhookHeaders::fromStrings($headers['webhook-id'], $headers['webhook-timestamp'], $headers['webhook-signature']), self::BODY, $now)->rawBody;
+        };
+        self::assertSame([self::BODY, self::BODY], [$receive($shop, 0), $receive($partner, 1)]);
+
+        $this->expectException(WebhookRejected::class);
+        $receive($shop, 1);
+    }
+
+    public function testKeysGivenEmptyDoNotFallBackOnTheCommonOnes(): void
+    {
+        $sender = new WebhookSender(new MockHttpClient(static fn (): MockResponse => self::fail('An unsigned delivery was sent.')), new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock(), allowPrivateNetworks: true);
+
+        $this->expectException(LogicException::class);
+        $sender->send('https://hooks.example/hook', self::BODY, keys: new SigningKeys());
     }
 
     public function testARedirectIsNotFollowed(): void

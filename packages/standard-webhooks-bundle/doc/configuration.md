@@ -93,6 +93,7 @@ bin/console phil:standard-webhooks:generate-key v1     # v1: one whsec_… share
 ```
 
 The command prints the keys once and keeps nothing: put the secret in the application's secret store.
+Give each receiver its own key: see [Several receivers](sending.md#several-receivers).
 
 ## The services
 
