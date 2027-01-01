@@ -117,6 +117,7 @@ final class FeedTest extends TestCase
     {
         $this->trail->record('quiet', ['row' => 1]);
         $this->trail->record('quiet', ['row' => 2]);
+
         $feed = new DashboardFeed($this->rows, $this->exporter, $this->checkpoints, batch: 2);
 
         foreach (range(1, 4) as $row) {
@@ -144,7 +145,9 @@ final class FeedTest extends TestCase
 
         self::assertSame(['a' => 1, 'b' => 1, 'c' => 1], $feed->feed(max: 3));
         self::assertSame(['a' => 3, 'c' => 6], $feed->feed(max: 9));
-        self::assertSame(['a' => 2, 'c' => 2], $feed->feed(['a', 'a', 'c'], 4), 'A segment named twice has one share.');
+
+        $again = new DashboardFeed($this->rows, $this->exporter, $this->checkpoints, 'again');
+        self::assertSame(['a' => 3, 'c' => 3], $again->feed(['a', 'a', 'c'], 6), 'A segment named twice has one share.');
     }
 
     public function testARunReadsNoMoreThanItMaySendAndNeverReadsForNothing(): void
