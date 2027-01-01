@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0904bfbf62cc6bd8ac905207d9f8076c1cf64fe1643ebf2915fda496ad9e919e -->
+<!-- phil-dev source-sha256=94a39df17ecb7b18c1877101609b44ada24a2ca03cd767df53f2beea47e8036f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -52,6 +52,8 @@ La prochaine version est la 0.11.0-alpha.
 - Un message envoyé une deuxième fois, après l'arrêt d'un *worker* avant qu'il ait noté le premier envoi, porte le même
   `Message-ID`, pour que la boîte reconnaisse la copie. La documentation le promettait pour les confirmations, et rien
   ne le faisait.
+- Un profil arrivé à son plafond du jour ne dépense plus la cadence du domaine destinataire, et ses messages attendent
+  tout de suite le lendemain, au lieu de redemander chaque minute.
 
 ## 0.10.0-alpha - 2026-12-29
 

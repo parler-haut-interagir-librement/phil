@@ -8,6 +8,7 @@ use Override;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\RateLimiter\RateLimit;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\StorageInterface;
 
@@ -27,6 +28,16 @@ final readonly class RateLimiterSendThrottle implements SendThrottle
     #[Override]
     public function wait(SenderProfile $profile, string $domain): int
     {
+        // Read before the pace is spent, and taken after it: a message refused takes neither. Two workers may still meet
+        // between the two, which loses one message of the pace and never passes the ceiling.
+        $cap = null === $profile->dailyCap ? null : new RateLimiterFactory(['id' => 'phil_newsletter_cap', 'policy' => 'fixed_window', 'limit' => $profile->dailyCap, 'interval' => '1 day'], $this->storage)
+            ->create($profile->name);
+        $left = $cap?->consume(0);
+
+        if ($left instanceof RateLimit && $left->getRemainingTokens() < 1) {
+            return $this->seconds($left->getRetryAfter()->getTimestamp());
+        }
+
         $domain = strtolower($domain);
         $rate = $profile->rateFor($domain);
         $pace = new RateLimiterFactory(['id' => 'phil_newsletter_pace', 'policy' => 'token_bucket', 'limit' => $rate, 'rate' => ['interval' => '1 minute', 'amount' => $rate]], $this->storage)
@@ -37,15 +48,9 @@ final readonly class RateLimiterSendThrottle implements SendThrottle
             return $this->seconds($pace->getRetryAfter()->getTimestamp());
         }
 
-        if (null === $profile->dailyCap) {
-            return 0;
-        }
+        $taken = $cap?->consume();
 
-        $cap = new RateLimiterFactory(['id' => 'phil_newsletter_cap', 'policy' => 'fixed_window', 'limit' => $profile->dailyCap, 'interval' => '1 day'], $this->storage)
-            ->create($profile->name)
-            ->consume();
-
-        return $cap->isAccepted() ? 0 : $this->seconds($cap->getRetryAfter()->getTimestamp());
+        return !$taken instanceof RateLimit || $taken->isAccepted() ? 0 : $this->seconds($taken->getRetryAfter()->getTimestamp());
     }
 
     private function seconds(int $until): int

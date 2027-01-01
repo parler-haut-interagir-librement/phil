@@ -46,6 +46,8 @@ The next version is 0.11.0-alpha.
   person, not the list, and the second request waited without a message.
 - A message sent a second time, after a worker stopped before it could note the first, carries the same `Message-ID`, so
   that a mailbox can tell the copy. The documentation promised it for confirmations, and nothing did it.
+- A profile at its daily ceiling no longer spends the pace of the recipient's domain, and its messages wait for the next
+  day at once, instead of asking again every minute.
 
 ## 0.10.0-alpha - 2026-12-29
 
