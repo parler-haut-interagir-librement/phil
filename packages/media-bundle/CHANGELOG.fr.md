@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aeebba585054665fb7f5a10ea29e92df3df39d8909d7ff0020845767f3a7e29f -->
+<!-- phil-dev source-sha256=e59b474b95d349221c23545a6a6b7ea5cc957a0ca18a0af7878af9bc4cfa9ccd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.9.0-alpha.
 
 - `DerivedFilesDeletionRepository` gagne `left()`, à ajouter à une implémentation à vous.
 - La clé d'une image rendue porte l'empreinte de son format : un code qui lit lui-même `formats/` doit suivre.
+- Les dépendances de développement prennent `phil/browser-security-bundle` 0.3.5, qui fait jouer les fichiers M4A, FLAC
+  et AAC.
 
 ### Corrigé
 

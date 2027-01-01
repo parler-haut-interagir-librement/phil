@@ -23,6 +23,7 @@ The next version is 0.9.0-alpha.
 
 - `DerivedFilesDeletionRepository` gains `left()`, which an implementation of your own adds.
 - The key of a rendering carries the fingerprint of its format: code that reads `formats/` itself has to follow.
+- The development requirements take `phil/browser-security-bundle` 0.3.5, which plays M4A, FLAC and AAC files.
 
 ### Fixed
 

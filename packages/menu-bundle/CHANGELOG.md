@@ -13,6 +13,10 @@ The next version is 0.1.6-alpha.
 If your application overrides `menu.html.twig` or `cards.html.twig`, copy the name of the `<nav>` and the cards without
 a link.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - The menu's `<nav>` has a name for screen readers. A card shows its date without a count, and one that leads nowhere is

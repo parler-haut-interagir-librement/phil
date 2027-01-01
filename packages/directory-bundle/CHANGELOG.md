@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.0-alpha. The two tables gain columns, and the claims have a
+The next version is 0.5.0-alpha.
+
+The two tables gain columns, and the claims have a
 table of their own: see
 [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
 

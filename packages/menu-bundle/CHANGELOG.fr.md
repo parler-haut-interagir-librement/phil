@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fabf0a422e3925869cc5514227f966fd1b4850203490b65f5c0bbbef454281be -->
+<!-- phil-dev source-sha256=ce481d6e7bf430b8d3efd06a51e0d155095733ed695407a3ce182cb0b8834b4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.1.6-alpha.
 
 Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le nom du `<nav>` et les cartes sans lien.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.0-alpha. Two tables change, `phil_content_route` and `phil_content_single_root`, to migrate before
+The next version is 0.7.0-alpha.
+
+Two tables change, `phil_content_route` and `phil_content_single_root`, to migrate before
 the new code serves requests ([doc/storage.md](doc/storage.md#upgrading-from-06)).
 
 ### Added

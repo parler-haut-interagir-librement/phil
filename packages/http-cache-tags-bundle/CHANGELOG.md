@@ -18,6 +18,7 @@ The next version is 0.3.0-alpha.
 ### Changed
 
 - The documentation says that a soft purge may still show withdrawn content for a while.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

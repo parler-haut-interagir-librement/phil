@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cef85e0f6fc208912959e339607b1f8b4cd872e2b8c030bdedf04244e85dd356 -->
+<!-- phil-dev source-sha256=4152b4e5e85fdd9e5903e8f4086dcfa41370ff96dc3baf16ed010524d4089b72 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ conteneur ne se construit plus. Si votre application remplace `document.html.twi
   commande `phil:legal-notices:freeze <document> <numéro>`. Lancez-la avant de changer l'éditeur ou une durée de
   conservation ; `phil:legal-notices:check` note les anciennes versions qui montrent les valeurs d'aujourd'hui, son code
   de sortie inchangé.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+- Exige `phil/legal-notices` 0.3, qui refuse deux écritures d'une même locale.
 
 ### Corrigé
 

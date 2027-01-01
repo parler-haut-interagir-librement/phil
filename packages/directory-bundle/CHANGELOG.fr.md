@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34f9f5752ae654c63d38c4db5dfd6bf11c924cdc561b6dac239f973a292451e7 -->
+<!-- phil-dev source-sha256=a2171dc4745c6e6760a21b812aaad35eef2b053095e8ed04585c98243e1ce271 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes, et les demandes ont leur
+La prochaine version est la 0.5.0-alpha.
+
+Les deux tables gagnent des colonnes, et les demandes ont leur
 propre table : voir
 [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
 

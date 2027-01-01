@@ -20,6 +20,11 @@ the link that replaces the sections of today under an old policy.
   command `phil:legal-notices:freeze <document> <number>`. Run it before you change the publisher or a retention period;
   `phil:legal-notices:check` notes the old versions that show the values of today, its exit code unchanged.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+- Requires `phil/legal-notices` 0.3, which refuses two writings of a locale.
+
 ### Fixed
 
 - A body, a summary or a consent category given twice for a locale, as `fr-CA` and `fr_CA`, fails the container build,

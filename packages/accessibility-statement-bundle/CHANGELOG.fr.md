@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51b70b277693b6ba17c4aad982619d2ad36e77ef755bba8dd7f9dae64932545f -->
+<!-- phil-dev source-sha256=f6e3d4730f8097244c8dd80626ff4ee8414dea45cba2a204492a224a38597dd1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.3.1-alpha.
 
 - Exige `phil/accessibility-check` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
+- Exige `phil/accessibility-statement` 0.1.6-alpha, sa dernière version de sécurité ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

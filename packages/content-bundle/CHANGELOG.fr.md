@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e566a16426e15f2af7be1a01ee2939961d9bc96d0a3e0a798c7891d8679b5ffb -->
+<!-- phil-dev source-sha256=b40f0cff9b7af15328fcb88f4532e352b06caa16261104bd2503bbad72db76c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.0-alpha. Deux tables changent, `phil_content_route` et `phil_content_single_root`, à migrer
+La prochaine version est la 0.7.0-alpha.
+
+Deux tables changent, `phil_content_route` et `phil_content_single_root`, à migrer
 avant que le nouveau code serve des requêtes ([doc/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-06)).
 
 ### Ajouté

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a02ce28ebcff63332eaa77db92763f08b654ab0bf216ad12cd29e5d061bde47 -->
+<!-- phil-dev source-sha256=d939562b0805846c8d8617b58810762f55e7d729722405379c72105d207372fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - La documentation dit qu'une purge douce peut encore montrer un moment un contenu retiré.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 
