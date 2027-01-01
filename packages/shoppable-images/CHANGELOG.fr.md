@@ -7,6 +7,15 @@ Tous les changements notables de `phil/shoppable-images` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Sur un téléphone, une carte garde sa hauteur quand les barres du navigateur vont et viennent : elle est mesurée en
+  `svh`, comme les panneaux de `phil/ux-css`, et non plus en `dvh`.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté

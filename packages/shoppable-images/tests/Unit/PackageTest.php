@@ -23,4 +23,14 @@ final class PackageTest extends TestCase
         self::assertSame(['psr-4' => ['Phil\\ShoppableImages\\' => 'src/']], $autoload);
         self::assertDirectoryExists($directory.'/src');
     }
+
+    /**
+     * In dvh, a height follows the bars of a phone's browser, and a card jumps while the page scrolls.
+     */
+    public function testNoHeightFollowsTheBarsOfAPhone(): void
+    {
+        foreach (['shoppable-image', 'shoppable-editor'] as $sheet) {
+            self::assertStringNotContainsString('dvh', (string) file_get_contents(\dirname(__DIR__, 2).'/assets/styles/'.$sheet.'.css'));
+        }
+    }
 }
