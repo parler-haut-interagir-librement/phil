@@ -49,17 +49,31 @@ final class Announcements
      */
     public function release(array $migrations): Release
     {
-        $notes = [];
-        $news = [];
+        return Release::joining($this->releases($migrations));
+    }
+
+    /**
+     * What each of the migrations given announces, those that announce nothing left out, then nothing more is kept.
+     *
+     * @param list<string> $migrations
+     *
+     * @return array<string, Release>
+     */
+    public function releases(array $migrations): array
+    {
+        $releases = [];
 
         foreach ($migrations as $migration) {
-            array_push($notes, ...$this->notes[$migration] ?? []);
-            array_push($news, ...$this->news[$migration] ?? []);
+            $release = new Release($this->notes[$migration] ?? [], $this->news[$migration] ?? []);
+
+            if (!$release->isEmpty()) {
+                $releases[$migration] = $release;
+            }
         }
 
         $this->clear();
 
-        return new Release($notes, $news);
+        return $releases;
     }
 
     /**

@@ -25,7 +25,10 @@ use Phil\Migration\AnnouncingMigrationFactory;
 use Phil\Migration\AnnouncingMigrator;
 use Phil\Migration\Channel;
 use Phil\Migration\Content;
+use Phil\Migration\Release;
 use Phil\Migration\Tests\Unit\Fixtures\Failing\Version1Kept;
+use Phil\Migration\Tests\Unit\Fixtures\Failing\Version2Broken;
+use Phil\Migration\Tests\Unit\Fixtures\MemoryPendingAnnouncements;
 use Phil\Migration\Tests\Unit\Fixtures\Migrations\Version1Calendar;
 use Phil\Migration\Tests\Unit\Fixtures\Migrations\Version2Plain;
 use Phil\Migration\Tests\Unit\Fixtures\Migrations\Version3Skipped;
@@ -49,11 +52,14 @@ final class MigrationsTest extends TestCase
 
     private Announcements $announcements;
 
+    private MemoryPendingAnnouncements $pending;
+
     #[Override]
     protected function setUp(): void
     {
         $this->publisher = new RecordingPublisher();
         $this->announcements = new Announcements();
+        $this->pending = new MemoryPendingAnnouncements();
     }
 
     public function testARunIsAnnouncedOnceWithTheMigrationsThatRan(): void
@@ -77,7 +83,7 @@ final class MigrationsTest extends TestCase
         self::assertTrue($this->announcements->release([Version1Calendar::class])->isEmpty());
     }
 
-    public function testAFailedRunAnnouncesWhatStays(): void
+    public function testAFailedRunAnnouncesNothing(): void
     {
         try {
             $this->migrate('Failing');
@@ -86,7 +92,9 @@ final class MigrationsTest extends TestCase
             self::assertSame('Broken.', $runtimeException->getMessage());
         }
 
-        self::assertSame([['alice', "# New release\n\n* Gardée."]], $this->publisher->published);
+        self::assertSame([], $this->publisher->published);
+        self::assertEquals([Version1Kept::class => new Release([['fr' => '* Gardée.']])], $this->pending->releases);
+        self::assertTrue($this->announcements->release([Version2Broken::class])->isEmpty());
     }
 
     public function testAFailedRunThatWasAllOrNothingAnnouncesNothing(): void
@@ -98,6 +106,8 @@ final class MigrationsTest extends TestCase
         }
 
         self::assertSame([], $this->publisher->published);
+        self::assertSame(0, $this->pending->uses);
+        self::assertTrue($this->announcements->release([Version1Kept::class])->isEmpty());
     }
 
     public function testNothingToRunAnnouncesNothing(): void
@@ -105,6 +115,7 @@ final class MigrationsTest extends TestCase
         $this->migrate('Migrations', untilLatest: false);
 
         self::assertSame([], $this->publisher->published);
+        self::assertSame(0, $this->pending->uses);
     }
 
     public function testAMigrationNotGivenTheAnnouncementsSaysSo(): void
@@ -145,7 +156,7 @@ final class MigrationsTest extends TestCase
 
         $factory = DependencyFactory::fromConnection(new ExistingConfiguration($configuration), new ExistingConnection(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true])));
         $factory->setDefinition(MigrationFactory::class, static fn (DependencyFactory $factory): MigrationFactory => new AnnouncingMigrationFactory($factory->getMigrationFactory(), $announcements));
-        $factory->setDefinition(Migrator::class, static fn (DependencyFactory $factory): Migrator => new AnnouncingMigrator($factory->getMigrator(), $announcements, $announcer));
+        $factory->setDefinition(Migrator::class, fn (DependencyFactory $factory): Migrator => new AnnouncingMigrator($factory->getMigrator(), $announcements, $announcer, $this->pending));
         $factory->getMetadataStorage()->ensureInitialized();
 
         $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($factory->getVersionAliasResolver()->resolveVersionAlias($untilLatest ? 'latest' : 'current'));

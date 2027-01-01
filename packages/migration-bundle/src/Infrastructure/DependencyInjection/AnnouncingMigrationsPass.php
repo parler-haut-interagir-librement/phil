@@ -4,22 +4,28 @@ declare(strict_types=1);
 
 namespace Phil\MigrationBundle\Infrastructure\DependencyInjection;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\Migrations\Migrator;
+use Doctrine\Migrations\Version\Comparator;
 use Doctrine\Migrations\Version\MigrationFactory;
 use Phil\Migration\Announcements;
 use Phil\Migration\Announcer;
 use Phil\Migration\Announcing;
 use Phil\Migration\AnnouncingMigrationFactory;
 use Phil\Migration\AnnouncingMigrator;
+use Phil\Migration\Contract\PendingAnnouncements;
+use Phil\Migration\Dbal\DbalPendingAnnouncements;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Wraps the migration factory and the migrator of DoctrineMigrationsBundle: the migrations get the announcements of
- * the run, and the run is announced once it is over.
+ * the run, and the run is announced once it succeeds. What a failed run leaves in place waits in the database that is
+ * migrated, unless the application gave its own `PendingAnnouncements`.
  *
  * A factory or a migrator the application gave in `doctrine_migrations.services` is decorated; otherwise the one
  * Doctrine Migrations makes is wrapped, as it is built while the dependency factory resolves it.
@@ -54,7 +60,19 @@ final readonly class AnnouncingMigrationsPass implements CompilerPassInterface
         $this->wrap($container, MigrationFactory::class, self::FACTORY_ID, AnnouncingMigrationFactory::class, 'getMigrationFactory', [new Reference(Announcements::class)]);
 
         if ($container->hasDefinition(Announcer::class)) {
-            $this->wrap($container, Migrator::class, self::MIGRATOR_ID, AnnouncingMigrator::class, 'getMigrator', [new Reference(Announcements::class), new Reference(Announcer::class)]);
+            if (!$container->has(PendingAnnouncements::class)) {
+                $container->register(PendingAnnouncements::class, DbalPendingAnnouncements::class)
+                    ->setFactory([DbalPendingAnnouncements::class, 'beside'])
+                    ->setArguments([$this->made(Connection::class, 'getConnection')]);
+            }
+
+            $this->wrap($container, Migrator::class, self::MIGRATOR_ID, AnnouncingMigrator::class, 'getMigrator', [
+                new Reference(Announcements::class),
+                new Reference(Announcer::class),
+                new Reference(PendingAnnouncements::class),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                $this->made(Comparator::class, 'getVersionComparator'),
+            ]);
         }
 
         foreach (array_keys($container->findTaggedServiceIds(self::MIGRATION_TAG)) as $id) {
@@ -77,9 +95,9 @@ final readonly class AnnouncingMigrationsPass implements CompilerPassInterface
     }
 
     /**
-     * @param class-string    $service   the service of Doctrine Migrations wrapped
-     * @param class-string    $class     the class that wraps it
-     * @param list<Reference> $arguments the arguments that follow the wrapped service
+     * @param class-string               $service   the service of Doctrine Migrations wrapped
+     * @param class-string               $class     the class that wraps it
+     * @param list<Reference|Definition> $arguments the arguments that follow the wrapped service
      */
     private function wrap(ContainerBuilder $container, string $service, string $id, string $class, string $getter, array $arguments): void
     {
@@ -95,8 +113,18 @@ final readonly class AnnouncingMigrationsPass implements CompilerPassInterface
         }
 
         $container->register($id, $class)
-            ->setArguments([new Definition($service)->setFactory([new Reference(self::DEPENDENCY_FACTORY), $getter]), ...$arguments]);
+            ->setArguments([$this->made($service, $getter), ...$arguments]);
         $dependencies->addMethodCall('setDefinition', [$service, new ServiceClosureArgument(new Reference($id))]);
+    }
+
+    /**
+     * What a getter of the dependency factory of Doctrine Migrations returns.
+     *
+     * @param class-string $class
+     */
+    private function made(string $class, string $getter): Definition
+    {
+        return new Definition($class)->setFactory([new Reference(self::DEPENDENCY_FACTORY), $getter]);
     }
 
     /**

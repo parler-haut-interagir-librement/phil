@@ -12,6 +12,20 @@ return [
         'ignoreErrors' => [
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
+                'identifier' => 'classConstant.internalClass',
+                'paths' => [
+                    'src/AnnouncingMigrator.php',
+                    'tests/Unit/Fixtures/Deployer.php',
+                ],
+            ],
+            // DBAL n'offre aucune API publique pour ouvrir une connexion semblable à une autre.
+            [
+                'identifier' => 'method.internal',
+                'path' => 'src/Dbal/DbalPendingAnnouncements.php',
+                'count' => 1,
+            ],
+            // à corriger : API interne de Doctrine à remplacer par une API publique.
+            [
                 'identifier' => 'class.implementsInternalInterface',
                 'path' => 'src/AnnouncingMigrator.php',
                 'count' => 1,
@@ -19,8 +33,10 @@ return [
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
                 'identifier' => 'classConstant.internalInterface',
-                'path' => 'tests/Unit/MigrationsTest.php',
-                'count' => 1,
+                'paths' => [
+                    'tests/Unit/MigrationsTest.php',
+                    'tests/Unit/Fixtures/Deployer.php',
+                ],
             ],
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
@@ -40,6 +56,7 @@ return [
                 'paths' => [
                     'src/AnnouncingMigrator.php',
                     'tests/Unit/MigrationsTest.php',
+                    'tests/Unit/Fixtures/Deployer.php',
                 ],
             ],
             // à corriger : API interne de Doctrine à remplacer par une API publique.
@@ -48,19 +65,22 @@ return [
                 'paths' => [
                     'src/AnnouncingMigrator.php',
                     'tests/Unit/MigrationsTest.php',
+                    'tests/Unit/Fixtures/Deployer.php',
                 ],
             ],
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
                 'identifier' => 'new.internalClass',
-                'path' => 'tests/Unit/MigrationsTest.php',
-                'count' => 2,
+                'paths' => [
+                    'tests/Unit/MigrationsTest.php',
+                    'tests/Unit/Fixtures/Deployer.php',
+                ],
             ],
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
                 'identifier' => 'parameter.internalClass',
                 'path' => 'src/AnnouncingMigrator.php',
-                'count' => 2,
+                'count' => 1,
             ],
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
@@ -77,8 +97,10 @@ return [
             // à corriger : API interne de Doctrine à remplacer par une API publique.
             [
                 'identifier' => 'return.internalInterface',
-                'path' => 'tests/Unit/MigrationsTest.php',
-                'count' => 1,
+                'paths' => [
+                    'tests/Unit/MigrationsTest.php',
+                    'tests/Unit/Fixtures/Deployer.php',
+                ],
             ],
             // à corriger : déplacer les exceptions dans un espace de noms Exception (rupture de l’API publique).
             [

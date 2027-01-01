@@ -13,6 +13,7 @@ What an application configures, replaces or relies on. The types are `phil/migra
 | Service | How an application relies on it |
 |---|---|
 | `Phil\Migration\Publisher` | Replaced by a service of the application's own to send anywhere else than a chatter transport; `ChatterPublisher` by default, registered when a channel is configured |
+| `Phil\Migration\Contract\PendingAnnouncements` | Replaced by a service of the application's own to keep the announcements of a failed run elsewhere than in the database that is migrated |
 | `Doctrine\Migrations\Version\MigrationFactory`, `Doctrine\Migrations\Migrator` | The application's own, given to DoctrineMigrationsBundle, stay the ones that do the work: the bundle decorates them — see [Migrations](migrations.md#a-factory-of-ones-own) |
 
 ## Migrations

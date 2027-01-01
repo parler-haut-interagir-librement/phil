@@ -23,6 +23,11 @@ final class TestKernel extends Kernel
 
     public const string CHATTER = 'chatter';
 
+    /**
+     * The environment whose migrations are those of `BrokenMigrations/`, on the SQLite file `BROKEN_DATABASE` names.
+     */
+    public const string BROKEN = 'broken';
+
     #[Override]
     public function getProjectDir(): string
     {
@@ -52,9 +57,11 @@ final class TestKernel extends Kernel
             'default_locale' => 'fr',
             'notifier' => ['chatter_transports' => ['discord_alice' => 'recording://default', 'discord_news' => 'recording://default']],
         ]);
-        $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
+        $container->extension('doctrine', ['dbal' => self::BROKEN === $this->environment ? ['driver' => 'pdo_sqlite', 'path' => '%env(BROKEN_DATABASE)%'] : ['url' => 'sqlite:///:memory:']]);
         $container->extension('doctrine_migrations', [
-            'migrations_paths' => [__NAMESPACE__.'\Migrations' => '%kernel.project_dir%/Migrations'],
+            'migrations_paths' => self::BROKEN === $this->environment
+                ? [__NAMESPACE__.'\BrokenMigrations' => '%kernel.project_dir%/BrokenMigrations']
+                : [__NAMESPACE__.'\Migrations' => '%kernel.project_dir%/Migrations'],
             'enable_service_migrations' => true,
         ]);
         $container->extension('phil_migration', ['channels' => [
@@ -62,7 +69,10 @@ final class TestKernel extends Kernel
             'news' => ['transport' => 'discord_news', 'content' => 'news', 'heading' => '# {title}', 'link' => 'Pour voir la nouvelle {url}'],
         ]]);
 
-        $container->services()->set(Version20261104000200::class)->autoconfigure();
+        if (self::BROKEN !== $this->environment) {
+            $container->services()->set(Version20261104000200::class)->autoconfigure();
+        }
+
         $container->services()->set(RecordingTransport::class)->public()->tag('chatter.transport_factory');
         $container->services()->set('logger', NullLogger::class);
 

@@ -5,9 +5,10 @@
 | Package | Version | Used for |
 |---|---|---|
 | PHP | 8.5 or later | |
-| `phil/migration` | ^0.1 | The announcements, the channels, the decorators |
+| `phil/migration` | ^0.2 | The announcements, the channels, the decorators |
 | `doctrine/doctrine-migrations-bundle` | ^4.0 | The migrations, and the dependency factory the bundle wraps |
 | `doctrine/migrations` | ^3.9 | The migration factory and the migrator |
+| `doctrine/dbal` | ^4.6 | The connection of the migrations, beside which the announcements of a failed run wait |
 | `symfony/notifier` | ^8.2 | The chatter transports the channels are sent through |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | The configuration and the services |
 

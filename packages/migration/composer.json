@@ -22,12 +22,12 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/migrations": "^3.9",
         "psr/log": "^3.0",
         "symfony/notifier": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
@@ -45,7 +45,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

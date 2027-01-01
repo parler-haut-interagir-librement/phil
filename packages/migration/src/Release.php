@@ -23,6 +23,24 @@ final readonly class Release
     ) {
     }
 
+    /**
+     * One release of several, in their order.
+     *
+     * @param array<array-key, self> $releases
+     */
+    public static function joining(array $releases): self
+    {
+        $notes = [];
+        $news = [];
+
+        foreach ($releases as $release) {
+            array_push($notes, ...$release->notes);
+            array_push($news, ...$release->news);
+        }
+
+        return new self($notes, $news);
+    }
+
     public function isEmpty(): bool
     {
         return [] === $this->notes && [] === $this->news;

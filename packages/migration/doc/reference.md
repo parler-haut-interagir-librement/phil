@@ -28,19 +28,47 @@ abstract class SiteMigration extends AbstractMigration implements Announcing
 | Type | Kind | Role |
 |---|---|---|
 | `Announcements` | `final class` | The notes and news of a run, kept by the migration that left them |
-| `Release` | `final readonly class` | What the run announces, in the order the migrations ran; `notesIn()` and `newsIn()` by locale |
+| `Release` | `final readonly class` | What the run announces, in the order of the migrations; `notesIn()` and `newsIn()` by locale |
 | `AnnouncingMigrationFactory` | decorates `MigrationFactory` | Gives the announcements to every `Announcing` migration |
-| `AnnouncingMigrator` | decorates `Migrator` | Announces the run once it is over |
+| `AnnouncingMigrator` | decorates `Migrator` | Announces the run once it succeeds |
+| `Contract\PendingAnnouncements` | `interface` | Where the announcements of a failed run wait |
+| `Dbal\DbalPendingAnnouncements` | `final readonly class` | Keeps them in the database that is migrated |
 
-The migrator clears the announcements as a run starts, then, once it is over, keeps the notes and news of the
-migrations that ran to the end — neither skipped nor failed — in the order of the plan:
+The migrator clears the announcements as a run starts, then, once it is over, takes the notes and news of the
+migrations that ran to the end — neither skipped nor failed:
 
-| The run | What is announced |
-|---|---|
-| ran | every migration that ran to the end |
-| `--dry-run` | nothing |
-| failed, all or nothing | nothing: everything was rolled back |
-| failed, not all or nothing | the migrations that ran before the failure, which stay |
+| The run | What is announced | What waits |
+|---|---|---|
+| up, succeeded | what waited, then every migration that ran to the end, in the order of the versions | nothing more |
+| up, failed, not all or nothing | nothing | also the migrations that ran before the failure, which stay |
+| up or down, failed, all or nothing | nothing: everything was rolled back | what waited |
+| down, succeeded | what the `down()` methods announce themselves | what waited, without the migrations reverted |
+| down, failed, not all or nothing | nothing | what waited, without the migrations reverted before the failure |
+| `--dry-run` | nothing | what waited |
+
+## What waits after a failed run
+
+A deployment that fails at its third migration announces nothing; tried again, it announces all of its migrations
+together. Each migration is announced once: when it ran again since, what it says now replaces what it left.
+
+`DbalPendingAnnouncements` keeps what waits in the table `phil_migration_pending`, as JSON, because each deployment may
+have a directory or a container of its own. The table is created by the first failed run that leaves announcements, and
+dropped as soon as nothing waits: `doctrine:schema:validate` and `doctrine:migrations:diff` see it only between the two.
+Do not keep the `DROP TABLE phil_migration_pending` that `diff` would then write.
+
+`beside()` opens a connection of its own, with the parameters and the middlewares of the one the migrations run on, whose
+transaction a failed migration may leave open or miscounted. An SQLite database in memory shares the connection given. An
+SQLite file has one writer at a time: when a failed migration leaves its transaction open, nothing can be kept, and the
+log says so. A `wrapperClass` is not kept; an application whose wrapper chooses the database gives the constructor a
+connection to the right one.
+
+When every migration has already run, Doctrine Migrations stops before the migrator, with `--allow-no-migration` or not,
+and an empty plan given to the migrator changes nothing either: what waits stays, and goes with the next run up that
+executes a migration.
+
+A failure to keep or to take what waits is logged as an error and changes nothing to the run: the error of the migration
+stands, and a run that succeeded stays a success. What could not be taken is not sent, and waits for the next run. A
+process killed during a run keeps nothing of that run.
 
 A note that several migrations of the run bring is told once in each locale, where it first comes; the other notes
 keep their order. Two notes are the same when they only differ by the spaces around them, so
@@ -52,7 +80,8 @@ A region reads what is written in its language: a note in `fr` alone is told in 
 in its `fr_CA` words. Nothing else is read instead: not `fr_CA` for `fr`, nor `fr_FR` for `fr_CA`, nor English. Two
 channels of one transport, one in `fr` and one in `fr_CA`, therefore tell the same note twice: keep one.
 
-Announcing comes after Doctrine committed, so a migration announced is a migration kept.
+Announcing comes after Doctrine committed, so a migration announced is a migration kept. What waited is forgotten just
+before it is sent, so that it never goes twice.
 
 ## Channels
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=438c94b39df705f9cc808f419f5f0a89ab1eab922042ebb898bf8cf010073a6e -->
+<!-- phil-dev source-sha256=78b9c7aec8ca0c7bf93cdddd099dfd5e2befd65c85c2cd8e8fe3f2c9e2b6ee31 -->
 # phil/migration-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/migration-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/migration-bundle)
@@ -7,8 +7,8 @@
 
 phil/migration-bundle intègre `phil/migration` à une application Symfony. Les migrations de DoctrineMigrationsBundle
 annoncent ce qu'elles apportent, et chaque exécution de `doctrine:migrations:migrate` est annoncée une seule fois, quel
-que soit le nombre de migrations exécutées. L'annonce va aux canaux de clavardage de la configuration par
-`symfony/notifier`.
+que soit le nombre de migrations exécutées. Une exécution qui échoue n'annonce rien : celle qui réussit annonce tout.
+L'annonce va aux canaux de clavardage de la configuration par `symfony/notifier`.
 
 Il s'adresse à une application Symfony qui déploie avec DoctrineMigrationsBundle et qui veut annoncer une version sur
 Discord ou un autre transport de clavardage que prend en charge le notifier. Chaque canal nomme son transport, sa
@@ -24,6 +24,7 @@ envoie par les transports de chatter de `framework.notifier`.
 | Partie | État |
 |---|---|
 | Les canaux tirés de la configuration, envoyés par le chatter | Implémenté et testé |
+| Les annonces d'une exécution échouée gardées dans la base de données pour celle qui réussit | Implémenté et testé |
 | La fabrique de migrations et le migrateur enveloppés, la fabrique propre à l'application décorée | Implémenté et testé |
 
 ## Documentation

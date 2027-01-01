@@ -1,24 +1,26 @@
-<!-- phil-dev source-sha256=5e9380a09f62cc4be8128f9271e5051ed33ed43ec0f0446f0049acba242150e9 -->
+<!-- phil-dev source-sha256=b55973a80847cb51aeb4ca2898cfd80f3c54290f2d2fe5fb4819e9af0f697999 -->
 # phil/migration
 
 **Des notes de version et des nouvelles que les migrations Doctrine envoient au clavardage une fois l'exécution
-terminée.**
+réussie.**
 
 phil/migration permet à une migration Doctrine d'annoncer ce qu'elle apporte. Chaque migration laisse des notes de
-version et des nouvelles, dans ses locales, pendant son exécution. Une fois l'exécution terminée, les notes et les
+version et des nouvelles, dans ses locales, pendant son exécution. Une fois l'exécution réussie, les notes et les
 nouvelles des migrations qui sont allées jusqu'au bout sont envoyées ensemble sur des canaux de clavardage : une annonce
-par exécution, quel que soit le nombre de migrations qu'elle contient. Rien n'est envoyé lors d'une exécution à blanc,
-et les messages sont coupés pour respecter la longueur maximale que prend chaque transport.
+par exécution, quel que soit le nombre de migrations qu'elle contient. Une exécution échouée n'envoie rien : les annonces
+des migrations qu'elle laisse en place attendent dans la base de données et partent avec l'exécution qui réussit. Rien
+n'est envoyé lors d'une exécution à blanc, et les messages sont coupés pour respecter la longueur maximale que prend
+chaque transport.
 
 Il s'adresse à une équipe qui déploie avec Doctrine Migrations et qui veut informer ses utilisateurs ou ses propres
 canaux de ce qu'une version a changé. Les notes vivent dans la migration qui apporte le changement, de sorte qu'elles
 sont livrées et exécutées avec elle. Chaque canal a une locale et lit soit les notes, soit les nouvelles. Dans une
 application Symfony, `phil/migration-bundle` branche tout cela à partir de la configuration.
 
-C'est une simple bibliothèque PHP sur Doctrine Migrations, `symfony/notifier` et `psr/log`. Deux décorateurs enveloppent
-la fabrique de migrations et le migrateur du `DependencyFactory` de Doctrine Migrations, de sorte que la bibliothèque
-voit chaque exécution sans écouter aucun événement. L'envoi passe par le port `Publisher`, avec `ChatterPublisher` sur
-le chatter de Symfony comme adaptateur.
+C'est une simple bibliothèque PHP sur Doctrine Migrations, Doctrine DBAL, `symfony/notifier` et `psr/log`. Deux
+décorateurs enveloppent la fabrique de migrations et le migrateur du `DependencyFactory` de Doctrine Migrations, de
+sorte que la bibliothèque voit chaque exécution sans écouter aucun événement. L'envoi passe par le port `Publisher`,
+avec `ChatterPublisher` sur le chatter de Symfony comme adaptateur.
 
 ## État
 
@@ -26,6 +28,7 @@ le chatter de Symfony comme adaptateur.
 |---|---|
 | `AnnouncingMigration`, `Announcing`, `Announces`, `Announcements` | Implémenté et testé |
 | `AnnouncingMigrationFactory`, `AnnouncingMigrator` | Implémenté et testé |
+| `PendingAnnouncements`, `DbalPendingAnnouncements` sur MySQL, PostgreSQL et SQLite | Implémenté et testé |
 | `Channel`, `Content`, messages coupés à une longueur, numérotés | Implémenté et testé |
 | `Announcer`, `Publisher`, `ChatterPublisher` | Implémenté et testé |
 

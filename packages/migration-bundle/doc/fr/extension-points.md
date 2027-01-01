@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8dcf18fde565ef8751db23bd52da99676e774d4ccebcfbcf080294ebfdd5734 -->
+<!-- phil-dev source-sha256=a5964df872927895fc5f36f7d2d18ddf71509326e3324e582653605a5774e76f -->
 # Points d'extension
 
 Ce qu'une application configure, remplace ou utilise. Les types sont ceux de `phil/migration`.
@@ -14,6 +14,7 @@ Ce qu'une application configure, remplace ou utilise. Les types sont ceux de `ph
 | Service | Comment une application l'utilise |
 |---|---|
 | `Phil\Migration\Publisher` | Remplacé par un service propre à l'application pour envoyer ailleurs qu'à un transport de chatter ; `ChatterPublisher` par défaut, enregistré quand un canal est configuré |
+| `Phil\Migration\Contract\PendingAnnouncements` | Remplacé par un service propre à l'application pour garder les annonces d'une exécution échouée ailleurs que dans la base de données migrée |
 | `Doctrine\Migrations\Version\MigrationFactory`, `Doctrine\Migrations\Migrator` | Ceux de l'application, donnés à DoctrineMigrationsBundle, restent ceux qui font le travail : le bundle les décore ; voir [Migrations](migrations.md#votre-propre-fabrique) |
 
 ## Migrations

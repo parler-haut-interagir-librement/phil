@@ -21,6 +21,19 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InvalidAnnouncement::class)]
 final class AnnouncementsTest extends TestCase
 {
+    public function testEachMigrationThatAnnouncesHasItsRelease(): void
+    {
+        $announcements = new Announcements();
+        $announcements->note('Version1', ['fr' => '* Un.']);
+        $announcements->news('Version3', ['fr' => new News('Trois')]);
+
+        self::assertEquals([
+            'Version3' => new Release([], [['fr' => new News('Trois')]]),
+            'Version1' => new Release([['fr' => '* Un.']]),
+        ], $announcements->releases(['Version3', 'Version2', 'Version1']));
+        self::assertSame([], $announcements->releases(['Version1']));
+    }
+
     public function testTheReleaseFollowsTheMigrationsGiven(): void
     {
         $calendar = new News('  Le calendrier ', ['Tous les événements.'], 'https://example.com');

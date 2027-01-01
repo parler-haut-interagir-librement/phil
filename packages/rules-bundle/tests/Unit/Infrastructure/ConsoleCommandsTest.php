@@ -73,12 +73,10 @@ final class ConsoleCommandsTest extends TestCase
 
         self::assertSame(Command::FAILURE, $tester->execute(['files' => [$wrongScope, $missing, $valid], 'scope' => 'commerce.price']));
 
-        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        self::assertIsString($display);
-        self::assertStringContainsString('intro.json: ', $display);
-        self::assertStringContainsString('lesson.completed', $display);
-        self::assertStringContainsString('missing.json: the file cannot be read.', $display);
-        self::assertStringContainsString('students.json: valid, ', $display);
+        $this->assertDisplays('intro.json: ', $tester);
+        $this->assertDisplays('lesson.completed', $tester);
+        $this->assertDisplays('missing.json: the file cannot be read.', $tester);
+        $this->assertDisplays('students.json: valid, ', $tester);
     }
 
     public function testAFileLargerThanTheLimitIsNotReadWhole(): void
@@ -87,11 +85,8 @@ final class ConsoleCommandsTest extends TestCase
         $tester = $this->tester(new LintRuleCommand(Rules::scopes(new Limits(maxBytes: \strlen(Rules::STUDENTS) + 1))));
 
         self::assertSame(Command::FAILURE, $tester->execute(['files' => [$file], 'scope' => 'course.access']));
-        self::assertStringContainsString('large.json: ', $tester->getDisplay());
-
-        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        self::assertIsString($display);
-        self::assertStringContainsString(\sprintf('The rule holds %d bytes; at most %d are read.', \strlen(Rules::STUDENTS) + 2, \strlen(Rules::STUDENTS) + 1), $display);
+        $this->assertDisplays('large.json: ', $tester);
+        $this->assertDisplays(\sprintf('The rule holds %d bytes; at most %d are read.', \strlen(Rules::STUDENTS) + 2, \strlen(Rules::STUDENTS) + 1), $tester);
     }
 
     public function testADirectoryIsNotAFileToRead(): void
@@ -99,7 +94,7 @@ final class ConsoleCommandsTest extends TestCase
         $tester = $this->tester(new LintRuleCommand(Rules::scopes()));
 
         self::assertSame(Command::FAILURE, $tester->execute(['files' => [$this->directory], 'scope' => 'course.access']));
-        self::assertStringContainsString('the file cannot be read.', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+        $this->assertDisplays('the file cannot be read.', $tester);
     }
 
     public function testAFileIsNotSearchedInTheIncludePath(): void
@@ -263,6 +258,14 @@ final class ConsoleCommandsTest extends TestCase
 
         self::assertSame(Command::INVALID, $tester->execute(['--scope' => 'course']));
         self::assertStringContainsString('The scope "course" is not declared', $tester->getDisplay());
+    }
+
+    /** The console wraps a long line, inside the path when the temporary directory is a long one. */
+    private function assertDisplays(string $expected, CommandTester $tester): void
+    {
+        $unwrapped = static fn (string $text): string => (string) preg_replace('/\s+/', '', $text);
+
+        self::assertStringContainsString($unwrapped($expected), $unwrapped($tester->getDisplay()));
     }
 
     private function tester(object $command): CommandTester

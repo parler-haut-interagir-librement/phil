@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=cff5f3de887a9893fb9a7f78a45650c4af35eeefc049c3da0ec511bdf1189d17 -->
+<!-- phil-dev source-sha256=393e14305025b1e742dc5df1237ce47659cc57e8a67de2e1a55b4c2bc515de68 -->
 # Points d'extension
 
 La bibliothèque ne déclare aucun service : une application branche ses deux décorateurs dans Doctrine Migrations (voir
-[Intégration](integration.md)). Ce qu'elle implémente, c'est la destination des messages et le choix des migrations qui
-annoncent.
+[Intégration](integration.md)). Ce qu'elle implémente, c'est la destination des messages, l'endroit où les annonces
+attendent et le choix des migrations qui annoncent.
 
 ## `Publisher`
 
@@ -15,6 +15,19 @@ annoncent.
 | `publish(string $transport, string $message): void` | Envoie le message, déjà coupé à la longueur du canal, sur le transport nommé ; lance une exception quand il ne le peut pas : l'annonceur passe au message suivant et journalise combien manquent, sans faire échouer l'exécution |
 
 Un éditeur propre à l'application envoie n'importe où ailleurs : un webhook, une liste de diffusion, un journal.
+
+## `PendingAnnouncements`
+
+`Phil\Migration\Contract\PendingAnnouncements` est l'endroit où les annonces d'une exécution échouée en attendent une
+qui réussit. `DbalPendingAnnouncements` les garde dans la base de données migrée.
+
+| Méthode | Contrat |
+|---|---|
+| `all(): array` | Ce qu'annonce chaque migration, une `Release` par version ; vide quand rien n'attend |
+| `replace(array $releases): void` | Garde ces annonces à la place de toutes celles qui attendaient, en entier ou pas du tout ; un tableau vide oublie tout |
+
+Les deux peuvent lancer une exception : le migrateur journalise la panne. Une implémentation propre à l'application les
+garde là où le prochain déploiement les lit, d'où qu'il s'exécute.
 
 ## `Announcing`
 
