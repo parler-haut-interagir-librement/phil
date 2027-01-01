@@ -16,8 +16,9 @@ use Phil\MenuBundle\Domain\Menu;
 use Phil\MenuBundle\Domain\MenuItem;
 
 /**
- * Each menu Twig function of a page calls Menus::get, which walks the whole tree once per decorator and once more to
- * mark the current item, rebuilding every item on each pass.
+ * The first menu Twig function of a page calls Menus::get, which walks the whole tree once per decorator, once to find
+ * the most precise link of the visitor's route, and once more to mark the current item; each pass but the reading one
+ * rebuilds every item.
  */
 final class MenusBench
 {

@@ -13,8 +13,9 @@ use Phil\Url\Url;
 /**
  * The menus of the application: built, decorated, then their current item and its ancestors marked.
  *
- * An item is current when its route is the visitor's and its parameters are among the visitor's, or when its address
- * is on the site — no host — and its path is the visitor's. An address on another site is never current.
+ * An item is current when its route is the visitor's and its parameters are among the visitor's — of several such
+ * items, only those with the most parameters —, or when its address is on the site — no host — and its path is the
+ * visitor's. An address on another site is never current.
  */
 final readonly class Menus
 {
@@ -50,8 +51,10 @@ final readonly class Menus
             }
         }
 
+        $precision = self::precision($menu->items, $context);
+
         return $menu->map(static fn (MenuItem $item): MenuItem => match (true) {
-            self::isCurrent($item, $context) => $item->markCurrent(),
+            self::isCurrent($item, $context, $precision) => $item->markCurrent(),
             array_any($item->children, static fn (MenuItem $child): bool => $child->isActive()) => $item->markCurrentAncestor(),
             default => $item,
         });
@@ -76,11 +79,42 @@ final readonly class Menus
         return \is_scalar($item) && \is_scalar($visitor) && (string) $item === (string) $visitor;
     }
 
-    private static function isCurrent(MenuItem $item, MenuContext $context): bool
+    /**
+     * The most parameters an item of the visitor's route has; -1 when no item is of that route.
+     *
+     * @param list<MenuItem> $items
+     */
+    private static function precision(array $items, MenuContext $context): int
+    {
+        $precision = -1;
+
+        foreach ($items as $item) {
+            $precision = max($precision, self::matches($item, $context) ? self::parameters($item) : -1, self::precision($item->children, $context));
+        }
+
+        return $precision;
+    }
+
+    private static function matches(MenuItem $item, MenuContext $context): bool
+    {
+        return null !== $item->route
+            && $item->route === $context->route
+            && array_all($item->routeParameters, static fn (mixed $value, string $name): bool => self::same($value, $context->routeParameters[$name] ?? null));
+    }
+
+    /**
+     * How many parameters an item's route has, without those of the framework, such as `_locale`: they do not make a
+     * link more precise.
+     */
+    private static function parameters(MenuItem $item): int
+    {
+        return \count(array_filter(array_keys($item->routeParameters), static fn (string $name): bool => !str_starts_with($name, '_')));
+    }
+
+    private static function isCurrent(MenuItem $item, MenuContext $context, int $precision): bool
     {
         if (null !== $item->route) {
-            return $item->route === $context->route
-                && array_all($item->routeParameters, static fn (mixed $value, string $name): bool => self::same($value, $context->routeParameters[$name] ?? null));
+            return self::matches($item, $context) && self::parameters($item) === $precision;
         }
 
         if (null === $item->url || null === $context->path) {

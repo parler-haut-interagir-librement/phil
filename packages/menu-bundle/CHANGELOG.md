@@ -18,6 +18,8 @@ a link.
 - The menu's `<nav>` has a name for screen readers. A card shows its date without a count, and one that leads nowhere is
   no longer a link to `#`: it is a `<div>`.
 - The key of an item and the name of an attribute no longer accept a line feed at their end.
+- Of several items of the visitor's route, only those with the most parameters are current; the breadcrumb leads to
+  them.
 
 ## 0.1.5-alpha - 2026-12-22
 

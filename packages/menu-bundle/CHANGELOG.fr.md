@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5232acad80ad4ff7d25d28ceb5fa241946eb035c44d593a0ad22e56e2ab3d5fa -->
+<!-- phil-dev source-sha256=9a2faa415dbc85f387ef476cd1f1fd29c10649b9d2f78907f35e79496fb6f7d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le
 - Le `<nav>` du menu a un nom pour les lecteurs d'écran. Une carte montre sa date sans compteur, et celle qui ne mène
   nulle part n'est plus un lien vers `#` : c'est un `<div>`.
 - La clé d'un élément et le nom d'un attribut n'acceptent plus un saut de ligne à la fin.
+- Parmi plusieurs éléments de la route du visiteur, seuls ceux qui ont le plus de paramètres sont courants ; le fil
+  d'Ariane mène à eux.
 
 ## 0.1.5-alpha - 2026-12-22
 
