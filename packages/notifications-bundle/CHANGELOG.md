@@ -23,8 +23,8 @@ The next version is 0.10.0-alpha.
 
 ### Changed
 
-- Each button of the centre is described by the title of its notification: a screen reader that goes from button to button
-  now says which one it archives or marks as read.
+- Each button of the centre is described by the title of its notification: a screen reader that goes from button to
+  button now says which one it archives or marks as read.
 - The development requirements accept `phil/sms-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ### Fixed

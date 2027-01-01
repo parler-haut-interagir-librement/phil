@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb36a12e65bf0cddbdb12d2906afd4bfaeda954f9dc3ac7de966e4eb661cd6f8 -->
+<!-- phil-dev source-sha256=a372847fa76ee017c118098561b1695ec8b35513bba57cb87d1254a36bc19cc7 -->
 # Idempotence
 
 Un contrôleur marqué `#[Idempotent]` exige un en-tête `Idempotency-Key` et s'exécute une fois par clé : une nouvelle

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0e98845d365ccf04a36da819de60eaeaa93289a78d110f3f1edbaf8356f9f2c -->
+<!-- phil-dev source-sha256=09f94fe20a69396db9b8d4055ea0633a3e9d1003f0796f869faceca510e9f5c8 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -424,9 +424,9 @@ courriels.
 formulaires qui les changent ainsi que le mot de passe, et des liens vers les pages des modules activés. Changer l'adresse ou le mot de passe exige une preuve récente de
 la méthode la plus forte du compte : voir [Réauthentification](step-up.md).
 
-Un nom qui en devient un autre journalise `identity.account.renamed` et distribue son `IdentityEvent`, qui ne porte jamais
-le nom. Une application qui en garde une copie, dans un index de recherche ou dans un autre site, lit le nouveau dans le
-compte :
+Un nom qui en devient un autre journalise `identity.account.renamed` et distribue son `IdentityEvent`, qui ne porte
+jamais le nom. Une application qui en garde une copie, dans un index de recherche ou dans un autre site, lit le nouveau
+dans le compte :
 
 ```php
 #[AsEventListener]

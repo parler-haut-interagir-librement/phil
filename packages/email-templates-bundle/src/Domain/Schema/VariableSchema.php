@@ -138,7 +138,7 @@ final readonly class VariableSchema
      *
      * @internal what `validate()` and the objects of a schema share
      */
-    public function normalize(array $values, string $prefix, array &$violations, bool $allowLocalhost = false): array
+    public function normalize(array $values, string $prefix, array &$violations, bool $allowLocalhost): array
     {
         foreach (array_keys($values) as $name) {
             if (!\is_string($name) || !isset($this->variables[$name])) {

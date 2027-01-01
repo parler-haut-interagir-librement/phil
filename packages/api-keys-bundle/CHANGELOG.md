@@ -25,8 +25,8 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 
 ### Changed
 
-- The development requirements accept `phil/api-contract-bundle` 0.4, the minor version its main branch opens, as well as
-  0.3.
+- The development requirements accept `phil/api-contract-bundle` 0.4, the minor version its main branch opens, as well
+  as 0.3.
 
 ## 0.5.0-alpha - 2026-12-29
 

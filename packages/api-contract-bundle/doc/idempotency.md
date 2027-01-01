@@ -272,7 +272,8 @@ day:
 bin/console phil:api-contract:purge-idempotency
 ```
 
-It calls `DbalIdempotencyStore::purge()` and says how many keys it deleted. Without the table, the command does not exist.
+It calls `DbalIdempotencyStore::purge()` and says how many keys it deleted. Without the table, the command does not
+exist.
 
 With `idempotency.cache_pool`, the keys are in that pool instead, through `CacheIdempotencyStore`, each reservation
 under a lock of `idempotency.lock_factory`. The pool and the lock store must be shared by every server that answers

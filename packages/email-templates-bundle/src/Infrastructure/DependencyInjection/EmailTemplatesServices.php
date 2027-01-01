@@ -115,7 +115,7 @@ final readonly class EmailTemplatesServices
         $fallbacks = [];
 
         foreach ($config['locale_fallbacks'] as $asked => $locales) {
-            $fallbacks[str_replace('-', '_', $asked)] = array_map($locale, $locales);
+            $fallbacks[$asked] = array_map($locale, $locales);
         }
 
         $container->register(TemplateResolver::class, TemplateResolver::class)

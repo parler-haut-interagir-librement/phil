@@ -107,6 +107,13 @@ final class EmailRendererTest extends TestCase
 
         self::assertStringContainsString('href="http://shop.localhost:8080/a"', $renderer->render('plain', $values)->html);
 
+        try {
+            new EmailRenderer($stage->resolver, new SandboxedEngine($stage->theme), Stage::layout($stage->theme), new CssInlinerStyles(), new FixedSiteScope(Site::fromString('main')), allowLocalhost: true)->render('plain', $values);
+            self::fail('The engine refuses the address of the button.');
+        } catch (RenderingFailed $renderingFailed) {
+            self::assertStringContainsString('An address is an absolute http or https address.', $renderingFailed->getMessage());
+        }
+
         $this->expectException(InvalidVariables::class);
         $stage->renderer->render('plain', $values);
     }

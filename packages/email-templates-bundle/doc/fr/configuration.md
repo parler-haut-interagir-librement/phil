@@ -77,6 +77,6 @@ when@test:
         sandbox: { cache: false }
 ```
 
-Sans `allow_localhost`, un courriel dont le lien mène à l'application du poste, `http://localhost:8000/…`, est refusé. Le
-`sample` et le `default` d'une variable restent des adresses publiques : le même gabarit est vérifié partout. Le code qui
-valide lui-même les valeurs passe `allowLocalhost: true` à `VariableSchema::validate()`.
+Sans `allow_localhost`, un courriel dont le lien mène à l'application du poste, `http://localhost:8000/…`, est refusé.
+Le `sample` et le `default` d'une variable restent des adresses publiques : le même gabarit est vérifié partout. Le code
+qui valide lui-même les valeurs passe `allowLocalhost: true` à `VariableSchema::validate()`.

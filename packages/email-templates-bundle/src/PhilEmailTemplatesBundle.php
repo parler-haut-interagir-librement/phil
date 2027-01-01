@@ -71,7 +71,6 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
                 ->arrayNode('locale_fallbacks')
                     ->info('The locales tried after the one asked for and its language, and before the default locale, by locale or by language: "fr: [fr_CA]".')
                     ->useAttributeAsKey('locale')
-                    ->normalizeKeys(false)
                     ->validate()->ifTrue(static fn (array $fallbacks): bool => [] !== array_filter(array_keys($fallbacks), static fn (int|string $locale): bool => 1 !== preg_match(self::LOCALE, (string) $locale)))->thenInvalid('A locale with fallbacks is a language, optionally followed by a region or a script, as "fr_CA"; %s has another key.')->end()
                     ->arrayPrototype()
                         ->requiresAtLeastOneElement()
