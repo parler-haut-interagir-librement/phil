@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f96395dc71f6cfdfcf46edf8d7b1b81b722552bd9bc7df4da9a8d126106697a -->
+<!-- phil-dev source-sha256=5e609e8b99c9ebd039036b07679ce0aba313c1c081b1b77c5f404795934c3995 -->
 # Protéger des pages
 
 ## Gestes et sujets
@@ -85,3 +85,7 @@ même avant la purge.
 
 `forgetMember('member-1', 'erased-1')` donne ce qu'une personne a posé et fait à un identifiant de remplacement, dans le
 magasin et le journal : les protections restent.
+
+Les raisons restent telles qu'elles ont été écrites, dans les protections et au journal : un nom écrit dans une raison
+survit à l'effacement du membre. Demandez aux personnes qui protègent de n'y nommer personne ; une application qui doit
+effacer un tel nom le fait dans son propre magasin et son propre journal.

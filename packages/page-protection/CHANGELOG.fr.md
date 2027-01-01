@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b596f1ea9d71b880a793f29098d70c587218128bc9a76d28deb4673895fdde2 -->
+<!-- phil-dev source-sha256=19ddd5373230f4c81653883c0bf57f55d7b11388e4db28c59f4ae169c4fb5559 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/page-protection` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- La documentation dit qu'un nom écrit dans une raison survit à l'effacement du membre.
 
 ## 0.1.1-alpha - 2026-12-16
 
