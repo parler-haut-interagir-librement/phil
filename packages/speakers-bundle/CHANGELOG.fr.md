@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d944e19538464cce589471b165dbe03250ebd64bce188c45a04be10e0661f443 -->
+<!-- phil-dev source-sha256=90c415c904616f7ce74d96c501b7291c445eeb4d824f71c425ac13e6cd9ddba8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/speakers-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `phil/profiles-bundle` 0.5, sa dernière version de sécurité, dont les nouveaux profils cachent leur biographie,
+  leurs pronoms et leurs liens tant que le membre ne les ouvre pas : `copyFromAccount()` copie seulement ce que le membre
+  a rendu public.
 
 ## 0.1.0-alpha - 2026-12-29
 

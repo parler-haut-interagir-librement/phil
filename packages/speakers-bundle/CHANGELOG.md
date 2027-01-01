@@ -6,6 +6,15 @@ All notable changes to `phil/speakers-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires `phil/profiles-bundle` 0.5, its latest security release, whose new profiles hide their biography, pronouns
+  and links until the member opens them: `copyFromAccount()` copies only what the member made public.
+
 ## 0.1.0-alpha - 2026-12-29
 
 ### Added
