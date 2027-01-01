@@ -83,6 +83,7 @@ final class RenderBudgetTest extends TestCase
         yield 'many values, each short' => ['{% for i in thirty %}{% set a = half ~ "" %}{% endfor %}', ['half' => $half, 'thirty' => $thirty], self::SPENT];
         yield 'a block captured, never written' => ['{% set a %}{% for i in thirty %}{{ half }}{% endfor %}{% endset %}', ['half' => $half, 'thirty' => $thirty], self::SPENT];
         yield 'text of the template in a loop' => ['{% for i in many %}'.str_repeat('t', 65_536).'{% endfor %}', ['many' => array_fill(0, 300, 1)], self::SPENT];
+        yield 'a literal written in a loop' => ['{% for i in many %}{{ "'.str_repeat('t', 65_536).'" }}{% endfor %}', ['many' => array_fill(0, 300, 1)], self::SPENT];
         yield 'loops nested' => ['{% for a in list %}{% for b in list %}{% endfor %}{% endfor %}', ['list' => array_fill(0, 317, 1)], 'The loops of a template walk at most 100000 items.'];
     }
 
@@ -110,6 +111,7 @@ final class RenderBudgetTest extends TestCase
         yield 'named arguments' => ['1 234,60', '{{ 1234.6|number_format(decimal: 2, decimalPoint: ",", thousandSep: " ") }}'];
         yield 'negative decimals' => ['1,200', '{{ 1234|number_format(-2) }}'];
         yield 'the lowest decimals' => ['0', '{{ 1234|number_format(-1e300) }}'];
+        yield 'decimals that are not a number' => ['1', '{{ 1|number_format("two") }}'];
         yield 'as many decimals as allowed' => ['1.'.str_repeat('0', 100), '{{ 1|number_format(100) }}'];
         yield 'a format' => ['007 of 1.50, 100%', '{{ "%03d of %.2f, %d%%"|format(7, 1.5, 100) }}'];
         yield 'a percent sign before a number' => ['100% 5000 x', '{{ "100%% 5000 %s"|format("x") }}'];
@@ -159,7 +161,16 @@ final class RenderBudgetTest extends TestCase
         }
 
         $budget->start();
-        $budget->charge('x');
+        $budget->charge(str_repeat('x', 100));
+        $budget->charge(str_repeat('x', 100));
+        $budget->charge(str_repeat('x', 50));
+
+        try {
+            $budget->charge('x');
+            self::fail('The next render spends past its total.');
+        } catch (RuntimeError) {
+            $budget->start();
+        }
 
         $this->expectExceptionMessageIs('A value of a template holds at most 100 bytes.');
         $budget->charge([1, 2, 3, 4, 5, 6, 7]);
@@ -192,7 +203,27 @@ final class RenderBudgetTest extends TestCase
         yield 'join' => [7, static fn (RenderBudget $budget): string => $budget->join(['a', 'b', 'c'], '--')];
         yield 'join with a longer last glue' => [7, static fn (RenderBudget $budget): string => $budget->join(new ArrayIterator(['aa', 'b']), '-', ' or ')];
         yield 'number_format' => [13, static fn (RenderBudget $budget): string => $budget->formatNumber($twig, 1234567, 0, '', 'sss')];
+        yield 'number_format, rounded to the hundred' => [4, static fn (RenderBudget $budget): string => $budget->formatNumber($twig, 1234, -2, '', '')];
+        yield 'number_format of two digits' => [2, static fn (RenderBudget $budget): string => $budget->formatNumber($twig, 95, 0, '', 's')];
+        yield 'number_format of six digits' => [7, static fn (RenderBudget $budget): string => $budget->formatNumber($twig, 123456, 0, '', 's')];
+        yield 'join of values under the same key' => [3, static fn (RenderBudget $budget): string => $budget->join((static function (): Generator {
+            yield 'x' => 'a';
+            yield 'x' => 'b';
+        })(), '-')];
         yield 'number_format with decimals' => [16, static fn (RenderBudget $budget): string => $budget->formatNumber($twig, 1234567, 2, 'd', 'sss')];
+    }
+
+    public function testAReplacementThatShrinksTheTextGivesNothingBack(): void
+    {
+        self::assertSame('xxxxxx', new RenderBudget(8)->replace('aabb', ['a' => '', 'b' => 'xxx']));
+
+        $this->expectExceptionMessageIs('A value of a template holds at most 7 bytes.');
+        new RenderBudget(7)->replace('aabb', ['a' => '', 'b' => 'xxx']);
+    }
+
+    public function testAFormatTakesItsValuesInTheirOrderWhateverTheirNames(): void
+    {
+        self::assertSame('a-b', new RenderBudget()->format('%s-%s', first: 'a', second: 'b'));
     }
 
     public function testAFormatCountsEachConversionWithItsPadding(): void
@@ -216,6 +247,19 @@ final class RenderBudgetTest extends TestCase
                 self::assertStringStartsWith('A value of a template holds at most ', $runtimeError->getRawMessage());
             }
         }
+    }
+
+    public function testTheLoopsWalkAsManyItemsAsTheBudgetHoldsInEachRender(): void
+    {
+        $budget = new RenderBudget();
+        $items = array_fill(0, RenderBudget::MAX_ITERATIONS, 1);
+
+        $budget->iterate($items);
+        $budget->start();
+        self::assertSame($items, $budget->iterate($items));
+
+        $this->expectExceptionMessageIs('The loops of a template walk at most 100000 items.');
+        $budget->iterate([1]);
     }
 
     public function testALoopReadsAtMostTheItemsLeftInTheBudget(): void

@@ -50,8 +50,6 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
 
     private ?LimitsVisitor $limits = null;
 
-    private ?RenderBudget $budget = null;
-
     /**
      * @param iterable<ExtensionInterface> $extensions     extensions the application gives the sandbox, whose filters and
      *                                                     functions are allowed when listed in `$filters` and `$functions`
@@ -135,7 +133,6 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $this->policy = null;
         $this->loader = null;
         $this->limits = null;
-        $this->budget = null;
     }
 
     /**
@@ -147,10 +144,9 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
             return '';
         }
 
-        $this->environment();
+        $this->environment()->getExtension(RenderBudget::class)->start();
         $sandbox = $this->sandbox ?? throw RenderingFailed::because('The sandbox is not built.');
         $stash->mode = $mode;
-        $this->budget?->start();
 
         try {
             $output = $sandbox->render($this->loader()->add($source, $html), $values);
@@ -185,7 +181,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $environment->addExtension(new AttributeExtension(EmailComponents::class));
         $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme, $allowLocalhost)]));
         $environment->addNodeVisitor($this->limits);
-        $environment->addExtension($this->budget = RenderBudget::forBodiesOf($this->maxBytes));
+        $environment->addExtension(RenderBudget::forBodiesOf($this->maxBytes));
         $environment->addExtension(new MarkdownEscaper());
 
         if (class_exists(IntlExtension::class)) {

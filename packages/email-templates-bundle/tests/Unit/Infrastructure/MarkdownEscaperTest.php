@@ -19,6 +19,11 @@ use Phil\EmailTemplatesBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Twig\Node\EmptyNode;
+use Twig\Node\Expression\ConstantExpression;
+use Twig\Node\Expression\Variable\ContextVariable;
+use Twig\Node\Nodes;
+use Twig\TwigFilter;
 
 /**
  * A value is text in a Markdown body, whoever wrote it; what the template writes is Markdown.
@@ -107,6 +112,23 @@ final class MarkdownEscaperTest extends TestCase
         self::assertSame('[a](b) &amp; &#039;c&#039; [a](b) &amp; &#039;c&#039;', $parts->html);
         self::assertSame("[a](b) & 'c' [a](b) &amp; &#039;c&#039;\n", $parts->text);
         self::assertSame('<p>a%5Bb 12 &#039;</p>', trim($this->render("{{ name|e('url') }} {{ twelve }} {{ quote }}", ['name' => 'a[b', 'twelve' => 12, 'quote' => "'"])));
+    }
+
+    public function testATextAlreadyEscapedIsEscapedAgainWhenTheTemplateAsksForIt(): void
+    {
+        self::assertSame('<p>&lt;b&gt;</p>', trim($this->render('{% set a %}<b>{% endset %}{{ a|e }}', [])));
+    }
+
+    public function testAFilterIsSafeForTheStrategyItIsGiven(): void
+    {
+        $filters = new MarkdownEscaper()->getFilters();
+        self::assertSame(['escape', 'e'], array_map(static fn (TwigFilter $filter): string => $filter->getName(), $filters));
+
+        foreach ($filters as $filter) {
+            self::assertSame(['html'], $filter->getSafe(new EmptyNode()));
+            self::assertSame(['js'], $filter->getSafe(new Nodes([new ConstantExpression('js', 1)])));
+            self::assertSame([], $filter->getSafe(new Nodes([new ContextVariable('strategy', 1)])));
+        }
     }
 
     /**

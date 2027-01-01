@@ -37,10 +37,19 @@ final class MarkdownEscaper extends AbstractExtension
         ];
     }
 
+    public static function inCode(string $html): string
+    {
+        return preg_replace_callback(
+            '~<code\b[^>]*+>.*?</code>~s',
+            static fn (array $code): string => preg_replace(self::REFERENCE_IN_CODE, '&$1', $code[0]) ?? $code[0],
+            $html,
+        ) ?? $html;
+    }
+
     /**
      * @param array<array-key, mixed> $context
      */
-    public function escape(Environment $environment, array $context, mixed $string, string $strategy = 'html', ?string $charset = null, bool $autoescape = false): mixed
+    private function escape(Environment $environment, array $context, mixed $string, string $strategy = 'html', ?string $charset = null, bool $autoescape = false): mixed
     {
         $escaped = $environment->getRuntime(EscaperRuntime::class)->escape($string, $strategy, $charset, $autoescape);
         $stash = $context[RenderStash::CONTEXT_NAME] ?? null;
@@ -50,15 +59,6 @@ final class MarkdownEscaper extends AbstractExtension
         }
 
         return $this->reference($escaped);
-    }
-
-    public static function inCode(string $html): string
-    {
-        return preg_replace_callback(
-            '~<code\b[^>]*+>.*?</code>~s',
-            static fn (array $code): string => preg_replace(self::REFERENCE_IN_CODE, '&$1', $code[0]) ?? $code[0],
-            $html,
-        ) ?? $html;
     }
 
     /**
