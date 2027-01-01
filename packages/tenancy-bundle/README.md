@@ -41,6 +41,7 @@ the `ReachableTenantsProvider` port, and the store of the choice is a port as we
 | `ResolveActiveTenant`, `SwitchActiveTenant`, `#[CurrentTenant]` | Implemented and tested |
 | `TenantMiddleware`, `TenantStampMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implemented and tested; registered when their component is installed |
 | `HostTenants`, `ConfiguredHostTenants`, `ResolveHostTenant`, `HostTenantResolved` | Implemented and tested; registered with `hosts` |
+| `TenantHosts`, `TenantScope`, `RouterTenantScope` | Implemented and tested; the links outside a request, with `hosts` |
 | `HostAliases`, `RedirectHostAlias` | Implemented and tested; registered with `host_aliases` |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | Implemented and tested |
 | `AccountSharing`, `ConfiguredAccountSharing`, `TenantScopedUserProvider`, `RememberSignInTenant` | Implemented and tested; off until `authentication` is enabled |

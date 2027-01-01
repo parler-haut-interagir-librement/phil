@@ -6,6 +6,7 @@ namespace Phil\TenancyBundle\Application;
 
 use Phil\TenancyBundle\Application\Contract\GuardedActivation;
 use Phil\TenancyBundle\Application\Contract\TenantActivation;
+use Phil\TenancyBundle\Application\Contract\TenantScope;
 use Phil\TenancyBundle\Domain\Exception\NoActiveTenant;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Throwable;
@@ -24,9 +25,11 @@ final class TenantContext
 
     /**
      * @param iterable<TenantActivation> $activations
+     * @param TenantScope|null           $scope       surrounds the work of {@see self::within()}
      */
     public function __construct(
         private readonly iterable $activations = [],
+        private readonly ?TenantScope $scope = null,
     ) {
     }
 
@@ -89,7 +92,7 @@ final class TenantContext
         try {
             $this->activateAll($tenant);
 
-            return $work();
+            return $this->scope instanceof TenantScope ? $this->scope->run($tenant, $work) : $work();
         } finally {
             $previous instanceof TenantId ? $this->returnTo($previous) : $this->leave();
         }

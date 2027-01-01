@@ -309,6 +309,9 @@ Without the option the command runs in no tenant. A command that declares its ow
 bundle stays out of its way. A malformed reference stops the command with `InvalidValue`. `console: false` turns
 the option off.
 
+The links the command makes, like those of a message's handler, name the
+[host of the tenant](hosts-and-shops.md#links-outside-a-request).
+
 ## Twig
 
 | Function | Returns |

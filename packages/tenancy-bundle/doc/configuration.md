@@ -29,6 +29,9 @@ phil_tenancy:
         www.rose.example: rose.example
     # Whether a request for an alias is sent to its canonical host.
     redirect_host_aliases: true
+    # The host the links to a tenant name outside a request; the first one listed when left out.
+    link_hosts:
+        rose: rose.example
     # The shops among the tenants, and the shops each one includes.
     shops:
         general: { includes: [rose] }
@@ -85,6 +88,7 @@ phil_tenancy:
 | `hosts` | `{}` | The tenant reference of each host; registers `ResolveHostTenant` before the firewall ([hosts-and-shops.md](hosts-and-shops.md)). A malformed host stops the compilation |
 | `host_aliases` | `{}` | The canonical host of each alias, one of `hosts`; an alias serves the tenant of its host. An alias that is a host, listed twice or of no host stops the compilation |
 | `redirect_host_aliases` | `true` | Registers `RedirectHostAlias`, which sends a request for an alias to its canonical host, permanently, before any tenant is entered |
+| `link_hosts` | `{}` | The host the links to a tenant name outside a request, one of its hosts ([hosts-and-shops.md](hosts-and-shops.md#links-outside-a-request)); any other stops the compilation |
 | `shops.<shop>.includes` | `[]` | The shops whose catalogues the shop includes and takes payment for; a malformed network stops the compilation |
 | `authentication.enabled` | `false` | Scopes the sessions and the "remember me" cookies of `user_providers` and of the providers of `tenant_user_providers`, when `symfony/security-bundle` is installed ([authentication.md](authentication.md)) |
 | `authentication.user_providers` | `[]` | The service ids of the user providers to scope, besides those of `tenant_user_providers` |
@@ -121,6 +125,7 @@ phil_tenancy:
 | `Application\Shop\ShopContext` | always; public | The shop of the request, its catalogues and the origin of an order |
 | `Infrastructure\Http\ConfiguredHostTenants`, `ResolveHostTenant` | `hosts` or `host_aliases` set | The tenant of each host and alias, entered before the firewall; `HostTenants` and `HostAliases` aliased to `ConfiguredHostTenants` |
 | `Infrastructure\Http\RedirectHostAlias` | `host_aliases` set, `redirect_host_aliases` | Each alias sent to its canonical host, before `ResolveHostTenant` and the firewall |
+| `Infrastructure\Routing\RouterTenantScope` | always | The host of the links made in a tenant; does nothing without `TenantHosts` and a router; `TenantScope` aliased to it |
 | `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-bundle` installed | The shared accounts; the tenant of each login, in the session |
 | `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, one per user provider of `user_providers` and `tenant_user_providers` | `TenantScopedUserProvider`, decorating the provider |
 | `security.authenticator.remember_me_handler.<firewall>` | `authentication.enabled`, one per firewall with `remember_me` whose accounts are scoped | `TenantRememberMeHandler`, over the handler of the firewall |

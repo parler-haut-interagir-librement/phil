@@ -8,6 +8,7 @@ use Override;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\HostAliases;
 use Phil\TenancyBundle\Application\Contract\HostTenants;
+use Phil\TenancyBundle\Application\Contract\TenantHosts;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -22,8 +23,10 @@ use Phil\Url\Url;
  * The aliases of `phil_tenancy.host_aliases` each name the canonical host they stand for, one of the hosts, and serve
  * its tenant. An alias is read as a host is; one that is also a host, or listed twice, or that names a host that is not
  * one, is refused.
+ *
+ * The links to a tenant name its first host, or the one `phil_tenancy.link_hosts` gives it, which is one of its hosts.
  */
-final readonly class ConfiguredHostTenants implements HostTenants, HostAliases
+final readonly class ConfiguredHostTenants implements HostTenants, HostAliases, TenantHosts
 {
     /** @var array<string, TenantId> */
     private array $tenants;
@@ -31,16 +34,23 @@ final readonly class ConfiguredHostTenants implements HostTenants, HostAliases
     /** @var array<string, string> the canonical host of each alias */
     private array $aliases;
 
+    /** @var array<array-key, string> the host of the links to each tenant */
+    private array $linkHosts;
+
     /**
-     * @param array<array-key, string> $hosts   the tenant reference of each host
-     * @param array<array-key, string> $aliases the canonical host of each alias
+     * @param array<array-key, string> $hosts     the tenant reference of each host
+     * @param array<array-key, string> $aliases   the canonical host of each alias
+     * @param array<array-key, string> $linkHosts the host of the links to a tenant, by its reference, when it is not its
+     *                                            first
      *
      * @throws InvalidValue when a host, an alias or a reference is malformed, a host or an alias is listed twice, an
-     *                      alias is a host, or an alias names a host that is not one
+     *                      alias is a host, an alias names a host that is not one, or the host of the links to a tenant
+     *                      is not one of its hosts
      */
-    public function __construct(array $hosts, array $aliases = [])
+    public function __construct(array $hosts, array $aliases = [], array $linkHosts = [])
     {
         $tenants = [];
+        $links = [];
 
         foreach ($hosts as $host => $reference) {
             $normalised = $this->host((string) $host);
@@ -50,6 +60,7 @@ final readonly class ConfiguredHostTenants implements HostTenants, HostAliases
             }
 
             $tenants[$normalised] = TenantId::fromString($reference);
+            $links[$reference] ??= $normalised;
         }
 
         $canonical = [];
@@ -73,8 +84,19 @@ final readonly class ConfiguredHostTenants implements HostTenants, HostAliases
             $canonical[$normalised] = $target;
         }
 
+        foreach ($linkHosts as $reference => $host) {
+            $normalised = $this->host($host);
+
+            if (($tenants[$normalised] ?? null)?->value !== (string) $reference) {
+                throw InvalidValue::because(\sprintf('The links to the tenant "%s" name "%s", which is not one of its hosts.', $reference, $normalised));
+            }
+
+            $links[$reference] = $normalised;
+        }
+
         $this->tenants = $tenants;
         $this->aliases = $canonical;
+        $this->linkHosts = $links;
     }
 
     #[Override]
@@ -87,6 +109,12 @@ final readonly class ConfiguredHostTenants implements HostTenants, HostAliases
     public function canonicalHostOf(string $host): ?string
     {
         return $this->aliases[$host] ?? null;
+    }
+
+    #[Override]
+    public function hostOf(TenantId $tenant): ?string
+    {
+        return $this->linkHosts[$tenant->value] ?? null;
     }
 
     private function host(string $host): string

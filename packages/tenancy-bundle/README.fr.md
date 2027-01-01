@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4f694d19cdd1cb6c6e360e25197c1f18defbc350a03bb79b39a59a53533ac4b -->
+<!-- phil-dev source-sha256=62ead4d59a11fadc899a7dcd1120e566ee216b7799aa92ddac3920d6a31e15eb -->
 # phil/tenancy-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
@@ -47,6 +47,7 @@ choix est lui aussi un port.
 | `ResolveActiveTenant`, `SwitchActiveTenant`, `#[CurrentTenant]` | Implémenté et testé |
 | `TenantMiddleware`, `TenantStampMiddleware`, `TenantStamp`, `TenantOption`, `TenancyExtension` | Implémenté et testé ; enregistrés quand leur composant est installé |
 | `HostTenants`, `ConfiguredHostTenants`, `ResolveHostTenant`, `HostTenantResolved` | Implémenté et testé ; enregistrés avec `hosts` |
+| `TenantHosts`, `TenantScope`, `RouterTenantScope` | Implémenté et testé ; les liens hors d'une requête, avec `hosts` |
 | `HostAliases`, `RedirectHostAlias` | Implémenté et testé ; enregistrés avec `host_aliases` |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | Implémenté et testé |
 | `AccountSharing`, `ConfiguredAccountSharing`, `TenantScopedUserProvider`, `RememberSignInTenant` | Implémenté et testé ; désactivés tant que `authentication` n'est pas activé |

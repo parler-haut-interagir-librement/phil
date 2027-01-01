@@ -8,7 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.2-alpha.
+The next version is 0.5.0-alpha.
+
+### Added
+
+- `TenantHosts`, `TenantScope` and `link_hosts`: the host of a tenant, for the links made outside a request.
 
 ### Changed
 
@@ -17,6 +21,8 @@ The next version is 0.4.2-alpha.
 
 ### Fixed
 
+- A link made in a worker, with `--tenant` or in `within()`, for a tenant that has its own host, names that host: it
+  named the one of `default_uri`, the same for every shop. See [upgrading](doc/upgrading.md#from-04-to-05).
 - Entering and leaving a tenant works again in debug mode with Symfony's profiler, as in the `dev` environment: it failed
   with "Call to undefined method Symfony\Component\Cache\Adapter\TraceableAdapter::activate()". The profiler traces each
   cache pool through a service of its own, which had also taken the tag of the tenant activations. The scoped pool is now

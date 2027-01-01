@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbeec0e8a149ae0885fb7d05d40017cb9b882fc5ad78bd2fb0c2a28c2afe0810 -->
+<!-- phil-dev source-sha256=afc773ece031304c089f6ee8545e09b2f4f1f3e733a895b45588297d6590147f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.2-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- `TenantHosts`, `TenantScope` et `link_hosts` : l'hôte d'un locataire, pour les liens faits hors d'une requête.
 
 ### Modifié
 
@@ -18,6 +22,9 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Corrigé
 
+- Un lien fait dans un worker, avec `--tenant` ou dans `within()`, pour un locataire qui a son propre hôte, porte cet
+  hôte : il portait celui de `default_uri`, le même pour toutes les boutiques. Voyez la
+  [mise à niveau](doc/fr/upgrading.md#de-la-04-à-la-05).
 - Entrer dans un locataire et en sortir fonctionne de nouveau en mode débogage avec le profileur de Symfony, comme dans
   l'environnement `dev` : l'appel échouait avec « Call to undefined method
   Symfony\Component\Cache\Adapter\TraceableAdapter::activate() ». Le profileur suit chaque pool de cache par un service à

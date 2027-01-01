@@ -6,6 +6,7 @@ namespace Phil\TenancyBundle\Infrastructure\Console;
 
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
+use Phil\TenancyBundle\Infrastructure\Routing\RouterTenantScope;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Event\ConsoleCommandEvent;
 use Symfony\Component\Console\Input\InputOption;
@@ -13,7 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 /**
  * Gives every command a `--tenant` option, and runs the command in that tenant: `bin/console app:report
  * --tenant=retail`. A command line belongs to an operator, not to an account, so the tenant is not checked
- * against reachable tenants. Without the option the command runs in no tenant. A command that declares its own
+ * against reachable tenants. The links the command makes name the host of the tenant. Without the option the command runs in no tenant. A command that declares its own
  * `--tenant` keeps it.
  */
 final readonly class TenantOption
@@ -22,6 +23,7 @@ final readonly class TenantOption
 
     public function __construct(
         private TenantContext $context,
+        private ?RouterTenantScope $scope = null,
     ) {
     }
 
@@ -42,12 +44,16 @@ final readonly class TenantOption
         $tenant = $input->getOption(self::NAME);
 
         if (\is_string($tenant)) {
-            $this->context->enter(TenantId::fromString($tenant));
+            $tenant = TenantId::fromString($tenant);
+            $this->context->enter($tenant);
+            $this->scope?->open($tenant);
         }
     }
 
     public function onTerminate(): void
     {
+        $this->scope?->close();
+
         if ($this->context->current() instanceof TenantId) {
             $this->context->leave();
         }

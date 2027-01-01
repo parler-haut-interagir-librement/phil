@@ -30,6 +30,8 @@ Every public type of the bundle, by layer.
 | `Contract\GuardedActivation` | port, extends `TenantActivation` | Refuses a tenant before anything changes | `DoctrineTenantActivation` in the bundle, and the application's |
 | `Contract\HostTenants` | port | The tenant a host serves | `ConfiguredHostTenants` in the bundle, or the application's |
 | `Contract\HostAliases` | port | The canonical host an alias stands for | `ConfiguredHostTenants` in the bundle, or the application's |
+| `Contract\TenantHosts` | port | The host of the links made for a tenant | `ConfiguredHostTenants` in the bundle, or the application's |
+| `Contract\TenantScope` | port | What surrounds the work done in a tenant and ends with it | `RouterTenantScope` in the bundle |
 | `Contract\AccountSharing` | port | Whether an account signed in on one tenant is signed in on another | `ConfiguredAccountSharing` in the bundle, or the application's |
 | `Contract\TenantPlacement` | port | Whether a tenant lives in the shared database or in one of its own | A database bundle, or the application; the bundle registers no implementation |
 | `Shop\ShopContext` | `final readonly class` | The shop of the request: its catalogues, what it sells, the origin of an order | Implemented and tested; registered |
@@ -59,7 +61,8 @@ Every public type of the bundle, by layer.
 | `Http\SwitchActiveTenant` | `final readonly class`, controller | The `phil_tenancy_switch` route; same-origin only | Implemented and tested |
 | `Attribute\CurrentTenant` | parameter attribute | Asks for the active tenant as a controller argument | Implemented and tested |
 | `Http\CurrentTenantValueResolver` | `final readonly class`, `ValueResolverInterface` | Resolves `#[CurrentTenant]` | Implemented and tested |
-| `Http\ConfiguredHostTenants` | `final readonly class`, `HostTenants`, `HostAliases` | The hosts of `phil_tenancy.hosts` and the aliases of `host_aliases`, read through `phil/url` | Implemented and tested |
+| `Http\ConfiguredHostTenants` | `final readonly class`, `HostTenants`, `HostAliases`, `TenantHosts` | The hosts of `phil_tenancy.hosts` and the aliases of `host_aliases`, read through `phil/url` | Implemented and tested |
+| `Routing\RouterTenantScope` | `final class`, `TenantScope` | The host of the tenant on the router, during `within()`, a consumed message or a command | Implemented and tested |
 | `Http\RedirectHostAlias` | `final readonly class`, request listener | Sends an alias to its canonical host: `301`, or `308` for a method other than `GET` and `HEAD` | Implemented and tested |
 | `Http\ResolveHostTenant` | `final class`, request listener | Enters the host's tenant before the firewall; warns once per process without trusted hosts | Implemented and tested |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuses a session's account on another tenant than its own | Implemented and tested |

@@ -1,5 +1,12 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+A link made in a worker, with `--tenant` or in `within()` names the host of its tenant, the first one of `hosts`
+([hosts-and-shops.md](hosts-and-shops.md#links-outside-a-request)). Set `framework.router.default_uri` for the scheme and
+the port, check the first host of a tenant that has several, or name another in `link_hosts`, and restart the workers.
+Code that set the host of the router itself can go.
+
 ## From 0.4.0 to 0.4.1
 
 Remove from `request.ignored_routes` the routes of `phil/identity-provider-bundle` and `phil/terms-bundle` listed to get

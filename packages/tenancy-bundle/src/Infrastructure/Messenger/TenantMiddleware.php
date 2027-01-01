@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Infrastructure\Messenger;
 
 use Override;
+use Phil\TenancyBundle\Application\Contract\TenantScope;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Symfony\Component\Messenger\Attribute\AsMessageMiddleware;
@@ -52,6 +53,7 @@ final readonly class TenantMiddleware implements MiddlewareInterface
 
     public function __construct(
         private TenantContext $context,
+        private ?TenantScope $scope = null,
     ) {
     }
 
@@ -86,11 +88,16 @@ final readonly class TenantMiddleware implements MiddlewareInterface
     private function consumed(Envelope $envelope, StackInterface $stack, ?TenantStamp $stamp): Envelope
     {
         try {
-            if ($stamp instanceof TenantStamp) {
-                $this->context->enter(TenantId::fromString($stamp->tenant));
+            $handle = static fn (): Envelope => $stack->next()->handle($envelope, $stack);
+
+            if (!$stamp instanceof TenantStamp) {
+                return $handle();
             }
 
-            return $stack->next()->handle($envelope, $stack);
+            $tenant = TenantId::fromString($stamp->tenant);
+            $this->context->enter($tenant);
+
+            return $this->scope instanceof TenantScope ? $this->scope->run($tenant, $handle) : $handle();
         } finally {
             $this->context->leave();
         }
