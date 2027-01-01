@@ -74,8 +74,9 @@ with its own Markdown rendering. Its forms go in `idea_actions` — edit, change
 {{ include('@PhilIdeas/support.html.twig', {idea: idea, supported: supported, action: path('idea_support', {id: idea.id}), token: token}) }}
 ```
 
-A plain form whose button carries `aria-pressed` and a label that names the idea: it works without JavaScript, and a
-Stimulus controller may send it in the background and flip `aria-pressed`. An idea no longer considered — done,
+A plain form whose button carries `aria-pressed` and a label: it works without JavaScript, and a Stimulus controller may
+send it in the background and flip `aria-pressed`. Its label starts with the count it shows, then says what it does and
+names the idea. A controller that changes the count changes the label too. An idea no longer considered — done,
 declined, merged — takes no support, so its count shows without a button.
 
 ## Changing the pages

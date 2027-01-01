@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ca95b5d752acff6747ade500af0edfb2001f2824129d1bebdfed56e3356c538 -->
+<!-- phil-dev source-sha256=a046a0a9cdc21aa882ba1a749c211a91b0baefde84129b2abcd63e04a3bfa37b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,9 @@ La prochaine version est la 0.5.0-alpha.
   envoyé une seule fois : les appuis sont comptés sur l'idée relue sous un verrou.
 - Appuyer une idée, retirer un appui ou fusionner dans une idée qu'une autre requête supprime entre-temps lance
   `IdeaNotFound`, et n'annonce rien.
+- Le bouton d'appui dit son compte dans son nom accessible, avant ce qu'il fait : la commande vocale ne le trouvait pas
+  par le texte montré, et un lecteur d'écran ne disait jamais le compte. Une copie de `support.html.twig` dans
+  l'application reprend le changement.
 
 ## 0.4.0-alpha - 2026-12-29
 

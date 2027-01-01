@@ -54,7 +54,7 @@ final class TemplatesTest extends TestCase
         self::assertStringContainsString('<a href="/i?status=done">Done</a>', $html);
         self::assertStringContainsString('<form method="post" action="/i/support?a=1&amp;b=2" class="phil-ideas-support">', $html);
         self::assertStringContainsString('<input type="hidden" name="_token" value="tok&lt;en&gt;">', $html);
-        self::assertMatchesRegularExpression('/<button type="submit" aria-pressed="true" aria-label="Withdraw the support of “A &lt;dark&gt; theme”">\s+1 support\s+<\/button>/', $html);
+        self::assertMatchesRegularExpression('/<button type="submit" aria-pressed="true" aria-label="1 support. Withdraw the support of “A &lt;dark&gt; theme”">\s+1 support\s+<\/button>/', $html);
         self::assertMatchesRegularExpression('/<a href="\/i\/'.$dark->id().'\?a&amp;b">A &lt;dark&gt; theme<\/a>\s+· <span class="status">Open<\/span>\s+· Ana,\s+<time datetime="2026-12-03T10:00:00\+00:00">2026-12-03<\/time>/', $html);
         self::assertMatchesRegularExpression('/<span>no support<\/span>\s+· Export &amp; import\s+· <span class="status">Planned<\/span>\s+· answered\s+· bob,/', $html);
         self::assertStringContainsString('<a href="/i?page=2" rel="next">Next</a>', $html);
@@ -138,7 +138,28 @@ final class TemplatesTest extends TestCase
         $declined = $this->render('support', ['idea' => $world->fresh($idea), 'supported' => true, 'action' => '/s', 'token' => 't']);
         self::assertStringNotContainsString('<form', $declined);
         self::assertStringContainsString('<span>1 support</span>', $declined);
-        self::assertStringContainsString('aria-pressed="false" aria-label="Support “A dark theme for the editor”"', $this->render('support', ['idea' => $world->idea(), 'supported' => false, 'action' => '/s', 'token' => 't']));
+        self::assertStringContainsString('aria-pressed="false" aria-label="no support. Support “A dark theme for the editor”"', $this->render('support', ['idea' => $world->idea(), 'supported' => false, 'action' => '/s', 'token' => 't']));
+    }
+
+    /**
+     * Voice control looks for the text a button shows at the start of its accessible name: WCAG 2.2, 2.5.3.
+     */
+    public function testTheNameOfTheSupportButtonStartsWithTheTextItShows(): void
+    {
+        $world = new World();
+        $idea = $world->idea();
+
+        foreach (['en' => ['no support', '1 support', '2 supports'], 'fr' => ['aucun appui', '1 appui', '2 appuis']] as $locale => $counts) {
+            foreach ($counts as $count => $shown) {
+                $idea->countSupports($count);
+
+                foreach ([true, false] as $supported) {
+                    $html = $this->render('support', ['idea' => $idea, 'supported' => $supported, 'action' => '/s', 'token' => 't'], $locale);
+
+                    self::assertMatchesRegularExpression('/ aria-label="'.$shown.'\. [^"]+ [“«][^"]*A dark theme for the editor[^"]*">\s+'.$shown.'\s+<\/button>/u', $html);
+                }
+            }
+        }
     }
 
     public function testTheApplicationRendersTheBodyAndPutsItsForms(): void

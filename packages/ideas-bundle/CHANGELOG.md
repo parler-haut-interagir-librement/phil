@@ -22,6 +22,9 @@ The next version is 0.5.0-alpha.
   supports are counted on the idea read again under a lock.
 - Supporting an idea, withdrawing a support or merging into an idea that another request deletes meanwhile throws
   `IdeaNotFound`, and announces nothing.
+- The support button says its count in its accessible name, before what it does: voice control did not find it by the
+  text it shows, and a screen reader never said the count. A copy of `support.html.twig` in the application takes the
+  change.
 
 ## 0.4.0-alpha - 2026-12-29
 
