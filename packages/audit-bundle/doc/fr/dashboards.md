@@ -59,7 +59,9 @@ l'entourent, n'est donc jamais sautée — ce qu'une alimentation fondée sur le
   l'exécution suivante l'envoie de nouveau. Un récepteur qui garde le couple `segment` et `sequence` écarte une ligne
   qu'il a déjà.
 - **Bornée.** `feed(?array $segments = null, int $max = PHP_INT_MAX)` envoie au plus `$max` lignes; l'exécution suivante
-  reprend là où elle s'est arrêtée. `lag($segment)` dit combien de lignes d'un segment attendent, lu sur la clé.
+  reprend là où elle s'est arrêtée. `lag($segment)` dit combien de lignes d'un segment attendent, lu sur la clé. La
+  limite est partagée entre les segments, pour que chacun avance à chaque exécution : gardez `--max` au-dessus du nombre
+  de segments.
 - **Nommée.** Deux alimentations vers deux destinations gardent deux jeux d'emplacements, selon leur `name`.
 
 Exécutez-la depuis un planificateur :

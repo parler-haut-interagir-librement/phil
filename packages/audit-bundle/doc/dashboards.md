@@ -55,7 +55,8 @@ an instant earlier than the rows around it, is never skipped — which a feed ke
 - **At least once.** A batch whose sending throws (`ExportFailed`) leaves the place where it was: the next run sends
   it again. A receiver that keeps the pair `segment` and `sequence` drops a row it already has.
 - **Bounded.** `feed(?array $segments = null, int $max = PHP_INT_MAX)` sends at most `$max` rows; the next run
-  carries on where it stopped. `lag($segment)` says how many rows of a segment wait, read on the key.
+  carries on where it stopped. `lag($segment)` says how many rows of a segment wait, read on the key. The limit is
+  shared between the segments, so that each moves on at every run: keep `--max` above the number of segments.
 - **Named.** Two feeds to two destinations keep two sets of places, by their `name`.
 
 Run it from a schedule:

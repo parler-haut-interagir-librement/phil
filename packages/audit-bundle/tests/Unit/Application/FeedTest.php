@@ -105,12 +105,46 @@ final class FeedTest extends TestCase
 
         $feed = new DashboardFeed($this->rows, $this->exporter, $this->checkpoints, batch: 500);
 
-        self::assertSame(['members' => 3], $feed->feed(max: 3));
-        self::assertSame([3], array_map(\count(...), $this->exporter->batches), 'No more read than the run may send.');
+        self::assertSame(['members' => 1, 'orders' => 2], $feed->feed(max: 3));
+        self::assertSame([1, 2], array_map(\count(...), $this->exporter->batches), 'No more read than the run may send.');
         self::assertSame(['members' => 2, 'orders' => 2], $feed->feed(max: 4));
-        self::assertSame(['orders' => 3], $feed->feed(max: 4));
+        self::assertSame(['members' => 2, 'orders' => 1], $feed->feed(max: 4));
         self::assertSame(0, $feed->feedSegment('orders', 2), 'Nothing left.');
         self::assertSame(500, DashboardFeed::DEFAULT_BATCH);
+    }
+
+    public function testABusySegmentLeavesRoomForTheOthers(): void
+    {
+        $this->trail->record('quiet', ['row' => 1]);
+        $this->trail->record('quiet', ['row' => 2]);
+        $feed = new DashboardFeed($this->rows, $this->exporter, $this->checkpoints, batch: 2);
+
+        foreach (range(1, 4) as $row) {
+            $this->trail->record('busy', ['row' => $row]);
+        }
+
+        self::assertSame(['busy' => 2, 'quiet' => 2], $feed->feed(max: 4));
+
+        foreach (range(5, 8) as $row) {
+            $this->trail->record('busy', ['row' => $row]);
+        }
+
+        self::assertSame(['busy' => 4], $feed->feed(max: 4), 'A segment with nothing to send leaves its share to the others.');
+    }
+
+    public function testWhatASegmentLeavesOfItsShareGoesToTheOthers(): void
+    {
+        foreach (['a', 'b', 'c'] as $segment) {
+            foreach (range(1, 'b' === $segment ? 1 : 9) as $row) {
+                $this->trail->record($segment, ['row' => $row]);
+            }
+        }
+
+        $feed = new DashboardFeed($this->rows, $this->exporter, $this->checkpoints);
+
+        self::assertSame(['a' => 1, 'b' => 1, 'c' => 1], $feed->feed(max: 3));
+        self::assertSame(['a' => 3, 'c' => 6], $feed->feed(max: 9));
+        self::assertSame(['a' => 2, 'c' => 2], $feed->feed(['a', 'c', 'a'], 4), 'A segment named twice has one share.');
     }
 
     public function testARunReadsNoMoreThanItMaySendAndNeverReadsForNothing(): void

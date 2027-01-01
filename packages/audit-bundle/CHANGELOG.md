@@ -22,6 +22,8 @@ The next version is 0.4.4-alpha.
 - `OtlpLogExporter` reads the answer of the collector: the facts it rejects while answering `200` are logged as an
   error, with their number, their segment and the reason given. They were lost to the dashboard without a word. The
   bundle now requires `psr/log` and `ext-mbstring`.
+- `DashboardFeed::feed()` shares its limit between the segments. The first ones, when they always filled it, kept the
+  others from ever being sent.
 
 ## 0.4.3-alpha - 2026-12-29
 

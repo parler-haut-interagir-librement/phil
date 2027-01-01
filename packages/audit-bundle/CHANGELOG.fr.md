@@ -23,6 +23,8 @@ La prochaine version est la 0.4.4-alpha.
 - `OtlpLogExporter` lit la réponse du collecteur : les faits qu'il refuse en répondant `200` sont inscrits au journal
   comme une erreur, avec leur nombre, leur segment et la raison donnée. Ils manquaient au tableau de bord sans que rien
   ne le dise. Le bundle exige maintenant `psr/log` et `ext-mbstring`.
+- `DashboardFeed::feed()` partage sa limite entre les segments. Les premiers, quand ils la remplissaient toujours,
+  empêchaient les autres d'être envoyés.
 
 ## 0.4.3-alpha - 2026-12-29
 

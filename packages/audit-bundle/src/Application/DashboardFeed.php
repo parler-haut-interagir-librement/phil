@@ -16,7 +16,8 @@ use Phil\AuditBundle\Domain\Export\ExportedFact;
  * sent. A failed batch is sent again on the next run, so a row reaches its destination at least once; its segment and
  * sequence let the receiver drop a row it already has.
  *
- * A run is bounded: it sends at most `$max` rows, and the next run carries on where it stopped.
+ * A run is bounded: it sends at most `$max` rows, shared between the segments, and the next run carries on where it
+ * stopped. With fewer rows than segments, the last ones wait.
  */
 final readonly class DashboardFeed
 {
@@ -45,20 +46,33 @@ final readonly class DashboardFeed
      */
     public function feed(?array $segments = null, int $max = \PHP_INT_MAX): array
     {
+        $waiting = array_values(array_unique($segments ?? $this->rows->segments()));
         $sent = [];
+        $left = $max;
 
-        foreach ($segments ?? $this->rows->segments() as $segment) {
-            $left = $max - array_sum($sent);
+        while ([] !== $waiting && $left > 0) {
+            $unfinished = [];
 
-            if ($left < 1) {
-                break;
+            foreach ($waiting as $place => $segment) {
+                // An equal share of what is left, so that a busy segment never keeps the others waiting.
+                $share = min($this->batch, max(1, intdiv($left, \count($waiting) - $place)));
+                $count = $this->feedSegment($segment, $share);
+                $left -= $count;
+
+                if ($count > 0) {
+                    $sent[$segment] = ($sent[$segment] ?? 0) + $count;
+                }
+
+                if ($left < 1) {
+                    break 2;
+                }
+
+                if ($count === $share) {
+                    $unfinished[] = $segment;
+                }
             }
 
-            $count = $this->feedSegment($segment, $left);
-
-            if ($count > 0) {
-                $sent[$segment] = $count;
-            }
+            $waiting = $unfinished;
         }
 
         return $sent;
