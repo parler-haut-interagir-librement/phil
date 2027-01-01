@@ -1,7 +1,7 @@
 {#
     The page that says a person may not do what was asked, as GroupsController serves it, apart from a refused form:
       message    the message of the phil_groups domain that says who may act and what to do
-      reason     the reason the policy gave, or null
+      reason     the reason the policy gave, a text or a message to translate, or null
       back_url   the address to go back to
       layout     a layout defining the "title" and "content" blocks
 #}
@@ -15,7 +15,7 @@
     <h1>{{ 'refused.title'|trans }}</h1>
     <p class="notice">{{ message|trans }}</p>
     {% if reason is not null %}
-        <p>{{ reason }}</p>
+        <p>{{ reason|trans }}</p>
     {% endif %}
     <p><a href="{{ back_url }}">{{ 'refused.back'|trans }}</a></p>
 {% endblock %}

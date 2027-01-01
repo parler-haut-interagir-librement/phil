@@ -65,5 +65,7 @@ return [
     'refused.create' => 'Your account cannot create a group yet, for the reason below: keep taking part in the community, or ask an administrator.',
     'refused.edit' => 'Only an organizer of this group changes it: ask one of its organizers.',
     'refused.approve' => 'Only an organizer or a co-organizer of this group approves the requests.',
+    'refused.level' => 'Creating a group opens at the trust level “{level}”.',
+    'refused.no_level' => 'No trust level opens the creation of a group.',
     'refused.back' => 'Back to the groups',
 ];

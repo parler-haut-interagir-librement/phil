@@ -31,7 +31,9 @@ use Phil\Spaces\SpaceRef;
 use Phil\Spaces\Spaces;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Stringable;
 use Symfony\Component\Uid\Ulid;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * Creating, revising and deleting groups, and every change of their memberships: joining, asking, inviting,
@@ -80,7 +82,7 @@ final readonly class Groups
         $refusal = $this->creation->refusal($creator);
 
         if (null !== $refusal) {
-            throw ActionNotAllowed::because($refusal);
+            throw ActionNotAllowed::because(\is_string($refusal) || $refusal instanceof Stringable ? (string) $refusal : 'The creation policy refuses the member.', $refusal instanceof TranslatableInterface ? $refusal : null);
         }
 
         $now = $this->clock->now();

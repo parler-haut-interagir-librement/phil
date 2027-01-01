@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e589a201177420a760428374a8c19e956a91acf113df0cd0489a9096debff38 -->
+<!-- phil-dev source-sha256=a1a53ca9b515aa125352c91c186b094386baec9b0d1b1ca98a0b071fb8d02586 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,10 @@ serve une page. Voir [Mise à niveau depuis 0.5](doc/fr/installation.md#mise-à-
 
 - **Rupture** : `GroupRepositoryInterface` gagne `transactional()`, `lock()` et `currentMembership()` : un magasin à
   vous les implémente.
+- `GroupCreationPolicyInterface::refusal()` peut rendre un `TranslatableInterface`, comme le nouveau `CreationRefusal`,
+  que la page dit dans sa langue ; une politique qui rend une chaîne reste valide. Un code qui l'appelle lui-même
+  accepte les deux.
+- Exige `symfony/translation-contracts`.
 
 ### Corrigé
 
@@ -35,6 +39,8 @@ serve une page. Voir [Mise à niveau depuis 0.5](doc/fr/installation.md#mise-à-
   fin.
 - Deux effacements de la même personne en même temps annoncent une seule fois chaque adhésion et chaque groupe resté
   sans organisateur.
+- La page qui refuse la création d'un groupe donne la raison dans la langue de la personne, et celle qui refuse une
+  approbation ne la répète plus en anglais. Une copie de `refused.html.twig` dans l'application reprend le changement.
 
 ## 0.5.0-alpha - 2026-12-29
 
