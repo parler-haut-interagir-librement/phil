@@ -276,7 +276,7 @@ final class EmailTemplatesWiringTest extends TestCase
         $container = $this->load([['messenger' => ['delivery_resolver' => 'my_resolver']]]);
 
         self::assertEquals(
-            [new Reference(DeliveryResolver::class), new Reference(EmailComposer::class), new Reference(MailerInterface::class)],
+            [new Reference(DeliveryResolver::class), new Reference(EmailComposer::class), new Reference(MailerInterface::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
             $container->getDefinition(SendTemplatedEmailHandler::class)->getArguments(),
         );
     }

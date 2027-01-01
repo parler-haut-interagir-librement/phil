@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6622db17aa74f09544b16463d45f20ee5e42006d5b9efa9e745bb742c87c36b2 -->
+<!-- phil-dev source-sha256=5d7a2878d3998211e65b7b5e3b1a3c77c8339235446f8feb33eced0dcd69579a -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -153,3 +153,9 @@ fournisseur, partagé par tous les paquets qui envoient par lui — fait lever a
 `RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger renvoie le courriel dès que le
 limiteur le permet, quelle que soit sa stratégie de nouvelle tentative. Il en va ainsi que Mailer joigne le transport
 sur-le-champ ou par son propre *handler* de `SendEmailMessage`, laissé sans acheminement.
+
+### Envoyer après le commit
+
+Envoyez le message une fois terminée la transaction qui écrit la commande. Un worker plus rapide ne trouve rien, l'écrit
+au journal au niveau `notice` et n'envoie rien. Employez le transport Doctrine sur la même connexion, ou envoyez le
+message après le commit. La référence va au journal : donnez un identifiant, jamais une adresse.

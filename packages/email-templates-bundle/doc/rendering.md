@@ -146,3 +146,9 @@ limiter — the `rate_limiter` of a Mailer transport, the ceiling of the provide
 sends through it — makes the handler throw a `RecoverableMessageHandlingException` whose delay is the limiter's:
 Messenger sends the email again once the limiter allows it, whatever its retry strategy. This holds whether Mailer
 reaches the transport at once or through its own handler of `SendEmailMessage`, left unrouted.
+
+### Sending after the commit
+
+Dispatch the message once the transaction that writes the order is over. A worker that is faster finds nothing, writes
+it in the log at the level `notice` and sends nothing. Use the Doctrine transport on the same connection, or dispatch
+after the commit. The reference goes into the log: give an identifier, never an address.

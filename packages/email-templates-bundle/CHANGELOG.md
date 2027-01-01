@@ -27,6 +27,9 @@ The next version is 0.4.2-alpha.
   came out.
 - The plain-text part keeps the blank lines of a `pre` block, and the indent of its first line at the start of an email:
   several blank lines became one.
+- An email that `SendTemplatedEmail` asks for and the `DeliveryResolver` finds nothing for leaves a `notice` in the log,
+  with its template and its reference: it was dropped without a word, even when the worker was only faster than the
+  transaction.
 
 ## 0.4.1-alpha - 2026-12-29
 

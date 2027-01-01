@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f815d245846d37768ca84b0d14fd50f85ef45e5c60322d5f13fb3779d6b52d55 -->
+<!-- phil-dev source-sha256=b33c4c4dd3d317a7816cac9ea8979f137d3127b725a2b43d4ba6569d0fd5ee63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,9 @@ La prochaine version est la 0.4.2-alpha.
   élément : son texte ressortait.
 - La partie en texte brut garde les lignes vides d'un bloc `pre`, et le retrait de sa première ligne au début d'un
   courriel : plusieurs lignes vides n'en faisaient plus qu'une.
+- Un courriel demandé par `SendTemplatedEmail`, pour lequel le `DeliveryResolver` ne trouve rien, laisse une entrée de
+  niveau `notice` au journal, avec son gabarit et sa référence : il était abandonné sans un mot, même quand le worker
+  était seulement plus rapide que la transaction.
 
 ## 0.4.1-alpha - 2026-12-29
 

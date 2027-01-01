@@ -337,7 +337,7 @@ final readonly class EmailTemplatesServices
 
         $container->setAlias(DeliveryResolver::class, $config['messenger']['delivery_resolver']);
         $container->register(SendTemplatedEmailHandler::class, SendTemplatedEmailHandler::class)
-            ->setArguments([new Reference(DeliveryResolver::class), new Reference(EmailComposer::class), new Reference(MailerInterface::class)])
+            ->setArguments([new Reference(DeliveryResolver::class), new Reference(EmailComposer::class), new Reference(MailerInterface::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->addTag('messenger.message_handler');
     }
 
