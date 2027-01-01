@@ -42,7 +42,7 @@
         {%- endfor %}
         {%- for bar in week.bars %}
         <div class="phil-calendar__bar" style="grid-column: {{ bar.column + 1 }} / span {{ bar.span }}; grid-row: {{ bar.lane + 2 }}">
-            {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'w' ~ weekIndex, continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
+            {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'w' ~ weekIndex, named_days: true, continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
         </div>
         {%- endfor %}
     </div>

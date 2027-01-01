@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha.
+The next version is 0.6.0-alpha.
+
+### Added
+
+- The view `auto` of `<twig:PhilCalendar:Calendar />`: the month on a wide screen, and on a narrow one the list of the
+  dates to come, without JavaScript; every other view stays a link away. Without a date, the list goes from today to the
+  end of next month; with one, it is that of the month. It needs the views `month` and `list` offered, and asks for the
+  events twice. `Period::coming()` and `CalendarViews::coming()` give the period of that list.
+- In the month, an event names its days to a screen reader, which met it after the seven days of its week.
 
 ### Changed
 
@@ -17,6 +25,12 @@ The next version is 0.5.1-alpha.
 
 ### Fixed
 
+- In the month, the events no longer cover the numbers of the days they fall on, nor the "more" of a full day.
+- The stylesheet reads the tokens PHIL UX declares: ten of the names it read do not exist, so that the days of the other
+  months and today stayed white on a dark page.
+- On a narrow screen, the titles of the list keep the size of the text: they were reduced as those of the month are.
+- The titles of the events are aligned to the start, in bars 24 pixels high in the grids, where the buttons of PHIL UX
+  centred them in bars of 44.
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
   command named several at once, which `ux:install` refuses.
 

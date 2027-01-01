@@ -32,6 +32,7 @@ return [
     'calendar.toolbar.previous' => 'Previous',
     'calendar.toolbar.next' => 'Next',
     'calendar.toolbar.today' => 'Today',
+    'calendar.coming' => 'Coming dates',
     'calendar.toolbar.views' => 'View',
     'calendar.view.month' => 'Month',
     'calendar.view.week' => 'Week',

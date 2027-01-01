@@ -34,6 +34,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -362,6 +363,62 @@ final class CalendarBundleTest extends KernelTestCase
         } finally {
             $core->setTimezone($zone);
         }
+    }
+
+    /**
+     * `auto`: the month for a wide screen and the list for a narrow one, each with its own title and views, told apart
+     * by the stylesheet alone. Choosing a view loads its address, so that the month stays within reach of a phone.
+     */
+    public function testTheMonthOnAWideScreenAndTheListOnANarrowOne(): void
+    {
+        $calendar = $this->calendar();
+        $calendar->schedule($this->draft('Soirée', '2026-11-10 19:00', '2026-11-10 22:00'));
+        $calendar->schedule($this->draft('Bientôt', 'tomorrow 19:00', 'tomorrow 22:00'));
+
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $render = static fn (string $props): Crawler => new Crawler($twig->createTemplate('<twig:PhilCalendar:Calendar view="auto" '.$props.' />')->render());
+
+        $page = $render('date="2026-11-12"');
+        self::assertCount(1, $page->filter('section.phil-calendar--auto'));
+        self::assertCount(1, $page->filter('.phil-calendar__wide .phil-calendar__month'));
+        self::assertCount(1, $page->filter('.phil-calendar__narrow .phil-calendar__list'));
+        self::assertSame('mardi 10 novembre', $page->filter('.phil-calendar__narrow h3.phil-calendar__group-title')->text());
+        self::assertSame(['novembre 2026', 'novembre 2026'], $page->filter('h2 > span')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame('Mois', $page->filter('.phil-calendar__wide [aria-current="true"]')->text());
+        self::assertSame('Liste', $page->filter('.phil-calendar__narrow [aria-current="true"]')->text());
+        self::assertSame('?view=auto&date=2026-12-12', $page->filter('a[rel="next"]')->attr('href'), 'the next month, in both still');
+        self::assertSame('next', $page->filter('a[rel="next"]')->attr('data-live-action-param'));
+        self::assertCount(1, $page->filter('a[rel="next"]'), 'one link that the keys of the month follow');
+        self::assertSame('?view=month&date=2026-11-12', $page->filter('.phil-calendar__narrow .phil-calendar__toolbar a, .phil-calendar__toolbar .phil-calendar__narrow a')->first()->attr('href'));
+        self::assertCount(0, $page->filter('.phil-calendar__toolbar [data-live-action-param="show"]'), 'a view chosen is a page loaded');
+
+        $ids = $page->filter('[id]')->each(static fn (Crawler $element): string => (string) $element->attr('id'));
+        self::assertSame(array_unique($ids), $ids);
+
+        $coming = $render('');
+        self::assertSame('Prochaines dates', $coming->filter('h2 > .phil-calendar__narrow')->text());
+        self::assertStringContainsString('Bientôt', $coming->filter('.phil-calendar__narrow .phil-calendar__list')->text());
+
+        $css = (string) file_get_contents(PhilCalendarBundle::STYLES_DIR.'/calendar.css');
+        self::assertMatchesRegularExpression('/@media \(max-width: 40rem\) \{\s*\.phil-calendar__wide \{\s*display: none;/', $css);
+        self::assertMatchesRegularExpression('/@media not all and \(max-width: 40rem\) \{\s*\.phil-calendar__narrow \{\s*display: none;/', $css);
+    }
+
+    /**
+     * A bar of the month names its days: it comes after the seven days of its week, far from the one it is drawn on.
+     */
+    public function testABarOfTheMonthNamesItsDays(): void
+    {
+        $this->calendar()->schedule($this->draft('Soirée', '2026-11-10 19:00', '2026-11-10 22:00'));
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $month = new Crawler($twig->createTemplate('<twig:PhilCalendar:Calendar view="month" date="2026-11-12" />')->render());
+        self::assertSame('19 h 00 Soirée, mardi 10 novembre', str_replace("\u{a0}", ' ', $month->filter('.phil-calendar__bar button')->text()));
+
+        $list = new Crawler($twig->createTemplate('<twig:PhilCalendar:Calendar view="list" date="2026-11-12" />')->render());
+        self::assertSame('19 h 00 Soirée', str_replace("\u{a0}", ' ', $list->filter('.phil-calendar__entry button')->text()), 'its heading names them in the list');
     }
 
     /**

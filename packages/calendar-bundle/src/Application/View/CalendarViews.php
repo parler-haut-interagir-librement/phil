@@ -38,6 +38,14 @@ final readonly class CalendarViews
     }
 
     /**
+     * The dates to come from a date, for an agenda: to the end of the month after it.
+     */
+    public function coming(DateTimeInterface $date): Period
+    {
+        return Period::coming($date, $this->zone(), $this->firstWeekday);
+    }
+
+    /**
      * The calendar's time zone: a date written `Y-m-d` is a day in it.
      */
     public function zone(): DateTimeZone

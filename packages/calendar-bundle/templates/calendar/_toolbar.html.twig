@@ -1,10 +1,13 @@
 {#
  # The toolbar: the period before, today and the period after; the title; the views. Each is a link to its period, the
  # Button recipe of the kit drawn as a link, for a browser without JavaScript; the component follows it in place.
+ # In the view `auto`, the title and the views are written for each width of screen, and a view chosen loads its page: what
+ # the visitor used is no longer there once one view is left.
  #}
 {#- The component's own values, read before the recipes, inside which `this` is the recipe. -#}
 {%- set tags = this.tags -%}
 {%- set views = this.views -%}
+{%- set shown = auto ? {wide: 'month', narrow: 'list'} : {(view): view} -%}
 <div class="phil-calendar__toolbar">
     {%- component (phil_calendar_kit('ButtonGroup')) with {'aria-label': 'calendar.toolbar.move'|trans({}, 'phil_calendar')} %}{% block content %}
         {%- component (phil_calendar_kit('Button')) with {as: 'a', variant: 'secondary', size: 'sm', rel: 'prev', href: calendar_link(view, period.previous.date|date('Y-m-d', false), tags), 'data-phil--calendar-bundle--calendar-target': 'previous', 'data-action': 'live#action:prevent', 'data-live-action-param': 'previous'} %}{% block content %}
@@ -15,12 +18,22 @@
             <span aria-hidden="true">›</span><span class="phil-calendar__hidden">{{ 'calendar.toolbar.next'|trans({}, 'phil_calendar') }}</span>
         {%- endblock %}{% endcomponent %}
     {%- endblock %}{% endcomponent %}
-    <h2 class="phil-calendar__title" aria-live="polite">{{ period|calendar_title }}</h2>
+    <h2 class="phil-calendar__title" aria-live="polite">
+        {%- if auto -%}
+        <span class="phil-calendar__wide">{{ period|calendar_title }}</span><span class="phil-calendar__narrow">{{ this.coming ? 'calendar.coming'|trans({}, 'phil_calendar') : period|calendar_title }}</span>
+        {%- else -%}
+        {{ period|calendar_title }}
+        {%- endif -%}
+    </h2>
     {%- if views|length > 1 %}
+    {%- for width, current in shown %}
+    {%- if auto %}<div class="phil-calendar__{{ width }}">{% endif %}
     {%- component (phil_calendar_kit('ButtonGroup')) with {'aria-label': 'calendar.toolbar.views'|trans({}, 'phil_calendar')} %}{% block content %}
         {%- for one in views %}
-        {%- component (phil_calendar_kit('Button')) with {as: 'a', variant: one == view ? 'primary' : 'secondary', size: 'sm', 'aria-current': one == view ? 'true' : false, href: calendar_link(one, period.date|date('Y-m-d', false), tags), 'data-action': 'live#action:prevent', 'data-live-action-param': 'show', 'data-live-view-param': one} %}{% block content %}{{ ('calendar.view.' ~ one)|trans({}, 'phil_calendar') }}{% endblock %}{% endcomponent %}
+        {%- component (phil_calendar_kit('Button')) with {as: 'a', variant: one == current ? 'primary' : 'secondary', size: 'sm', 'aria-current': one == current ? 'true' : false, href: calendar_link(one, period.date|date('Y-m-d', false), tags)}|merge(auto ? {} : {'data-action': 'live#action:prevent', 'data-live-action-param': 'show', 'data-live-view-param': one}) %}{% block content %}{{ ('calendar.view.' ~ one)|trans({}, 'phil_calendar') }}{% endblock %}{% endcomponent %}
         {%- endfor %}
     {%- endblock %}{% endcomponent %}
+    {%- if auto %}</div>{% endif %}
+    {%- endfor %}
     {%- endif %}
 </div>

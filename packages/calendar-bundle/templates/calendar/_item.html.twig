@@ -1,6 +1,6 @@
 {#
  # One item: a button that opens its details in a popover, the Popover recipe of the kit. `key` makes its ids unique
- # where an item shows twice.
+ # where an item shows twice; `named_days` names its days to screen readers, where nothing around it does.
  #}
 {%- set id = 'phil-calendar-' ~ key ~ '-' ~ item.id|replace({'@': '-', ':': '-', '.': '-'}) -%}
 {%- component (phil_calendar_kit('Popover')) with {id: id, class: 'phil-calendar__popover'} %}{% block content %}
@@ -9,6 +9,7 @@
     {%- if not item.allDay %}<time class="phil-calendar__time" datetime="{{ item.start|date('c', false) }}">{{ item.start|calendar_time }}</time> {% endif -%}
     <span class="phil-calendar__item-title">{{ item.title }}</span>
     {%- if item.cancelled %}<span class="phil-calendar__hidden"> — {{ 'calendar.details.cancelled'|trans({}, 'phil_calendar') }}</span>{% endif %}
+    {%- if named_days ?? false %}<span class="phil-calendar__hidden">, {{ calendar_days(item.firstDay, item.lastDay) }}</span>{% endif %}
 </button>
     {%- endblock %}{% endcomponent %}
     {%- component (phil_calendar_kit('Popover:Content')) with {class: 'phil-calendar__details', 'aria-labelledby': id ~ '-title'} %}{% block content %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=673473fc0778939dbadee78be22673540d28803ed6be9686b805e11c71b114c6 -->
+<!-- phil-dev source-sha256=401229e0edcc6e8952b3ec9f633a738d8efb2e4bf1693a237afe5902325e5259 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -35,6 +35,10 @@ dessine les choix avec les recettes du kit, produit le rendu du composant d'un m
 `services_resetter`, et oublie les données d'un membre. `AssetMapperTest` démarre un noyau avec AssetMapperBundle et
 trouve le contrôleur et la feuille de style là où le bundle les associe ; l'autre noyau démarre sans lui. Lorsque le
 bundle est installé seul, FrameworkBundle n'étant qu'un prérequis de développement, la suite est sautée.
+
+La suite de navigateur, sous `tests/Browser`, dessine le calendrier dans Chrome avec la feuille de style de PHIL UX, sans
+script : aucun événement ne recouvre le numéro d'un jour, et `auto` montre le mois ou la liste selon la largeur. Elle
+demande un chromedriver de la version de Chrome, et est sautée sans lui.
 
 La suite d'intégration exécute les tables et les requêtes du calendrier d'un membre — choix, secret et leurs moments en
 UTC, participations, propositions, effacement — sur MySQL et PostgreSQL, à partir de l'URL de chaque serveur :

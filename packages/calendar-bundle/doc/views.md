@@ -17,6 +17,9 @@ in it; `from` is included and `until` not, both midnights in the zone.
 | `Day` | The day | One day |
 | `List`, `Posters` | The month | A month |
 
+`Period::coming($date, $zone, $firstWeekday)` is a list from a day to the end of the month after it: the dates to come,
+never an empty list for the end of a month alone.
+
 `firstWeekday` is ISO 8601: 1 for Monday, 7 for Sunday. `in($view)` is the same date in another view; `days()` lists
 the period's midnights; `holds($day)` says whether a day is in the month the view is about, for the grid's days of
 the months around it.
@@ -85,10 +88,10 @@ joined by a dash: *1. September – 2. September*.
 ## On a page
 
 `CalendarViews` is the service a page uses: `period($view, $date)` in the calendar's time zone — `default_timezone` —
-and weeks — `first_weekday` —, `zone()`, and `month()`, `time()` and `agenda()` of a period, filtered by tags, of a
-member's own calendar when one is given, with `time()` sharing the days between `hosts`, `venues` or `tags`.
-`resources()` gives those columns: the hosts and tags the items have, every venue of the calendar. The application
-names its hosts by implementing `HostLabels`; a host it does not name shows as its `kind:reference`.
+and weeks — `first_weekday` —, `coming($date)`, the dates to come, `zone()`, and `month()`, `time()` and `agenda()` of a
+period, filtered by tags, of a member's own calendar when one is given, with `time()` sharing the days between `hosts`,
+`venues` or `tags`. `resources()` gives those columns: the hosts and tags the items have, every venue of the calendar.
+The application names its hosts by implementing `HostLabels`; a host it does not name shows as its `kind:reference`.
 
 `Items` gathers the services tagged `phil_calendar.item_source`: `EventItems`, and `AlmanacItems` when
 `phil/almanac-bundle` registers its almanac. `EventItems` is tagged before `AlmanacItems`, so that of two items that
@@ -102,7 +105,7 @@ With Symfony UX Live Component, `<twig:PhilCalendar:Calendar />` is the calendar
 
 | Prop | Default | |
 |---|---|---|
-| `view` | `month` | `month`, `week`, `day`, `list` or `posters`; in the address |
+| `view` | `month` | `month`, `week`, `day`, `list`, `posters` or `auto` ([below](#the-month-or-the-list-by-the-width-of-the-screen)); in the address |
 | `date` | today | The date the period holds, `Y-m-d`, in the calendar's time zone; in the address |
 | `tags` | `[]` | Only the items with one of these tags; in the address |
 | `views` | all five | The views offered, in their order; a view not offered shows as the first |
@@ -133,6 +136,21 @@ the actions `previous`, `next`, `today` and `show`. **Every button is a link** t
 unknown view, a date that cannot be read, or one more than `CalendarComponent::YEARS` (100) years from today falls back
 on the first view offered and on today: the date in the address is anyone's to write.
 
+#### The month or the list, by the width of the screen
+
+```twig
+<twig:PhilCalendar:Calendar view="auto" />
+```
+
+`auto` draws the month and a list, and the stylesheet shows the month on a screen wider than 40rem, the list on a
+narrower one or on a page enlarged as much; what is not shown is hidden from screen readers and from the keyboard too. No
+script is needed. Without a date in the address, the list is that of the dates to come, under the title
+`calendar.coming`; with one, that of its month. The arrows and "today" keep both. The other views, and the month on a
+phone, are links that load their address, `?view=month`.
+
+`views` has to offer `month` and `list`: without them, `auto` is an unknown view. The events are asked for twice, once
+for the month and once for the list, and count twice in the [budget](events.md#the-budget-of-a-request).
+
 The templates are `templates/components/Calendar.html.twig` and `templates/calendar/_toolbar`, `_month`, `_time`,
 `_list`, `_posters` and `_item`, in the `@PhilCalendar` namespace, which an application overrides as any bundle's.
 They draw the recipes of the PHIL UX kit — `Popover`, `Badge`, `Card`, `Button`, `ButtonGroup` and `Empty`, named by
@@ -144,13 +162,13 @@ empty state.
 
 ### Accessibility
 
-Each day of the month is a link that names the whole date for screen readers and opens the day; the row of weekdays
-is hidden from them. The Stimulus controller `calendar` makes the days one stop of the tab order: the arrows move a
-day or a week — mirrored right to left —, Home and End to the ends of the week, Page Up and Page Down, or an arrow
-past the first or the last day, to the period before or after; a key with Alt, Ctrl or Meta is left to the browser.
-Today is `aria-current="date"`, the view shown `aria-current="true"`; the title is announced when the period changes;
-the arrows of the toolbar and a cancelled item have a text for screen readers. Without the controller, every day,
-link and button is in the tab order.
+Each day of the month is a link that names the whole date for screen readers and opens the day; an event names its days,
+since it comes after the seven days of its week; the row of weekdays is hidden from them. The Stimulus controller
+`calendar` makes the days one stop of the tab order: the arrows move a day or a week — mirrored right to left —, Home
+and End to the ends of the week, Page Up and Page Down, or an arrow past the first or the last day, to the period before
+or after; a key with Alt, Ctrl or Meta is left to the browser. Today is `aria-current="date"`, the view shown
+`aria-current="true"`; the title is announced when the period changes; the arrows of the toolbar and a cancelled item
+have a text for screen readers. Without the controller, every day, link and button is in the tab order.
 
 Dates are written in the calendar's time zone, whatever Twig's: the templates format them with `|date(…, false)`.
 

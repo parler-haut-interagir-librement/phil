@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f038875450d6e5276ef7832e5fa4c2acd921e2194424a193d2d7b68e72c466d -->
+<!-- phil-dev source-sha256=b248e108c6463eccaf03d4429623e7f57af722b46a57f84ae2f77dc1bd6bded6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.6.0-alpha.
+
+### Ajouté
+
+- La vue `auto` de `<twig:PhilCalendar:Calendar />` : le mois sur un écran large et, sur un écran étroit, la liste des
+  prochaines dates, sans JavaScript ; chaque autre vue reste à un lien. Sans date, la liste va d'aujourd'hui à la fin du
+  mois suivant ; avec une date, c'est celle du mois. Elle exige que les vues `month` et `list` soient offertes, et
+  demande les événements deux fois. `Period::coming()` et `CalendarViews::coming()` donnent la période de cette liste.
+- Dans le mois, un événement nomme ses jours à un lecteur d'écran, qui le rencontrait après les sept jours de sa semaine.
 
 ### Modifié
 
@@ -19,6 +27,13 @@ La prochaine version est la 0.5.1-alpha.
 
 ### Corrigé
 
+- Dans le mois, les événements ne recouvrent plus les numéros des jours où ils tombent, ni le « de plus » d'une journée
+  pleine.
+- La feuille de style lit les jetons que PHIL UX déclare : dix des noms qu'elle lisait n'existent pas, si bien que les
+  jours des autres mois et aujourd'hui restaient blancs sur une page sombre.
+- Sur un écran étroit, les titres de la liste gardent la taille du texte : ils étaient réduits comme ceux du mois.
+- Les titres des événements sont alignés au début, dans des barres de 24 pixels de haut dans les grilles, là où les
+  boutons de PHIL UX les centraient dans des barres de 44.
 - La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
   commande en nommait plusieurs, ce que `ux:install` refuse.
 
