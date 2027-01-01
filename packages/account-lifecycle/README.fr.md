@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00ee8a7b9098d709e97805fdc6a2804895b44379d52fce2f677890048c95e236 -->
+<!-- phil-dev source-sha256=52f74e4e13dcdc0848065078641c39fadf7740a6ae97a19c88938f4394469712 -->
 # phil/account-lifecycle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/account-lifecycle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/account-lifecycle)

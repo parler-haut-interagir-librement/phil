@@ -21,6 +21,7 @@ use Phil\AuditBundle\Application\Message\AuditRecorded;
 use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Chain\Purge;
+use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
@@ -41,6 +42,7 @@ use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
+use Phil\AuditBundle\Infrastructure\Privacy\AuditPrivacy;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
@@ -49,6 +51,7 @@ use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
 use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
 use Phil\Ddd\Exception\InvalidValue;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -89,10 +92,11 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  *     site_segments: true                     # each tenant's rows in a chain of its own
  *     transaction_id: true                    # the rows of one request, message or command linked together
  *     sources:                                # events recorded by the bundle, each behind its key
- *         doctrine: { segment: entities, ignore: [updatedAt], personal_values: App\Audit\PersonalValues }
+ *         doctrine: { segment: entities, ignore: [updatedAt], personal_values: App\Audit\PersonalValues, personal_values_eraser: App\Audit\PersonalValues }
  *         security: { segment: security }
  *         console: { segment: console, exclude: ['app:heartbeat'] }
  *         messenger: { segment: messages, exclude: ['App\Message\Ping'] }
+ *     privacy: { account_type: account }      # the requests of phil/privacy-bundle, when it is installed
  *     purge:                                  # segments older than the retention removed whole, anchors kept
  *         older_than: P7Y
  *         segment: audit.purges               # the service segment each purge is recorded in
@@ -104,7 +108,8 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  *         # or exporter: App\Audit\MyFactExporter
  * ```
  *
- * @phpstan-type SourcesConfig array{doctrine: array{enabled: bool, segment: string, ignore: list<string>, personal_values: ?string}, security: array{enabled: bool, segment: string}, console: array{enabled: bool, segment: string, exclude: list<string>}, messenger: array{enabled: bool, segment: string, exclude: list<class-string>}}
+ * @phpstan-type SourcesConfig array{doctrine: array{enabled: bool, segment: string, ignore: list<string>, personal_values: ?string, personal_values_eraser: ?string}, security: array{enabled: bool, segment: string}, console: array{enabled: bool, segment: string, exclude: list<string>}, messenger: array{enabled: bool, segment: string, exclude: list<class-string>}}
+ * @phpstan-type PrivacyConfig array{enabled: bool, account_type: string}
  * @phpstan-type PurgeConfig array{enabled: bool, older_than: ?string, segment: string, connection: ?string}
  * @phpstan-type FeedConfig array{name: string, batch: int, exporter: ?string, json_lines: ?string, json_lines_mode: '0600'|'0640'|'0660', otlp: array{endpoint: ?string, service_name: string, headers: array<string, string>, http_client: string}, checkpoints: ?string}
  */
@@ -165,6 +170,7 @@ final class PhilAuditBundle extends AbstractBundle
                                 ->scalarNode('segment')->defaultValue('entities')->cannotBeEmpty()->end()
                                 ->arrayNode('ignore')->info('Fields left out of every entity, beside those marked #[AuditIgnore].')->scalarPrototype()->end()->end()
                                 ->scalarNode('personal_values')->info('Service id of the PersonalValueKeeper the salts of #[AuditPersonal] fields go to; null, they are dropped.')->defaultNull()->end()
+                                ->scalarNode('personal_values_eraser')->info('Service id of the PersonalValueEraser an erasure request of phil/privacy-bundle calls; null, the rows are reported as surviving.')->defaultNull()->end()
                             ->end()
                         ->end()
                         ->arrayNode('security')
@@ -188,6 +194,28 @@ final class PhilAuditBundle extends AbstractBundle
                             ->children()
                                 ->scalarNode('segment')->defaultValue('messages')->cannotBeEmpty()->end()
                                 ->arrayNode('exclude')->info('Message classes not recorded, with their subclasses.')->scalarPrototype()->end()->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('privacy')
+                    ->info("The trail's part of the access and erasure requests of phil/privacy-bundle, when it is installed.")
+                    ->canBeDisabled()
+                    ->children()
+                        ->scalarNode('account_type')
+                            ->info("The subject type of the rows about a person's account.")
+                            ->defaultValue(SecurityAuditListener::ACCOUNT)
+                            ->validate()
+                                ->ifTrue(static function (mixed $type): bool {
+                                    try {
+                                        Subject::assertType(\is_string($type) ? $type : '');
+                                    } catch (InvalidValue) {
+                                        return true;
+                                    }
+
+                                    return false;
+                                })
+                                ->thenInvalid('%s is not a subject type.')
                             ->end()
                         ->end()
                     ->end()
@@ -278,7 +306,7 @@ final class PhilAuditBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, transaction_id: bool, sources: SourcesConfig, purge: PurgeConfig, feed: FeedConfig} $config */
+        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, transaction_id: bool, sources: SourcesConfig, privacy: PrivacyConfig, purge: PurgeConfig, feed: FeedConfig} $config */
         $services = $container->services();
         $clock = new Reference('clock');
         $port = new ReflectionClass(DbalAuditRowRepository::class)->getInterfaceNames()[0];
@@ -323,6 +351,15 @@ final class PhilAuditBundle extends AbstractBundle
         $services->alias(AuditLogReader::class, DbalAuditLogReader::class);
         $services->set(AuditLog::class)->args([new Reference(AuditLogReader::class), $this->optional(TenantScope::class)])->public();
         $services->set(ChainStatus::class)->args([new Reference($port), new Reference(TrailVerification::class), $this->optional(TenantScope::class)])->public();
+
+        if ($config['privacy']['enabled'] && interface_exists(PersonalDataEraser::class)) {
+            $eraser = $config['sources']['doctrine']['personal_values_eraser'];
+            $services->set(AuditPrivacy::class)
+                ->args([new Reference(AuditLogReader::class), $config['privacy']['account_type'], null === $eraser ? null : new Reference($eraser)])
+                ->tag('phil_privacy.exporter')
+                ->tag('phil_privacy.eraser');
+        }
+
         $this->registerFeed($config['feed'], $connection, null !== $config['dispatch_bus'], $container);
 
         if (null !== $writer) {

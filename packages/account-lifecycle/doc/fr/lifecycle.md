@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8573eaf98873b533194952c3f8217d7277e59f9c7000e2914914fcfead06256 -->
+<!-- phil-dev source-sha256=b85c352907deb8e3c6db19796036719e5c63590bdc71b356ec4b0d4ed0f82f85 -->
 # Le cycle de vie
 
 Un compte passe par trois moments : il est actif, il est averti, il est effacé — et peut être désactivé en chemin.

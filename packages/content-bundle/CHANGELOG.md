@@ -29,6 +29,8 @@ the new code serves requests ([doc/storage.md](doc/storage.md#upgrading-from-06)
   read the content from it takes the filter `reference`.
 - The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
   0.4.
+- The development requirements accept `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ### Fixed
 

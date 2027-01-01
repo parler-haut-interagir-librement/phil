@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f48fc84b4e499d6934d25ed69b6d9a1eab9b2535cbccd6ddd81eb84d3bdacb05 -->
+<!-- phil-dev source-sha256=c4f6f6dfe8f55e3b7a787e37696623354cc8a4940502da77d4ad8f2852f77d69 -->
 # Alimenter les tableaux de bord
 
 La piste est le registre; un tableau de bord en est une vue. L'alimentation envoie les faits de chaque ligne — où elle

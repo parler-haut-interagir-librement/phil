@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef0374c1769bcdcafe56132b5cf306b8382aa66b469fda039c067db462fadc34 -->
+<!-- phil-dev source-sha256=c7383353b70049376eba508985cb4b20e960ea3aa749155717f80dbb60dc2d95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.1.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ### Sécurité
 

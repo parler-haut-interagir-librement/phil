@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7f14b3850612f0b31283c08322854b4c4a1c9693567f42a0867d31a60efcece -->
+<!-- phil-dev source-sha256=0f734d031f8a1ead92f4499701e31702c44dd9260ff61f9fb80f6739ff84ff02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.5.0-alpha.
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4.
 
 ### Corrigé

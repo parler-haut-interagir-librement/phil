@@ -76,6 +76,8 @@ erase again the people already erased: their enrollments are still there. An app
 - `phil:courses:training` fails, and `RunTrainingHandler` throws, when a notice could not be sent.
 - The development requirements take `phil/certificates-bundle` 0.5, its latest security release, and no earlier one.
 - Refuses `phil/certificates-bundle` before 0.5, its latest security release, when installed.
+- The development requirements accept `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ## 0.10.0-alpha - 2026-12-29
 

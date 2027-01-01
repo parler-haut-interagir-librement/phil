@@ -1,8 +1,9 @@
-<!-- phil-dev source-sha256=823e9a9db4af0ca4ea04ec1dc822a73ef85cb59fe829af415b56ec18ffffe8fd -->
+<!-- phil-dev source-sha256=1384b95195799a70fc9f9d5f4e185322ee2ea8ae1e2b3b0d4eaa373094da401c -->
 # Engagements salés et effacement
 
-**État : `Salt` et `Commitment` sont implémentés et testés.** L'opération d'effacement sur les lignes d'audit n'est pas
-implémentée; cette page décrit le contrat que lui donnent les deux objets-valeurs.
+**État : `Salt` et `Commitment` sont implémentés et testés.** Le bundle ne récrit jamais une ligne : les valeurs en clair
+et les sels sont dans le stockage de l'application, qui les efface. Cette page décrit le contrat que lui donnent les deux
+objets-valeurs, et [la réponse à la demande d'une personne](#la-demande-dune-personne).
 
 ## Pourquoi des engagements
 
@@ -98,6 +99,39 @@ une personne (un motif, un commentaire) ne peut pas être séparé en parties pe
 caviardé en entier.
 
 Quels champs sont personnels, et quand les effacer, relèvent des décisions de l'application.
+
+## La demande d'une personne
+
+Avec `phil/privacy-bundle`, la piste répond aux demandes d'accès et d'effacement sous le nom de module `audit`, pour tous
+les sites à la fois. La personne d'une demande est le compte que nomment les lignes : l'identifiant de la personne
+concernée est celui que donne `AuditActor::auditActorId()`.
+
+- **Accès.** `acts` contient ce que la personne a fait : l'instant, l'action et la fiche. `about` contient ce qui a
+  touché son compte, l'instant et l'action, sans dire par qui : ce serait une donnée d'une autre personne. Aucune charge
+  n'est exportée.
+- **Effacement.** Le bundle appelle le `PersonalValueEraser` nommé par `sources.doctrine.personal_values_eraser`, qui
+  supprime les valeurs en clair et les sels que garde votre `PersonalValueKeeper`, et rapporte `phil_audit_row` comme
+  `redacted`. Sans lui, il n'a rien effacé et rapporte `survives`.
+
+```php
+use Phil\AuditBundle\Application\Contract\PersonalValueEraser;
+use Phil\AuditBundle\Application\Contract\PersonalValueKeeper;
+
+final readonly class PersonalValues implements PersonalValueKeeper, PersonalValueEraser
+{
+    // keep() stores the salt and the value with the account they are about.
+
+    public function forget(string $account): void
+    {
+        $this->connection->delete('personal_value', ['account' => $account]);
+    }
+}
+```
+
+L'identifiant du compte reste dans les lignes, sous leur empreinte : prenez-en un qui ne dit rien de la personne une fois
+le compte parti. Une application dont les comptes ont un autre type de fiche que `account` le nomme dans
+`privacy.account_type` ; `privacy: false` laisse les demandes à l'application, qui lit alors les lignes avec
+`AuditQuery::all()->byActor($id)` et `AuditQuery::historyOf(Subject::of('account', $id))`.
 
 ## Erreurs
 

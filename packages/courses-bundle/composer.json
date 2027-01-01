@@ -55,7 +55,7 @@
         "ext-zip": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/audit-bundle": "^0.4.2@dev",
+        "phil/audit-bundle": "^0.4.2@dev || ^0.5@dev",
         "phil/certificates-bundle": "^0.5@dev",
         "phil/commerce-bundle": "^0.9@dev",
         "phil/dev-tools": "^0.9@alpha",

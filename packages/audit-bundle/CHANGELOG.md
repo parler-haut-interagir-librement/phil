@@ -8,7 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.4-alpha.
+The next version is 0.5.0-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name `audit`,
+remove it, or set `phil_audit.privacy: false`: phil/privacy-bundle refuses two modules of one name. Read a first export
+before handing it over.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later, what a person did, and what was done to their account, are in the export of
+  their data. Their erasure calls your `PersonalValueEraser`, named by `sources.doctrine.personal_values_eraser`; the
+  rows and the account's identifier stay, and the report says so. See [A person's
+  request](doc/commitments-and-erasure.md#a-persons-request).
 
 ### Changed
 

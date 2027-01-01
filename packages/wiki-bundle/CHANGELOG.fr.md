@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84e0722ca19b3e44f7bf267851d2bc4ebb6daed21b801cfee119a9fe0d9b8582 -->
+<!-- phil-dev source-sha256=bb7d20809b03abe1b94914ad09e152d4da0a5aab5393bbca60cd8c5f6be5bf40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.6.0-alpha.
 - **Rupture** : `Pages::edit()` exige `baseFingerprint`, juste après `baseRevision` et avant `summary`. Sans elle, une
   modification s'enregistrait par-dessus un enregistrement automatique qui avait modifié la même révision depuis sa
   lecture.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ### Corrigé
 

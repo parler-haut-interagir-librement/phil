@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fc07292589793d37cf62139c8d7b84950c7e2c799fc11b5fd2671d798d10f3b -->
+<!-- phil-dev source-sha256=2ab793fca249e4c6278109487a2717fc2aea5d12f8fbeaa1f4cf5a3639cd068c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.2-alpha.
 
 - Un numéro de page trop grand pour un entier dans l'adresse, `?page=99999999999999999999`, se lit de nouveau comme la
   page la plus lointaine : le Serializer de Symfony 8.2.3 le refuse, et la première page s'affichait.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## 0.2.1-alpha - 2026-12-26
 

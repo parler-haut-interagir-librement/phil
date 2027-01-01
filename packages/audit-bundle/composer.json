@@ -30,6 +30,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/tenancy-bundle": "^0.4@dev || ^0.5@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phpunit/phpunit": "^13.4",
@@ -49,6 +50,7 @@
         "symfony/workflow": "^8.2.2"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "phil/tenancy-bundle": "<0.4",
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
@@ -60,6 +62,7 @@
     "suggest": {
         "doctrine/dbal": "To keep the trail in a table of a Doctrine connection",
         "doctrine/orm": "To record the changes of Auditable entities (sources.doctrine)",
+        "phil/privacy-bundle": "For what a person did, and what was done to their account, in the export and the erasure of their data",
         "phil/tenancy-bundle": "To stamp each row with the active tenant and hold reading to it",
         "phil/url": "To read the collector's endpoint (feed.otlp), with symfony/http-client",
         "symfony/ai-mate": "For the Mate tool phil-audit-verify, which verifies the audit trail for a coding agent (1.0 beta or later)",
@@ -93,7 +96,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

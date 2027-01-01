@@ -38,6 +38,7 @@ use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
+use Phil\AuditBundle\Infrastructure\Privacy\AuditPrivacy;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
@@ -191,6 +192,27 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($none->hasDefinition(DashboardFeed::class));
         self::assertFalse($none->hasDefinition(DbalFeedCheckpoints::class));
         self::assertFalse($none->hasDefinition(FeedCommand::class));
+    }
+
+    public function testTheTrailAnswersTheRequestsOfThePrivacyBundle(): void
+    {
+        $privacy = $this->load([])->getDefinition(AuditPrivacy::class);
+        self::assertEquals([new Reference(AuditLogReader::class), 'account', null], $privacy->getArguments());
+        self::assertTrue($privacy->hasTag('phil_privacy.exporter'));
+        self::assertTrue($privacy->hasTag('phil_privacy.eraser'));
+
+        $named = $this->load(['serializer' => 'app.serializer', 'sources' => ['doctrine' => ['personal_values_eraser' => 'app.values']], 'privacy' => ['account_type' => 'member']]);
+        self::assertEquals([new Reference(AuditLogReader::class), 'member', new Reference('app.values')], $named->getDefinition(AuditPrivacy::class)->getArguments());
+
+        self::assertFalse($this->load(['privacy' => false])->hasDefinition(AuditPrivacy::class));
+    }
+
+    public function testAnAccountTypeThatIsNoSubjectTypeIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"Not a type" is not a subject type.');
+
+        $this->load(['privacy' => ['account_type' => 'Not a type']]);
     }
 
     public function testTheFactsFileIsNeverCreatedOpenToEveryone(): void

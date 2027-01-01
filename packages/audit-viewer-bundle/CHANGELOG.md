@@ -14,6 +14,7 @@ The next version is 0.2.5-alpha.
 
 - Requires `phil/ddd` only, no longer `phil/ddd-bundle`, which it did not use. An application that uses
   `phil/ddd-bundle` itself requires it in its own `composer.json`.
+- Accepts `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
 
 ## 0.2.4-alpha - 2026-12-29
 
