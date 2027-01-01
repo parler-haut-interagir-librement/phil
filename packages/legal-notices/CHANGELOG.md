@@ -13,10 +13,22 @@ The next version is 0.3.0-alpha.
 Keep one writing per locale in the texts of an application, `fr_CA` or `fr-CA`: a version, a retention label or a consent
 category that has both is now refused.
 
+### Added
+
+- A version keeps the values it was published with: `values`, the last argument of `LegalDocumentVersion`, replaces those
+  of today in its text. `LegalNotices::frozen()` gives a version with the values of today written in it, `unfrozen()`
+  lists the versions replaced or withdrawn that still show them, `LegalDocumentVersion::withValues()` changes them, and
+  `DocumentHistory::isPast()` tells a version replaced or withdrawn.
+- The locale of a text shown: `bodyLocale()` and `summaryLocale()` of a version, `bodyLocale()` of `LegalNotices`,
+  `labelLocale()` and `descriptionLocale()` of a consent category, `Locales::pickLocale()`, and `Locales::covers()`,
+  whether a text is in the language asked for.
+
 ### Fixed
 
 - A text given twice for a locale, as `fr-CA` and `fr_CA`, is refused with the reason `duplicate_locale`; the last one
   replaced the other without a word.
+- The values filled into a body shown in another language than the one asked for are in the language of that body: an
+  English policy on a French page said "2 ans".
 
 ## 0.2.2-alpha - 2026-12-29
 

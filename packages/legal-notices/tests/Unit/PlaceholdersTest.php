@@ -30,6 +30,7 @@ final class PlaceholdersTest extends TestCase
             $placeholders->fill('<p>${publisher_name} at ${publisher_address} keeps it ${retention.R-1}; ${unknown} stays, 50% too, ${bad}</p>'),
         );
         self::assertSame(['unknown', 'other.x'], $placeholders->unknown('${publisher_name} ${unknown} ${other.x} ${unknown}'));
+        self::assertSame(['retention.R-1' => '90 days'], $placeholders->values(['unknown', 'retention.R-1']));
     }
 
     public function testAnHtmlWithoutAValueToFillIsLeftAsWritten(): void

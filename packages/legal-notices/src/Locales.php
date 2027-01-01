@@ -69,7 +69,28 @@ final class Locales
      */
     public static function pick(array $values, string $locale, string $fallback): mixed
     {
-        return self::find($values, $locale) ?? self::find($values, $fallback) ?? array_first($values);
+        return $values[self::pickLocale($values, $locale, $fallback)];
+    }
+
+    /**
+     * The locale whose value `pick()` gives.
+     *
+     * @param non-empty-array<string, mixed> $values
+     */
+    public static function pickLocale(array $values, string $locale, string $fallback): string
+    {
+        $candidates = [self::underscored($locale), self::language($locale), self::underscored($fallback), self::language($fallback)];
+
+        return array_find($candidates, static fn (string $candidate): bool => isset($values[$candidate])) ?? array_key_first($values);
+    }
+
+    /**
+     * Whether a text kept in a locale is read as one of the locale asked for: the same one, or its language. A text in
+     * `fr` is one for `fr_CA`, where a text in `en`, or in `zh_Hans` for `zh_Hant`, is in another language.
+     */
+    public static function covers(string $kept, string $locale): bool
+    {
+        return \in_array(self::underscored($kept), [self::underscored($locale), self::language($locale)], true);
     }
 
     /**

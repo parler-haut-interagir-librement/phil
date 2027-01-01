@@ -86,6 +86,40 @@ final class LocalesTest extends TestCase
         self::assertSame('uno', Locales::pick(['it' => 'uno', 'fr' => 'un'], 'de', 'es'));
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function picks(): iterable
+    {
+        yield 'the locale' => ['fr_CA', 'en', 'fr_CA'];
+        yield 'the locale with a hyphen' => ['fr-CA', 'en', 'fr_CA'];
+        yield 'its language' => ['fr-CH', 'en', 'fr'];
+        yield 'the fallback' => ['de', 'pt-BR', 'pt_BR'];
+        yield 'the language of the fallback' => ['de', 'fr_BE', 'fr'];
+        yield 'the first one' => ['de', 'es', 'it'];
+    }
+
+    #[DataProvider('picks')]
+    public function testTheLocaleOfTheValuePicked(string $locale, string $fallback, string $picked): void
+    {
+        $values = ['it' => 'uno', 'fr' => 'un', 'fr_CA' => 'un (Canada)', 'pt_BR' => 'um'];
+
+        self::assertSame($picked, Locales::pickLocale($values, $locale, $fallback));
+        self::assertSame($values[$picked], Locales::pick($values, $locale, $fallback));
+    }
+
+    public function testALocaleCoversItselfAndItsRegions(): void
+    {
+        self::assertTrue(Locales::covers('fr', 'fr'));
+        self::assertTrue(Locales::covers('fr', 'fr-CA'));
+        self::assertTrue(Locales::covers('fr_CA', 'fr-CA'));
+        self::assertTrue(Locales::covers('fr-CA', 'fr_CA'));
+        self::assertFalse(Locales::covers('fr_CA', 'fr'));
+        self::assertFalse(Locales::covers('fr_FR', 'fr_CA'));
+        self::assertFalse(Locales::covers('zh_Hans', 'zh_Hant'));
+        self::assertFalse(Locales::covers('en', 'fr'));
+    }
+
     public function testTextsAreTrimmedAndChecked(): void
     {
         self::assertSame(['fr_CA' => 'Bonjour', 'en' => 'Hello'], Locales::texts(['fr-CA' => "  Bonjour\n", 'en' => 'Hello'], 7, 'body'));

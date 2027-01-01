@@ -67,9 +67,25 @@ final readonly class ConsentCategory
         return Locales::pick($this->labels, $locale, $fallback);
     }
 
+    /**
+     * The locale of the name `label()` gives.
+     */
+    public function labelLocale(string $locale, string $fallback): string
+    {
+        return Locales::pickLocale($this->labels, $locale, $fallback);
+    }
+
     public function description(string $locale, string $fallback): ?string
     {
         return [] === $this->descriptions ? null : Locales::pick($this->descriptions, $locale, $fallback);
+    }
+
+    /**
+     * The locale of the description `description()` gives, or `null` without one.
+     */
+    public function descriptionLocale(string $locale, string $fallback): ?string
+    {
+        return [] === $this->descriptions ? null : Locales::pickLocale($this->descriptions, $locale, $fallback);
     }
 
     /**

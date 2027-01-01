@@ -84,6 +84,14 @@ final readonly class DocumentHistory
     }
 
     /**
+     * Whether a version of the history no longer applies at a moment: withdrawn, or replaced by the one in force.
+     */
+    public function isPast(LegalDocumentVersion $version, DateTimeInterface $at): bool
+    {
+        return PublicationState::Withdrawn === $version->state || ($version->isInForceAt($at) && $version->number !== $this->inForce($at)?->number);
+    }
+
+    /**
      * The versions the public sees — published or withdrawn —, the newest first.
      *
      * @return list<LegalDocumentVersion>

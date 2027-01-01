@@ -153,11 +153,14 @@ final class RetentionAndConsentTest extends TestCase
         self::assertSame("Mesure d'audience", $category->label('fr_CA', 'en'));
         self::assertSame('Audience measurement', $category->label('de', 'en'));
         self::assertSame('Pages vues, sans profil.', $category->description('en', 'en'));
+        self::assertSame('fr', $category->descriptionLocale('en', 'en'));
+        self::assertSame('en', $category->labelLocale('de', 'en'));
         self::assertSame(['fr' => 'Pages vues, sans profil.'], $category->descriptions);
 
         $necessary = new ConsentCategory('a'.str_repeat('b', 63), true, ['en' => str_repeat('a', 200)], ['en' => str_repeat('a', 2000)], array_fill(0, 100, str_repeat('c', 128)));
         self::assertTrue($necessary->necessary);
         self::assertNull(new ConsentCategory('necessary', true, ['en' => 'Necessary'])->description('en', 'en'));
+        self::assertNull(new ConsentCategory('necessary', true, ['en' => 'Necessary'])->descriptionLocale('en', 'en'));
         self::assertCount(100, $necessary->cookies);
         self::assertSame(['en' => str_repeat('a', 200)], $necessary->labels);
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=807674d67e1b1ec4ac58252b050fed6191d53bfaf7a187d21a53fe8058a5693e -->
+<!-- phil-dev source-sha256=19d061695b9e97b98ff932904e2ad8557385d6023106f07fe7595d27ce2659a8 -->
 # Paramètres substituables
 
 Un corps nomme des valeurs entre `${` et `}`. `LegalNotices::render()` produit d'abord le rendu HTML du corps, puis
@@ -15,6 +15,25 @@ avec ses sauts de ligne conservés sous forme de `<br>`. Un paramètre sans vale
 
 Un nom est une lettre minuscule, puis des lettres minuscules, des chiffres et `_`, 64 caractères au plus, éventuellement
 suivi d'un `.` et d'un identifiant.
+
+Une valeur en toutes lettres est dans la locale demandée, ou dans celle du corps quand le corps montré est dans une autre
+langue : un corps anglais sur une page française dit « 2 years ».
+
+## Ce que garde une version
+
+Un paramètre prend les valeurs d'aujourd'hui, même dans une ancienne version : après un changement d'éditeur ou de
+durée, la page d'une version remplacée montre la nouvelle valeur. `frozen($version)` donne la version avec les valeurs
+d'aujourd'hui écrites en elle, qu'une source enregistre avant qu'elles changent, et `unfrozen($at)` liste les anciennes
+versions qui montrent encore les valeurs d'aujourd'hui :
+
+```php
+$version = $notices->frozen($version);
+$version->values; // ['en' => ['publisher_name' => 'Example Inc.', 'retention.R-001' => '2 years']]
+```
+
+Seuls les paramètres que nomme chaque corps sont gardés, dans la locale de ce corps. Une valeur gardée remplace celle
+d'aujourd'hui, et elle est échappée comme les autres. Ce qui a changé avant que rien ne soit gardé ne se retrouve pas :
+écrivez-le à la main dans `values`.
 
 ## Pourquoi `${…}`
 
