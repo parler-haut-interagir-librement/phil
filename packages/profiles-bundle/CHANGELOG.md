@@ -25,6 +25,10 @@ The next version is 0.5.0-alpha.
 
 - A field emptied then filled again keeps the audience its member chose, instead of taking the default one. The emptied
   field stays in its table, without its value, and `export()` gives it.
+- The directory finds a value whose accents are written as separate characters, and sorts names so written with the
+  others. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04) for the rows already kept.
+- A name or a value that grows in lowercase or once composed no longer overflows its key, which PostgreSQL and MySQL
+  refused.
 
 ## 0.4.0-alpha - 2026-12-29
 

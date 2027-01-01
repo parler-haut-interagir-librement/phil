@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8068def106bc4966041169afc69423a98e14019571ce572c54637cc6930b436c -->
+<!-- phil-dev source-sha256=6b6a5db1c29d1cd943b85b113f79f7e1a8d0733dcc820f31a1714e5a469b13aa -->
 # Profils
 
 Un membre a un seul profil. `Profiles` le modifie ; `ProfilePages` le lit pour un lecteur. L'application vérifie que le
@@ -102,6 +102,7 @@ puis par membre. Chaque `DirectoryEntry` donne le membre, le nom et les pronoms 
 - Un filtre nomme un champ déclaré `filterable` — une ligne ou un choix — et sa valeur est vérifiée par le champ, puis
   comparée en entier et sans tenir compte de la casse. Un profil correspond seulement quand l'audience de cette valeur
   admet le lecteur : un filtre ne révèle jamais une valeur que le lecteur ne pourrait pas lire.
+  Les deux façons d'écrire une lettre accentuée en Unicode sont la même valeur.
 - Cinq filtres au plus, et de 1 à 100 lignes par page.
 - Un profil que son propriétaire cache au lecteur est écarté de la page, qui peut alors compter moins de lignes que
   demandé.

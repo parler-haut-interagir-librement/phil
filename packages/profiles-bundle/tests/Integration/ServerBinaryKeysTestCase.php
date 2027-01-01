@@ -74,13 +74,14 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         $ann->list(true, $at);
 
         $profiles->save($ann);
-        $profiles->saveField(new ProfileField('ann', $this->city(), 'Laval', Audience::Public));
+        $profiles->saveField(new ProfileField('ann', $this->city(), "Que\u{0301}bec", Audience::Public));
         $profiles->addNameChange(new DisplayNameChange('01JKA00000000000000000000C', 'ann', 'Annie', $at), 1);
 
         $entityManager->clear();
 
         self::assertSame(['Ann', 'Other Ann'], [$profiles->find('Ann')?->displayName(), $profiles->find('ann')?->displayName()]);
         self::assertSame(['Ann', 'bob'], array_map(static fn (Profile $profile): string => $profile->member(), $profiles->directory([Audience::Public], ['city' => 'gatineau'], 10, 0)));
+        self::assertSame(['ann'], array_map(static fn (Profile $profile): string => $profile->member(), $profiles->directory([Audience::Public], ['city' => 'québec'], 10, 0)));
         self::assertSame(['Gatineau'], array_map(static fn (ProfileField $field): string => $field->value(), $profiles->fields('Ann')));
         self::assertSame(['Anna'], array_map(static fn (DisplayNameChange $change): string => $change->previous(), $profiles->nameChanges('Ann', 10)));
 

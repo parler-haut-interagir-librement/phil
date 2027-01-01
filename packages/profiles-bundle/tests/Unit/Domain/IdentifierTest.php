@@ -115,6 +115,17 @@ final class IdentifierTest extends TestCase
     {
         self::assertSame('ana lopes', Identifier::key("ANA \t  Lopes"));
         self::assertSame('éloïse', Identifier::key('ÉLOÏSE'));
+        self::assertSame('québec', Identifier::key("QUE\u{0301}BEC"));
+    }
+
+    /**
+     * U+FB2C becomes three characters once composed: the key is cut to its column.
+     */
+    public function testAKeyFitsItsColumn(): void
+    {
+        self::assertSame(255, mb_strlen(Identifier::key(str_repeat("\u{FB2C}", 86))));
+        self::assertSame(160, mb_strlen(Identifier::key(str_repeat("\u{FB2C}", 80), 160)));
+        self::assertSame(str_repeat('a', 255), Identifier::key(str_repeat('A', 255)));
     }
 
     public function testAPage(): void

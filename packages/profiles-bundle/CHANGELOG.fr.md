@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b63840206ff4389b00fa9bb9d5fd178f79813df90377eb2ab5a847644fc5ab28 -->
+<!-- phil-dev source-sha256=8ae95db0f188ce8f099a6fce8eceb870066fdfc0dab0f5e90cac7238512b6bb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,11 @@ La prochaine version est la 0.5.0-alpha.
 
 - Un champ vidé puis rempli de nouveau garde l'audience choisie par son membre, au lieu de prendre celle par défaut. Le
   champ vidé reste dans sa table, sans sa valeur, et `export()` le donne.
+- L'annuaire trouve une valeur dont les accents sont écrits comme des caractères séparés, et classe les noms ainsi écrits
+  avec les autres. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04) pour les lignes déjà
+  gardées.
+- Un nom ou une valeur qui s'allonge en minuscules ou une fois composé ne dépasse plus sa clé, ce que PostgreSQL et MySQL
+  refusaient.
 
 ## 0.4.0-alpha - 2026-12-29
 

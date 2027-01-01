@@ -100,7 +100,7 @@ The directory holds the listed profiles whose page admits the viewer, sorted by 
 
 - A filter names a field declared `filterable` — a line or a choice — and its value is checked by the field, then
   compared whole and without case. A profile matches only when that value's audience admits the viewer: a filter never
-  reveals a value the viewer could not read.
+  reveals a value the viewer could not read. The two ways Unicode writes an accented letter are the same value.
 - Five filters at most, and 1 to 100 rows per page.
 - A profile its owner keeps from the viewer is left out of the page, which may then hold fewer rows than asked.
 
