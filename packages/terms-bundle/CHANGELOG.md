@@ -14,6 +14,8 @@ The next version is 0.7.1-alpha.
 
 - The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
   as 0.9.
+- The development requirements accept `phil/legal-notices` and `phil/legal-notices-bundle` 0.3, the minor version their
+  main branches open, as well as the earlier ones.
 
 ## 0.7.0-alpha - 2026-12-29
 

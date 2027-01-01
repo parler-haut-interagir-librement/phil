@@ -3,7 +3,7 @@
 | Service id | Default | Replace it with |
 |---|---|---|
 | `Phil\LegalNotices\Contract\DocumentSource` | `ConfigDocumentSource` | `source`: a database or files of the application |
-| `Phil\LegalNotices\Contract\BodyRenderer` | `MarkupBody`, else `PlainTextBody` | an alias to the application's renderer, or `markup` |
+| `Phil\LegalNotices\Contract\BodyRenderer` | `CachedBody` before `MarkupBody`, else `PlainTextBody` | an alias to the application's renderer, or `markup`; neither is cached |
 | `Phil\LegalNotices\Contract\RetentionDurations` | `ScheduleRetentionDurations` when `retention.source` is set | an alias to the application's service |
 | `Phil\LegalNotices\Contract\ConsentCategories` | `ConfiguredConsentCategories` when categories are written | `consent.source` |
 | `Phil\LegalNotices\LegalNotices` | public, for the application's own pages | — |
@@ -11,7 +11,19 @@
 
 Each port is described in the extension points of phil/legal-notices. A source of the
 application may keep the versions in a database and publish them from an administration: its histories follow the
-rules of `DocumentHistory`, and it dispatches `DocumentPublished` itself when it publishes one.
+rules of `DocumentHistory`, and it dispatches `DocumentPublished` itself when it publishes one. It stores the values of
+the placeholders with the version, so that its page still says what it said once they change:
+
+```php
+$version = $this->notices->frozen($draft->publish($now));
+$this->store->save($version, $version->values); // given back to the constructor of LegalDocumentVersion
+```
+
+## The HTML of the bodies
+
+A body is converted and purified once: its HTML, its placeholders not yet filled, is kept in the pool
+`phil_legal_notices.body_cache`, a child of `cache.system`, until the next `cache:clear`. A deployment that updates
+phil/markup clears it, as it clears the container. A body that cannot be rendered is not kept.
 
 ## Defaults from another bundle
 

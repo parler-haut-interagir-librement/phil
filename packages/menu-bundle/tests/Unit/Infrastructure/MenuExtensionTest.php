@@ -193,7 +193,9 @@ final class MenuExtensionTest extends TestCase
         $extension->breadcrumbSchema('main');
         self::assertSame(1, $builder->built);
 
+        $requests->pop();
         $requests->push(Request::create('/games/chess'));
+
         $extension->menu('main');
         self::assertSame(2, $builder->built);
 
@@ -201,5 +203,47 @@ final class MenuExtensionTest extends TestCase
         $alone->menu('main');
         $alone->menu('main');
         self::assertSame(4, $builder->built);
+    }
+
+    public function testAFragmentReadsTheMenuOfThePage(): void
+    {
+        $page = Request::create('https://shop.example.com/about');
+        $page->attributes->set('_route', 'game');
+        $page->attributes->set('_route_params', ['slug' => 'chess']);
+
+        $fragment = Request::create('https://fragment.example.com/_fragment');
+        $fragment->attributes->set('_route', 'home');
+
+        $menu = new class implements MenuBuilder {
+            public int $built = 0;
+
+            public function name(): string
+            {
+                return 'main';
+            }
+
+            public function build(MenuContext $context): Menu
+            {
+                ++$this->built;
+
+                return Menu::of('main', [
+                    MenuItem::of('home', 'Home')->withRoute('home'),
+                    MenuItem::of('games', 'Games')->withUrl('/games')->withChildren(MenuItem::of('chess', 'Chess')->withRoute('game', ['slug' => 'chess'])),
+                ]);
+            }
+        };
+        $requests = new RequestStack([$page, $fragment]);
+        $extension = new MenuExtension(new Menus([$menu]), $requests);
+
+        $inFragment = $extension->breadcrumbSchema('main');
+        self::assertSame(['games', 'chess'], array_map(static fn (MenuItem $item): string => $item->key, $extension->breadcrumb('main')));
+        self::assertSame([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Games', 'item' => 'https://shop.example.com/games'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Chess'],
+        ], $inFragment['itemListElement']);
+
+        $requests->pop();
+        self::assertSame($inFragment, $extension->breadcrumbSchema('main'));
+        self::assertSame(1, $menu->built);
     }
 }

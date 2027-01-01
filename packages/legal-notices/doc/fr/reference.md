@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f8969528fe645793297f0a509c864c060ef9957a89042d2d5c24ef24cb8c95b -->
+<!-- phil-dev source-sha256=494241efe31b655e5a30555d1082b8256f2f694a712747ef7e372b91766d7a69 -->
 # Référence
 
 Tous les types se trouvent dans `Phil\LegalNotices` ; les ports dans `Contract`, l'exception dans `Exception`,
@@ -43,23 +43,31 @@ new LegalDocumentVersion(
     PublicationState $state = PublicationState::Draft,
     ?DateTimeImmutable $publishedAt = null,
     array $summaries = [],               // by locale, 1,000 bytes each at most
+    array $values = [],                  // by locale then name of placeholder, 4,000 bytes each at most
 );
 ```
 
 Un brouillon n'a pas de date de publication. Une version publiée ou retirée en a une, et entre en vigueur à ce moment ou
 plus tard. Une locale est de la forme `fr` ou `fr_CA` (un `-` est lu comme `_`, dans la locale demandée aussi),
-et il y en a 32 au plus ; chaque corps et chaque résumé est épuré de ses espaces de début et de fin et ne peut pas être
-vide.
+et il y en a 32 au plus, chacune donnée une seule fois : `fr-CA` et `fr_CA` ensemble sont refusées, avec la raison
+`duplicate_locale`. Chaque corps et chaque résumé est épuré de ses espaces de début et de fin et ne peut pas être vide.
 
 | Méthode | Retourne |
 |---|---|
 | `body($locale, $fallback)` | Le corps dans la locale, sinon dans sa langue, sinon dans la locale de repli, sinon dans la première locale |
 | `summary($locale, $fallback)` | Le résumé trouvé de la même façon, ou `null` |
+| `bodyLocale($locale, $fallback)`, `summaryLocale($locale, $fallback)` | La locale du texte trouvé, pour l'annoncer avec sa langue |
 | `locales()` | Les locales des corps |
 | `isPublic()` | Si la version est publiée ou retirée |
 | `isInForceAt($at)` | Si elle est publiée et que sa date d'entrée en vigueur est arrivée |
 | `publish($at)` | Le brouillon publié à un moment qui ne suit pas sa date d'entrée en vigueur |
 | `withdraw()` | La version publiée, retirée |
+| `withValues($values)` | La version avec d'autres valeurs pour ses paramètres |
+
+`values` contient le texte qu'un paramètre garde dans cette version, à la place de la valeur d'aujourd'hui : `['en' =>
+['publisher_name' => 'Example Inc.']]`. Ses locales sont celles de corps, avec 200 noms chacune au plus ; `version` et
+`effective_date` sont refusés, puisqu'ils sont propres à la version. Voir
+[Paramètres substituables](placeholders.md#ce-que-garde-une-version).
 
 ## PublicationState
 
@@ -81,6 +89,7 @@ document, un numéro donné deux fois et plus de 1 000 versions sont refusés.
 | `upcoming($at)` | La version publiée qui entre en vigueur juste après ce moment, le numéro le plus élevé à date égale |
 | `publicVersions()` | Les versions publiées et retirées, la plus récente en premier |
 | `find($number)` | Une version publiée ou retirée par numéro, ou `null` |
+| `isPast($version, $at)` | Si une version ne s'applique plus : retirée, ou remplacée par celle en vigueur |
 
 La version en vigueur est celle qui est entrée en vigueur en dernier, quel que soit son numéro : une correction peut
 entrer en vigueur avant une version annoncée pour plus tard.
@@ -107,6 +116,9 @@ les semaines aux autres parties, et ne peut pas être une durée nulle.
 `ConsentCategory($key, $necessary, $labels, $descriptions, $cookies)` a une clé de lettres minuscules, de chiffres et de
 `_`, un nom dans au moins une locale, et 100 noms de témoins au plus. Chaque nom est un jeton de témoin où `*` remplace
 n'importe quelle fin.
+`labelLocale()` et `descriptionLocale()` donnent la locale du texte que trouvent `label()` et `description()`.
+`Locales::covers($kept, $locale)` dit si un tel texte se lit comme un texte de la locale demandée (la même locale, ou sa
+langue), et non comme un texte dans une autre langue.
 
 ## Sauvegardes
 
@@ -141,6 +153,9 @@ puis les sauvegardes ; deux durées du même identifiant sont refusées avec la 
 | `inForce($type, $at)` | La version en vigueur à un moment donné |
 | `identity()` | Le `SiteIdentity` |
 | `render($version, $locale)` | Le corps en HTML, ses paramètres remplis ; voir [Paramètres substituables](placeholders.md) |
+| `bodyLocale($version, $locale)` | La locale du corps que montre `render()` |
+| `frozen($version)` | La version avec les valeurs que ses paramètres ont aujourd'hui, celles qu'elle garde déjà inchangées |
+| `unfrozen($at)` | Un `Problem` pour chaque valeur d'aujourd'hui que montre une version remplacée ou retirée |
 | `retention()`, `consent()` | Ce que donnent les ports, ou rien sans eux |
 | `publishedBetween($from, $to)` | Les versions publiées dont la date de publication tombe dans l'intervalle, bornes comprises |
 | `check()` | Les `Problem` des documents publics |
@@ -149,7 +164,9 @@ puis les sauvegardes ; deux durées du même identifiant sont refusées avec la 
 (`missing_field`), puis, pour chaque version publique et chacune de ses locales, un corps que le moteur de rendu refuse
 (`unreadable_body`), un paramètre sans valeur (`unknown_placeholder`) ou un paramètre écrit hors du texte, dans une
 balise, un commentaire ou un script, qui n'est jamais rempli (`misplaced_placeholder`). Un `Problem` transporte le
-document, le code, le message, ainsi que la version et la locale quand il concerne un corps.
+document, le code, le message, ainsi que la version et la locale quand il concerne un corps. `unfrozen()` donne son
+propre code, `unfrozen_placeholder`, à part de `check()` : il ne manque rien à une telle page, mais elle ne dit peut-être
+plus ce qu'elle disait en son temps.
 
 `DocumentPublished($type, $version)` transporte les identifiants d'une version qui vient d'être publiée, pour qu'un
 écouteur réagisse.

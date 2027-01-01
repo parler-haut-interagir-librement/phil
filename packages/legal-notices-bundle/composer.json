@@ -22,9 +22,10 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "phil/legal-notices": "^0.2.2@dev",
+        "phil/legal-notices": "^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
+        "symfony/cache-contracts": "^3.8",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",
@@ -41,6 +42,7 @@
     "require-dev": {
         "phil/backup": "^0.4@dev",
         "phil/backup-bundle": "^0.3@dev",
+        "phil/bench": "^0.1@dev",
         "phil/markup": "^0.6@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/sitemap": "^0.2@dev",
@@ -51,6 +53,7 @@
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
         "symfony/css-selector": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
@@ -64,7 +67,8 @@
     "conflict": {
         "phil/backup-bundle": "<0.3",
         "phil/markup": "<0.6",
-        "phil/terms-bundle": "<0.7"
+        "phil/terms-bundle": "<0.7",
+        "symfony/cache": "<8.2.2"
     },
     "suggest": {
         "phil/backup-bundle": "For the retention of the backups, read from its rotation, in the privacy policy",
@@ -91,7 +95,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

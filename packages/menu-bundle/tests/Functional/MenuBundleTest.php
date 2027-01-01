@@ -41,6 +41,7 @@ final class MenuBundleTest extends KernelTestCase
     {
         $html = $this->page('/games/chess');
 
+        self::assertStringContainsString('<nav aria-label="Menu" class="menu menu--main">', $html);
         self::assertStringContainsString('<li class="site"><a href="/">Accueil</a></li>', $html);
         self::assertStringContainsString('<li class="site" data-active-trail><a href="/games">Jeux</a>', $html);
         self::assertStringContainsString('<a href="/games/chess" aria-current="page">Échecs</a>', $html);
@@ -58,6 +59,21 @@ final class MenuBundleTest extends KernelTestCase
         self::assertStringContainsString('<span class="menu-card__count">120 en tout</span>', $html);
         self::assertStringContainsString('<span class="menu-card__new">4 nouveaux</span>', $html);
         self::assertStringContainsString('class="menu-card site"', $html);
+    }
+
+    public function testACardShowsItsDateWithoutACountAndIsALinkOnlyWhenItLeadsSomewhere(): void
+    {
+        $cards = explode('</article>', (string) preg_replace('/\s*(<[^>]+>)\s*/', '$1', $this->page('/cards')));
+
+        self::assertCount(4, $cards);
+        self::assertStringContainsString('<a href="/">', $cards[0]);
+        self::assertStringContainsString('<footer><time datetime="2026-12-24T10:00:00+00:00">2026-12-24</time></footer></a>', $cards[0]);
+        self::assertStringContainsString('<a href="/about">', $cards[1]);
+        self::assertStringNotContainsString('<footer>', $cards[1]);
+        self::assertStringContainsString('<div><header>', $cards[2]);
+        self::assertStringContainsString('<p>Leads nowhere.</p></div>', $cards[2]);
+        self::assertStringNotContainsString('<a ', $cards[2]);
+        self::assertStringNotContainsString('href="#"', implode('', $cards));
     }
 
     public function testTheBreadcrumbSchemaIsTranslatedWithAbsoluteUrls(): void

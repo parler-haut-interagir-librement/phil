@@ -15,6 +15,24 @@ kept as `<br>`. A placeholder without a value is left as written; `LegalNotices:
 A name is a lowercase letter, then lowercase letters, digits and `_`, 64 characters at most, maybe followed by a `.`
 and an identifier.
 
+A value in words is in the locale asked for, or in the body's when the body shown is in another language: an English body
+on a French page says "2 years".
+
+## What a version keeps
+
+A placeholder is filled with the values of today, in old versions too: after a change of publisher or of a retention
+period, the page of a replaced version shows the new one. `frozen($version)` gives the version with the values of
+today written in it, for a source to store before they change, and `unfrozen($at)` lists the old versions that still show
+the values of today:
+
+```php
+$version = $notices->frozen($version);
+$version->values; // ['en' => ['publisher_name' => 'Example Inc.', 'retention.R-001' => '2 years']]
+```
+
+Only the placeholders each body names are kept, in the locale of that body. A value kept replaces the one of today, and is
+escaped as the others. What changed before nothing was kept is not found again: write it in `values` by hand.
+
 ## Why `${…}`
 
 The marker has to reach the HTML as written, whatever format of phil/markup the body is written in, since the values

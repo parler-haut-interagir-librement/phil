@@ -29,6 +29,7 @@ phil_legal_notices:
               bodies: { en: '…' }
               files: { fr: '%kernel.project_dir%/legal/notice.fr.md' }
               summaries: { en: 'The host changed.' }
+              values: {}                 # what its placeholders keep, as phil:legal-notices:freeze writes it
         privacy_policy: []
     retention:
         source: null                     # service id of a RetentionScheduleSource of phil/privacy-bundle
@@ -69,13 +70,32 @@ debug mode. The rules of a version are those of the reference of phil/legal-noti
 The values of the configuration are read by the container, which takes `%name%` for a parameter: the placeholders
 of a body are `${name}`, which it leaves alone.
 
+## What a version keeps
+
+The placeholders of a version take the values of today, in old versions too. So that a version replaced still says who
+published the site and how long the information was kept in its time, give it its own `values`, by locale of a body then
+by name:
+
+```yaml
+- number: 1
+  published_at: '2026-12-01'
+  bodies: { en: 'Published by ${publisher_name}.' }
+  values:
+      en:
+          publisher_name: "Example Inc."
+```
+
+`phil:legal-notices:freeze` writes this block for a version: run it **before** you change the publisher or a period. See
+[Console](console.md). A `%` is doubled in the configuration.
+
 ## The checks of the container build
 
 The container build fails, naming the option, on:
 
 - a field of the identity that is unknown or refused;
 - a document other than `legal_notice` and `privacy_policy`, a version that breaks a rule, a date of another shape;
-- a body given twice for a locale, a file that is missing, unreadable or larger than 256 KiB;
+- a text given twice for a locale, `fr-CA` and `fr_CA` being the same one, a file that is missing,
+  unreadable or larger than 256 KiB;
 - a document with a published or withdrawn version whose identity lacks a field it requires;
 - a consent category that breaks a rule;
 - `source` together with `documents`, and `retention.source` without phil/privacy-bundle;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8630633423a16319259e1194a2d20c0ea539d47d2c5920e954a88ebdd7abd48e -->
+<!-- phil-dev source-sha256=898678cf7ec36e20dc073836ea786ec0025142ad319ae300994a857c63fb2f3a -->
 # Configuration
 
 ```yaml
@@ -30,6 +30,7 @@ phil_legal_notices:
               bodies: { en: '…' }
               files: { fr: '%kernel.project_dir%/legal/notice.fr.md' }
               summaries: { en: 'The host changed.' }
+              values: {}                 # what its placeholders keep, as phil:legal-notices:freeze writes it
         privacy_policy: []
     retention:
         source: null                     # service id of a RetentionScheduleSource of phil/privacy-bundle
@@ -71,6 +72,24 @@ sont celles de la référence de phil/legal-notices.
 Les valeurs de la configuration sont lues par le conteneur, qui prend `%name%` pour un paramètre : les espaces réservés
 d'un corps s'écrivent donc `${name}`, que le conteneur ne touche pas.
 
+## Ce que garde une version
+
+Les paramètres d'une version prennent les valeurs d'aujourd'hui, même dans une ancienne version. Pour qu'une version
+remplacée dise encore qui publiait le site et combien de temps les renseignements étaient gardés en son temps, donnez-lui
+ses propres `values`, par locale d'un corps puis par nom :
+
+```yaml
+- number: 1
+  published_at: '2026-12-01'
+  bodies: { en: 'Published by ${publisher_name}.' }
+  values:
+      en:
+          publisher_name: "Example Inc."
+```
+
+`phil:legal-notices:freeze` écrit ce bloc pour une version : lancez-la **avant** de changer l'éditeur ou une durée. Voir
+[Console](console.md). Un `%` est doublé dans la configuration.
+
 ## Les vérifications de la construction du conteneur
 
 La construction du conteneur échoue, en nommant l'option, sur :
@@ -78,7 +97,8 @@ La construction du conteneur échoue, en nommant l'option, sur :
 - un champ de l'identité inconnu ou refusé ;
 - un document autre que `legal_notice` et `privacy_policy`, une version qui enfreint une règle, une date d'une autre
   forme ;
-- un corps donné deux fois pour une locale, un fichier absent, illisible ou plus gros que 256 Kio ;
+- un texte donné deux fois pour une locale, `fr-CA` et `fr_CA` étant la même, un fichier absent, illisible
+  ou plus gros que 256 Kio ;
 - un document avec une version publiée ou retirée dont l'identité n'a pas un champ qu'il exige ;
 - une catégorie de consentement qui enfreint une règle ;
 - `source` en même temps que `documents`, et `retention.source` sans phil/privacy-bundle ;

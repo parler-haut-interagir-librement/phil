@@ -16,6 +16,7 @@ return [
     'page.history' => 'All versions',
     'page.summary' => 'What changed: %summary%',
     'page.next' => 'Version %version% takes effect on %date%',
+    'page.sections_current' => 'The retention periods and the cookies in use today are on the page of the version in force.',
     'history.title' => 'Versions of the %document%',
     'history.effective_on' => '— takes effect on %date%',
     'history.in_force' => 'in force',

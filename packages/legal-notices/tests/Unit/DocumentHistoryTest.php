@@ -57,6 +57,24 @@ final class DocumentHistoryTest extends TestCase
         self::assertSame(2, $history->upcoming(new DateTimeImmutable('2025-07-01'))?->number);
     }
 
+    public function testAVersionIsPastOnceWithdrawnOrReplaced(): void
+    {
+        $history = new DocumentHistory(DocumentType::LegalNotice, [
+            self::version(1, '2026-01-01'),
+            self::version(2, '2026-06-01'),
+            self::version(3, '2027-01-01'),
+            self::version(4, '2028-01-01', PublicationState::Withdrawn),
+            self::version(5, '2026-01-01', PublicationState::Draft),
+        ]);
+        $past = static fn (string $at): array => array_map(static fn (LegalDocumentVersion $version): bool => $history->isPast($version, new DateTimeImmutable($at)), $history->versions);
+
+        self::assertSame([false, false, false, true, false], $past('2025-12-31'));
+        self::assertSame([false, false, false, true, false], $past('2026-01-01'));
+        self::assertSame([true, false, false, true, false], $past('2026-06-01'));
+        self::assertSame([true, true, false, true, false], $past('2027-01-01'));
+        self::assertTrue(new DocumentHistory(DocumentType::LegalNotice, [])->isPast(self::version(1, '2026-01-01'), new DateTimeImmutable('2026-01-01')), 'A version the history no longer has.');
+    }
+
     public function testAnEmptyHistory(): void
     {
         $history = new DocumentHistory(DocumentType::PrivacyPolicy);

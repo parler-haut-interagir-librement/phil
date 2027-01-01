@@ -11,18 +11,19 @@
     {%- for item in items %}
         {%- set label = menu.translationDomain is null ? item.label : item.label|trans({}, menu.translationDomain) %}
         {%- set href = item.route is not null ? path(item.route, item.routeParameters) : item.url %}
+        {%- set tag = href is null ? 'div' : 'a' %}
         <article{% for name, value in item.attributes|filter((value, name) => name != 'class') %} {{ name }}="{{ value }}"{% endfor %} class="menu-card{% if item.attributes.class is defined %} {{ item.attributes.class }}{% endif %}">
-            <a href="{{ href ?? '#' }}"{% if item.current %} aria-current="page"{% endif %}>
+            <{{ tag }}{% if href is not null %} href="{{ href }}"{% if item.current %} aria-current="page"{% endif %}{% endif %}>
                 <header>{% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i> {% endif %}<h3>{{ label }}</h3></header>
                 {%- if item.description %}<p>{{ item.description }}</p>{% endif %}
-                {%- if item.count is not null or item.newCount is not null %}
+                {%- if item.count is not null or item.newCount or item.updatedAt %}
                     <footer>
                         {%- if item.count is not null %}<span class="menu-card__count">{{ 'menu.count'|trans({count: item.count}, 'phil_menu') }}</span>{% endif %}
                         {%- if item.newCount %}<span class="menu-card__new">{{ 'menu.new'|trans({count: item.newCount}, 'phil_menu') }}</span>{% endif %}
                         {%- if item.updatedAt %}<time datetime="{{ item.updatedAt|date('c') }}">{{ item.updatedAt|date('Y-m-d') }}</time>{% endif %}
                     </footer>
                 {%- endif %}
-            </a>
+            </{{ tag }}>
         </article>
     {%- endfor %}
 </div>

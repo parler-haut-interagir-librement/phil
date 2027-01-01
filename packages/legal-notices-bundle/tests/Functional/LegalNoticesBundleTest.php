@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle\Tests\Functional;
 
 use Override;
+use Phil\LegalNotices\Contract\BodyRenderer;
+use Phil\LegalNoticesBundle\Infrastructure\Body\CachedBody;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
@@ -16,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpKernel\KernelInterface;
 
@@ -211,6 +214,48 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::assertStringContainsString('Votre compte', $french);
     }
 
+    public function testATextInAnotherLanguageThanThePageCarriesItsLanguage(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/fr/privacy');
+        self::assertResponseHeaderSame('Content-Language', 'fr, en');
+        self::assertSelectorTextContains('article > div[lang="en"][dir="auto"]', 'Write to privacy@example.com.');
+        self::assertSelectorTextSame('dt span[lang="en"]', 'Audience measurement');
+        self::assertSelectorTextSame('dd[lang="en"]', 'Pages seen, without a profile.');
+        self::assertStringContainsString('<dt><span lang="en" dir="auto">Audience measurement</span> · déposés seulement avec votre consentement</dt>', (string) $client->getResponse()->getContent());
+
+        $client->request('GET', '/fr/privacy/v2');
+        self::assertStringContainsString('<p>Ce qui change : <span lang="en" dir="auto">New &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;more&quot;</span></p>', (string) $client->getResponse()->getContent());
+
+        $client->request('GET', '/fr/privacy/history');
+        self::assertStringContainsString('<br><span lang="en" dir="auto">New &lt;script&gt;', (string) $client->getResponse()->getContent());
+
+        foreach (['/privacy', '/privacy/v2', '/privacy/history', '/fr/legal'] as $page) {
+            $client->request('GET', $page);
+            self::assertSelectorNotExists('article [lang], ol [lang]');
+        }
+
+        $client->request('GET', '/privacy/v2');
+        self::assertStringContainsString('<p>What changed: New &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;more&quot;</p>', (string) $client->getResponse()->getContent());
+    }
+
+    public function testAnOldPolicyKeepsItsValuesAndSendsToTheSectionsOfToday(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/privacy/v2');
+
+        $page = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('Write to 50 % &lt;old&gt;@example.com, at Example Inc.', $page);
+        self::assertStringContainsString('<a href="/privacy">The retention periods and the cookies in use today are on the page of the version in force.</a>', $page);
+        self::assertSelectorNotExists('article section');
+
+        $client->request('GET', '/privacy');
+        self::assertSelectorCount(2, 'article section');
+        self::assertStringNotContainsString('in use today', (string) $client->getResponse()->getContent());
+    }
+
     public function testTheHistoryAndTheVersions(): void
     {
         $client = self::createClient();
@@ -219,6 +264,8 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Versions of the Legal notice');
         self::assertSelectorCount(2, 'ol li');
+        self::assertSelectorCount(1, 'li a[aria-current="true"][href="/legal/v1"]');
+        self::assertSelectorNotExists('[aria-current="page"]');
         self::assertStringContainsString('A new host.', (string) $client->getResponse()->getContent());
 
         $client->request('GET', '/legal/v2');
@@ -244,6 +291,19 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::$subdirectory = $subdirectory;
     }
 
+    public function testTheBodiesAreKeptInTheSystemCache(): void
+    {
+        self::bootKernel();
+        $pool = self::getContainer()->get(LegalNoticesServices::BODY_CACHE);
+        self::assertInstanceOf(AdapterInterface::class, $pool);
+        $pool->clear();
+
+        $body = self::getContainer()->get(BodyRenderer::class);
+        self::assertInstanceOf(CachedBody::class, $body);
+        self::assertSame($body->toHtml('markdown', '**a**'), $body->toHtml('markdown', '**a**'));
+        self::assertTrue($pool->hasItem(hash('sha256', "markdown\0**a**")));
+    }
+
     public function testTheCheckPasses(): void
     {
         $kernel = self::bootKernel();
@@ -251,5 +311,12 @@ final class LegalNoticesBundleTest extends WebTestCase
 
         self::assertSame(0, $tester->execute([]));
         self::assertStringContainsString('The public legal documents lack nothing.', $tester->getDisplay());
+        self::assertStringContainsString('unfrozen_placeholder (note): Version 2 in "en" names "${publisher_name}"', $tester->getDisplay());
+        self::assertStringNotContainsString('dpo_contact', $tester->getDisplay());
+
+        $freeze = new CommandTester(new Application($kernel)->find('phil:legal-notices:freeze'));
+        self::assertSame(0, $freeze->execute(['document' => 'privacy_policy', 'number' => '2']));
+        self::assertStringContainsString('dpo_contact: "50 %% <old>@example.com"', $freeze->getDisplay());
+        self::assertStringContainsString('publisher_name: "Example Inc."', $freeze->getDisplay());
     }
 }

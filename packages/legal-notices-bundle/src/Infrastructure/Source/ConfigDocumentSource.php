@@ -20,7 +20,7 @@ use Phil\LegalNotices\PublicationState;
  * between two requests. A date is `2026-12-01` or `2026-12-01T09:00`, maybe with an offset, read in UTC when it has
  * none; the effective date is the publication date when it is left out.
  *
- * @phpstan-type VersionConfig array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, summaries: array<string, string>}
+ * @phpstan-type VersionConfig array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, summaries: array<string, string>, values?: array<string, array<string, string>>}
  */
 final readonly class ConfigDocumentSource implements DocumentSource
 {
@@ -66,7 +66,7 @@ final readonly class ConfigDocumentSource implements DocumentSource
             throw InvalidLegalNotice::because('no_effective_date', \sprintf('Version %d of the %s has an effective date, or a publication date it takes effect on.', $version['number'], $type->value));
         }
 
-        return new LegalDocumentVersion($type, $version['number'], $version['bodies'], $version['format'], $effectiveAt, $state, $publishedAt, $version['summaries']);
+        return new LegalDocumentVersion($type, $version['number'], $version['bodies'], $version['format'], $effectiveAt, $state, $publishedAt, $version['summaries'], $version['values'] ?? []);
     }
 
     private static function date(string $date): DateTimeImmutable

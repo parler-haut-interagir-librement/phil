@@ -1,14 +1,14 @@
-<!-- phil-dev source-sha256=e306a2a31e513790204bf931287bea8d1075f4c8d7c750f4c2095b1ba1a0f450 -->
+<!-- phil-dev source-sha256=f6f3d56b52d62651c08fe1913c8942f49ce75e252a45d7f3adc36eba6e233282 -->
 # Twig
 
 | Fonction | Donne |
 |---|---|
-| `menu(name)` | Le `Menu`, construit, décoré et marqué pour la requête |
+| `menu(name)` | Le `Menu`, construit, décoré et marqué pour la page |
 | `menu_breadcrumb(name)` | Les éléments du sommet jusqu'à l'élément courant |
 | `menu_breadcrumb_schema(name)` | Le fil d'Ariane sous forme de `BreadcrumbList` de schema.org |
 
-Un menu est construit et décoré une seule fois par requête et par nom : une page qui affiche la liste, le fil d'Ariane
-et son JSON-LD exécute le constructeur et chaque décorateur une seule fois.
+Un menu est construit et décoré une seule fois par page et par nom, fragments rendus en ligne compris : une page qui
+affiche la liste, le fil d'Ariane et son JSON-LD exécute le constructeur et chaque décorateur une seule fois.
 
 ## Les gabarits
 
@@ -21,12 +21,12 @@ et son JSON-LD exécute le constructeur et chaque décorateur une seule fois.
 
 | Gabarit | Affiche |
 |---|---|
-| `menu.html.twig` | Un `<nav>` de listes imbriquées ; le lien courant a `aria-current="page"`, ses ancêtres `data-active-trail` ; les attributs d'un élément sont ceux de son `<li>` |
+| `menu.html.twig` | Un `<nav>` de listes imbriquées, nommé *Menu* pour les lecteurs d'écran ; le lien courant a `aria-current="page"`, ses ancêtres `data-active-trail` ; les attributs d'un élément sont ceux de son `<li>` |
 | `breadcrumb.html.twig` | Un `<nav>` du parcours, le dernier élément ayant `aria-current="page"` ; rien quand aucun élément n'est courant |
-| `cards.html.twig` | Les éléments, ou les `items` donnés, sous forme de cartes : icône sous forme de classe, libellé, description, compteurs, dernière modification |
+| `cards.html.twig` | Les éléments, ou les `items` donnés, sous forme de cartes : icône sous forme de classe, libellé, description, compteurs, dernière modification ; celle qui ne mène nulle part est un `<div>`, pas un lien |
 
-Les libellés sont traduits dans le domaine du menu ; les mots propres aux gabarits (*Breadcrumb*, les compteurs) sont
-dans le domaine `phil_menu`, en anglais et en français. Une application remplace un gabarit dans
+Les libellés sont traduits dans le domaine du menu ; les mots propres aux gabarits (*Menu*, *Breadcrumb*, les compteurs)
+sont dans le domaine `phil_menu`, en anglais et en français. Une application remplace un gabarit dans
 `templates/bundles/PhilMenuBundle/`.
 
 ## schema.org

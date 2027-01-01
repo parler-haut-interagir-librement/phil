@@ -140,6 +140,7 @@ final class TestKernel extends Kernel
                 ],
                 'privacy_policy' => [
                     ['number' => 1, 'published_at' => '2026-01-01', 'bodies' => ['en' => 'Write to ${dpo_contact}. Audience: ${consent.analytics}.']],
+                    ['number' => 2, 'state' => 'withdrawn', 'published_at' => '2025-01-01', 'bodies' => ['en' => 'Write to ${dpo_contact}, at ${publisher_name}.'], 'summaries' => ['en' => 'New <script>alert(1)</script> & "more"'], 'values' => ['en' => ['dpo_contact' => '50 %% <old>@example.com']]],
                 ],
             ],
             'retention' => ['source' => FixedSchedule::class, 'labels' => ['R-001' => ['en' => 'Your account', 'fr' => 'Votre compte']]],

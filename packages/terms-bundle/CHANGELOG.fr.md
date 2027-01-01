@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08a9aef3c550609dd6b477f75bfcb5625a03074951523c9094b708b9f16be41d -->
+<!-- phil-dev source-sha256=1cdf2987c314c640ac8d6630d505768f7ba350f85dae708d8ba9761c95bc9340 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.7.1-alpha.
 
 - Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.9.
+- Les dépendances de développement acceptent `phil/legal-notices` et `phil/legal-notices-bundle` 0.3, la version mineure
+  qu'ouvrent leurs branches principales, ainsi que les précédentes.
 
 ## 0.7.0-alpha - 2026-12-29
 

@@ -16,6 +16,7 @@ return [
     'page.history' => 'Toutes les versions',
     'page.summary' => 'Ce qui change : %summary%',
     'page.next' => 'La version %version% entre en vigueur le %date%',
+    'page.sections_current' => 'Les durées de conservation et les témoins d’aujourd’hui sont sur la page de la version en vigueur.',
     'history.title' => 'Versions : %document%',
     'history.effective_on' => '— en vigueur le %date%',
     'history.in_force' => 'en vigueur',

@@ -1,7 +1,8 @@
 {#
  # The page of a version: where it stands as a Badge, its body, and under the privacy policy the retention periods in
  # the Table recipe and the consent categories. The recipes of the kit are called by the names
- # `phil_legal_notices_kit()` gives.
+ # `phil_legal_notices_kit()` gives. A text in another language than the page has its `lang`; the messages that hold one
+ # are escaped, then the text, itself escaped, takes the place of its parameter.
  #}
 {% extends layout %}
 
@@ -33,14 +34,19 @@
                 <a href="{{ path('phil_legal_notices_' ~ type.value ~ '_history') }}">{{ 'page.history'|trans({}, domain) }}</a>
             </p>
             {% if summary is not null %}
-                <p>{{ 'page.summary'|trans({'%summary%': summary}, domain) }}</p>
+                {% set summary_text %}{% if summary_lang %}<span lang="{{ summary_lang }}" dir="auto">{{ summary }}</span>{% else %}{{ summary }}{% endif %}{% endset %}
+                <p>{{ 'page.summary'|trans({}, domain)|e|replace({'%summary%': summary_text})|raw }}</p>
             {% endif %}
             {% if upcoming is not null and upcoming.number != version.number %}
                 <p><a href="{{ path('phil_legal_notices_' ~ type.value ~ '_version', {number: upcoming.number}) }}">{{ 'page.next'|trans({'%version%': upcoming.number, '%date%': upcoming.effectiveAt|date('Y-m-d', false)}, domain) }}</a></p>
             {% endif %}
         </header>
 
-        <div>{{ html|raw }}</div>
+        <div{% if html_lang %} lang="{{ html_lang }}" dir="auto"{% endif %}>{{ html|raw }}</div>
+
+        {% if sections_current %}
+            <p><a href="{{ path('phil_legal_notices_' ~ type.value) }}">{{ 'page.sections_current'|trans({}, domain) }}</a></p>
+        {% endif %}
 
         {% if retention is not empty %}
             <section aria-labelledby="phil-legal-notices-retention">
@@ -79,9 +85,11 @@
                 <h2 id="phil-legal-notices-consent">{{ 'consent.title'|trans({}, domain) }}</h2>
                 <dl>
                     {% for category in consent %}
-                        <dt>{{ 'consent.category'|trans({'%category%': category.label, '%standing%': (category.necessary ? 'consent.necessary' : 'consent.optional')|trans({}, domain)}, domain) }}</dt>
+                        {% set label %}{% if category.label_lang %}<span lang="{{ category.label_lang }}" dir="auto">{{ category.label }}</span>{% else %}{{ category.label }}{% endif %}{% endset %}
+                        {% set standing %}{{ (category.necessary ? 'consent.necessary' : 'consent.optional')|trans({}, domain) }}{% endset %}
+                        <dt>{{ 'consent.category'|trans({}, domain)|e|replace({'%category%': label, '%standing%': standing})|raw }}</dt>
                         {% if category.description is not null %}
-                            <dd>{{ category.description }}</dd>
+                            <dd{% if category.description_lang %} lang="{{ category.description_lang }}" dir="auto"{% endif %}>{{ category.description }}</dd>
                         {% endif %}
                         {% if category.cookies is not empty %}
                             <dd>{{ 'consent.cookies'|trans({'%cookies%': category.cookies|format_list(locale: app.request.locale)}, domain) }}</dd>

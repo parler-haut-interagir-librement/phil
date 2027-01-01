@@ -49,7 +49,7 @@ final readonly class Placeholders
 
     /**
      * The values of a version in a locale: every field of the identity, `version` and `effective_date`, the period of
-     * each retention and the name of each consent category.
+     * each retention and the name of each consent category. The values the version keeps replace those of today.
      *
      * @param list<RetentionDuration> $retention
      * @param list<ConsentCategory>   $consent
@@ -68,7 +68,19 @@ final readonly class Placeholders
             $values['consent.'.$category->key] = $category->label($locale, $fallback);
         }
 
-        return new self($values);
+        return new self([...$values, ...(Locales::find($version->values, $locale) ?? [])]);
+    }
+
+    /**
+     * The values of the names given that have one.
+     *
+     * @param array<string> $names
+     *
+     * @return array<string, string>
+     */
+    public function values(array $names): array
+    {
+        return array_intersect_key($this->values, array_flip($names));
     }
 
     /**

@@ -41,22 +41,29 @@ new LegalDocumentVersion(
     PublicationState $state = PublicationState::Draft,
     ?DateTimeImmutable $publishedAt = null,
     array $summaries = [],               // by locale, 1,000 bytes each at most
+    array $values = [],                  // by locale then name of placeholder, 4,000 bytes each at most
 );
 ```
 
 A draft has no publication date; a published or withdrawn version has one, and takes effect then or later. A locale is
-`fr` or `fr_CA` — a `-` is read as `_`, in the locale asked for too —, 32 at most; each body and
-summary is trimmed and may not be empty.
+`fr` or `fr_CA` — a `-` is read as `_`, in the locale asked for too —, 32 at most, each given once: `fr-CA` and
+`fr_CA` together are refused, with the reason `duplicate_locale`. Each body and summary is trimmed and may not be empty.
 
 | Method | Returns |
 |---|---|
 | `body($locale, $fallback)` | The body in the locale, else in its language, else in the fallback, else in the first locale |
 | `summary($locale, $fallback)` | The summary found the same way, or `null` |
+| `bodyLocale($locale, $fallback)`, `summaryLocale($locale, $fallback)` | The locale of the text found, to announce it with its language |
 | `locales()` | The locales of the bodies |
 | `isPublic()` | Whether the version is published or withdrawn |
 | `isInForceAt($at)` | Whether it is published and its effective date has come |
 | `publish($at)` | The draft published at a moment that is not after its effective date |
 | `withdraw()` | The published version withdrawn |
+| `withValues($values)` | The version with other values for its placeholders |
+
+`values` holds the text a placeholder keeps in this version, in place of the value of today: `['en' =>
+['publisher_name' => 'Example Inc.']]`. Its locales are those of bodies, with 200 names each at most; `version` and
+`effective_date` are refused, since they are the version's own. See [Placeholders](placeholders.md#what-a-version-keeps).
 
 ## PublicationState
 
@@ -78,6 +85,7 @@ document, a number given twice and more than 1,000 versions are refused.
 | `upcoming($at)` | The published version that takes effect next after that moment, the highest number on the same date |
 | `publicVersions()` | The published and withdrawn versions, the newest first |
 | `find($number)` | A published or withdrawn version by number, or `null` |
+| `isPast($version, $at)` | Whether a version no longer applies: withdrawn, or replaced by the one in force |
 
 The version in force is the one that took effect last, whatever its number: a correction may take effect before a
 version announced for later.
@@ -102,6 +110,9 @@ duration of nothing.
 
 `ConsentCategory($key, $necessary, $labels, $descriptions, $cookies)` has a key of lowercase letters, digits and `_`, a
 name in one locale at least, and 100 cookie names at most, each a cookie token where `*` stands for any end.
+`labelLocale()` and `descriptionLocale()` give the locale of the text that `label()` and `description()` find.
+`Locales::covers($kept, $locale)` tells whether such a text is read as one of the locale asked for — the same locale, or
+its language —, and not as a text in another language.
 
 ## Backups
 
@@ -135,6 +146,9 @@ then the backups; two periods of the same identifier are refused with the reason
 | `inForce($type, $at)` | The version in force at a moment |
 | `identity()` | The `SiteIdentity` |
 | `render($version, $locale)` | The body as HTML, its placeholders filled — see [Placeholders](placeholders.md) |
+| `bodyLocale($version, $locale)` | The locale of the body `render()` shows |
+| `frozen($version)` | The version with the values its placeholders have today, those it already keeps unchanged |
+| `unfrozen($at)` | A `Problem` for each value of today that a version replaced or withdrawn shows |
 | `retention()`, `consent()` | What the ports give, or nothing without them |
 | `publishedBetween($from, $to)` | The published versions whose publication date falls in the span, both ends included |
 | `check()` | The `Problem`s of the public documents |
@@ -143,6 +157,7 @@ then the backups; two periods of the same identifier are refused with the reason
 (`missing_field`), then, for each public version and each of its locales, a body the renderer refuses
 (`unreadable_body`), a placeholder without a value (`unknown_placeholder`) or a placeholder written outside the text,
 in a tag, a comment or a script, which is never filled (`misplaced_placeholder`). A `Problem` carries the document,
-the code, the message, and the version and locale when it is one of a body.
+the code, the message, and the version and locale when it is one of a body. `unfrozen()` gives its own code,
+`unfrozen_placeholder`, apart from `check()`: such a page lacks nothing, but may not say what it said in its time.
 
 `DocumentPublished($type, $version)` carries the identifiers of a version just published, for a listener to react.

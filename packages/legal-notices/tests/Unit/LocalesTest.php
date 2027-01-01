@@ -86,6 +86,40 @@ final class LocalesTest extends TestCase
         self::assertSame('uno', Locales::pick(['it' => 'uno', 'fr' => 'un'], 'de', 'es'));
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function picks(): iterable
+    {
+        yield 'the locale' => ['fr_CA', 'en', 'fr_CA'];
+        yield 'the locale with a hyphen' => ['fr-CA', 'en', 'fr_CA'];
+        yield 'its language' => ['fr-CH', 'en', 'fr'];
+        yield 'the fallback' => ['de', 'pt-BR', 'pt_BR'];
+        yield 'the language of the fallback' => ['de', 'fr_BE', 'fr'];
+        yield 'the first one' => ['de', 'es', 'it'];
+    }
+
+    #[DataProvider('picks')]
+    public function testTheLocaleOfTheValuePicked(string $locale, string $fallback, string $picked): void
+    {
+        $values = ['it' => 'uno', 'fr' => 'un', 'fr_CA' => 'un (Canada)', 'pt_BR' => 'um'];
+
+        self::assertSame($picked, Locales::pickLocale($values, $locale, $fallback));
+        self::assertSame($values[$picked], Locales::pick($values, $locale, $fallback));
+    }
+
+    public function testALocaleCoversItselfAndItsRegions(): void
+    {
+        self::assertTrue(Locales::covers('fr', 'fr'));
+        self::assertTrue(Locales::covers('fr', 'fr-CA'));
+        self::assertTrue(Locales::covers('fr_CA', 'fr-CA'));
+        self::assertTrue(Locales::covers('fr-CA', 'fr_CA'));
+        self::assertFalse(Locales::covers('fr_CA', 'fr'));
+        self::assertFalse(Locales::covers('fr_FR', 'fr_CA'));
+        self::assertFalse(Locales::covers('zh_Hans', 'zh_Hant'));
+        self::assertFalse(Locales::covers('en', 'fr'));
+    }
+
     public function testTextsAreTrimmedAndChecked(): void
     {
         self::assertSame(['fr_CA' => 'Bonjour', 'en' => 'Hello'], Locales::texts(['fr-CA' => "  Bonjour\n", 'en' => 'Hello'], 7, 'body'));
@@ -104,6 +138,8 @@ final class LocalesTest extends TestCase
         yield 'too long' => [['fr' => str_repeat('a', 11)], 'invalid_text', 'The body in "fr" is UTF-8 text of 10 bytes at most.'];
         yield 'not UTF-8' => [['fr' => "\xC3"], 'invalid_text', 'The body in "fr" is UTF-8 text of 10 bytes at most.'];
         yield 'a bad locale' => [['FR' => 'a'], 'locale', '"FR" is not a locale such as "en" or "fr_CA".'];
+        yield 'the same locale written in two ways' => [['fr-CA' => 'a', 'fr_CA' => 'b'], 'duplicate_locale', 'The body in "fr_CA" is given twice, written with "-" and with "_".'];
+        yield 'the same text in the same locale' => [['fr_CA' => 'a', 'fr-CA' => 'a'], 'duplicate_locale', 'The body in "fr_CA" is given twice, written with "-" and with "_".'];
         yield 'a numbered key' => [['a'], 'locale', '"0" is not a locale such as "en" or "fr_CA".'];
     }
 

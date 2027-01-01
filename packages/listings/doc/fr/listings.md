@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb8566a36a90173bb6e634ec5a340d9aec6bcbceff7c061bb5e2eb3ebe6008ef -->
+<!-- phil-dev source-sha256=ded080c9513b6ad2540c24937fb2a3f24b411f72c26f8a2515398e1c1cf8982b -->
 # Annonces
 
 Un `Listing` est immuable. Chaque transition prend le `KindPolicy` du genre de l'annonce (la politique d'un autre genre
@@ -21,7 +21,7 @@ et refuser l'auteur.
 | `author` | `MemberId` | Qui l'a écrite. |
 | `title` | `Title` | UTF-8 valide, espaces blancs repliés, aucun caractère de contrôle ou de format, de 1 à 120 caractères. |
 | `criteria` | `Criteria` | Voir [Critères](criteria.md). |
-| `location` | `Location` | En ligne, ou une zone avec un lieu exact facultatif. |
+| `location` | `Location` | En ligne, ou une zone avec un lieu exact facultatif : pour l'enregistrement, jamais montré tel quel. |
 | `minimumAge` | `?int` | Le plus élevé entre celui de l'annonce et celui du genre ; null pour aucun. |
 | `status` | `ListingStatus` | Voir plus bas. |
 | `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` est la première publication, ou la dernière relance. |
@@ -44,6 +44,9 @@ conditionnel, et tout titre vide ou de plus de 120 caractères.
 quartier) d'au plus 120 caractères, et un lieu exact facultatif d'au plus 255, replié de la même façon. `approximate()`
 retire le lieu exact, et `Listing::locationFor($viewer, $acceptedRespondent)` donne l'emplacement complet à l'auteur et
 à un répondant que l'auteur a accepté, et la zone seule à toute autre personne.
+
+`location` contient le lieu exact : elle sert à l'enregistrement. Montrez `locationFor()`, jamais `location`, et ne
+sérialisez pas une `Listing` entière dans une réponse publique.
 
 ## L'âge minimal
 

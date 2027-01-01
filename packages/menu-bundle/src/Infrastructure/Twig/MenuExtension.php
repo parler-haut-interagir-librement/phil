@@ -17,7 +17,8 @@ use Twig\Attribute\AsTwigFunction;
 use WeakMap;
 
 /**
- * Menus in templates, their current item read from the request being handled.
+ * Menus in templates, their current item read from the request of the page, in a fragment too: a fragment may be the
+ * first to ask for a breadcrumb the whole page then shows.
  *
  * A menu is built and decorated once per request and name: the list, the breadcrumb and its JSON-LD of one page share
  * it, so a decorator that reads a table runs once. Without a request, each call builds the menu again.
@@ -39,7 +40,7 @@ final readonly class MenuExtension
     #[AsTwigFunction(name: 'menu')]
     public function menu(string $name): Menu
     {
-        $request = $this->requests->getCurrentRequest();
+        $request = $this->requests->getMainRequest();
 
         if (!$request instanceof Request) {
             return $this->menus->get($name);
@@ -91,7 +92,7 @@ final readonly class MenuExtension
         }
 
         $url = $item->url;
-        $request = $this->requests->getCurrentRequest();
+        $request = $this->requests->getMainRequest();
 
         return match (true) {
             null === $url => null,

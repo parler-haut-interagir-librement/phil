@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f82638e926297ecb567f7eccaccc29316e3a354b2e48dd2687f5d88c46367c3 -->
+<!-- phil-dev source-sha256=5139f80459e5203c628574bcf0a074e40a648aa77334f2bd96be2abb77fa71f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/listings` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- La documentation dit que `Listing::$location` contient le lieu exact, pour l'enregistrement : montrez `locationFor()`.
 
 ## 0.2.0-alpha - 2026-12-26
 

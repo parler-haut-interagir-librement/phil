@@ -30,6 +30,7 @@ final class PlaceholdersTest extends TestCase
             $placeholders->fill('<p>${publisher_name} at ${publisher_address} keeps it ${retention.R-1}; ${unknown} stays, 50% too, ${bad}</p>'),
         );
         self::assertSame(['unknown', 'other.x'], $placeholders->unknown('${publisher_name} ${unknown} ${other.x} ${unknown}'));
+        self::assertSame(['retention.R-1' => '90 days'], $placeholders->values(['unknown', 'retention.R-1']));
     }
 
     public function testAnHtmlWithoutAValueToFillIsLeftAsWritten(): void
@@ -93,6 +94,7 @@ final class PlaceholdersTest extends TestCase
 
         self::assertSame('Example, dpo@example.com, 3, 2026-12-01, 2 ans, Audience (fr)', $placeholders->fill('${publisher_name}, ${dpo_contact}, ${version}, ${effective_date}, ${retention.R-1}, ${consent.analytics}'));
         self::assertSame('Audience', Placeholders::of($version, new SiteIdentity(), [], [new ConsentCategory('analytics', false, ['en' => 'Audience', 'fr' => 'Audience (fr)'])], 'de', 'en')->fill('${consent.analytics}'));
+        self::assertSame('Before, 3', Placeholders::of($version->withValues(['en' => ['publisher_name' => 'Before']]), new SiteIdentity(['publisher_name' => 'Example']), [], [], 'en', 'en')->fill('${publisher_name}, ${version}'));
     }
 
     public function testPlainTextIsEscapedInParagraphs(): void

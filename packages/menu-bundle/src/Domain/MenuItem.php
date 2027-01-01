@@ -50,7 +50,7 @@ final readonly class MenuItem
      */
     public static function of(string $key, string $label): self
     {
-        if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/', $key)) {
+        if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/D', $key)) {
             throw InvalidMenu::because(\sprintf('"%s" is not a key of a menu item: up to 100 letters, digits, "_", "-" and ".".', mb_substr($key, 0, 100)));
         }
 
@@ -163,7 +163,7 @@ final readonly class MenuItem
      */
     public function withAttribute(string $name, ?string $value): self
     {
-        if (1 !== preg_match('/^[A-Za-z][A-Za-z0-9_.:-]{0,99}$/', $name) || 0 === strncasecmp($name, 'on', 2)) {
+        if (1 !== preg_match('/^[A-Za-z][A-Za-z0-9_.:-]{0,99}$/D', $name) || 0 === strncasecmp($name, 'on', 2)) {
             throw InvalidMenu::because(\sprintf('"%s" is not an attribute a menu item may have: a letter, then letters, digits, "_", "-", "." and ":", and no event handler.', mb_substr($name, 0, 100)));
         }
 

@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=66a69e5da1dce1f6f80bd2193ab99b945dc1b419481da444c82b1777cfa0b3fa -->
+<!-- phil-dev source-sha256=3babf5c08bf58ce47f6be89170518652aca404a27c0c9a48d213fe63df05bedc -->
 # Points d'extension
 
 | Identifiant de service | Par défaut | À remplacer par |
 |---|---|---|
 | `Phil\LegalNotices\Contract\DocumentSource` | `ConfigDocumentSource` | `source` : une base de données ou des fichiers de l'application |
-| `Phil\LegalNotices\Contract\BodyRenderer` | `MarkupBody`, sinon `PlainTextBody` | un alias vers le moteur de rendu de l'application, ou `markup` |
+| `Phil\LegalNotices\Contract\BodyRenderer` | `CachedBody` devant `MarkupBody`, sinon `PlainTextBody` | un alias vers le moteur de rendu de l'application, ou `markup` ; ni l'un ni l'autre n'est mis en cache |
 | `Phil\LegalNotices\Contract\RetentionDurations` | `ScheduleRetentionDurations` quand `retention.source` est défini | un alias vers le service de l'application |
 | `Phil\LegalNotices\Contract\ConsentCategories` | `ConfiguredConsentCategories` quand des catégories sont écrites | `consent.source` |
 | `Phil\LegalNotices\LegalNotices` | public, pour les pages propres de l'application | — |
@@ -12,7 +12,19 @@
 
 Chaque port est décrit dans les points d'extension de phil/legal-notices. Une source de l'application peut garder les
 versions dans une base de données et les publier depuis une administration : ses historiques suivent les règles de
-`DocumentHistory`, et elle distribue elle-même `DocumentPublished` quand elle en publie une.
+`DocumentHistory`, et elle distribue elle-même `DocumentPublished` quand elle en publie une. Elle enregistre les valeurs
+des paramètres avec la version, pour que sa page dise encore ce qu'elle disait une fois qu'elles changent :
+
+```php
+$version = $this->notices->frozen($draft->publish($now));
+$this->store->save($version, $version->values); // given back to the constructor of LegalDocumentVersion
+```
+
+## Le HTML des corps
+
+Un corps est converti et purifié une seule fois : son HTML, ses paramètres pas encore remplis, est gardé dans la réserve
+`phil_legal_notices.body_cache`, enfant de `cache.system`, jusqu'au prochain `cache:clear`. Un déploiement qui met à jour
+phil/markup la vide, comme il vide le conteneur. Un corps dont le rendu échoue n'est pas gardé.
 
 ## Des valeurs par défaut venues d'un autre bundle
 

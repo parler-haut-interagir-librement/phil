@@ -12,10 +12,12 @@ use Phil\LegalNotices\Contract\RetentionDurations;
 use Phil\LegalNotices\LegalNotices;
 use Phil\LegalNotices\SiteIdentity;
 use Phil\LegalNoticesBundle\Infrastructure\Backup\BackupRetentionDurations;
+use Phil\LegalNoticesBundle\Infrastructure\Body\CachedBody;
 use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Console\CheckCommand;
+use Phil\LegalNoticesBundle\Infrastructure\Console\FreezeCommand;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\BackupRetentionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
@@ -41,6 +43,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -99,6 +102,8 @@ final class PhilLegalNoticesBundleTest extends TestCase
             SiteIdentity::class,
             ConfigDocumentSource::class,
             MarkupBody::class,
+            LegalNoticesServices::BODY_CACHE,
+            CachedBody::class,
             BackupRetentionDurations::class,
             LegalNotices::class,
             DocumentController::class,
@@ -108,6 +113,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
             LegalNoticesServices::INTL_EXTENSION,
             LegalNoticesServices::STRING_EXTENSION,
             CheckCommand::class,
+            FreezeCommand::class,
             AnnounceCommand::class,
             LegalUrlProvider::class,
             LegalPagesStructuredData::class,
@@ -115,7 +121,9 @@ final class PhilLegalNoticesBundleTest extends TestCase
         self::assertSame([[]], $container->getDefinition(SiteIdentity::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(ConfigDocumentSource::class)->getArguments());
         self::assertSame(ConfigDocumentSource::class, (string) $container->getAlias(DocumentSource::class));
-        self::assertSame(MarkupBody::class, (string) $container->getAlias(BodyRenderer::class));
+        self::assertSame(CachedBody::class, (string) $container->getAlias(BodyRenderer::class));
+        self::assertEquals([new Reference(MarkupBody::class), new Reference(LegalNoticesServices::BODY_CACHE)], $container->getDefinition(CachedBody::class)->getArguments());
+        self::assertEquals(new ChildDefinition('cache.system')->addTag('cache.pool'), $container->getDefinition(LegalNoticesServices::BODY_CACHE));
         self::assertEquals([new Definition(Markup::class, [new Definition(DefaultCompiler::class), new Definition(SanitizerPurifier::class)->setFactory([SanitizerPurifier::class, 'defaultPolicies'])])], $container->getDefinition(MarkupBody::class)->getArguments());
         self::assertFalse($container->hasAlias(RetentionDurations::class));
         self::assertFalse($container->hasAlias(ConsentCategories::class));
@@ -128,7 +136,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
             'en',
         ], $container->getDefinition(LegalNotices::class)->getArguments());
         self::assertTrue($container->getDefinition(LegalNotices::class)->isPublic());
-        self::assertEquals([new Reference(LegalNotices::class), new Reference('twig'), new Reference('clock'), PhilLegalNoticesBundle::LAYOUT, true, true], $container->getDefinition(DocumentController::class)->getArguments());
+        self::assertEquals([new Reference(LegalNotices::class), new Reference('twig'), new Reference('clock'), PhilLegalNoticesBundle::LAYOUT, true, true, 'en'], $container->getDefinition(DocumentController::class)->getArguments());
         self::assertTrue($container->getDefinition(DocumentController::class)->hasTag('controller.service_arguments'));
         self::assertTrue($container->getDefinition(DocumentController::class)->isPublic());
         self::assertEquals([new Reference(LegalNotices::class), new Reference('router'), new Reference('clock'), [], new TaggedIteratorArgument('phil_legal_notices.footer_link')], $container->getDefinition(FooterLinks::class)->getArguments());
@@ -139,7 +147,9 @@ final class PhilLegalNoticesBundleTest extends TestCase
         self::assertSame(['twig.extension' => [[]]], $container->getDefinition(LegalNoticesServices::INTL_EXTENSION)->getTags());
         self::assertSame(StringExtension::class, $container->getDefinition(LegalNoticesServices::STRING_EXTENSION)->getClass());
         self::assertSame(['twig.extension' => [[]]], $container->getDefinition(LegalNoticesServices::STRING_EXTENSION)->getTags());
-        self::assertEquals([new Reference(LegalNotices::class)], $container->getDefinition(CheckCommand::class)->getArguments());
+        self::assertEquals([new Reference(LegalNotices::class), new Reference('clock')], $container->getDefinition(CheckCommand::class)->getArguments());
+        self::assertEquals([new Reference(LegalNotices::class)], $container->getDefinition(FreezeCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(FreezeCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getDefinition(CheckCommand::class)->hasTag('console.command'));
         self::assertEquals([new Reference(LegalNotices::class), new Reference('event_dispatcher'), new Reference('clock')], $container->getDefinition(AnnounceCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(AnnounceCommand::class)->hasTag('console.command'));
@@ -163,7 +173,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
             'identity' => self::IDENTITY + ['contact_phone' => null],
             'documents' => [
                 'legal_notice' => [
-                    ['number' => 1, 'format' => 'markdown', 'published_at' => '2026-12-01', 'bodies' => ['en-GB' => 'By ${publisher_name}.'], 'files' => ['fr-CA' => $this->directory.'/notice.fr.md'], 'summaries' => ['en-GB' => 'First']],
+                    ['number' => 1, 'format' => 'markdown', 'published_at' => '2026-12-01', 'bodies' => ['en-GB' => 'By ${publisher_name}.'], 'files' => ['fr-CA' => $this->directory.'/notice.fr.md'], 'summaries' => ['en-GB' => 'First'], 'values' => ['en-GB' => ['publisher_name' => 'Before', 'retention.R-1' => '1 year']]],
                     ['number' => 2, 'state' => 'draft', 'effective_at' => '2027-01-01', 'bodies' => ['en' => 'Next']],
                 ],
                 'privacy_policy' => [['number' => 1, 'state' => 'withdrawn', 'published_at' => '2026-12-01', 'effective_at' => '2026-12-02', 'bodies' => ['en' => 'Policy']]],
@@ -179,15 +189,17 @@ final class PhilLegalNoticesBundleTest extends TestCase
         self::assertSame([self::IDENTITY], $container->getDefinition(SiteIdentity::class)->getArguments());
         self::assertEquals([[
             'legal_notice' => [
-                ['number' => 1, 'format' => 'markdown', 'state' => 'published', 'published_at' => '2026-12-01', 'effective_at' => null, 'bodies' => ['en-GB' => 'By ${publisher_name}.', 'fr-CA' => "# Mentions\n\nPar \${publisher_name}."], 'summaries' => ['en-GB' => 'First']],
-                ['number' => 2, 'format' => 'text', 'state' => 'draft', 'published_at' => null, 'effective_at' => '2027-01-01', 'bodies' => ['en' => 'Next'], 'summaries' => []],
+                ['number' => 1, 'format' => 'markdown', 'state' => 'published', 'published_at' => '2026-12-01', 'effective_at' => null, 'bodies' => ['en-GB' => 'By ${publisher_name}.', 'fr-CA' => "# Mentions\n\nPar \${publisher_name}."], 'summaries' => ['en-GB' => 'First'], 'values' => ['en-GB' => ['publisher_name' => 'Before', 'retention.R-1' => '1 year']]],
+                ['number' => 2, 'format' => 'text', 'state' => 'draft', 'published_at' => null, 'effective_at' => '2027-01-01', 'bodies' => ['en' => 'Next'], 'summaries' => [], 'values' => []],
             ],
             'privacy_policy' => [
-                ['number' => 1, 'format' => 'text', 'state' => 'withdrawn', 'published_at' => '2026-12-01', 'effective_at' => '2026-12-02', 'bodies' => ['en' => 'Policy'], 'summaries' => []],
+                ['number' => 1, 'format' => 'text', 'state' => 'withdrawn', 'published_at' => '2026-12-01', 'effective_at' => '2026-12-02', 'bodies' => ['en' => 'Policy'], 'summaries' => [], 'values' => []],
             ],
         ]], $container->getDefinition(ConfigDocumentSource::class)->getArguments());
         self::assertContainsEquals(new FileResource($this->directory.'/notice.fr.md'), $container->getResources());
         self::assertEquals([new Reference('app.markup')], $container->getDefinition(MarkupBody::class)->getArguments());
+        self::assertSame(MarkupBody::class, (string) $container->getAlias(BodyRenderer::class), 'What a Markup of the application renders is not kept: it may depend on something else than the body.');
+        self::assertFalse($container->hasDefinition(LegalNoticesServices::BODY_CACHE));
         self::assertEquals([new Reference('app.schedule'), ['R-1' => ['fr-CA' => 'Comptes']], false], $container->getDefinition(ScheduleRetentionDurations::class)->getArguments());
         self::assertSame(ScheduleRetentionDurations::class, (string) $container->getAlias(RetentionDurations::class));
         self::assertEquals([[
@@ -196,7 +208,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
         ]], $container->getDefinition(ConfiguredConsentCategories::class)->getArguments());
         self::assertSame(ConfiguredConsentCategories::class, (string) $container->getAlias(ConsentCategories::class));
         self::assertSame('fr', $container->getDefinition(LegalNotices::class)->getArgument(5));
-        self::assertEquals([new Reference(LegalNotices::class), new Reference('twig'), new Reference('app.clock'), 'base.html.twig', false, false], $container->getDefinition(DocumentController::class)->getArguments());
+        self::assertEquals([new Reference(LegalNotices::class), new Reference('twig'), new Reference('app.clock'), 'base.html.twig', false, false, 'fr'], $container->getDefinition(DocumentController::class)->getArguments());
         self::assertEquals([new Reference(LegalNotices::class), new Reference('router'), new Reference('app.clock'), ['terms'], new TaggedIteratorArgument('phil_legal_notices.footer_link')], $container->getDefinition(FooterLinks::class)->getArguments());
         self::assertEquals([new Reference(LegalNotices::class), new Reference('event_dispatcher'), new Reference('app.clock')], $container->getDefinition(AnnounceCommand::class)->getArguments());
         self::assertSame('pages', $container->getDefinition(LegalUrlProvider::class)->getArgument(3));
@@ -327,6 +339,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
         yield 'both sources' => [['source' => 'app.documents', 'documents' => ['legal_notice' => [['number' => 1, 'effective_at' => '2026-12-01', 'state' => 'draft', 'bodies' => ['en' => 'a']]]]], 'phil_legal_notices: the versions come from "source" or from "documents", not from both.'];
         yield 'an unknown document' => [['documents' => ['cookies' => []]], 'phil_legal_notices.documents: "cookies" is not a document; legal_notice and privacy_policy are.'];
         yield 'a bad version' => [['documents' => ['legal_notice' => [['number' => 0, 'effective_at' => '2026-12-01', 'state' => 'draft', 'bodies' => ['en' => 'a']]]]], 'phil_legal_notices.documents: A version number goes from 1 to 999999.'];
+        yield 'a value without a name of placeholder' => [['documents' => ['legal_notice' => [['number' => 1, 'effective_at' => '2026-12-01', 'state' => 'draft', 'bodies' => ['en' => 'a'], 'values' => ['en' => ['version' => '3']]]]]], 'phil_legal_notices.documents: "version" in "en" is not the name of a placeholder whose value a version keeps.'];
         yield 'missing fields' => [['identity' => ['publisher_name' => 'Example'], 'documents' => ['privacy_policy' => [['number' => 1, 'published_at' => '2026-12-01', 'bodies' => ['en' => 'a']]]]], 'phil_legal_notices.identity: the privacy_policy requires contact_email, dpo_name, dpo_contact.'];
         yield 'missing fields of a withdrawn version' => [['documents' => ['legal_notice' => [['number' => 1, 'state' => 'withdrawn', 'published_at' => '2026-12-01', 'bodies' => ['en' => 'a']]]]], 'phil_legal_notices.identity: the legal_notice requires publisher_name, publisher_address, publication_director, contact_email, host_name, host_address, host_contact.'];
         yield 'a bad state' => [['documents' => ['legal_notice' => [['number' => 1, 'state' => 'gone']]]], 'gone'];
@@ -367,6 +380,14 @@ final class PhilLegalNoticesBundleTest extends TestCase
         }
     }
 
+    public function testABodyGivenAsATextAndAsAFileInTwoWritingsOfALocaleIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_legal_notices.documents: The body in "fr_CA" is given twice, written with "-" and with "_".');
+
+        $this->load(['documents' => ['legal_notice' => [['number' => 1, 'state' => 'draft', 'effective_at' => '2026-12-01', 'bodies' => ['fr_CA' => 'a'], 'files' => ['fr-CA' => $this->directory.'/notice.fr.md']]]]]);
+    }
+
     public function testABodyFileAtTheLimit(): void
     {
         file_put_contents($this->directory.'/limit.md', str_repeat('a', 262144));
@@ -398,7 +419,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
         $container->setParameter('legal_dir', $this->directory);
         $this->extension()->load([['documents' => ['legal_notice' => [['number' => 1, 'state' => 'draft', 'effective_at' => '2026-12-01', 'files' => ['fr' => '%legal_dir%/notice.fr.md']]]]]], $container);
 
-        self::assertEquals([['legal_notice' => [['number' => 1, 'format' => 'text', 'state' => 'draft', 'published_at' => null, 'effective_at' => '2026-12-01', 'bodies' => ['fr' => "# Mentions\n\nPar \${publisher_name}."], 'summaries' => []]]]], $container->getDefinition(ConfigDocumentSource::class)->getArguments());
+        self::assertEquals([['legal_notice' => [['number' => 1, 'format' => 'text', 'state' => 'draft', 'published_at' => null, 'effective_at' => '2026-12-01', 'bodies' => ['fr' => "# Mentions\n\nPar \${publisher_name}."], 'summaries' => [], 'values' => []]]]], $container->getDefinition(ConfigDocumentSource::class)->getArguments());
     }
 
     /**

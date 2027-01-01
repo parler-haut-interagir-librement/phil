@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae07e489e46e4c95688b0ce37db972dbafad9af6d359d08f4928dc40280bf176 -->
+<!-- phil-dev source-sha256=fabf0a422e3925869cc5514227f966fd1b4850203490b65f5c0bbbef454281be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le nom du `<nav>` et les cartes sans lien.
+
+### Corrigé
+
+- Le `<nav>` du menu a un nom pour les lecteurs d'écran. Une carte montre sa date sans compteur, et celle qui ne mène
+  nulle part n'est plus un lien vers `#` : c'est un `<div>`.
+- La clé d'un élément et le nom d'un attribut n'acceptent plus un saut de ligne à la fin.
+- Parmi plusieurs éléments de la route du visiteur, seuls ceux qui ont le plus de paramètres sont courants ; le fil
+  d'Ariane mène à eux.
+- Un menu lu dans un fragment marque la page où est le visiteur, et ne laisse plus son fil d'Ariane à toute la page :
+  Twig lit la requête principale.
 
 ## 0.1.5-alpha - 2026-12-22
 

@@ -53,13 +53,65 @@ final readonly class LegalNotices
     }
 
     /**
-     * The body of a version in a locale, as HTML, its placeholders filled.
+     * The locale of the body `render()` shows for a locale.
+     */
+    public function bodyLocale(LegalDocumentVersion $version, string $locale): string
+    {
+        return $version->bodyLocale($locale, $this->fallbackLocale);
+    }
+
+    /**
+     * The body of a version in a locale, as HTML, its placeholders filled in the language of the body shown.
      *
      * @throws InvalidLegalNotice when the body cannot be rendered
      */
     public function render(LegalDocumentVersion $version, string $locale): string
     {
-        return $this->placeholders($version, $locale)->fill($this->body->toHtml($version->format, $version->body($locale, $this->fallbackLocale)));
+        $bodyLocale = $this->bodyLocale($version, $locale);
+
+        return $this->placeholders($version, Locales::covers($bodyLocale, $locale) ? $locale : $bodyLocale)->fill($this->body->toHtml($version->format, $version->body($bodyLocale, $bodyLocale)));
+    }
+
+    /**
+     * The version with the values its placeholders have today, each in the locales of the bodies that name it: once
+     * they change, its page still says what it said. The values it already keeps stay.
+     *
+     * @throws InvalidLegalNotice when a body names more values than a version keeps, or one too long
+     */
+    public function frozen(LegalDocumentVersion $version): LegalDocumentVersion
+    {
+        $values = [];
+
+        foreach ($version->locales() as $locale) {
+            $values[$locale] = [...$this->kept($version, $locale), ...$this->valuesOfToday($version, $locale)];
+        }
+
+        return $version->withValues($values);
+    }
+
+    /**
+     * The placeholders of the versions replaced or withdrawn that show the value of today, an `unfrozen_placeholder`
+     * each. Apart from `check()`: such a page lacks nothing, but it may not say what it said in its time.
+     *
+     * @return list<Problem>
+     */
+    public function unfrozen(DateTimeInterface $at): array
+    {
+        $problems = [];
+
+        foreach (DocumentType::cases() as $type) {
+            $history = $this->history($type);
+
+            foreach ($history->publicVersions() as $version) {
+                if ($history->isPast($version, $at)) {
+                    foreach ($version->locales() as $locale) {
+                        array_push($problems, ...$this->unfrozenBody($version, $locale));
+                    }
+                }
+            }
+        }
+
+        return $problems;
     }
 
     /**
@@ -153,6 +205,39 @@ final readonly class LegalNotices
                 $placeholders->misplaced($html),
             ),
         ];
+    }
+
+    /**
+     * @return list<Problem>
+     */
+    private function unfrozenBody(LegalDocumentVersion $version, string $locale): array
+    {
+        return array_map(
+            static fn (string $name): Problem => new Problem($version->type, 'unfrozen_placeholder', \sprintf('Version %d in "%s" names "${%s}", which shows the value of today, not the one of its time.', $version->number, $locale, $name), $version->number, $locale),
+            array_keys($this->valuesOfToday($version, $locale)),
+        );
+    }
+
+    /**
+     * The values a version keeps for its body in a locale.
+     *
+     * @return array<string, string>
+     */
+    private function kept(LegalDocumentVersion $version, string $locale): array
+    {
+        return Locales::find($version->values, $locale) ?? [];
+    }
+
+    /**
+     * The values of today that a body of a version shows, by name: not those the version keeps, nor its own.
+     *
+     * @return array<string, string>
+     */
+    private function valuesOfToday(LegalDocumentVersion $version, string $locale): array
+    {
+        $names = Placeholders::names($version->body($locale, $locale));
+
+        return $this->placeholders($version, $locale)->values(array_diff($names, LegalDocumentVersion::OWN_PLACEHOLDERS, array_keys($this->kept($version, $locale))));
     }
 
     private function placeholders(LegalDocumentVersion $version, string $locale): Placeholders

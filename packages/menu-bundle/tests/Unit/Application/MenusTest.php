@@ -51,6 +51,31 @@ final class MenusTest extends TestCase
         };
     }
 
+    private function menuOf(MenuItem ...$items): MenuBuilder
+    {
+        return new readonly class(array_values($items)) implements MenuBuilder {
+            /**
+             * @param list<MenuItem> $items
+             */
+            public function __construct(
+                private array $items,
+            ) {
+            }
+
+            #[Override]
+            public function name(): string
+            {
+                return 'main';
+            }
+
+            #[Override]
+            public function build(MenuContext $context): Menu
+            {
+                return Menu::of('main', $this->items);
+            }
+        };
+    }
+
     private function decorator(string $menu, string $class): MenuDecorator
     {
         return new readonly class($menu, $class) implements MenuDecorator {
@@ -98,21 +123,66 @@ final class MenusTest extends TestCase
     public function testTheCurrentItemAndItsAncestorsAreMarked(MenuContext $context, ?string $current, array $ancestors): void
     {
         $menu = new Menus([$this->builder()])->get('main', $context);
-        $flagged = static function (Menu $menu, Closure $flag): array {
-            $keys = [];
-            $menu->map(static function (MenuItem $item) use (&$keys, $flag): MenuItem {
-                if (true === $flag($item)) {
-                    $keys[] = $item->key;
-                }
 
-                return $item;
-            });
+        self::assertSame(null === $current ? [] : [$current], $this->flagged($menu, static fn (MenuItem $item): bool => $item->current));
+        self::assertSame($ancestors, $this->flagged($menu, static fn (MenuItem $item): bool => $item->currentAncestor));
+    }
 
-            return $keys;
-        };
+    /**
+     * @param Closure(MenuItem): bool $flag
+     *
+     * @return list<string>
+     */
+    private function flagged(Menu $menu, Closure $flag): array
+    {
+        $keys = [];
+        $menu->map(static function (MenuItem $item) use (&$keys, $flag): MenuItem {
+            if ($flag($item)) {
+                $keys[] = $item->key;
+            }
 
-        self::assertSame(null === $current ? [] : [$current], $flagged($menu, static fn (MenuItem $item): bool => $item->current));
-        self::assertSame($ancestors, $flagged($menu, static fn (MenuItem $item): bool => $item->currentAncestor));
+            return $item;
+        });
+
+        return $keys;
+    }
+
+    /**
+     * @return iterable<string, array{list<MenuItem>, list<string>, list<string>, list<string>}>
+     */
+    public static function precisions(): iterable
+    {
+        $all = MenuItem::of('all', 'All')->withRoute('games');
+        $dice = MenuItem::of('dice', 'Dice')->withRoute('games', ['type' => 'dice']);
+        $cards = MenuItem::of('cards', 'Cards')->withRoute('games', ['type' => 'cards']);
+
+        yield 'the wide link first' => [[$all, $dice, $cards], ['dice'], [], ['dice']];
+        yield 'the precise link first' => [[$dice, $all], ['dice'], [], ['dice']];
+        yield 'the wide link above the precise one' => [[$all->withChildren($cards, $dice)], ['dice'], ['all'], ['all', 'dice']];
+        yield 'the precise link under another item' => [[$all, MenuItem::of('shelf', 'Shelf')->withChildren($dice)], ['dice'], ['shelf'], ['shelf', 'dice']];
+        yield 'the wide link alone' => [[$all, $cards], ['all'], [], ['all']];
+        yield 'the same link twice' => [[$dice, MenuItem::of('again', 'Again')->withRoute('games', ['type' => 'dice'])], ['dice', 'again'], [], ['dice']];
+        yield 'two links as precise' => [[$dice, MenuItem::of('second', 'Second')->withRoute('games', ['page' => 2])], ['dice', 'second'], [], ['dice']];
+        yield 'the page by its route and by its address' => [[$all, MenuItem::of('address', 'Address')->withUrl('/games/dice'), $dice], ['address', 'dice'], [], ['address']];
+        yield 'an internal parameter is no precision' => [[$all, MenuItem::of('french', 'French')->withRoute('games', ['_locale' => 'fr'])], ['all', 'french'], [], ['all']];
+        yield 'an internal parameter is still compared' => [[$all, MenuItem::of('english', 'English')->withRoute('games', ['_locale' => 'en'])], ['all'], [], ['all']];
+    }
+
+    /**
+     * @param list<MenuItem> $items
+     * @param list<string>   $current
+     * @param list<string>   $ancestors
+     * @param list<string>   $breadcrumb
+     */
+    #[DataProvider('precisions')]
+    public function testOnlyTheMostPreciseLinksOfTheRouteAreCurrent(array $items, array $current, array $ancestors, array $breadcrumb): void
+    {
+        $context = new MenuContext('games', ['type' => 'dice', 'page' => '2', '_locale' => 'fr'], '/games/dice');
+        $menu = new Menus([$this->menuOf(...$items)])->get('main', $context);
+
+        self::assertSame($current, $this->flagged($menu, static fn (MenuItem $item): bool => $item->current));
+        self::assertSame($ancestors, $this->flagged($menu, static fn (MenuItem $item): bool => $item->currentAncestor));
+        self::assertSame($breadcrumb, array_map(static fn (MenuItem $item): string => $item->key, $menu->breadcrumb()));
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MenuBundle\Tests\Functional\App;
 
 use Override;
+use Phil\MenuBundle\Tests\Unit\Fixtures\CardsMenu;
 use Phil\MenuBundle\Tests\Unit\Fixtures\MainMenu;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -45,6 +46,11 @@ final class TestKernel extends Kernel
         return new Response($twig->render('page.html.twig'));
     }
 
+    public function cards(Environment $twig): Response
+    {
+        return new Response($twig->render('cards.html.twig'));
+    }
+
     private function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
@@ -61,6 +67,7 @@ final class TestKernel extends Kernel
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         $services->set('logger', NullLogger::class);
         $services->set(MainMenu::class);
+        $services->set(CardsMenu::class);
         $services->set(SiteDecorator::class);
     }
 
@@ -69,5 +76,7 @@ final class TestKernel extends Kernel
         foreach (['home' => '/', 'games' => '/games', 'game' => '/games/{slug}', 'about' => '/about'] as $name => $path) {
             $routes->add($name, $path)->controller('kernel::page');
         }
+
+        $routes->add('cards', '/cards')->controller('kernel::cards');
     }
 }

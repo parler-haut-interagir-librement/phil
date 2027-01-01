@@ -26,7 +26,7 @@ filled in is escaped, and the services keep nothing between two requests.
 | Configuration: identity, versions inline or in files, sources, retention, consent, pages, footer | Implemented and tested |
 | Pages: the version in force, each version, the history, in each locale | Implemented and tested |
 | phil/markup bodies, phil/privacy-bundle retention, phil/backup-bundle rotation, consent categories, phil/terms-bundle footer links, phil/sitemap-bundle pages, phil/structured-data-bundle nodes | Implemented and tested |
-| `phil:legal-notices:check`, `phil:legal-notices:announce` and `DocumentPublished` | Implemented and tested |
+| `phil:legal-notices:check`, `phil:legal-notices:freeze`, `phil:legal-notices:announce` and `DocumentPublished` | Implemented and tested |
 | The pages drawn by the recipes `badge` and `table` of the PHIL UX kit, every word from the translations, lists in the language of the page | Implemented and tested |
 | The Flex recipe: the bundle registered, its routes, a configuration with two drafts and their bodies | Implemented and tested |
 
@@ -38,7 +38,7 @@ filled in is escaped, and the services keep nothing between two requests.
 | [Configuration](doc/configuration.md) | Every option, the versions and the checks of the container build. |
 | [Pages](doc/pages.md) | The routes, the pages, the recipes of the kit, their templates and caching, the footer links. |
 | [Integrations](doc/integrations.md) | phil/markup, phil/privacy-bundle, consent, phil/terms-bundle, phil/sitemap-bundle, phil/structured-data-bundle, phil/accessibility-statement-bundle, PHIL UX, EasyAdmin. |
-| [Console](doc/console.md) | The check and the announcements. |
+| [Console](doc/console.md) | The check, the values a version keeps and the announcements. |
 | [Extension points](doc/extension-points.md) | The services, ports and templates an application replaces. |
 | [Testing](doc/testing.md) | How the bundle is tested. |
 

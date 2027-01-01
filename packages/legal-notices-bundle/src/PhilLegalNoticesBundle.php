@@ -99,6 +99,12 @@ final class PhilLegalNoticesBundle extends AbstractBundle
                                 ->arrayNode('bodies')->normalizeKeys(false)->useAttributeAsKey('locale')->scalarPrototype()->end()->end()
                                 ->arrayNode('files')->info('A file of the body of each locale, read when the container is built.')->normalizeKeys(false)->useAttributeAsKey('locale')->scalarPrototype()->end()->end()
                                 ->arrayNode('summaries')->normalizeKeys(false)->useAttributeAsKey('locale')->scalarPrototype()->end()->end()
+                                ->arrayNode('values')
+                                    ->info('The text each placeholder keeps in this version, by locale then name, as phil:legal-notices:freeze writes it; the value of today otherwise.')
+                                    ->normalizeKeys(false)
+                                    ->useAttributeAsKey('locale')
+                                    ->arrayPrototype()->normalizeKeys(false)->useAttributeAsKey('name')->scalarPrototype()->end()->end()
+                                ->end()
                             ->end()
                         ->end()
                     ->end()
@@ -175,7 +181,7 @@ final class PhilLegalNoticesBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{clock: string, default_locale: string, identity: array<string, string|null>, source: string|null, documents: array<string, list<array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>}>>, retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>, backups: array{enabled: bool|null, id: string, interval: string, labels: array<string, string>}}, consent: array{source: string|null, categories: array<string, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>, cookies: list<string>}>}, markup: string|null, pages: array{layout: string, retention_section: bool, consent_section: bool, kit_subdirectory: string|null}, footer: array{terms_policies: list<string>}, sitemap_section: string} $config */
+        /** @phpstan-var array{clock: string, default_locale: string, identity: array<string, string|null>, source: string|null, documents: array<string, list<array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>, values: array<string, array<string, string>>}>>, retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>, backups: array{enabled: bool|null, id: string, interval: string, labels: array<string, string>}}, consent: array{source: string|null, categories: array<string, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>, cookies: list<string>}>}, markup: string|null, pages: array{layout: string, retention_section: bool, consent_section: bool, kit_subdirectory: string|null}, footer: array{terms_policies: list<string>}, sitemap_section: string} $config */
         LegalNoticesServices::register($builder, $config);
     }
 }

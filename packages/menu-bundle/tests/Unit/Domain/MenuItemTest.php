@@ -147,6 +147,7 @@ final class MenuItemTest extends TestCase
         yield 'an empty key' => ['', 'A', '"" is not a key of a menu item: up to 100 letters, digits, "_", "-" and ".".'];
         yield 'a key with a space' => ['a b', 'A', '"a b" is not a key of a menu item'];
         yield 'a key starting with a dot' => ['.a', 'A', '".a" is not a key of a menu item'];
+        yield 'a key that ends with a line feed' => ["a\n", 'A', 'is not a key of a menu item'];
         yield 'a key too long' => [str_repeat('a', 101), 'A', 'is not a key of a menu item'];
         yield 'a blank label' => ['a', ' ', 'The menu item "a" has no label.'];
     }
@@ -235,7 +236,7 @@ final class MenuItemTest extends TestCase
             self::assertStringStartsWith('"é'.str_repeat('x', 99).'" is not an attribute', $invalidMenu->getMessage());
         }
 
-        foreach (['onclick', 'OnMouseOver', 'on', 'one', '', '1a', 'a b', 'a"', 'a>', str_repeat('a', 101)] as $name) {
+        foreach (['onclick', 'OnMouseOver', 'on', 'one', '', '1a', 'a b', 'a"', 'a>', "data-x\n", str_repeat('a', 101)] as $name) {
             try {
                 MenuItem::of('a', 'A')->withAttribute($name, 'x');
                 self::fail(\sprintf('The attribute "%s" was taken.', $name));

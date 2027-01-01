@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d85a67460f7c6e675283fb4de6bd85b642454566dc9172bd166f1a24143c6fb -->
+<!-- phil-dev source-sha256=9c7a81e17b0fdf698caa2175b7e9143478a8c078571f8c8329878353ef45ae9c -->
 # Pages
 
 ## Les routes
@@ -22,16 +22,30 @@ date, remplacée, retirée), un lien vers l'historique, le résumé de ses chang
 annoncée, puis son corps. La politique de confidentialité liste aussi les durées de conservation, sous forme de
 tableau, et les catégories de consentement avec leurs témoins, sauf si `pages.retention_section` ou
 `pages.consent_section` est désactivé, pour un corps qui les place lui-même avec `${retention.<id>}` et
-`${consent.<key>}`.
+`${consent.<key>}`. Ces sections sont celles d'aujourd'hui : une politique remplacée ou retirée ne les montre pas, et
+renvoie plutôt à la version en vigueur.
+
+Une ancienne version montre aussi les valeurs d'aujourd'hui dans son texte, sauf si elle garde les siennes : voir
+[Ce que garde une version](configuration.md#ce-que-garde-une-version).
 
 L'historique liste les versions publiées et retirées, la plus récente d'abord, avec leurs dates d'entrée en vigueur et
-leurs résumés ; la version en vigueur est marquée comme page courante.
+leurs résumés ; la version en vigueur est marquée comme l'élément courant de la liste, `aria-current="true"`.
 
 Le corps est affiché dans la locale de la requête, sinon dans sa langue, sinon dans `default_locale` ; chaque texte des
 pages, ponctuation comprise, est dans le domaine `phil_legal_notices`, en anglais et en français, et un gabarit n'écrit aucun
 mot de lui-même : un site change un texte, ou ajoute une langue, avec un fichier de traduction de ce domaine. Chaque
 réponse porte un `Content-Language` ; la page en vigueur et l'historique sont mis en cache cinq minutes, une version une
-heure.
+heure, et chacun au plus jusqu'à la prise d'effet de la version suivante. Une version ajoutée ou retirée par un
+déploiement ne vide aucun cache : les pages le disent une fois leur temps écoulé.
+
+### Un texte dans une autre langue
+
+Un corps, un résumé, une catégorie de témoins ou sa description qui n'est pas écrit dans la langue de la page est montré
+dans celle qu'il a, avec son `lang` et `dir="auto"`, pour qu'un lecteur d'écran le dise avec la bonne voix ; le
+`Content-Language` d'un document nomme alors les deux langues, `fr-CA, en`. Un texte en `fr` sur une page en `fr_CA` est
+dans la langue de la page. Tous se replient sur `default_locale`, puis sur leur première locale. Deux textes n'ont pas
+de `lang` : le libellé d'une durée qui n'en a pas pour la locale, dont la langue n'est pas connue, et les durées, écrites
+en anglais dans toute langue autre que le français.
 
 ## Les recettes du kit
 
@@ -65,10 +79,14 @@ partie intl ou string activée, ou une extension Twig de la classe `Twig\Extra\I
 
 | Gabarit | Contexte |
 |---|---|
-| `@PhilLegalNotices/document.html.twig` | `type`, `version`, `html`, `summary`, `retention`, `consent`, `now`, `in_force`, `upcoming`, `layout` |
-| `@PhilLegalNotices/history.html.twig` | `type`, `versions`, `now`, `in_force`, `upcoming`, `layout` |
+| `@PhilLegalNotices/document.html.twig` | `type`, `version`, `html` et son `html_lang`, `summary` et son `summary_lang`, `retention`, `consent` avec le `label_lang` et le `description_lang` de chaque ligne, `sections_current`, `now`, `in_force`, `upcoming`, `layout` |
+| `@PhilLegalNotices/history.html.twig` | `type`, `versions`, `summaries` par numéro (`null`, ou un `text` et son `lang`), `now`, `in_force`, `upcoming`, `layout` |
 | `@PhilLegalNotices/_links.html.twig` | aucun : il appelle `phil_legal_notices_links()` |
 | `@PhilLegalNotices/layout.html.twig` | les blocs `title` et `content`, et les liens du pied de page |
+
+Chaque `…lang` est une étiquette de langue quand le texte est dans une autre langue que la page, `null` sinon.
+`sections_current` est vrai quand la page renvoie à la version en vigueur pour les sections d'aujourd'hui. Une
+application qui remplace `document.html.twig` ou `history.html.twig` reprend ces variables.
 
 La mise en page du bundle est une page HTML nue ; la mise en page de l'application charge la feuille de style de
 phil/ux-css, qui donne leur apparence aux recettes et habille le reste de la page — titres, listes, liens — sans classe.

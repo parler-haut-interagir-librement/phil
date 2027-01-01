@@ -21,6 +21,8 @@ use Phil\Listings\Exception\InvalidListing;
 final readonly class Listing
 {
     /**
+     * @param Location       $location  the exact place, for storage only: show {@see self::locationFor()}, and do not
+     *                                  serialize a whole listing in a public answer
      * @param list<MemberId> $reporters
      */
     private function __construct(
