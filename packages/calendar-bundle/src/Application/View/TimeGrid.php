@@ -96,6 +96,19 @@ final readonly class TimeGrid
     }
 
     /**
+     * The hours and minutes from the top of the grid to a height of it, `HH:MM`: what places a block without an inline
+     * style.
+     *
+     * @param float $percent of the hours shown, as the blocks give their `top` and `height`
+     */
+    public function elapsed(float $percent): string
+    {
+        $minutes = (int) round($percent / 100 * ($this->lastHour - $this->firstHour) * 60);
+
+        return \sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+    }
+
+    /**
      * @param array<int, Item> $items
      *
      * @return list<TimedBlock>

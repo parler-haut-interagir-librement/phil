@@ -1,6 +1,6 @@
 {#
- # The month: a row of weekdays, then a row per week — its days, then its bars across them, each in its lane. What
- # does not fit opens from the day's "more". Each day's link names the whole date and opens the day; the Stimulus
+ # The month: a row of weekdays, then a row per week — its days, then its bars across them, which the stylesheet stacks
+ # from the day and the number of days of each: no inline style, for a strict content security policy. What does not fit opens from the day's "more". Each day's link names the whole date and opens the day; the Stimulus
  # controller moves between the links with the arrows. Dates are read in their own time zone — the calendar's.
  #}
 {%- set today = this.todayDate|date('Y-m-d', false) -%}
@@ -12,10 +12,10 @@
     </div>
     {%- for week in grid.weeks %}
     {%- set weekIndex = loop.index0 %}
-    <div class="phil-calendar__week" style="--phil-calendar-lanes: {{ max(week.lanes, 1) }}">
+    <div class="phil-calendar__week">
         {%- for day in week.days %}
         {%- set hidden = week.hidden[loop.index0] ?? [] %}
-        <div class="phil-calendar__day{% if not period.holds(day) %} is-outside{% endif %}{% if day|date('Y-m-d', false) == today %} is-today{% endif %}" style="grid-column: {{ loop.index }}">
+        <div class="phil-calendar__day{% if not period.holds(day) %} is-outside{% endif %}{% if day|date('Y-m-d', false) == today %} is-today{% endif %}">
             <a class="phil-calendar__day-number" data-phil--calendar-bundle--calendar-target="day"
                {%- if day|date('Y-m-d', false) == period.date|date('Y-m-d', false) %} data-current{% endif %}
                {%- if day|date('Y-m-d', false) == today %} aria-current="date"{% endif %}
@@ -40,11 +40,13 @@
             {%- endif %}
         </div>
         {%- endfor %}
-        {%- for bar in week.bars %}
-        <div class="phil-calendar__bar" style="grid-column: {{ bar.column + 1 }} / span {{ bar.span }}; grid-row: {{ bar.lane + 2 }}">
-            {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'w' ~ weekIndex, named_days: true, continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
+        <div class="phil-calendar__bars">
+            {%- for bar in week.bars %}
+            <div class="phil-calendar__bar" data-column="{{ bar.column + 1 }}" data-span="{{ bar.span }}">
+                {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'w' ~ weekIndex, named_days: true, continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
+            </div>
+            {%- endfor %}
         </div>
-        {%- endfor %}
     </div>
     {%- endfor %}
 </div>

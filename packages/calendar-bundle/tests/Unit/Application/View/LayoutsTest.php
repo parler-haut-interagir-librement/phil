@@ -20,6 +20,7 @@ use Phil\CalendarBundle\Application\View\TimeColumn;
 use Phil\CalendarBundle\Application\View\TimedBlock;
 use Phil\CalendarBundle\Application\View\TimeGrid;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(MonthGrid::class)]
 #[CoversClass(MonthWeek::class)]
@@ -224,6 +225,24 @@ final class LayoutsTest extends ViewTestCase
         }
 
         self::assertSame(range(23, 23), TimeGrid::of(Period::of(CalendarView::Day, $this->day('2026-09-15'), $this->zone), [], firstHour: 23, lastHour: 24)->hours());
+    }
+
+    /**
+     * Every minute comes back from the percentages of a block, rounded as they are.
+     *
+     * @param positive-int $hours
+     */
+    #[TestWith([0, 24])]
+    #[TestWith([8, 12])]
+    #[TestWith([7, 1])]
+    #[TestWith([0, 23])]
+    public function testTheHoursAndMinutesOfAHeight(int $first, int $hours): void
+    {
+        $grid = TimeGrid::of(Period::of(CalendarView::Day, $this->day('2026-09-15'), $this->zone), [], firstHour: $first, lastHour: $first + $hours);
+
+        for ($minute = 0; $minute <= $hours * 60; ++$minute) {
+            self::assertSame(\sprintf('%02d:%02d', intdiv($minute, 60), $minute % 60), $grid->elapsed(round($minute / ($hours * 60) * 100, 4)));
+        }
     }
 
     /**

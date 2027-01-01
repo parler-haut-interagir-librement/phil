@@ -321,12 +321,12 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertStringContainsString('aria-current="true"', $month);
         self::assertSame(3, substr_count($month, '<span class="phil-calendar__item-title">Soirée</span>'));
         self::assertStringContainsString('<span class="phil-calendar__item-title">Festival</span>', $month);
-        self::assertStringContainsString('grid-column: 5 / span 3', $month, 'the festival, Friday to Sunday');
+        self::assertStringContainsString('data-column="5" data-span="3"', $month, 'the festival, Friday to Sunday');
         self::assertStringContainsString('>19 h 00</time>', $month);
 
         $week = $render('week');
         self::assertStringContainsString('9 au 15 novembre', $week);
-        self::assertStringContainsString('top: 79.1667%; height: 12.5%', $week, 'the evening, 19 h to 22 h');
+        self::assertStringContainsString('data-start="19:00" data-end="22:00"', $week, 'the evening, 19 h to 22 h');
         self::assertStringContainsString('Journée', $week);
 
         $list = $render('list');
@@ -338,6 +338,10 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertStringContainsString('<article data-slot="card" data-size="default">', $posters, 'the Card recipe of the kit');
         self::assertStringContainsString('<img class="isCardMedia phil-calendar__poster"', $posters);
         self::assertStringContainsString('data-slot="card-title">Festival</h3>', $posters);
+
+        foreach (['month' => $month, 'week' => $week, 'day' => $render('day'), 'list' => $list, 'posters' => $posters, 'auto' => $render('auto')] as $view => $html) {
+            self::assertDoesNotMatchRegularExpression('/<style|\sstyle=/i', $html, $view.': a strict content security policy refuses an inline style');
+        }
 
         self::assertStringContainsString('Rien pour cette période', $twig->createTemplate('<twig:PhilCalendar:Calendar view="list" date="2027-03-01" />')->render());
         self::assertStringContainsString('aria-current="true"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="nope" date="nope" :views="[\'day\', \'list\']" />')->render(), 'an unknown view is the first offered');
