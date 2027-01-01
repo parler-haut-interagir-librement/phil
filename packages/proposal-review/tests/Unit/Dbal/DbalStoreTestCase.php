@@ -267,16 +267,21 @@ abstract class DbalStoreTestCase extends TestCase
 
         $board->submit('cfp', 'talk', ['author']);
         $board->assign('cfp', 'talk', 'reviewer');
+        $board->assign('cfp', 'talk', 'friend');
 
         $clock->modify('2026-11-11 12:00:00 UTC');
         $board->review('cfp', 'talk', 'reviewer', [new Score('content', 5)]);
+        $board->review('cfp', 'talk', 'friend', [new Score('content', 1)]);
+        self::assertSame([2, 0.5], [$board->standings('cfp')[0]->reviews, $board->standings('cfp')[0]->score]);
+        $board->declareConflict(ConflictOfInterest::withAuthor('cfp', 'friend', 'author'));
         $clock->modify('2026-11-24 12:00:00 UTC');
         $board->decide('cfp', 'talk', Decision::Accepted, 'chair');
         $board->applyDecisions('cfp');
         $board->advance('cfp');
 
         self::assertSame(Phase::Deliberation, $campaigns->get('cfp')?->observedPhase);
-        self::assertSame(1.0, $board->standings('cfp')[0]->score);
+        self::assertSame([1, 1.0], [$board->standings('cfp')[0]->reviews, $board->standings('cfp')[0]->score]);
+        self::assertCount(2, $reviews->ofProposal('cfp', 'talk'));
         self::assertFalse($reviews->decisions('cfp')[0]->isPending());
     }
 

@@ -44,8 +44,9 @@ the minimum before any proposal gets many reviews.
 `PairwiseVoting::nextPair($voter, $campaign)`:
 
 1. The eligible proposals are those the voter is not in conflict with.
-2. Each one's exposure is the number of votes, by anyone, it took part in.
-3. They are ordered by exposure, then by the SHA-256 of the campaign, the voter, the number of votes the voter cast,
+2. Each one's exposure is the number of votes that count, by anyone, it took part in: the last one of each voter on each
+   pair, without those of a voter in conflict with either proposal since.
+3. They are ordered by exposure, then by the SHA-256 of the campaign, the voter, the number of pairs the voter judged,
    and the proposal — a tiebreak that differs from voter to voter and from vote to vote, so that two voters do not see
    the same pair first, yet can be computed again from the log —, then by identifier.
 4. The first proposal in that order is paired with the first one after it in the same order that the voter has not
@@ -56,6 +57,8 @@ across the campaign. The cost is O(V + P log P) to read the log and order the pr
 when the voter has judged almost every pair.
 
 ## Pairwise scores
+
+`PairwiseVoting::scores()` gives the model the votes that count, as the draw reads them.
 
 The model gives each proposal i a strength p(i), and the chance that i is preferred to j is p(i) / (p(i) + p(j)).
 `BradleyTerry::fit()` finds the strengths that make the logged votes most likely, with a prior of `a` wins and `a`

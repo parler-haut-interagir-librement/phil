@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0adb2c2e54ff5ce1fa37ea74c984651c75817de3c19ee9077d5c0759540940ad -->
+<!-- phil-dev source-sha256=196b6e491300cc418966eb9b76374b1dafd34aeedddd4817f8f3df56f7c50537 -->
 # Utilisation
 
 `ReviewBoard` est le moteur. Chaque méthode nomme la campagne sur laquelle elle agit ; chaque action vérifie d'abord la
@@ -118,6 +118,16 @@ Un évaluateur est toujours en conflit avec ses propres propositions ; un confli
 toutes les propositions d'un auteur. Un évaluateur en conflit n'est jamais assigné, n'évalue jamais, et ne voit ni
 évaluation ni auteur de la proposition. Les conflits et les assignations restent ouverts jusqu'à la délibération.
 [Algorithmes](algorithms.md) dit comment l'assignation équilibrée choisit.
+
+Un conflit déclaré après la note met l'évaluation de côté : elle reste dans le stockage et ne compte plus dans la note,
+ni dans le nombre d'évaluations, ni dans le maximum permis. Pour la montrer au comité comme écartée, lisez
+`ReviewStore::ofProposal()` et demandez `isInConflict()` pour chaque évaluateur :
+
+```php
+foreach ($reviewStore->ofProposal('costume-contest-2027', 'entry-22') as $review) {
+    $setAside = $board->isInConflict($review->reviewer, $board->proposal('costume-contest-2027', 'entry-22'));
+}
+```
 
 ## Évaluer
 

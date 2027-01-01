@@ -115,6 +115,16 @@ of one author. A reviewer in conflict is never assigned, never reviews, sees no 
 Conflicts and assignments are open until deliberation. [Algorithms](algorithms.md) says how the balanced assignment
 chooses.
 
+A conflict declared after scoring sets the review aside: it stays in the store, and no longer counts in the score, in
+the number of reviews nor in the most reviews allowed. To show it to the committee as set aside, read
+`ReviewStore::ofProposal()` and ask `isInConflict()` for each reviewer:
+
+```php
+foreach ($reviewStore->ofProposal('costume-contest-2027', 'entry-22') as $review) {
+    $setAside = $board->isInConflict($review->reviewer, $board->proposal('costume-contest-2027', 'entry-22'));
+}
+```
+
 ## Reviewing
 
 ```php

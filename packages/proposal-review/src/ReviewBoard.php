@@ -15,6 +15,7 @@ use Phil\ProposalReview\Event\ReviewSubmitted;
 use Phil\ProposalReview\Exception\InvalidInput;
 use Phil\ProposalReview\Exception\NotFound;
 use Phil\ProposalReview\Exception\Refused;
+use Phil\ProposalReview\Internal\DeclaredConflicts;
 use Phil\ProposalReview\Internal\Identifier;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -141,7 +142,8 @@ final readonly class ReviewBoard
     }
 
     /**
-     * Declares a conflict of interest, before deliberation.
+     * Declares a conflict of interest, before deliberation. A review the reviewer already gave is kept and no longer
+     * counts.
      *
      * @throws NotFound
      * @throws Refused  from deliberation on
@@ -162,8 +164,7 @@ final readonly class ReviewBoard
      */
     public function isInConflict(string $reviewer, Proposal $proposal): bool
     {
-        return $proposal->isAuthoredBy($reviewer)
-            || array_any($this->proposals->conflictsOf($proposal->campaign, $reviewer), static fn (ConflictOfInterest $conflict): bool => $conflict->concerns($proposal));
+        return new DeclaredConflicts($this->proposals)->between($reviewer, $proposal);
     }
 
     /**
@@ -268,7 +269,7 @@ final readonly class ReviewBoard
             return false;
         }
 
-        $reviews = $this->currentReviews($entered);
+        $reviews = $this->currentReviews($entered, new DeclaredConflicts($this->proposals));
 
         return null === $policy->maxReviews
             || \count($reviews) < $policy->maxReviews
@@ -314,9 +315,10 @@ final readonly class ReviewBoard
     {
         $next = null;
         $fewest = \PHP_INT_MAX;
+        $conflicts = new DeclaredConflicts($this->proposals);
 
         foreach ($this->proposals->ofCampaign($campaign) as $proposal) {
-            $reviews = $this->currentReviews($proposal);
+            $reviews = $this->currentReviews($proposal, $conflicts);
 
             if (\count($reviews) >= $fewest
                 || array_any($reviews, static fn (Review $review): bool => $review->reviewer === $reviewer)
@@ -412,9 +414,10 @@ final readonly class ReviewBoard
         }
 
         $standings = [];
+        $conflicts = new DeclaredConflicts($this->proposals);
 
         foreach ($this->proposals->ofCampaign($campaign) as $proposal) {
-            $reviews = $this->currentReviews($proposal);
+            $reviews = $this->currentReviews($proposal, $conflicts);
             $scores = array_map(static fn (Review $review): float => Scoring::review($current->criteria, $review->scores), $reviews);
             $standings[] = new Standing(
                 $proposal->id,
@@ -487,11 +490,16 @@ final readonly class ReviewBoard
     }
 
     /**
+     * The reviews that count: of the current revision, and not by a reviewer in conflict with the proposal since.
+     *
      * @return list<Review>
      */
-    private function currentReviews(Proposal $proposal): array
+    private function currentReviews(Proposal $proposal, DeclaredConflicts $conflicts): array
     {
-        return array_values(array_filter($this->reviews->ofProposal($proposal->campaign, $proposal->id), static fn (Review $review): bool => $review->isOf($proposal)));
+        return array_values(array_filter(
+            $this->reviews->ofProposal($proposal->campaign, $proposal->id),
+            static fn (Review $review): bool => $review->isOf($proposal) && !$conflicts->between($review->reviewer, $proposal),
+        ));
     }
 
     private function isApplied(string $campaign, string $proposal): bool

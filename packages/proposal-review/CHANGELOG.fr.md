@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2552f975ae6333e891eb1c692a9f71ae80cf1fade2e7eef06c789b211ebae8d8 -->
+<!-- phil-dev source-sha256=8b679350338e81af2a5074d0358a5d285447929ddaf0a43cd369d04365f05b38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/proposal-review` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- L'évaluation d'une personne du jury qui déclare un conflit d'intérêts après avoir noté ne compte plus : elle est
+  gardée, mais écartée de la note, du nombre d'évaluations et du maximum permis. Un classement déjà calculé peut
+  changer.
+- `PairwiseVoting::vote()` refuse le vote qu'une personne a déjà donné sur une paire ; l'autre choix le remplace. Un vote
+  répété comptait chaque fois.
+
+### Modifié
+
+- Les notes par paires comptent le dernier vote de chaque votant sur chaque paire, et mettent de côté les votes d'un
+  votant qui a depuis déclaré un conflit avec l'une des deux propositions : celles d'une campagne qui a de tels votes
+  changent. Le journal garde chaque vote.
 
 ## 0.2.1-alpha - 2026-12-29
 

@@ -13,7 +13,8 @@ them all at once.
 
 Beside scores, a campaign may collect votes by pairs: a voter is shown two proposals and picks one. The pairs are drawn
 to balance exposure, never repeat for a voter and skip conflicts; the votes go to an append-only log, from which the
-Bradley–Terry model computes each proposal's strength, the same every time for the same log.
+Bradley–Terry model computes each proposal's strength, the same every time for the same log. The last vote of each voter
+on each pair counts.
 
 It is for any PHP application that asks a jury to choose: the talks of a conference, the applicants to a course or a
 grant, the entries of a costume, writing or game contest. Proposals, reviewers and authors are the application's

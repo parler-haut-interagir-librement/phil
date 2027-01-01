@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=407aa5e27112f0dbc3889d29af878f30c53fcf51747098e912a6392da976b7ac -->
+<!-- phil-dev source-sha256=9fb5f0b6d4afc1a3f51b96f9cd329083a3b9df29a393128723d42cbcbd95e589 -->
 # phil/proposal-review
 
 **Un seul moteur d'évaluation par jury pour les appels de propositions, les candidatures à un cours et les concours :
@@ -17,7 +17,7 @@ décisions pendant la délibération, puis les applique toutes d'un coup.
 À côté des notes, une campagne peut recueillir des votes par paires : un votant voit deux propositions et en choisit une.
 Les paires sont tirées pour équilibrer l'exposition, ne se répètent jamais pour un votant et évitent les conflits ; les
 votes vont dans un journal en ajout seul, d'où le modèle de Bradley–Terry calcule la force de chaque proposition, la
-même chaque fois pour le même journal.
+même chaque fois pour le même journal. Le dernier vote de chaque votant sur chaque paire compte.
 
 Elle sert à toute application PHP qui demande à un jury de choisir : les conférences d'un congrès, les candidats à un
 cours ou à une bourse, les participants à un concours de costumes, d'écriture ou de jeux. Les propositions, les

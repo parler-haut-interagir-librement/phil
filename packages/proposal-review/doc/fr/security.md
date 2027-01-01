@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=653b3a8db4cfd6089f7f887cf3274678ebb95a92f41c16c7c3292fed5c68b880 -->
+<!-- phil-dev source-sha256=1a83af4f40514af58746afaa6100317560b43fa3bf9d74459ea7bdf4d591019b -->
 # Sécurité
 
 Une évaluation par jury décide qui parle, qui est admis, qui gagne. Le moteur fait respecter les règles qui la gardent
@@ -13,7 +13,7 @@ Une évaluation par jury décide qui parle, qui est admis, qui gagne. Le moteur 
 - **Les conflits d'intérêts.** Un évaluateur est en conflit avec ses propres propositions, et avec toute proposition que
   lui ou les organisateurs ont déclarée — une proposition, ou toutes les propositions d'un auteur. En conflit, il n'est
   jamais assigné, n'évalue jamais, ne vote jamais sur une paire qui contient la proposition, et ne voit ni ses
-  évaluations ni ses auteurs.
+  évaluations ni ses auteurs. Ce qu'il a donné avant la déclaration du conflit est gardé et ne compte plus.
 - **L'aveugle.** Dans une campagne à l'aveugle, `authorsVisibleTo()` ne donne aucun auteur tant que la décision de la
   proposition n'est pas appliquée, et `reviewsVisibleTo()` suit la politique, de sorte que les premières évaluations
   n'influencent pas les suivantes.
