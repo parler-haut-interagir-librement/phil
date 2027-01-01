@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a6aa6a9b08797595c6d04f4900509c98b579707a4194af585cd53c600ecc770 -->
+<!-- phil-dev source-sha256=0904bfbf62cc6bd8ac905207d9f8076c1cf64fe1643ebf2915fda496ad9e919e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,9 @@ La prochaine version est la 0.11.0-alpha.
 
 - Une personne qui demande deux listes de suite reçoit la confirmation de chacune : le délai entre deux confirmations
   comptait la personne, pas la liste, et la seconde demande attendait sans courriel.
+- Un message envoyé une deuxième fois, après l'arrêt d'un *worker* avant qu'il ait noté le premier envoi, porte le même
+  `Message-ID`, pour que la boîte reconnaisse la copie. La documentation le promettait pour les confirmations, et rien
+  ne le faisait.
 
 ## 0.10.0-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2224c941e5bca3843744e2f402b2848b9196e7cbed2279f8b959ae30192e7f9 -->
+<!-- phil-dev source-sha256=3aaeb1e4aacbd32c3be54d033ef8b53c451d2aef29828e2ecc58bb7665ce9eee -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -304,7 +304,8 @@ campagne peut en nommer un autre ; un gabarit envoyé seul part avec le profil p
 
 Chaque message porte l'expéditeur du profil, `List-Unsubscribe` et `List-Unsubscribe-Post`, `List-Id`,
 `Precedence: bulk` pour une campagne, l'identifiant de l'envoi comme métadonnée de Mailer, que le webhook d'un
-fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi.
+fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi. Son `Message-ID` vient de l'envoi
+et reste le même s'il repart. Certains fournisseurs mettent le leur à la place.
 
 ## L'identification de l'expéditeur
 

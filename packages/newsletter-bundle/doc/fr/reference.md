@@ -21,7 +21,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Content\TextPart` | `final class` | Écrit la partie texte d'un message à partir de son HTML, l'adresse de chaque lien après ses mots |
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | interface | Envoie un webhook signé d'un événement d'audience à un récepteur |
 | `Phil\NewsletterBundle\Application\Contract\BounceMailbox` | interface | La boîte où reviennent les rebonds |
-| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | Le délai avant qu'une autre confirmation d'une double confirmation soit envoyée au même abonné |
+| `Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle` | interface | Le délai avant qu'une autre confirmation d'une double confirmation à la même liste soit envoyée au même abonné |
 | `Phil\NewsletterBundle\Application\Contract\CurrentSite` | interface | Le site auquel une requête s'adresse |
 | `Phil\NewsletterBundle\Application\Contract\SegmentResolver` | interface | Choisit les destinataires d'une campagne |
 | `Phil\NewsletterBundle\Application\Contract\SendThrottle` | interface | Le rythme d'envoi |

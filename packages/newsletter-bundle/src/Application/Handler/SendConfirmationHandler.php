@@ -160,7 +160,8 @@ final readonly class SendConfirmationHandler
         $id = 'confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24);
 
         try {
-            $this->transport->send($this->composer->compose($id, $subscriber, $profile, $rendered, '', $list, false));
+            // The moment of the request tells a copy of this confirmation from the one of a later request.
+            $this->transport->send($this->composer->compose($id, $subscriber, $profile, $rendered, '', $list, false, $id.'.'.$membership->changedAt->getTimestamp()));
         } catch (RateLimitExceededException $rateLimitExceededException) {
             $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
 

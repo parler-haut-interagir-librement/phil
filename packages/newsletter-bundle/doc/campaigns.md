@@ -283,7 +283,8 @@ with the default profile.
 
 Each message carries the profile's sender, `List-Unsubscribe` and `List-Unsubscribe-Post`, `List-Id`,
 `Precedence: bulk` for a campaign, the delivery's id as Mailer metadata, which a provider's webhook sends back, and,
-with `bounces.verp`, a return path that names the delivery.
+with `bounces.verp`, a return path that names the delivery. Its `Message-ID` is drawn from the delivery and stays the
+same when it is sent again. Some providers write their own instead.
 
 ## The identification of the sender
 
