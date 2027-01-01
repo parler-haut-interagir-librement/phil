@@ -9,11 +9,12 @@ use Phil\ContentBundle\Application\Pipeline\DataMapper;
 use Phil\ContentBundle\Application\Pipeline\Merger;
 use Phil\ContentBundle\Application\Pipeline\Normalizer;
 use Phil\ContentBundle\Domain\Content\DimensionContent;
+use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\DirectoryBundle\Domain\Capability\GenreDataCapable;
 
 /**
- * What the genre adds to a listing through the pipeline of content-bundle: `fields`, `categories` and `openingHours`,
- * kept on the shared row, carried by publishing, and normalized back. `GenreData` checks them before.
+ * What the genre adds to a listing through the pipeline of content-bundle: `fields`, `categories`, `openingHours`,
+ * `contacts` and `prices`, kept on the shared row, carried by publishing, and normalized back. `GenreData` checks them before.
  */
 final readonly class GenreDataPipeline implements DataMapper, Merger, Normalizer
 {
@@ -34,6 +35,14 @@ final readonly class GenreDataPipeline implements DataMapper, Merger, Normalizer
         if (SubmittedData::has($data, 'openingHours')) {
             $unlocalized->setOpeningHours($this->named(SubmittedData::map($data, 'openingHours')));
         }
+
+        if (SubmittedData::has($data, 'contacts')) {
+            $unlocalized->setContacts($this->items($data, 'contacts'));
+        }
+
+        if (SubmittedData::has($data, 'prices')) {
+            $unlocalized->setPrices($this->items($data, 'prices'));
+        }
     }
 
     public function merge(DimensionContent $target, DimensionContent $source): void
@@ -53,6 +62,14 @@ final readonly class GenreDataPipeline implements DataMapper, Merger, Normalizer
         if (null !== $source->getOpeningHours()) {
             $target->setOpeningHours($source->getOpeningHours());
         }
+
+        if ([] !== $source->getContacts()) {
+            $target->setContacts($source->getContacts());
+        }
+
+        if ([] !== $source->getPrices()) {
+            $target->setPrices($source->getPrices());
+        }
     }
 
     public function normalize(DimensionContent $content): array
@@ -61,7 +78,25 @@ final readonly class GenreDataPipeline implements DataMapper, Merger, Normalizer
             'fields' => $content->getFields(),
             'categories' => $content->getCategories(),
             'openingHours' => $content->getOpeningHours(),
+            'contacts' => $content->getContacts(),
+            'prices' => $content->getPrices(),
         ] : [];
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function items(array $data, string $key): array
+    {
+        $items = [];
+
+        foreach (SubmittedData::map($data, $key) ?? [] as $item) {
+            $items[] = $this->named(\is_array($item) ? $item : null) ?? throw InvalidContent::because(\sprintf('"%s" is a list of arrays.', $key));
+        }
+
+        return $items;
     }
 
     /**

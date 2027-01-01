@@ -115,6 +115,8 @@ final readonly class DirectoryController
             'fields' => $this->genreData->fields($declared, $page->data),
             'categories' => $this->genreData->categories($declared, $page->reference, $page->data, $request->getLocale()),
             'hours' => $this->genreData->hours($declared, $page->data),
+            'contacts' => $this->genreData->contacts($declared, $page->data),
+            'prices' => $this->genreData->prices($declared, $page->data),
             'address' => $declared->contactDetails && isset($page->data['address']) ? AddressArray::to($page->data['address']) : null,
             'contact' => $declared->contactDetails && isset($page->data['contact']) ? ContactCardArray::to($page->data['contact']) : null,
             'robots' => $indexing->robots(),
@@ -318,7 +320,7 @@ final readonly class DirectoryController
     /**
      * The options of the listing's form for what its genre adds.
      *
-     * @return array{fields: string|null, categories: array<string, string>, opening_hours: bool}
+     * @return array{fields: string|null, categories: array<string, string>, opening_hours: bool, contacts: bool, prices: bool}
      */
     private function genreOptions(string $genre, string $locale): array
     {
@@ -329,7 +331,7 @@ final readonly class DirectoryController
             $categories[$category->id] = str_repeat('— ', $category->depth).$category->name;
         }
 
-        return ['fields' => $declared->fields, 'categories' => $categories, 'opening_hours' => $declared->openingHours];
+        return ['fields' => $declared->fields, 'categories' => $categories, 'opening_hours' => $declared->openingHours, 'contacts' => $declared->contacts, 'prices' => $declared->prices];
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81a3d5d122e3ca60f95ec0822772adfe6900e73f1f7610930d935cbd7e4f5c87 -->
+<!-- phil-dev source-sha256=8029cdaa50819973c23952b7a38f42928ba77ecafe8494d09c3a9b58fffdee00 -->
 # Points d'extension
 
 Ce qu'une application configure, remplace, décide ou utilise. Les fiches sont des contenus de `phil/content-bundle`, et
@@ -40,9 +40,9 @@ utilisateurs sont lus par le `getUserIdentifier()` du jeton de sécurité. Voir 
 | `Phil\DirectoryBundle\Application\UserErasure` | `DoctrineUserErasure` | `erase(string $user): int` — retire l'identifiant d'un utilisateur de toutes les fiches et de toutes les versions, en une seule transaction ; renvoie le nombre d'éléments modifiés |
 | `Phil\DirectoryBundle\Application\RelatedLookup` | `DoctrineRelatedLookup` | `pointingAt(string $genre, string $relation, string $resourceId): array` — les fiches d'un genre dont la relation pointe vers une ressource |
 
-Les ports de ce qu'un genre ajoute sont dans `Application\Contract` : `GenreFields`, `GenreCategories` et `GenreHours`,
-chacun enregistré quand un genre a l'option, et `ImportedListings`, qui trouve les fiches qu'une importation a créées. Un
-alias de l'application les remplace.
+Les ports de ce qu'un genre ajoute sont dans `Application\Contract` : `GenreFields`, `GenreCategories`, `GenreHours` et
+`GenrePrices`, chacun enregistré quand un genre a l'option, et `ImportedListings`, qui trouve les fiches qu'une
+importation a créées. Un alias de l'application les remplace.
 
 ## Services
 

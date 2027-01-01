@@ -90,6 +90,8 @@ final class FormsTest extends TestCase
             'fields' => [3, "The schema of the genre's own fields."],
             'categories' => ['a', "The names of the genre's categories, by identifier."],
             'opening_hours' => [1, 'Whether the listing has opening hours.'],
+            'contacts' => [1, 'Whether the listing has contact cards, each public or reserved.'],
+            'prices' => [1, 'Whether the listing has prices.'],
         ] as $option => [$invalid, $info]) {
             self::assertSame($info, $type->getOptionsResolver()->getInfo($option));
 

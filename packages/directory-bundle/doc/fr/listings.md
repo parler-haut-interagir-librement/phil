@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7bd89caf8c164d6c1a5d60dc3e7afbaac08115c98c67259bf4c6d78fe3f73c47 -->
+<!-- phil-dev source-sha256=da31a3f2182b89a09ae52d4f315a760ea148ff0ca2bb3f77c5bf86e1b9966174 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
@@ -90,7 +90,7 @@ dessous, et `withClosed: false` pour laisser de côté celles qui sont fermées.
 
 ## Ce que son genre ajoute
 
-`fields`, `categories` et `openingHours` sont acceptés quand le genre a l'option
+`fields`, `categories`, `openingHours`, `contacts` et `prices` sont acceptés quand le genre a l'option
 ([configuration](configuration.md#ce-quun-genre-ajoute)), et refusés par un `ListingRefused` sinon. Chacun remplace ce
 qui était là ; `null` l'efface, et son absence le garde. Les champs obligatoires du schéma sont vérifiés à la création
 d'une fiche, donnés ou non.
@@ -117,6 +117,50 @@ formulaire dit si ces coordonnées seront publiques.
 C'est `false` par défaut : les fiches déjà publiées peuvent contenir des coordonnées qu'aucune page ne montrait.
 Ouvrez-le pour les commerces et les lieux ; prévenez d'abord les auteurs.
 
+## Les cartes de contact des personnes et des rôles
+
+Avec `contacts: true`, une fiche a jusqu'à 50 cartes de contact, dans l'ordre que choisit son auteur : la personne qui
+répond à la presse, celle qui prend les réservations. Chacune a un nom, un titre, des courriels, des numéros de
+téléphone, des adresses web et des messageries, et reste **réservée tant que sa case n'est pas cochée** : une carte
+réservée se lit seulement dans le formulaire et le brouillon, par ceux qui écrivent la fiche et les administrateurs.
+`contact_details` n'y change rien.
+
+```php
+use Phil\Contact\ContactCard;
+use Phil\Contact\Email;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
+
+$directory->edit($reference, 'en', ['contacts' => [
+    ListingContact::of(ContactCard::of('Ada', title: 'Press', emails: [Email::of('press@example.org')]), public: true)->toArray(),
+    ListingContact::of(ContactCard::of('Grace', title: 'Bookings'), account: 'grace')->toArray(),
+]], $actor);
+```
+
+`account` est l'identifiant de la personne sur le site, quand elle en a un : c'est ce qui lui donne sa carte dans une
+exportation, et la supprime dans un [effacement](#les-identifiants-dutilisateur-et-leur-effacement). Il n'est jamais
+public.
+
+`Directory::find()` et `served()` donnent seulement les cartes publiques, sans les comptes. Les lignes que renvoient
+`published()` et `nearby()`, et la version en ligne lue par le `ContentManager` de `phil/content-bundle`, **gardent
+toutes les cartes** : passez `getContacts()` dans `ListingContact::shown()` avant de les montrer ou de les mettre dans une
+API.
+
+## Les prix
+
+Avec `prices: true`, une fiche a jusqu'à 50 prix, dans l'ordre que choisit son auteur. Chacun a un libellé, un montant
+exact avec sa devise ou « gratuit », et une courte note. La page les montre comme une liste de termes, qu'un lecteur
+d'écran lit prix par prix et qu'un écran étroit montre sans défilement horizontal.
+
+```php
+$directory->edit($reference, 'en', ['prices' => [
+    ['label' => 'Adult', 'amount' => '25.50', 'currency' => 'CAD', 'note' => 'Taxes included'],
+    ['label' => 'Under 12', 'free' => true],
+]], $actor);
+```
+
+Un montant est une chaîne, jamais un nombre à virgule flottante. Zéro est refusé : ce qui ne coûte rien dit `free`, et un
+prix que personne ne connaît est laissé de côté.
+
 ## Les fiches fermées
 
 Ce qu'une fiche présente peut fermer pour de bon. Son auteur ou un administrateur le dit sur la page de ses rédacteurs,
@@ -140,9 +184,13 @@ publication : il appartient à la fiche, pas à une version.
 
 | Choix | La liste de son genre, les fiches liées | La recherche du site | Le plan du site | Sa page |
 |---|---|---|---|---|
-| `Listed`, par défaut | montrée | trouvée | listée | indexée |
+| `Listed` | montrée | trouvée | listée | indexée |
 | `NotIndexed` | montrée | trouvée | laissée de côté | `noindex, noarchive` |
 | `Unlisted` | laissée de côté | laissée de côté | laissée de côté | `noindex, noarchive` |
+
+**Une nouvelle fiche est `Unlisted`**, qu'une personne ou `Directory::create()` l'écrive : la publier donne une adresse
+à sa page, et son auteur décide quand les autres la trouvent. Le formulaire le dit, et où le changer. Un genre qui a
+[`listed: true`](configuration.md#ce-quun-genre-ajoute) commence ses fiches à `Listed`.
 
 La recherche du site est `phil/search-bundle`, que `phil/content-bundle` alimente. `VisibleListings` retire les fiches non
 listées de ses résultats à chaque recherche : le choix ne demande pas de refaire l'index. Une application qui lit l'index
@@ -248,8 +296,10 @@ celui de la fiche.
 Quand `phil/privacy-bundle` est installé, ses demandes d'accès et d'effacement couvrent le répertoire, comme l'exigent
 la Loi 25 et le RGPD : `Infrastructure\Privacy\DirectoryPrivacy`, le module `directory`, exporte les fiches que la
 personne a rédigées ou modifie, avec son rôle, chaque version qu'elle a signée avec ce qu'elle dit et le motif de son
-refus, et ses [demandes](claims-and-reports.md#les-demandes), sans nommer les autres ; son effacement retire son
-identifiant des fiches et des versions, avec les motifs de leurs refus, et supprime ses demandes. La personne concernée
+refus, ses [demandes](claims-and-reports.md#les-demandes) et ses cartes de contact, sans nommer les autres ; son
+effacement retire son identifiant des fiches et des versions, avec les motifs de leurs refus, et supprime ses demandes
+et ses cartes de contact, dans toutes les versions. Une carte est la sienne quand son compte est son identifiant, ou
+quand un de ses courriels l'est. La personne concernée
 est l'identifiant que porte l'acteur, `getUserIdentifier()` : une application dont les demandes nomment la personne
 autrement, ou qui n'a pas ce bundle, efface l'identifiant elle-même :
 

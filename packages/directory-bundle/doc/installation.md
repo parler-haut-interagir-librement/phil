@@ -14,6 +14,7 @@
 | `symfony/security-core` | ^8.2 | Who is signed in, and the voter |
 | `symfony/workflow`, `psr/clock`, `psr/event-dispatcher` | ^8.2.2, ^1.0, ^1.0 | The publication the categories follow; the date of a new listing; the events an application listens to |
 | `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | optional: ^0.2, ^0.2.2, ^0.2.2 | What a genre adds: fields, categories, opening hours ([Configuration](configuration.md#what-a-genre-adds)) |
+| `phil/money-bundle` | optional: ^0.2.3 | The prices of a genre ([Listings](listings.md#prices)) |
 | `phil/scheduled-transitions-bundle` | optional: ^0.3 | Listings published and withdrawn at a set moment ([Listings](listings.md#publishing-and-withdrawing-at-a-set-moment)) |
 | `phil/moderation-bundle` | optional: ^0.6 | Listings reported as out of date ([Reports](claims-and-reports.md#reports)) |
 | `phil/search-bundle` | optional: ^0.6 | The search of the site, which leaves the unlisted listings out |
@@ -106,7 +107,7 @@ spelling of the user identifier with an `UPDATE` before the migration.
 
 #### Upgrading from 0.4
 
-Version 0.5 adds six columns to the table of the listings and five to the table of their rows, and creates the table of
+Version 0.5 adds six columns to the table of the listings and seven to the table of their rows, and creates the table of
 the claims, which stays empty until a genre turns [`claims`](claims-and-reports.md#claims) on. No row is rewritten.
 After `composer update`, with a backup of the database:
 
@@ -133,6 +134,8 @@ ALTER TABLE phil_directory_listing_dimension
     ADD fields JSON DEFAULT NULL,
     ADD categories JSON DEFAULT NULL,
     ADD opening_hours JSON DEFAULT NULL,
+    ADD contacts JSON DEFAULT NULL,
+    ADD prices JSON DEFAULT NULL,
     ADD refusal_reason LONGTEXT DEFAULT NULL,
     ADD refused_at DATETIME DEFAULT NULL;
 CREATE TABLE phil_directory_claim (
@@ -163,6 +166,8 @@ ALTER TABLE phil_directory_listing_dimension
     ADD fields JSON DEFAULT NULL,
     ADD categories JSON DEFAULT NULL,
     ADD opening_hours JSON DEFAULT NULL,
+    ADD contacts JSON DEFAULT NULL,
+    ADD prices JSON DEFAULT NULL,
     ADD refusal_reason TEXT DEFAULT NULL,
     ADD refused_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL;
 CREATE TABLE phil_directory_claim (
@@ -189,6 +194,8 @@ CREATE UNIQUE INDEX phil_directory_listing_import ON phil_directory_listing (imp
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN fields CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN categories CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN opening_hours CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN contacts CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN prices CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing ADD COLUMN hidden BOOLEAN DEFAULT 0 NOT NULL;
 ALTER TABLE phil_directory_listing ADD COLUMN confirmed_at DATETIME DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN refusal_reason CLOB DEFAULT NULL;
@@ -199,8 +206,9 @@ CREATE INDEX phil_directory_claim_claimant ON phil_directory_claim (claimant);
 CREATE INDEX phil_directory_claim_waiting ON phil_directory_claim (status, asked_at);
 ```
 
-Existing listings are open, and what the site shows does not change. Their `created_at` stays empty: nothing says when
-they were written.
+Existing listings are open, keep who finds them, and what the site shows does not change. Only a listing written after
+the upgrade is unlisted, unless its genre has [`listed: true`](configuration.md#what-a-genre-adds). Their `created_at`
+stays empty: nothing says when they were written.
 
 The page of a listing still shows neither its address nor how to reach it: a genre shows them with
 [`contact_details`](configuration.md#what-a-genre-adds). An application that overrides `show.html.twig` or

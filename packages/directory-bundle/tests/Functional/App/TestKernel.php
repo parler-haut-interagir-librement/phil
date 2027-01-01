@@ -110,10 +110,10 @@ final class TestKernel extends Kernel
             // The pages of the sitemap are on http://localhost, which they may be in tests only.
             'allow_localhost' => true,
             'genres' => [
-                'podcast' => ['path' => 'balados', 'title' => 'Balados', 'claims' => true, 'nearby' => true],
-                'larp' => ['path' => 'gn', 'title' => 'GN'],
-                'larp_site' => ['path' => 'terrains', 'title' => 'Terrains de GN'],
-                'season_2' => ['path' => 'saison-2', 'title' => 'Saison 2'],
+                'podcast' => ['path' => 'balados', 'title' => 'Balados', 'claims' => true, 'nearby' => true, 'listed' => true],
+                'larp' => ['path' => 'gn', 'title' => 'GN', 'listed' => true],
+                'larp_site' => ['path' => 'terrains', 'title' => 'Terrains de GN', 'listed' => true, 'contacts' => true],
+                'season_2' => ['path' => 'saison-2', 'title' => 'Saison 2', 'listed' => true],
             ],
             'relations' => [
                 'played_at' => ['from' => 'larp', 'to' => 'larp_site', 'title' => 'Joué à', 'inverse_title' => 'GN joués ici'],

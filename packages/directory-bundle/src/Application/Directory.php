@@ -34,6 +34,7 @@ use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
 use Phil\DirectoryBundle\Domain\ValueObject\Words;
 use Phil\Geo\Coordinates;
 use Phil\IndexingConsent\Indexing;
@@ -91,7 +92,9 @@ final readonly class Directory
 
         return $this->transaction->run(function () use ($genre, $locale, $data, $actor, $user): ContentReference {
             $reference = $this->contents->create(self::RESOURCE_KEY, $locale, ['editedBy' => $user] + $data);
-            $this->listing($reference)->assign($genre->key, $user, $this->clock->now());
+            $listing = $this->listing($reference);
+            $listing->assign($genre->key, $user, $this->clock->now());
+            $listing->changeIndexing($genre->indexing());
             $this->publishFor($reference, $locale, $actor);
 
             return $reference;
@@ -230,14 +233,14 @@ final readonly class Directory
 
     /**
      * What is published of a listing in a locale, along its fallback chain, even when the moderation hid it; `null`
-     * when nothing is, or when the directory has no such listing.
+     * when nothing is, or when the directory has no such listing. Of its contact cards, only the public ones.
      *
      * @return array<string, mixed>|null
      */
     public function served(ContentReference $reference, string $locale): ?array
     {
         try {
-            return $this->contents->live($reference, $locale);
+            return ListingContact::withoutReserved($this->contents->live($reference, $locale));
         } catch (DomainError) {
             return null;
         }
@@ -326,7 +329,7 @@ final readonly class Directory
 
     /**
      * Erases a user from the directory, when its account is erased: its identifier leaves the listings it wrote or
-     * edits and every version it wrote, and its claims are deleted. The listings and their versions stay; a listing it
+     * edits and every version it wrote, and its claims and its contact cards are deleted. The listings and their versions stay; a listing it
      * wrote has no author left, and the administrators name its editors. What the application calls from its own erasure of an account.
      *
      * @return int how many listings and versions changed, and claims went
@@ -373,7 +376,8 @@ final readonly class Directory
     /**
      * The listings of a genre readers of a locale are served, in the order of their slugs, maybe a page of them: one
      * read of the published rows, whatever their number. A listing without a slug has no page, and is left out; so is
-     * a listing whose author does not let the reader use it — the site's own listings by default.
+     * a listing whose author does not let the reader use it — the site's own listings by default. The rows hold the
+     * reserved contact cards too: show them through {@see ListingContact::shown()}.
      *
      * @param string|null $category   the key of a category of the genre, to keep the listings in it or under it; one the
      *                                genre does not have keeps none
@@ -410,7 +414,8 @@ final readonly class Directory
 
     /**
      * The listing of a genre at a slug, along the fallback chain of the locale: what readers are served, or the slug
-     * an old one moved to; null when the genre has none there, or when it was taken offline or hidden.
+     * an old one moved to; null when the genre has none there, or when it was taken offline or hidden. Of its contact
+     * cards, only the public ones.
      */
     public function find(string $genre, string $slug, string $locale): ?ListingPage
     {
@@ -431,7 +436,7 @@ final readonly class Directory
         }
 
         try {
-            return new ListingPage($match->route->content(), $listing, $this->contents->live($match->route->content(), $locale));
+            return new ListingPage($match->route->content(), $listing, ListingContact::withoutReserved($this->contents->live($match->route->content(), $locale)));
         } catch (ContentNotFound) {
             // Taking a listing offline keeps its address, for when it goes online again.
             return null;
@@ -694,7 +699,7 @@ final readonly class Directory
     {
         $listing->assign($genre->key, $imported->author, $imported->createdAt ?? $this->clock->now());
         $listing->importedAs($imported->key);
-        $listing->changeIndexing($imported->indexing);
+        $listing->changeIndexing($imported->indexing ?? $genre->indexing());
 
         foreach ($imported->editors as $editor) {
             $listing->addEditor($editor);

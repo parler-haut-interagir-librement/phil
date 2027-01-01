@@ -21,6 +21,7 @@ final readonly class ImportedListing
      * @param list<string>                        $editors
      * @param DateTimeImmutable|null              $createdAt   when it was first written; now by default
      * @param DateTimeImmutable|null              $publishedAt when it was last published; `null` leaves it a draft
+     * @param Indexing|null                       $indexing    who finds it; what its genre gives a new listing by default
      * @param bool                                $closed      whether what it lists is closed, which a date also says
      */
     public function __construct(
@@ -31,7 +32,7 @@ final readonly class ImportedListing
         public array $editors = [],
         public ?DateTimeImmutable $createdAt = null,
         public ?DateTimeImmutable $publishedAt = null,
-        public Indexing $indexing = Indexing::Listed,
+        public ?Indexing $indexing = null,
         public bool $closed = false,
         public ?DateTimeImmutable $closedOn = null,
     ) {

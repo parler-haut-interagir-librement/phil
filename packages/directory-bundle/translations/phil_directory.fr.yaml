@@ -87,3 +87,26 @@ phil_directory:
     nearby_cut: "Cette page montre %max% fiches au plus."
     nearby_none: Aucune fiche n'a de position.
     nearby_all: Toute la liste
+    unlisted: "Seules les personnes qui ont l'adresse de la fiche la trouveront : ni le site ni les moteurs de recherche ne la listent."
+    unlisted_later: "Une fois la fiche enregistrée, vous choisirez qui la trouve."
+    unlisted_change: Choisir qui la trouve
+    contacts: Personnes à joindre
+    contacts_help: "Une carte par personne ou par rôle. Pour en ajouter plusieurs, enregistrez, puis remplissez la carte vide qui suit. La page ne montre que les cartes que vous rendez publiques."
+    contact_number: "Carte %number%"
+    contact_public: Montrer cette carte à tout le monde
+    contact_account: Compte de cette personne sur le site (identifiant)
+    contact_account_help: "Facultatif, et jamais montré sur la page. Quand ce compte est effacé, la carte l'est aussi."
+    contact_empty: "Écrivez le nom de la personne, son rôle ou un moyen de la joindre."
+    prices: Prix
+    prices_help: "Une ligne par prix. Pour en ajouter d'autres, enregistrez, puis remplissez les lignes vides qui suivent."
+    price_number: "Prix %number%"
+    price_label: À qui ou à quoi il s'applique
+    price_amount: Montant
+    price_currency: Devise
+    price_free: Gratuit
+    price_note: Note courte (facultative)
+    price_label_empty: "Dites à qui ou à quoi ce prix s'applique."
+    price_amount_empty: "Écrivez un montant plus grand que zéro, ou cochez « Gratuit »."
+    price_free_amount: "Ce prix a un montant : effacez-le, ou décochez « Gratuit »."
+    position: Rang sur la page
+    entry_remove: Retirer

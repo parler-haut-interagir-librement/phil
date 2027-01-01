@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3fb3994be7d835f79c9fd75f04527361c2bc87bb37d6db6d412f4f8f9f6d22d -->
+<!-- phil-dev source-sha256=34f9f5752ae654c63d38c4db5dfd6bf11c924cdc561b6dac239f973a292451e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,11 @@ propre table : voir
   les modérateurs la cachent et la rétablissent sans toucher au choix de son auteur.
 - `claims` d'un genre : une personne connectée dit qu'une fiche est la sienne et ce qui le prouve ; un administrateur en
   fait une rédactrice ou la propriétaire, ou refuse avec un motif. La preuve est effacée dès qu'il y a une réponse.
+- `contacts` d'un genre : une fiche a plusieurs cartes de contact, une par personne ou par rôle, dans l'ordre que choisit
+  son auteur, chacune réservée tant qu'elle n'est pas rendue publique. `phil/privacy-bundle` exporte une carte à sa
+  personne et l'efface de toutes les versions.
+- `prices` d'un genre, avec `phil/money-bundle` : des prix nommés, chacun un montant exact avec sa devise ou gratuit, et
+  une note.
 - `nearby` d'un genre : ses fiches par distance. Le navigateur les trie depuis la position de la personne, qui n'est jamais
   envoyée ; avec un géocodeur, le serveur les trie depuis une ville.
 - Les événements `DraftRefused`, `ListingClaimed` et `ClaimDecided`, pour qu'une application prévienne les personnes.
@@ -58,6 +63,11 @@ propre table : voir
 
 ### Modifié
 
+- **Une nouvelle fiche n'est pas listée** : seul qui a son adresse la trouve, jusqu'à ce que son auteur en décide
+  autrement. Un genre qui ne liste que des commerces garde l'ancien comportement avec `listed: true`. Les fiches déjà
+  écrites ne changent pas.
+- `ImportedListing::$indexing` vaut `null` par défaut, pour ce qu'a une nouvelle fiche de son genre : une importation de
+  pages qui étaient publiques nomme `Indexing::Listed`.
 - Déclare `ext-ctype`, qui lit le numéro de page de la chaîne de requête, et `ext-mbstring`, qui compte les caractères de
   ce qu'une personne écrit.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.

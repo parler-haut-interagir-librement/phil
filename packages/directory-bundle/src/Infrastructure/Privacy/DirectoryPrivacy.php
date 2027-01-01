@@ -15,6 +15,7 @@ use Phil\DirectoryBundle\Application\UserErasure;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingContact;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\IndexingConsent\Indexing;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
@@ -29,8 +30,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * the actor carries.
  *
  * The export gives the listings the person wrote or edits, without naming the others who do, and every version they
- * signed with what it says and why it was refused, and the listings they claimed. The erasure takes their identifier
- * off the listings and the versions, which stay with what they say, and deletes their claims.
+ * signed with what it says and why it was refused, the listings they claimed, and the contact cards that are theirs,
+ * whoever wrote them. The erasure takes their identifier off the listings and the versions, which stay with what they
+ * say, and deletes their claims and their contact cards, in every version.
  */
 final readonly class DirectoryPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -56,6 +58,7 @@ final readonly class DirectoryPrivacy implements PersonalDataExporter, PersonalD
             'listings' => $this->listings($subject->value),
             'versions' => $this->versions($subject->value),
             'claims' => $this->claims($subject->value),
+            'contacts' => $this->contacts($subject->value),
         ], static fn (array $part): bool => [] !== $part);
     }
 
@@ -127,9 +130,55 @@ final readonly class DirectoryPrivacy implements PersonalDataExporter, PersonalD
             'locale' => $version[0]->dimension()->locale?->toString(),
             'stage' => $version[0]->dimension()->stage->value,
             'version' => $version[0]->dimension()->version->number,
-            'content' => $this->normalizer->normalize($version[0]),
+            'content' => $this->withoutAccounts($this->normalizer->normalize($version[0]), $user),
             'refusal' => $version[0]->refusalReason(),
         ], $versions);
+    }
+
+    /**
+     * What a version says, its contact cards without the accounts of the others.
+     *
+     * @param array<string, mixed> $content
+     *
+     * @return array<string, mixed>
+     */
+    private function withoutAccounts(array $content, string $user): array
+    {
+        if (\is_array($content['contacts'] ?? null)) {
+            $content['contacts'] = array_map(static fn (mixed $contact): mixed => \is_array($contact) && $user !== ($contact['account'] ?? null) ? ['account' => null] + $contact : $contact, $content['contacts']);
+        }
+
+        return $content;
+    }
+
+    /**
+     * The contact cards of the person, each once per listing: those of every version are searched in PHP, a JSON column
+     * having no portable query.
+     *
+     * @return list<array{listing: string, public: bool, card: mixed}>
+     */
+    private function contacts(string $user): array
+    {
+        $contacts = [];
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('l.id', 'd.contacts')
+            ->from(ListingDimension::class, 'd')
+            ->join(Listing::class, 'l', Join::ON, 'l = d.root')
+            ->where('d.contacts IS NOT NULL')
+            ->orderBy('d.id')
+            ->getQuery();
+
+        /** @var array{id: ListingId, contacts: list<array<string, mixed>>} $version */
+        foreach ($query->toIterable([], AbstractQuery::HYDRATE_ARRAY) as $version) {
+            foreach ($version['contacts'] as $contact) {
+                if (ListingContact::isOf($contact, $user)) {
+                    $found = ['listing' => $version['id']->toString(), 'public' => true === ($contact['public'] ?? null), 'card' => $contact['card'] ?? null];
+                    $contacts[json_encode($found, \JSON_THROW_ON_ERROR)] = $found;
+                }
+            }
+        }
+
+        return array_values($contacts);
     }
 
     /**

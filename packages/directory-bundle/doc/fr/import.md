@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=095f59c446d4544f51ab7391defd10e4ed949768c367b6d2db8a3822bb36aa42 -->
+<!-- phil-dev source-sha256=1dcea7664159945d860931676cc4a9422df2b874577adcdcb2322026a24311ff -->
 # Importer des fiches
 
 `ListingImporter` amène dans le répertoire des fiches venues d'ailleurs — une table par sorte, un autre site —, avec les
@@ -38,7 +38,7 @@ foreach ($report->refused as $key => $reason) {
 | `author`, `editors` | Des identifiants d'utilisateur ; aucun auteur par défaut |
 | `createdAt` | Quand elle a été rédigée ; maintenant par défaut |
 | `publishedAt` | Quand elle a été publiée pour la dernière fois. `null`, la valeur par défaut, la laisse en brouillon |
-| `indexing` | Qui la trouve, tout le monde par défaut |
+| `indexing` | Qui la trouve ; par défaut, ce qu'a une nouvelle fiche du genre, `Unlisted` sauf si le genre a [`listed`](configuration.md#ce-quun-genre-ajoute) |
 | `closed`, `closedOn` | Si elle est fermée ; une date le dit |
 
 ## Ce qu'il fait
@@ -50,9 +50,27 @@ foreach ($report->refused as $key => $reason) {
   `PublishedContent::publishedAt()`. Une date à venir est refusée.
 - **Rien n'est annoncé.** `PagePublished` de content-bundle n'est pas émis : aucun flux, aucun abonné, aucun moteur de
   recherche n'apprend l'existence de fiches vieilles de plusieurs années. Ce qui se construit à partir de cet événement
-  — un index de recherche, des contenus liés — se reconstruit ensuite avec sa propre commande. - **Il vérifie ce que
-  vérifie un formulaire** : les champs, les catégories, les heures et les relations. Importez d'abord les fiches que des
-  relations nomment ; `created` donne leurs références. Qui agit n'est pas vérifié : le code qui importe décide.
+  — un index de recherche, des contenus liés — se reconstruit ensuite avec sa propre commande.
+- **Il vérifie ce que vérifie un formulaire** : les champs, les catégories, les heures et les relations. Importez d'abord
+  les fiches que des relations nomment ; `created` donne leurs références. Qui agit n'est pas vérifié : le code qui
+  importe décide.
+
+## Les pages qui étaient publiques, les prix à zéro
+
+Les anciennes pages que tout le monde trouvait le restent avec `indexing: Indexing::Listed` ; sans lui, elles répondent
+à leur adresse et quittent la liste, la recherche et le plan du site.
+
+Un prix de zéro est refusé, car bien des tables écrivent zéro pour un prix que personne ne connaît. Le code qui importe
+dit ce qu'il en est : il laisse la ligne de côté, ou écrit `'free' => true`. Un contact dont la table ne dit pas s'il est
+public est importé comme réservé, sans `public`.
+
+```php
+$price = static fn (string $label, string $amount): ?array => 0.0 === (float) $amount
+    ? null
+    : ['label' => $label, 'amount' => $amount, 'currency' => 'CAD'];
+
+$prices = array_values(array_filter([$price('Regular', $row['price']), $price('Members', $row['price_member'])]));
+```
 
 ## Le relancer
 

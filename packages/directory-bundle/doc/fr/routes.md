@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7c981891a576592cdb0e51689e9933c39bc58a9c00f653b6a1d08e580699f9c -->
+<!-- phil-dev source-sha256=80e5e02e35fb47eb84a7933db2a7fdbb39e5ba04b0f629980b895e6deebc2199 -->
 # Routes et pages
 
 ```yaml
@@ -52,7 +52,7 @@ Les pages produisent le rendu de `@PhilDirectory/index`, `show`, `form`, `editor
 | Gabarit | Variables |
 |---|---|
 | `index` | `genre`, `listings` (la page), `page` (son numéro), `next` (si une page suit), `categories` (celles du genre, `ListingCategory`), `category` (celle qui est demandée, ou `null`) |
-| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`), et avec `contact_details`, `address` et `contact` quand la fiche les a |
+| `show` | `genre`, `page`, `listing`, `data`, `related` (une liste de `RelatedListings`), `robots` (les directives aux robots, ou `null`), `fields` (les valeurs montrées), `categories`, `hours` (`OpeningHours`, ou `null`), `contacts` (les `ContactCard` publiques), `prices` (`PriceLine`), et avec `contact_details`, `address` et `contact` quand la fiche les a |
 | `form` | `genre`, `form`, `listing`, `id`, et pour une fiche qui existe, `refusal` (`DraftRefusal`, ou `null`), `online`, `confirm` (un formulaire) |
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions`, `refusal`, `publish` et `refuse` (des formulaires) |

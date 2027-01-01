@@ -27,13 +27,14 @@ use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Doctrine\GenreDataCapabilityMapping;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;
 
 /**
  * The schema of the listing table and of the table of its rows, as the ORM generates it in an application: the mapping
- * listener of content-bundle first, with `EditedByCapabilityMapping` — the only capability whose column these tests
- * read — then, when listening, the bundle's `BinaryKeysListener`.
+ * listener of content-bundle first, with the two capabilities whose columns these tests read — who wrote a
+ * version and what its genre adds —, then, when listening, the bundle's `BinaryKeysListener`.
  */
 final class ListingSchema
 {
@@ -88,7 +89,7 @@ final class ListingSchema
 
         $entityManager = new EntityManager($connection, $config);
         $events = $entityManager->getEventManager();
-        $events->addEventListener(Events::loadClassMetadata, new DimensionContentMappingListener(ContentRoots::fromClassNames([Listing::class]), [new EditedByCapabilityMapping()]));
+        $events->addEventListener(Events::loadClassMetadata, new DimensionContentMappingListener(ContentRoots::fromClassNames([Listing::class]), [new EditedByCapabilityMapping(), new GenreDataCapabilityMapping()]));
 
         if ($listening) {
             $events->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());

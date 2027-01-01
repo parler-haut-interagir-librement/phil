@@ -16,4 +16,4 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY])
-    ->ignoreErrorsOnPackages(['phil/custom-fields', 'phil/custom-fields-bundle', 'phil/moderation-bundle', 'phil/opening-hours', 'phil/opening-hours-bundle', 'phil/privacy-bundle', 'phil/resource', 'phil/search-bundle', 'phil/taxonomy-bundle'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/custom-fields', 'phil/custom-fields-bundle', 'phil/moderation-bundle', 'phil/money', 'phil/money-bundle', 'phil/opening-hours', 'phil/opening-hours-bundle', 'phil/privacy-bundle', 'phil/resource', 'phil/search-bundle', 'phil/taxonomy-bundle'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

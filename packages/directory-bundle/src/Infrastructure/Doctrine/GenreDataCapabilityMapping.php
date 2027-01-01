@@ -26,6 +26,8 @@ final class GenreDataCapabilityMapping extends CapabilityMapping
             ['fieldName' => 'fields', 'type' => 'json', 'columnName' => 'fields', 'nullable' => true],
             ['fieldName' => 'categories', 'type' => 'json', 'columnName' => 'categories', 'nullable' => true],
             ['fieldName' => 'openingHours', 'type' => 'json', 'columnName' => 'opening_hours', 'nullable' => true],
+            ['fieldName' => 'contacts', 'type' => 'json', 'columnName' => 'contacts', 'nullable' => true],
+            ['fieldName' => 'prices', 'type' => 'json', 'columnName' => 'prices', 'nullable' => true],
         ];
     }
 }

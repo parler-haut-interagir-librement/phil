@@ -1,0 +1,14 @@
+{% trans_default_domain 'phil_directory' %}
+{# A list of descriptions, not a table: each price is read with what it is for, and nothing scrolls on a small screen. #}
+<section class="phil-directory-prices">
+    <h2>{{ 'phil_directory.prices'|trans }}</h2>
+    <dl>
+        {% for price in prices %}
+            <div>
+                <dt>{{ price.label }}</dt>
+                <dd>{{ price.amount ? price.amount|format_money : 'phil_directory.price_free'|trans }}</dd>
+                {% if price.note %}<dd>{{ price.note }}</dd>{% endif %}
+            </div>
+        {% endfor %}
+    </dl>
+</section>

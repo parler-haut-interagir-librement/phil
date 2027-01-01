@@ -109,8 +109,8 @@ final class TestKernel extends Kernel
         $container->extension('phil_directory', [
             'allow_localhost' => true,
             'genres' => [
-                'shop' => ['path' => 'commerces', 'title' => 'Commerces', 'reports' => true],
-                'club' => ['path' => 'clubs', 'title' => 'Clubs'],
+                'shop' => ['path' => 'commerces', 'title' => 'Commerces', 'reports' => true, 'listed' => true],
+                'club' => ['path' => 'clubs', 'title' => 'Clubs', 'listed' => true],
             ],
             'relations' => ['meets_at' => ['from' => 'club', 'to' => 'shop', 'title' => 'Se réunit à', 'inverse_title' => 'Clubs']],
         ]);
