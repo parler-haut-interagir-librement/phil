@@ -21,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * `phil:coupons:send`: one code to each person of a file, one identifier per line, sent to them; the codes are never
- * printed. Run again with the same campaign, it sends the same codes.
+ * printed. Run again with the same campaign, it sends the codes not sent yet, or all of them with `--resend`.
  */
 #[AsCommand(name: 'phil:coupons:send', description: 'Sends a promo code to each person of a list')]
 final readonly class SendCommand
@@ -51,12 +51,15 @@ final readonly class SendCommand
         ?string $label = null,
         #[Option(description: 'Lets anyone holding a code use it, not only its recipient.')]
         bool $shared = false,
+        #[Option(description: 'Sends again the codes already sent.')]
+        bool $resend = false,
     ): int {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
 
         try {
             $terms = new Terms(0 === $maxUses ? null : $maxUses, endsAt: $this->date($endsAt), label: $label);
-            $sent = $this->distributions->distribute($campaign, $offer, $this->recipients($recipients), $terms, new CodeFormat(strtoupper($prefix), $length), !$shared);
+            $people = array_unique($this->recipients($recipients));
+            $sent = $this->distributions->distribute($campaign, $offer, $people, $terms, new CodeFormat(strtoupper($prefix), $length), !$shared, $resend);
         } catch (CouponsException $couponsException) {
             $errors->writeln(\sprintf('<error>%s</error>', OutputFormatter::escape($couponsException->getMessage())));
 
@@ -64,6 +67,10 @@ final readonly class SendCommand
         }
 
         $output->writeln(\sprintf('%d codes of the offer %s sent for the campaign %s.', \count($sent), OutputFormatter::escape($offer), $campaign));
+
+        if (\count($sent) < \count($people)) {
+            $output->writeln(\sprintf('%d already sent before were left alone; --resend sends them again.', \count($people) - \count($sent)));
+        }
 
         return Command::SUCCESS;
     }

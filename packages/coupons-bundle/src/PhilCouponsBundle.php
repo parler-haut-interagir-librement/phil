@@ -12,15 +12,18 @@ use Phil\CouponsBundle\Application\Distributions;
 use Phil\CouponsBundle\Application\Imports;
 use Phil\CouponsBundle\Application\NextOrderCoupons;
 use Phil\CouponsBundle\Domain\CodeFormat;
+use Phil\CouponsBundle\Domain\Contract\CouponDeliveries;
 use Phil\CouponsBundle\Domain\Contract\CouponStore;
 use Phil\CouponsBundle\Infrastructure\Commerce\NextOrderOnPurchase;
 use Phil\CouponsBundle\Infrastructure\Console\GenerateCommand;
 use Phil\CouponsBundle\Infrastructure\Console\ImportCommand;
 use Phil\CouponsBundle\Infrastructure\Console\SendCommand;
 use Phil\CouponsBundle\Infrastructure\Doctrine\CouponSchemaListener;
+use Phil\CouponsBundle\Infrastructure\Doctrine\DbalCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Doctrine\DbalCouponStore;
 use Phil\CouponsBundle\Infrastructure\Http\CouponLinkListener;
 use Phil\CouponsBundle\Infrastructure\Http\PendingCoupon;
+use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
 use Phil\CouponsBundle\Infrastructure\Notifications\CouponSubjects;
 use Phil\CouponsBundle\Infrastructure\Notifications\NotificationsCouponSender;
@@ -158,10 +161,14 @@ final class PhilCouponsBundle extends AbstractBundle
         if ('memory' === $config['store']) {
             $services->set(InMemoryCouponStore::class)->tag('kernel.reset', ['method' => 'reset']);
             $services->alias(CouponStore::class, InMemoryCouponStore::class)->public();
+            $services->set(InMemoryCouponDeliveries::class)->tag('kernel.reset', ['method' => 'reset']);
+            $services->alias(CouponDeliveries::class, InMemoryCouponDeliveries::class)->public();
         } else {
             $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['connection']));
             $services->set(DbalCouponStore::class)->args([$connection]);
             $services->alias(CouponStore::class, DbalCouponStore::class)->public();
+            $services->set(DbalCouponDeliveries::class)->args([$connection, new Reference(ClockInterface::class)]);
+            $services->alias(CouponDeliveries::class, DbalCouponDeliveries::class)->public();
             $services->set(CouponSchemaListener::class)
                 ->args([$connection])
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
@@ -195,7 +202,7 @@ final class PhilCouponsBundle extends AbstractBundle
         $sender = $this->sender($services, $builder, $config);
 
         if ($sender instanceof Reference) {
-            $services->set(Distributions::class)->args([$store, new Reference(Batches::class), $sender])->public();
+            $services->set(Distributions::class)->args([$store, new Reference(Batches::class), $sender, new Reference(CouponDeliveries::class)])->public();
             $services->set(SendCommand::class)
                 ->args([new Reference(Distributions::class)])
                 ->tag('console.command', ['command' => 'phil:coupons:send', 'description' => 'Sends a promo code to each person of a list']);
@@ -207,6 +214,7 @@ final class PhilCouponsBundle extends AbstractBundle
                     new Reference(NextOrderCoupons::class),
                     $config['next_order']['send'] ? $sender : null,
                     new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    new Reference(CouponDeliveries::class),
                 ])
                 ->tag('kernel.event_listener', ['event' => OrderPurchased::class]);
         }

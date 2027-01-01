@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6d8a9fbfcd12deaf5084e5a9c9b4c60592c7f6044e71a067e91314ba385e18e -->
+<!-- phil-dev source-sha256=dc04e62ab62aa9b46bae6a1a45508edae636b74d60c703312136cc7979b574b8 -->
 # Installation
 
 ```sh
@@ -16,16 +16,20 @@ d'horloge PSR-20 — FrameworkBundle en inscrit un quand `symfony/clock` est ins
 
 ## Les tables
 
-Avec le magasin par défaut, `doctrine`, le bundle garde ses offres, ses codes et leurs usages dans quatre tables de la
-connexion que nomme `connection` : `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions` et
-`phil_coupons_customer_uses`, qui garde le client de chaque usage d'un code une fois par client. Il les ajoute au
-schéma que l'ORM génère pour cette connexion, pour que les migrations les créent — la dernière aussi, après une mise à
+Avec le magasin par défaut, `doctrine`, le bundle garde ses offres, ses codes et leurs usages dans cinq tables de la
+connexion que nomme `connection` : `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions`,
+`phil_coupons_customer_uses`, qui garde le client de chaque usage d'un code une fois par client, et
+`phil_coupons_deliveries`, qui garde les codes envoyés à la personne pour qui ils ont été tirés. Il les ajoute au schéma
+que l'ORM génère pour cette connexion, pour que les migrations les créent — les deux dernières aussi, après une mise à
 jour depuis la 0.1 :
 
 ```sh
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
+
+Les codes envoyés avant la mise à jour vers la 0.2 n'ont laissé aucune trace : une campagne commencée avant elle, envoyée
+de nouveau, envoie chacun de ses codes une fois de plus.
 
 ## Les intégrations
 

@@ -301,13 +301,18 @@ final class DbalCouponStoreTest extends CouponStoreContract
         self::assertSame(128, $customers->getColumn('customer')->getLength());
         self::assertSame(128, $customers->getColumn('order_ref')->getLength());
         self::assertTrue($customers->getColumn('customer')->getNotnull());
+
+        $deliveries = $schema->getTable(CouponTables::DELIVERIES);
+        self::assertSame(['code', 'sent_at'], $this->names($deliveries->getColumns()));
+        self::assertSame(['code'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $deliveries->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertSame([32, 20], [$deliveries->getColumn('code')->getLength(), $deliveries->getColumn('sent_at')->getLength()]);
     }
 
     public function testEachMissingTableIsAdded(): void
     {
         $full = CouponTables::configure(Schema::editor()->create());
 
-        foreach ([CouponTables::OFFERS, CouponTables::CODES, CouponTables::REDEMPTIONS, CouponTables::CUSTOMER_USES] as $table) {
+        foreach ([CouponTables::OFFERS, CouponTables::CODES, CouponTables::REDEMPTIONS, CouponTables::CUSTOMER_USES, CouponTables::DELIVERIES] as $table) {
             $schema = $full->edit()->dropTableByUnquotedName($table)->create();
             self::assertFalse($schema->hasTable($table));
             self::assertTrue(CouponTables::configure($schema)->hasTable($table));
@@ -318,7 +323,7 @@ final class DbalCouponStoreTest extends CouponStoreContract
     {
         $schema = CouponTables::configure(Schema::editor()->create(), new MySQLPlatform());
 
-        foreach ([CouponTables::CODES => 'code', CouponTables::OFFERS => 'id', CouponTables::REDEMPTIONS => 'order_ref', CouponTables::CUSTOMER_USES => 'customer'] as $table => $column) {
+        foreach ([CouponTables::CODES => 'code', CouponTables::OFFERS => 'id', CouponTables::REDEMPTIONS => 'order_ref', CouponTables::CUSTOMER_USES => 'customer', CouponTables::DELIVERIES => 'code'] as $table => $column) {
             self::assertSame('utf8mb4_bin', $schema->getTable($table)->getColumn($column)->getCollation());
             self::assertSame('utf8mb4', $schema->getTable($table)->getColumn($column)->getCharset());
         }

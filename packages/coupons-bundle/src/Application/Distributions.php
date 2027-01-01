@@ -6,6 +6,7 @@ namespace Phil\CouponsBundle\Application;
 
 use Phil\CouponsBundle\Application\Contract\CouponSender;
 use Phil\CouponsBundle\Domain\CodeFormat;
+use Phil\CouponsBundle\Domain\Contract\CouponDeliveries;
 use Phil\CouponsBundle\Domain\Contract\CouponStore;
 use Phil\CouponsBundle\Domain\Coupon;
 use Phil\CouponsBundle\Domain\Exception\CouponNotSent;
@@ -15,8 +16,9 @@ use Phil\CouponsBundle\Domain\Terms;
 
 /**
  * Hands one code to each person of a list — the members of a club, the volunteers of an event — and sends it to them:
- * a campaign, named once. Each person's code is kept under the campaign's name, so that a campaign sent again, after a
- * failure for instance, sends the same codes and draws only the missing ones.
+ * a campaign, named once. Each person's code is kept under the campaign's name, and so is whether it was sent: a campaign
+ * sent again, after a failure for instance, draws only the missing codes and sends only those not sent yet. A process
+ * that stops between the two sends that one code again.
  *
  * A campaign draws no more codes than a batch of its format may hold, so that a code cannot be found by trying its
  * neighbours.
@@ -32,6 +34,7 @@ final readonly class Distributions
         private CouponStore $store,
         private Batches $batches,
         private CouponSender $sender,
+        private CouponDeliveries $deliveries,
     ) {
     }
 
@@ -40,13 +43,14 @@ final readonly class Distributions
      * @param array<string> $recipients the stable identifiers of the people, each handed one code; a repeated one once
      * @param Terms         $terms      the limits of every code, one use by default
      * @param bool          $personal   whether each code serves only the person it was sent to
+     * @param bool          $resend     whether to send again the codes already sent
      *
-     * @return list<Coupon> the coupons sent, one per person, in the order of the list
+     * @return list<Coupon> the coupons sent by this call, one per person, in the order of the list
      *
      * @throws InvalidCoupon when the campaign's name, the offer, a recipient or the size of the list cannot be
      * @throws CouponNotSent when a code cannot be sent; the codes sent before it stay sent
      */
-    public function distribute(string $campaign, string $offer, array $recipients, Terms $terms = new Terms(1), CodeFormat $format = new CodeFormat(), bool $personal = true): array
+    public function distribute(string $campaign, string $offer, array $recipients, Terms $terms = new Terms(1), CodeFormat $format = new CodeFormat(), bool $personal = true, bool $resend = false): array
     {
         if (1 !== preg_match(self::CAMPAIGN, $campaign)) {
             throw InvalidCoupon::because('A campaign is named by 1 to 64 lowercase letters, digits, ".", "_" and "-".');
@@ -76,7 +80,13 @@ final readonly class Distributions
             $source = 'send:'.$campaign.':'.hash('sha256', $recipient);
             $coupon = $this->store->findBySource($source)
                 ?? $this->batches->generate($offer, 1, $format, $personal ? $terms->forCustomer($recipient) : $terms, $source)[0];
+
+            if (!$resend && $this->deliveries->wasSent($coupon->code)) {
+                continue;
+            }
+
             $this->sender->send($coupon, $recipient);
+            $this->deliveries->recordSent($coupon->code);
             $coupons[] = $coupon;
         }
 

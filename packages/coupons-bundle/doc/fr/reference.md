@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=376ad17077f4298d9c777a342ab40e96775df04625ee6731b3fac194810b5bd4 -->
+<!-- phil-dev source-sha256=266b1d4ee4056700087e30dcd9b414d74cb57b278b7437af1f4e158bf648e0f4 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -18,6 +18,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Redemption` | Un usage d'un code par une commande passée, avec son rabais. |
 | `Domain\Refusal` | Pourquoi un code est refusé ; `translationKey()`. |
 | `Domain\Values` | Lit et écrit les valeurs gardées en JSON ; interne. |
+| `Domain\Contract\CouponDeliveries` | Quels codes ont été envoyés à la personne pour qui ils ont été tirés : `wasSent()`, `recordSent()`. |
 | `Domain\Contract\CouponStore` | Où sont gardés les offres, les coupons et leurs usages ; `usedBy()` dit si un client a utilisé un code. |
 | `Domain\Exception\CouponsException` | Toutes les exceptions du bundle. |
 | `Domain\Exception\InvalidCoupon` | Une valeur que les coupons refusent, ou une ligne gardée qu'on ne peut pas relire. |
@@ -31,9 +32,11 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Distributions` | `distribute()` remet un code à chaque personne d'une liste et le lui envoie. |
 | `Application\Contract\CouponSender` | Envoie un coupon à son destinataire. |
 | `Infrastructure\Doctrine\DbalCouponStore` | Le magasin dans quatre tables, par Doctrine DBAL. |
-| `Infrastructure\Doctrine\CouponTables` | Les tables `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions`, `phil_coupons_customer_uses`. |
+| `Infrastructure\Doctrine\DbalCouponDeliveries` | Les codes envoyés, dans une cinquième table. |
+| `Infrastructure\Doctrine\CouponTables` | Les tables `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions`, `phil_coupons_customer_uses`, `phil_coupons_deliveries`. |
 | `Infrastructure\Doctrine\CouponSchemaListener` | Ajoute les tables au schéma que l'ORM génère. |
 | `Infrastructure\Memory\InMemoryCouponStore` | Le magasin en mémoire, pour les tests. |
+| `Infrastructure\Memory\InMemoryCouponDeliveries` | Les codes envoyés, en mémoire, pour les tests. |
 | `Infrastructure\Http\CouponLinkListener` | Garde le code d'un lien dans la session. |
 | `Infrastructure\Http\PendingCoupon` | Le code qu'un lien a apporté : `get()`, `keep()`, `forget()`. |
 | `Infrastructure\Console\GenerateCommand` | `phil:coupons:generate`. |

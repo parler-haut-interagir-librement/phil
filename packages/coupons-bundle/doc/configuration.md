@@ -24,7 +24,7 @@ phil_coupons:
 | Option | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Registers the bundle's services; `false` registers none. |
-| `store` | `doctrine` | Where the offers, codes and uses are kept: `doctrine`, in four tables, or `memory`, for tests. |
+| `store` | `doctrine` | Where the offers, codes and uses are kept: `doctrine`, in five tables, or `memory`, for tests. |
 | `connection` | `default` | The Doctrine DBAL connection of the tables. |
 | `link_parameter` | `coupon` | The query parameter of a link that opens the shop with a code applied; `null` reads no link. |
 | `sender` | `null` | The service, a `CouponSender`, that sends a code to its recipient in place of the notifications; `null` sends through `phil/notifications-bundle` when it is registered, and sends nothing without it. |
