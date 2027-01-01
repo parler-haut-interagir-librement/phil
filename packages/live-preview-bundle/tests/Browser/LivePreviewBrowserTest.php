@@ -25,9 +25,9 @@ use Throwable;
  * The panel in a headless Chrome, with Turbo itself: the page replaced in place, the way back to the fields, what a
  * page may not do, the window of its own, and what the panel says when a preview cannot be seen.
  *
- * It needs a chromedriver that drives the installed Chrome, a build of Turbo 8.0.13 or later as a module, named by
- * `PHIL_TURBO_JS`, and the Stimulus and axe-core the PHIL UX kit installs in its own tests/Browser with `npm ci`; it is
- * skipped, with the reason, without them.
+ * It needs a chromedriver that drives the installed Chrome, the Turbo `npm ci` installs in this directory — or another
+ * build of it as a module, named by `PHIL_TURBO_JS` —, and the Stimulus and axe-core the PHIL UX kit installs in its own
+ * tests/Browser the same way; it is skipped, with the reason, without them.
  */
 #[CoversNothing]
 final class LivePreviewBrowserTest extends TestCase
@@ -55,10 +55,11 @@ final class LivePreviewBrowserTest extends TestCase
     #[Override]
     public static function setUpBeforeClass(): void
     {
-        $turbo = realpath((string) getenv('PHIL_TURBO_JS'));
+        $named = (string) getenv('PHIL_TURBO_JS');
+        $turbo = realpath('' === $named ? __DIR__.'/node_modules/@hotwired/turbo/dist/turbo.es2017-esm.js' : $named);
 
         if (false === $turbo || !is_file($turbo)) {
-            self::markTestSkipped('PHIL_TURBO_JS names no build of Turbo.');
+            self::markTestSkipped('' === $named ? 'Run npm ci in tests/Browser to install Turbo.' : 'PHIL_TURBO_JS names no build of Turbo.');
         }
 
         $modules = self::modules();

@@ -15,13 +15,16 @@ node --import ./tests/js/register.mjs --test tests/js
 | `tests/js` | What the panel sends, how it reads the answers, why a preview is empty, and the way from the preview to the form. |
 | `tests/Browser` | The panel in Chrome, with Turbo itself: the page replaced in place, the clicks, the scripts that do not run, the window, a frame the browser refuses, a session that ends, and axe-core in light, dark and forced colors. |
 
-The browser suite needs a chromedriver, the npm packages of the browser suite of `phil/ux-kit-bundle`, and a build of
-Turbo 8.0.13 or later as a module, such as the one AssetMapper downloads to `assets/vendor/@hotwired/turbo/`. It is
-skipped without them:
+The browser suite needs a chromedriver, the npm packages of the browser suite of `phil/ux-kit-bundle`, and the Turbo of its
+own lock file. It is skipped without them:
 
 ```sh
-PHIL_TURBO_JS=assets/vendor/@hotwired/turbo/turbo.index.js vendor/bin/phpunit --no-configuration tests/Browser
+npm ci --ignore-scripts --prefix tests/Browser
+vendor/bin/phpunit --no-configuration tests/Browser
 ```
+
+`PHIL_TURBO_JS` names another build to try, 8.0.13 or later, as a module: the one AssetMapper downloads to
+`assets/vendor/@hotwired/turbo/`, for example.
 
 The suite passes with Turbo 8.0.23 in Chrome. The preview, the clicks, the window and the refused frames were tried once
 in Firefox 162, without a suite. Safari is not tried yet. No test needs a database server.
