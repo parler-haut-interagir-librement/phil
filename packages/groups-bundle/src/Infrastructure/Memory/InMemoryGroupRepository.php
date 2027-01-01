@@ -102,7 +102,7 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     public function members(string $groupId, int $limit, int $offset): array
     {
         $members = $this->withStatus($groupId, MembershipStatus::Active);
-        usort($members, static fn (Membership $one, Membership $other): int => [self::rank($one->role()), $one->changedAt(), $one->member()] <=> [self::rank($other->role()), $other->changedAt(), $other->member()]);
+        usort($members, static fn (Membership $one, Membership $other): int => [self::rank($one->role()), $one->joinedAt(), $one->member()] <=> [self::rank($other->role()), $other->joinedAt(), $other->member()]);
 
         return \array_slice($members, $offset, $limit);
     }

@@ -306,6 +306,7 @@ final readonly class Groups
                     'role' => $membership->role()->value,
                     'status' => $membership->status()->value,
                     'changed_at' => $membership->changedAt()->format(\DATE_ATOM),
+                    'joined_at' => $membership->joinedAt()?->format(\DATE_ATOM),
                 ];
             }
         }

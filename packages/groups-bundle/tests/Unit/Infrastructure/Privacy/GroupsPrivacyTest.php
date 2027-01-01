@@ -39,7 +39,7 @@ final class GroupsPrivacyTest extends TestCase
 
         self::assertSame('groups', $privacy->module()->value);
         self::assertSame([
-            'memberships' => [['group' => 'Chess club', 'role' => 'member', 'status' => 'active', 'changed_at' => '2026-12-02T10:00:00-05:00']],
+            'memberships' => [['group' => 'Chess club', 'role' => 'member', 'status' => 'active', 'changed_at' => '2026-12-02T10:00:00-05:00', 'joined_at' => '2026-12-02T10:00:00-05:00']],
             'attendance' => [['meeting' => 'Game', 'occurrence' => '2026-12-02T00:00:00Z', 'present' => true, 'recorded_at' => '2026-12-02T10:00:00-05:00']],
         ], $privacy->export($bo));
 
@@ -56,6 +56,15 @@ final class GroupsPrivacyTest extends TestCase
         self::assertSame([], $privacy->export($bo));
         self::assertCount(2, $privacy->export(DataSubject::fromString('cy')));
         self::assertEquals($report, $privacy->erase($bo));
+    }
+
+    public function testAnInvitationIsExportedWithoutADateOfArrival(): void
+    {
+        $world = new World();
+        $chess = $world->groups->create('ana', 'chess', 'Chess club');
+        $world->groups->invite($chess->id(), 'ana', 'bo');
+
+        self::assertSame([['group' => 'Chess club', 'role' => 'member', 'status' => 'invited', 'changed_at' => '2026-12-02T10:00:00-05:00', 'joined_at' => null]], $world->groups->export('bo')['memberships']);
     }
 
     public function testEveryMembershipAndEveryAttendanceIsExported(): void

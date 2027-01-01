@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eba9495f69af56243d20d62e88d40cbcf309134262b25d405cc13162887a208e -->
+<!-- phil-dev source-sha256=ff135f393c5f146013e532788b37276f8ed831d726a890d62f0acac74a1a829c -->
 # Installation
 
 ```sh
@@ -63,6 +63,16 @@ par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. Po
 octets : leurs colonnes gardent la valeur par défaut.
 
 ### Mise à niveau depuis 0.5
+
+`phil_groups_membership` gagne la colonne `joined_at`. `doctrine:migrations:diff` écrit la migration, sur toutes les
+bases, et laisse la colonne vide : ajoutez cette instruction à la suite, à la main.
+
+```sql
+UPDATE phil_groups_membership SET joined_at = changed_at WHERE status = 'active';
+```
+
+Un membre dont le rôle a changé avant prend la date de ce changement, la seule gardée. Exécutez la migration avant que
+le nouveau code serve une page : sans la colonne, toute lecture d'une adhésion échoue.
 
 Avant la 0.6, deux organisateurs qui partaient en même temps pouvaient laisser un groupe sans organisateur. Trouvez ces
 groupes :

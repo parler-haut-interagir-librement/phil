@@ -161,7 +161,7 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
             ->setParameter('organizer', GroupRole::Organizer->value)
             ->setParameter('co', GroupRole::CoOrganizer->value)
             ->orderBy('rank')
-            ->addOrderBy('m.changedAt')
+            ->addOrderBy('m.joinedAt')
             ->addOrderBy('m.member')
             ->setMaxResults($limit)
             ->setFirstResult($offset)

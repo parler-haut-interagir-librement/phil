@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=befdde819d9156b6ea073e8c9096856ee1c8658537e901d989a0c7faba2d0eb7 -->
+<!-- phil-dev source-sha256=8e589a201177420a760428374a8c19e956a91acf113df0cd0489a9096debff38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,15 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.6.0-alpha.
 
+**À la mise à niveau** : sur toutes les bases, PostgreSQL compris, exécutez la migration que le prochain
+`doctrine:migrations:diff` écrit, après y avoir ajouté l'instruction qui remplit `joined_at`, avant que le nouveau code
+serve une page. Voir [Mise à niveau depuis 0.5](doc/fr/installation.md#mise-à-niveau-depuis-05).
+
+### Ajouté
+
+- `Membership::joinedAt()`, la date d'arrivée d'un membre, qu'un changement de rôle laisse telle quelle ; l'export d'une
+  personne la donne sous `joined_at`.
+
 ### Modifié
 
 - **Rupture** : `GroupRepositoryInterface` gagne `transactional()`, `lock()` et `currentMembership()` : un magasin à
@@ -22,6 +31,8 @@ La prochaine version est la 0.6.0-alpha.
   organisateur : chaque changement d'un groupe attend l'autre et relit les rôles.
 - Créer ou supprimer un groupe se fait en entier ou pas du tout : un échec au milieu laissait un groupe sans
   organisateur, ou sans ses rencontres.
+- Les membres d'un groupe sont listés par date d'arrivée, comme la doc le dit : un changement de rôle les envoyait à la
+  fin.
 - Deux effacements de la même personne en même temps annoncent une seule fois chaque adhésion et chaque groupe resté
   sans organisateur.
 
