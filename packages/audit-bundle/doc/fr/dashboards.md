@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f48fc84b4e499d6934d25ed69b6d9a1eab9b2535cbccd6ddd81eb84d3bdacb05 -->
+<!-- phil-dev source-sha256=c4f6f6dfe8f55e3b7a787e37696623354cc8a4940502da77d4ad8f2852f77d69 -->
 # Alimenter les tableaux de bord
 
 La piste est le registre; un tableau de bord en est une vue. L'alimentation envoie les faits de chaque ligne — où elle
@@ -59,7 +59,9 @@ l'entourent, n'est donc jamais sautée — ce qu'une alimentation fondée sur le
   l'exécution suivante l'envoie de nouveau. Un récepteur qui garde le couple `segment` et `sequence` écarte une ligne
   qu'il a déjà.
 - **Bornée.** `feed(?array $segments = null, int $max = PHP_INT_MAX)` envoie au plus `$max` lignes; l'exécution suivante
-  reprend là où elle s'est arrêtée. `lag($segment)` dit combien de lignes d'un segment attendent, lu sur la clé.
+  reprend là où elle s'est arrêtée. `lag($segment)` dit combien de lignes d'un segment attendent, lu sur la clé. La
+  limite est partagée entre les segments, pour que chacun avance à chaque exécution : gardez `--max` au-dessus du nombre
+  de segments.
 - **Nommée.** Deux alimentations vers deux destinations gardent deux jeux d'emplacements, selon leur `name`.
 
 Exécutez-la depuis un planificateur :
@@ -126,6 +128,10 @@ faits sous `phil.audit.*` : `phil.audit.segment`, `phil.audit.sequence` (un enti
 `ExportFailed`. Les redirections ne sont jamais suivies (`max_redirects: 0`) : un collecteur qui répond `3xx` fait
 échouer le lot, de sorte que les faits et les en-têtes, une autorisation comprise, n'atteignent jamais un autre hôte.
 L'exportateur a besoin de `symfony/http-client` et de `phil/url`.
+
+Un collecteur peut répondre `200` et refuser des enregistrements : l'exportateur inscrit une erreur avec leur nombre,
+leur segment et la raison donnée, et ne les renvoie pas, comme le demande OTLP. Le journal d'audit les garde. Une fois
+le collecteur corrigé, une alimentation sous un autre `name` renvoie tout.
 
 Le point de terminaison est lu par `phil/url` pendant la compilation du conteneur, et un point refusé l'arrête :
 `http` ou `https`, un nom d'hôte d'au moins deux étiquettes, comme `collector.internal`, ou `localhost` pour un

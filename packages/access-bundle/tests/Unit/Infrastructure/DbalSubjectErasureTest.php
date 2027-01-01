@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\AccessBundle\Tests\Unit\Infrastructure;
 
+use Closure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
 use Phil\AccessBundle\Domain\Exception\InvalidAccess;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
@@ -57,11 +59,43 @@ final class DbalSubjectErasureTest extends TestCase
         }
     }
 
+    public function testAFailureInOnePartitionLeavesThemAllAsTheyWere(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $clock = new MockClock('2026-12-25 12:00:00 UTC');
+
+        foreach (new DbalTupleStore($connection, $clock, 'tuples')->schemaUpdate() as $sql) {
+            $connection->executeStatement($sql);
+        }
+
+        $bob = ResourceReference::of('member', 'bob');
+
+        foreach (['', 'acme', 'globex'] as $partition) {
+            new DbalTupleStore($connection, $clock, 'tuples', new FixedPartition($partition))->update([], [new RelationTuple(ResourceReference::of('team', 't1'), 'member', Subject::of($bob))]);
+        }
+
+        $connection->executeStatement("CREATE TRIGGER refuse BEFORE DELETE ON tuples WHEN OLD.scope = 'globex' BEGIN SELECT RAISE(ABORT, 'refused'); END");
+        $erasure = new DbalSubjectErasure($connection, 'tuples', new DbalTuplePartitions($connection, 'tuples'));
+
+        try {
+            $erasure->forget($bob, ['team']);
+            self::fail('The failure of a partition was lost.');
+        } catch (DriverException $driverException) {
+            self::assertStringContainsString('refused', $driverException->getMessage());
+        }
+
+        self::assertSame(['', 'acme', 'globex'], $connection->fetchFirstColumn('SELECT scope FROM tuples ORDER BY scope'));
+
+        $connection->executeStatement('DROP TRIGGER refuse');
+        self::assertSame(3, $erasure->forget($bob, ['team']));
+    }
+
     public function testACountTheDriverGivesAsTextIsANumber(): void
     {
         $connection = self::createStub(Connection::class);
         $connection->method('executeStatement')->willReturn('2');
         $connection->method('fetchFirstColumn')->willReturn(['acme']);
+        $connection->method('transactional')->willReturnCallback(static fn (Closure $work): mixed => $work($connection));
 
         self::assertSame(4, new DbalSubjectErasure($connection, 'tuples', new DbalTuplePartitions($connection, 'tuples'))->forget(ResourceReference::of('member', 'bob'), ['team']));
     }

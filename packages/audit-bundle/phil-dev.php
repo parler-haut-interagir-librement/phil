@@ -8,9 +8,9 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
-        // The suggested packages: Symfony AI Mate in Integration, Doctrine ORM, phil/url and phil/tenancy-bundle where the
-        // bundle wires them, each only when installed.
-        'integrations' => ['Integration', 'Infrastructure/DependencyInjection', 'Infrastructure/Doctrine', 'Infrastructure/Export', 'Infrastructure/Tenancy'],
+        // The suggested packages: Symfony AI Mate in Integration, Doctrine ORM, phil/url, phil/privacy-bundle and
+        // phil/tenancy-bundle where the bundle wires them, each only when installed.
+        'integrations' => ['Integration', 'Infrastructure/DependencyInjection', 'Infrastructure/Doctrine', 'Infrastructure/Export', 'Infrastructure/Privacy', 'Infrastructure/Tenancy'],
     ],
     'infection' => [
         'mutators' => [

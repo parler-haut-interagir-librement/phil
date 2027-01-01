@@ -22,6 +22,13 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 ### Added
 
 - The port `OwnerTokens`, which reads and deletes every token of an owner; both stores of the bundle implement it.
+- `ScopeVoter` gives the reason of its vote, which the profiler shows: the scope that is missing, or a request that no
+  API token authenticates.
+
+### Fixed
+
+- On the members' page, two tokens of the same name no longer have the same "Revoke" button for a screen reader: it also
+  reads the creation date and the identifier. A copy of `_tokens.html.twig` takes the new text of the button.
 
 ### Changed
 

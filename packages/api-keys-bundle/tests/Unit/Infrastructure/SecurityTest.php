@@ -39,6 +39,7 @@ use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -308,6 +309,22 @@ final class SecurityTest extends TestCase
         $withoutScopes = new PostAuthenticationToken(new InMemoryUser('alice', null), 'api', []);
         $withoutScopes->setAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE, 'AAAAAAAAAAAA');
         self::assertSame(VoterInterface::ACCESS_DENIED, new ScopeVoter(true)->vote($withoutScopes, 'projects:read', [ScopeVoter::ATTRIBUTE]), 'a token is never another authentication');
+    }
+
+    public function testTheVoterSaysWhy(): void
+    {
+        $session = new UsernamePasswordToken(new InMemoryUser('alice', null), 'main');
+        $reasons = static function (ScopeVoter $voter, TokenInterface $token, string $scope): array {
+            $vote = new Vote();
+            $voter->vote($token, $scope, [ScopeVoter::ATTRIBUTE], $vote);
+
+            return $vote->reasons;
+        };
+
+        self::assertSame(['The token holds the scope "projects:read".'], $reasons(new ScopeVoter(), $this->apiToken(['projects:read']), 'projects:read'));
+        self::assertSame(['The token does not hold the scope "projects:write".'], $reasons(new ScopeVoter(), $this->apiToken(['projects:read']), 'projects:write'));
+        self::assertSame(['The request is not authenticated by an API token.'], $reasons(new ScopeVoter(), $session, 'projects:read'));
+        self::assertSame(['Another authentication is let through.'], $reasons(new ScopeVoter(true), $session, 'projects:read'));
     }
 
     public function testOtherAuthenticationsAreDeniedUnlessLetThrough(): void

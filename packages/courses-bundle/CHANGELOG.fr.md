@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f7bd7a40f8af3718c843f67db50bc7f8b9713d7a4645d3e2f33f0ff902df453 -->
+<!-- phil-dev source-sha256=ab49916bc2fb04c5482254f13003188128f0f292152df6a33d5880ae8fb9e394 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -79,6 +79,8 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 - Les dépendances de développement prennent `phil/certificates-bundle` 0.5, sa dernière version de sécurité, et aucune
   antérieure.
 - Refuse `phil/certificates-bundle` avant la 0.5, sa dernière version de sécurité, quand il est installé.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## 0.10.0-alpha - 2026-12-29
 

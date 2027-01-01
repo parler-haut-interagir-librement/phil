@@ -15,7 +15,7 @@ Every public type of the package, with its role.
 | `EraseMode` | `Delete`, the default, and `Anonymize`. |
 | `Notice` and `NoticeKind` | A warning or a reminder to send, with its keep-alive token. |
 | `KeepAliveTokens` and `KeepAliveClaim` | The tokens of the keep-alive link, and what a verified one says. |
-| `RunReport` | What a run did: accounts looked at, actions, failures, completeness. |
+| `RunReport` | What a run did: accounts looked at, actions, failures, completeness, and the accounts whose event a listener failed to take. |
 | `ExemptTags` | An exemption rule on the tags of the snapshot. |
 | `SharedGuardianActivity` | An exemption rule that shares activity between a child's account and its guardians'. |
 | `InMemoryLifecycleStateStore` | The states in memory. |

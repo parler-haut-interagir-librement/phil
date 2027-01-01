@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2a18b9339ce5525f721290e4704de409c04c5978dd035c189e72d78eba9f1f2 -->
+<!-- phil-dev source-sha256=72944e80dd289601e0c97cf279ecb91476e6b9168edb91a33c2eeb98ed32c7a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.4-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`audit`, retirez-le, ou réglez `phil_audit.privacy: false` : phil/privacy-bundle refuse deux modules du même nom. Relisez
+un premier export avant de le remettre.
+
+### Ajouté
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, ce qu'une personne a fait et ce qui a touché son compte sont dans
+  l'export de ses données. Son effacement appelle votre `PersonalValueEraser`, nommé par
+  `sources.doctrine.personal_values_eraser` ; les lignes et l'identifiant du compte restent, et le rapport le dit. Voir
+  [La demande d'une personne](doc/fr/commitments-and-erasure.md#la-demande-dune-personne).
 
 ### Modifié
 
@@ -17,6 +28,14 @@ La prochaine version est la 0.4.4-alpha.
   elle-même `phil/ddd-bundle` l'exige dans son propre `composer.json`.
 - Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4.
+
+### Corrigé
+
+- `OtlpLogExporter` lit la réponse du collecteur : les faits qu'il refuse en répondant `200` sont inscrits au journal
+  comme une erreur, avec leur nombre, leur segment et la raison donnée. Ils manquaient au tableau de bord sans que rien
+  ne le dise. Le bundle exige maintenant `psr/log` et `ext-mbstring`.
+- `DashboardFeed::feed()` partage sa limite entre les segments. Les premiers, quand ils la remplissaient toujours,
+  empêchaient les autres d'être envoyés.
 
 ## 0.4.3-alpha - 2026-12-29
 

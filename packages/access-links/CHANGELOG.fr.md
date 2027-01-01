@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18988f9ab6aa55559804b3b31989791b06fc7c15a30a18df7bea6e4d8ba859e5 -->
+<!-- phil-dev source-sha256=b24880958b1d86db1ea8f05131274afe3083b380c00633242df4f2ccb143957c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/access-links` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Un lien personnel porte son paramètre une seule fois, même si l'adresse de la page l'avait déjà.
 
 ## 0.3.0-alpha - 2026-12-26
 

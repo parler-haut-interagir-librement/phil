@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04bf487328726c0f6b67f36d09dc5aaff9c576be6658ea7677518e7b1ec7b41a -->
+<!-- phil-dev source-sha256=90a859b2b037b579ef4bacd627f5d3d177b99493149a4768c5b67040126df29e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,8 @@ prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ### Corrigé
 

@@ -9,6 +9,7 @@ use Phil\AccessLinks\Exception\InvalidToken;
 use Phil\AccessLinks\LinkFormat;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LinkFormat::class)]
@@ -26,6 +27,26 @@ final class LinkFormatTest extends TestCase
         $format = new LinkFormat(Url::fromString('https://events.example:8443/fr/rsvp?lang=fr'), 't');
 
         self::assertSame('https://events.example:8443/fr/rsvp?lang=fr&t='.self::TOKEN, $format->for(self::TOKEN)->toString());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function pagesWithTheParameter(): iterable
+    {
+        yield 'the parameter first' => ['?token=OLD&from=card', '?from=card&token='];
+        yield 'the parameter between others' => ['?a=1&token=OLD&b=%20x', '?a=1&b=%20x&token='];
+        yield 'the parameter written otherwise' => ['?t%6Fken=OLD', '?token='];
+        yield 'the parameter without a value' => ['?token', '?token='];
+        yield 'the parameter twice' => ['?token=A&token=B', '?token='];
+        yield 'another name that starts like it' => ['?tokens=1', '?tokens=1&token='];
+        yield 'its name as a value' => ['?q=token', '?q=token&token='];
+    }
+
+    #[DataProvider('pagesWithTheParameter')]
+    public function testTheParameterIsCarriedOnce(string $query, string $expected): void
+    {
+        self::assertSame('https://shop.example/open'.$expected.self::TOKEN, new LinkFormat(Url::fromString('https://shop.example/open'.$query))->for(self::TOKEN)->toString());
     }
 
     public function testAPageOnLocalhostKeepsItsHost(): void

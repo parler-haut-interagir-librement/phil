@@ -24,6 +24,7 @@ use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
 use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Tests\Unit\Fixture\InMemoryAuditRows;
 use Phil\AuditBundle\Tests\Unit\Fixture\JsonSerializer;
+use Phil\AuditBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\Url\Exception\InvalidUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -229,6 +230,77 @@ final class ExportTest extends TestCase
         $this->expectException(ExportFailed::class);
         $this->expectExceptionMessageIsOrContains('1 fact(s) could not be sent to the collector: unreachable');
         new OtlpLogExporter(new MockHttpClient(static fn (): never => throw new TransportException('unreachable')), 'https://collector.internal/v1/logs', 'shop')->export([$first]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<string, mixed>}>
+     */
+    public static function partialAnswers(): iterable
+    {
+        $place = ['segment' => 'orders', 'first' => 1, 'last' => 2, 'sent' => 2];
+        $rejected = 'The collector rejected audit facts; they are not sent again.';
+
+        yield 'a count written as text' => ['{"partialSuccess":{"rejectedLogRecords":"3","errorMessage":"too old"}}', 'error', ['message' => $rejected, 'rejected' => 3, 'reason' => 'too old'] + $place];
+        yield 'a count written as a number' => ['{"partialSuccess":{"rejectedLogRecords":1}}', 'error', ['message' => $rejected, 'rejected' => 1, 'reason' => ''] + $place];
+        yield 'a warning of the collector' => ['{"partialSuccess":{"rejectedLogRecords":"0","errorMessage":"use gRPC"}}', 'warning', ['message' => 'The collector took the audit facts with a warning.', 'rejected' => 0, 'reason' => 'use gRPC'] + $place];
+        yield 'a warning without a count' => ['{"partialSuccess":{"errorMessage":"use gRPC"}}', 'warning', ['message' => 'The collector took the audit facts with a warning.', 'rejected' => 0, 'reason' => 'use gRPC'] + $place];
+        yield 'a long reason on several lines' => ['{"partialSuccess":{"rejectedLogRecords":"1","errorMessage":"a\\r\\nb\\u0000'.str_repeat('é', 5000).'"}}', 'error', ['message' => $rejected, 'rejected' => 1, 'reason' => 'a b '.str_repeat('é', 195).'…'] + $place];
+    }
+
+    /**
+     * @param array<string, mixed> $expected
+     */
+    #[DataProvider('partialAnswers')]
+    public function testTheFactsTheCollectorRejectsAreLogged(string $answer, string $level, array $expected): void
+    {
+        $logger = new RecordingLogger();
+
+        new OtlpLogExporter(new MockHttpClient(new MockResponse($answer)), 'https://collector.internal/v1/logs', 'shop', logger: $logger)->export($this->facts());
+
+        self::assertCount(1, $logger->records);
+        [$loggedLevel, $message, $context] = $logger->records[0];
+        self::assertSame($level, $loggedLevel);
+        self::assertEquals($expected, ['message' => $message] + $context);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function plainAnswers(): iterable
+    {
+        yield 'nothing' => [''];
+        yield 'an empty object' => ['{}'];
+        yield 'text' => ['OK'];
+        yield 'a number' => ['7'];
+        yield 'an empty partial success' => ['{"partialSuccess":[]}'];
+        yield 'a partial success that is text' => ['{"partialSuccess":"no"}'];
+        yield 'nothing rejected' => ['{"partialSuccess":{"rejectedLogRecords":"0","errorMessage":""}}'];
+        yield 'a negative count' => ['{"partialSuccess":{"rejectedLogRecords":-1}}'];
+        yield 'a count that is no number' => ['{"partialSuccess":{"rejectedLogRecords":true,"errorMessage":[]}}'];
+    }
+
+    #[DataProvider('plainAnswers')]
+    public function testAnAnswerWithoutARejectionLogsNothing(string $answer): void
+    {
+        $logger = new RecordingLogger();
+
+        new OtlpLogExporter(new MockHttpClient(new MockResponse($answer)), 'https://collector.internal/v1/logs', 'shop', logger: $logger)->export($this->facts());
+
+        self::assertSame([], $logger->records);
+    }
+
+    public function testAnAnswerCutShortLeavesTheBatchSent(): void
+    {
+        $logger = new RecordingLogger();
+        $cut = new MockResponse((static function (): iterable {
+            yield '{"partial';
+
+            throw new TransportException('Connection reset.');
+        })());
+
+        new OtlpLogExporter(new MockHttpClient($cut), 'https://collector.internal/v1/logs', 'shop', logger: $logger)->export($this->facts());
+
+        self::assertSame([['warning', 'The answer of the collector could not be read; the audit facts are taken as received.', ['segment' => 'orders', 'first' => 1, 'last' => 2, 'sent' => 2]]], $logger->records);
     }
 
     public function testACollectorThatRedirectsFailsTheBatchWithoutFollowing(): void

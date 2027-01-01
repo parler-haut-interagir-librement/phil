@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53f27cb1b96e250c1785fc0b5336aa107967ad243ff34e94c39ea95fc6cf1b57 -->
+<!-- phil-dev source-sha256=2366ad80d578af6ba60c6917c101ee8946d7fb3af0103080730333e80c1aa5aa -->
 # Liens
 
 ## Le jeton
@@ -39,7 +39,7 @@ $format->for($token);   // https://events.example/rsvp?lang=fr&token=…
 ```
 
 Le paramètre est composé de 1 à 32 lettres minuscules, chiffres et soulignés ; la page n'a pas de fragment ; seul un
-jeton est porté. Servez la page avec `Referrer-Policy: no-referrer`, pour qu'un lien sortant de la page ne transmette pas
+jeton est porté. Un paramètre de ce nom déjà dans l'adresse de la page est remplacé. Servez la page avec `Referrer-Policy: no-referrer`, pour qu'un lien sortant de la page ne transmette pas
 le jeton à un autre site, et avec `Cache-Control: private, no-store`.
 
 ## Les liens émis de nouveau

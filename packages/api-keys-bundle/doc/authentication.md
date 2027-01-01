@@ -118,6 +118,7 @@ $this->denyAccessUnlessGranted(ScopeVoter::ATTRIBUTE, 'projects:write');
 
 A request authenticated otherwise than by a personal token — a session, an access token of another handler — is
 denied, unless `other_authentications: true` lets any signed-in user through. Nobody signed in is always denied.
+The voter gives the reason of its vote to the profiler; the visitor never reads it.
 
 Since the scopes are in `oauth2_scope`, Symfony's own `OAUTH2_SCOPE(projects:write)` attribute works too, with
 `#[IsGranted]`; its denial is answered by the firewall with the `insufficient_scope` challenge.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f57bfefee5e1dd359e77451052b67e673942e3093fa32180fe2be7900ccc672 -->
+<!-- phil-dev source-sha256=db28978500a9327233782242d4c191753c73e1f30de6fe93b25049e8a62db333 -->
 # Configuration
 
 ```yaml
@@ -35,10 +35,12 @@ phil_audit:
 | `workflow_segment` | `null` | Le segment où sont consignées les transitions terminées des sujets `Auditable` d'un workflow; il exige `serializer`, et la construction du conteneur échoue sans lui |
 | `site_segments` | `false` | Si les lignes de chaque locataire vont dans un segment qui lui est propre, chaîné, ancré et vérifié séparément ([sites.md](sites.md)) |
 | `transaction_id` | `false` | Si chaque événement porte, dans sa charge sous `transaction_id`, l'identifiant aléatoire de la requête, de la commande ou du message traité par un worker auquel il appartient, porté jusqu'aux workers par un `TransactionStamp` ([sources.md](sources.md#une-unité-de-travail)) |
-| `sources.doctrine` | éteinte | Les changements des entités `Auditable`, dans `segment` (`entities`) ; `ignore` nomme les champs laissés hors de toute entité ; `personal_values` est l'identifiant de service d'un `PersonalValueKeeper` ([sources.md](sources.md#doctrine)) |
+| `sources.doctrine` | éteinte | Les changements des entités `Auditable`, dans `segment` (`entities`) ; `ignore` nomme les champs laissés hors de toute entité ; `personal_values` est l'identifiant de service d'un `PersonalValueKeeper` ([sources.md](sources.md#doctrine)) ; `personal_values_eraser` est celui du `PersonalValueEraser` qu'appelle une demande d'effacement ([commitments-and-erasure.md](commitments-and-erasure.md#la-demande-dune-personne)) |
 | `sources.security` | éteinte | Les connexions, les échecs, les déconnexions et les changements d'utilisateur, dans `segment` (`security`) |
 | `sources.console` | éteinte | La fin de chaque commande et son code de sortie, dans `segment` (`console`), sauf les noms de `exclude` |
 | `sources.messenger` | éteinte | Les messages envoyés, traités et en échec, dans `segment` (`messages`), sauf les classes de `exclude` |
+| `privacy` | allumée | Si la piste répond aux demandes d'accès et d'effacement de `phil/privacy-bundle`, quand il est installé |
+| `privacy.account_type` | `account` | Le type de fiche des lignes qui portent sur le compte d'une personne |
 | `purge` | éteinte | La purge des segments dont la dernière ligne est plus vieille que la durée de conservation, chacun retiré en entier une fois qu'une ancre le tient ; elle demande `serializer` et un lecteur d'ancres, et la construction du conteneur échoue sans eux ([purge.md](purge.md)) |
 | `purge.older_than` | `null` | La durée de conservation, une durée ISO 8601 au-dessus de zéro comme `P7Y` ; sans elle, `phil:audit:purge` demande `--older-than` |
 | `purge.segment` | `audit.purges` | Le segment de service où chaque purge est consignée, jamais purgé, et lu par la vérification même quand la purge est éteinte |
@@ -90,6 +92,7 @@ Avec une connexion :
 | `FeedOnRecorded` | non | Avec une alimentation et `dispatch_bus` : un *handler* de `AuditRecorded` |
 | `TransactionIds`, alias `TransactionScope` | non | Avec `transaction_id` : sur `kernel.request` et `kernel.terminate`, `console.command` et `console.terminate`, et les événements de message du worker, en premier et en dernier ; estampille un message envoyé à un transport, et ouvre l'unité de son tampon sur le worker ; remis à zéro avec le conteneur |
 | `EntityChangeListener` | non | Avec `sources.doctrine` : `onFlush` et `postFlush` sur chaque connexion |
+| `AuditPrivacy` | non | Avec `phil/privacy-bundle` et `privacy` : son exportateur et son effaceur |
 | `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | non | Avec `sources.security`, `sources.console`, `sources.messenger` |
 
 Ne faites pas de `CanonicalSerializer` l'alias d'une seule implémentation si vous prévoyez plus d'une version : chaque

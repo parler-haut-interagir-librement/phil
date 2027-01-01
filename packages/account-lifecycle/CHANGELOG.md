@@ -8,7 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading:** give a logger to `LifecycleRunner`, its last argument, and add `RunReport::$undelivered` to an alert
+that reads `failures`: a listener that fails is no longer there.
+
+### Security
+
+- An erasure that failed after it had removed the account is taken up again at the next run. The state was dropped
+  because the account was gone, and what the eraser had left stayed for good.
+
+### Added
+
+- `RunReport::$undelivered` names the accounts whose event a listener failed to take, and `LifecycleRunner` takes a
+  PSR-3 logger, which records it. The package now requires `psr/log`.
 
 ### Changed
 
@@ -17,6 +30,10 @@ The next version is 0.1.2-alpha.
   `Phil\Ddd\Event\DomainEvent`, whose `occurredAt()` gives their `occurredAt`. `InvalidAccount` implements
   `Phil\Ddd\Exception\DomainError`; `InvalidPolicy`, `InvalidKeys` and `StaleLifecycleState`, settings and a concurrent
   write, stay as they were.
+
+### Fixed
+
+- A listener that fails no longer makes the account a failure of the run: the action was done, and is counted.
 
 ## 0.1.1-alpha - 2026-12-16
 

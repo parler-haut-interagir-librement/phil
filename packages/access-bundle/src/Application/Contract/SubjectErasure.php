@@ -13,7 +13,8 @@ use Phil\Resource\ResourceReference;
 interface SubjectErasure
 {
     /**
-     * Deletes the tuples given to `$subject`, itself or a set of it, on objects of `$kinds`; the others stay.
+     * Deletes the tuples given to `$subject`, itself or a set of it, on objects of `$kinds`; the others stay. All
+     * or nothing: when it throws, nothing was deleted, and calling it again finishes the work.
      *
      * @param non-empty-list<string> $kinds the kinds of the objects
      *

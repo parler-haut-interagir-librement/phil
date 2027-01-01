@@ -12,6 +12,7 @@ use Phil\AgeGate\AssuranceMethod;
 use Phil\AgeGate\Exception\InvalidAgeSignal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -43,11 +44,27 @@ final class AgeSignalTest extends TestCase
     }
 
     /**
+     * @param list<string> $order
+     */
+    #[TestWith([['bracket', 'method', 'observedAt']])]
+    #[TestWith([['bracket', 'observedAt', 'method']])]
+    #[TestWith([['method', 'bracket', 'observedAt']])]
+    #[TestWith([['method', 'observedAt', 'bracket']])]
+    #[TestWith([['observedAt', 'bracket', 'method']])]
+    #[TestWith([['observedAt', 'method', 'bracket']])]
+    public function testAStoredSignalReadsBackInAnyOrder(array $order): void
+    {
+        $data = ['bracket' => '14-17', 'method' => 'self-declaration', 'observedAt' => '2026-12-09T18:30:00Z'];
+
+        self::assertSame($data, AgeSignal::fromArray(array_replace(array_flip($order), $data))->toArray());
+    }
+
+    /**
      * @return iterable<string, array{mixed, string}>
      */
     public static function malformed(): iterable
     {
-        $keys = 'the keys are bracket, method and observedAt, in that order';
+        $keys = 'the keys are bracket, method and observedAt';
         $strings = 'every value is a string';
         $moment = 'the moment is not written 2026-12-09T18:30:00Z';
         $good = ['bracket' => '14-17', 'method' => 'self-declaration', 'observedAt' => '2026-12-09T18:30:00Z'];
@@ -56,7 +73,9 @@ final class AgeSignalTest extends TestCase
         yield 'a list' => [['14-17', 'self-declaration', '2026-12-09T18:30:00Z'], $keys];
         yield 'a key missing' => [['bracket' => '14-17', 'method' => 'self-declaration'], $keys];
         yield 'a key more' => [[...$good, 'birthDate' => '2010-01-01'], $keys];
-        yield 'keys out of order' => [['method' => 'self-declaration', 'bracket' => '14-17', 'observedAt' => '2026-12-09T18:30:00Z'], $keys];
+        yield 'a key in place of another' => [['bracket' => '14-17', 'method' => 'self-declaration', 'seenAt' => '2026-12-09T18:30:00Z'], $keys];
+        yield 'a method in place of another' => [['bracket' => '14-17', 'way' => 'self-declaration', 'observedAt' => '2026-12-09T18:30:00Z'], $keys];
+        yield 'a bracket in place of another' => [['age' => '14-17', 'method' => 'self-declaration', 'observedAt' => '2026-12-09T18:30:00Z'], $keys];
         yield 'a bracket that is not a string' => [[...$good, 'bracket' => 14], $strings];
         yield 'a method that is not a string' => [[...$good, 'method' => null], $strings];
         yield 'a moment that is not a string' => [[...$good, 'observedAt' => 1765305000], $strings];

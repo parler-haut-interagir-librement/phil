@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=410eabf78653b9f76ddffcc4e8f1fb5154bcb9e54f24639a4daddf875ed3a316 -->
+<!-- phil-dev source-sha256=568be0a827350d0aba087e28b337ef398dcbda1a0f0047886f506942be109895 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -7,6 +7,15 @@
 Tous les changements notables de `phil/age-gate` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- `AgeSignal::fromArray()` accepte les trois champs dans n'importe quel ordre : une colonne JSON de MySQL ou de
+  PostgreSQL les rend dans le sien, et le signal était refusé.
 
 ## 0.1.0-alpha - 2026-12-16
 

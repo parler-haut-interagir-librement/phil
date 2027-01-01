@@ -39,12 +39,25 @@ final readonly class RedemptionLinks
             throw InvalidConfiguration::because('A redemption link carries a code in its canonical form.');
         }
 
-        $query = (null === $this->page->query ? '' : $this->page->query.'&').$this->parameter.'='.$code;
+        $query = implode('&', [...$this->ownParameters(), $this->parameter.'='.$code]);
 
         try {
             return Url::fromString($this->page->scheme.'://'.$this->page->host.(null === $this->page->port ? '' : ':'.$this->page->port).$this->page->path.'?'.$query, allowLocalhost: true);
         } catch (UrlException $urlException) {
             throw InvalidConfiguration::because($urlException->getMessage());
         }
+    }
+
+    /**
+     * The parameters of the page without the one the link fills in, so that no reader finds an older value first.
+     *
+     * @return array<int, string>
+     */
+    private function ownParameters(): array
+    {
+        return array_filter(
+            explode('&', $this->page->query ?? ''),
+            fn (string $pair): bool => '' !== $pair && $this->parameter !== urldecode(explode('=', $pair)[0]),
+        );
     }
 }

@@ -31,17 +31,21 @@ use Phil\AccountLifecycle\NoticeKind;
 use Phil\AccountLifecycle\RunReport;
 use Phil\AccountLifecycle\SharedGuardianActivity;
 use Phil\AccountLifecycle\Stage;
+use Phil\AccountLifecycle\Tests\Fixtures\FailingDispatcher;
 use Phil\AccountLifecycle\Tests\Fixtures\FrozenClock;
 use Phil\AccountLifecycle\Tests\Fixtures\InMemoryAccountSource;
 use Phil\AccountLifecycle\Tests\Fixtures\RacingAccountSource;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingDeactivator;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingDispatcher;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingEraser;
+use Phil\AccountLifecycle\Tests\Fixtures\RecordingLogger;
 use Phil\AccountLifecycle\Tests\Fixtures\RecordingNotices;
 use Phil\AccountLifecycle\Tests\Fixtures\RepeatingAccountSource;
 use Phil\AccountLifecycle\Tests\Fixtures\StaleStore;
+use Phil\Ddd\Event\DomainEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(LifecycleRunner::class)]
 #[CoversClass(RunReport::class)]
@@ -291,6 +295,28 @@ final class LifecycleRunnerTest extends TestCase
         self::assertSame(Action::Erase, $runner->process('a')->action);
         self::assertSame([['a', EraseMode::Delete]], $this->eraser->erased);
         self::assertSame(['deactivate a'], $this->deactivator->calls);
+        self::assertNull($this->states->find('a'));
+    }
+
+    public function testAnErasureThatFailsAfterTheAccountIsGoneIsTakenUpAgain(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $runner = $this->runner();
+        $runner->run();
+
+        $this->clock->advance('+60 days');
+        $this->eraser->failOnceAfterRemoving = ['a'];
+
+        self::assertSame(['a'], array_keys($runner->run()->failures));
+        self::assertNull($this->accounts->find('a'));
+        $this->dispatcher->events = [];
+
+        $report = $runner->run();
+
+        self::assertSame(1, $report->count(Action::Erase));
+        self::assertFalse($report->hasFailures());
+        self::assertSame([['a', EraseMode::Delete], ['a', EraseMode::Delete]], $this->eraser->erased);
+        self::assertEquals([new AccountErased('a', EraseMode::Delete, $this->clock->now())], $this->dispatcher->events);
         self::assertNull($this->states->find('a'));
     }
 
@@ -697,6 +723,73 @@ final class LifecycleRunnerTest extends TestCase
         self::assertSame([], $this->dispatcher->events);
     }
 
+    public function testAListenerThatFailsDoesNotMakeTheActionAFailure(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'), $this->account('b', '2020-01-01T00:00:00'));
+        $policy = new LifecyclePolicy(reminders: [new DateInterval('P30D')], deactivateBefore: new DateInterval('P14D'));
+        $dispatcher = new FailingDispatcher('a');
+        $logger = new RecordingLogger();
+        $runner = $this->announcing($dispatcher, $logger, $policy);
+
+        foreach ([[Action::Warn, '+30 days'], [Action::Remind, '+16 days'], [Action::Deactivate, '+14 days'], [Action::Erase, '+1 day']] as [$action, $next]) {
+            $report = $runner->run();
+
+            self::assertSame(2, $report->count($action));
+            self::assertFalse($report->hasFailures());
+            self::assertTrue($report->hasUndelivered());
+            self::assertSame(['a' => RuntimeException::class], $report->undelivered);
+            $this->clock->advance($next);
+        }
+
+        self::assertSame([AccountWarned::class, ReminderSent::class, AccountDeactivated::class, AccountErased::class], array_map(get_class(...), $dispatcher->refused));
+        self::assertSame(
+            array_map(static fn (DomainEvent $event): array => ['error', 'A listener failed on an event of the account lifecycle; the action stands.', ['account' => 'a', 'event' => $event::class, 'error' => RuntimeException::class]], $dispatcher->refused),
+            $logger->records,
+        );
+        self::assertFalse($runner->run()->hasUndelivered());
+    }
+
+    public function testARunWithoutALoggerStillReportsTheAccountWhoseReactivationNobodyTook(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $this->clock->advance('+30 days');
+        $this->accounts->markActive('a', $this->clock->now());
+
+        $report = $this->announcing(new FailingDispatcher('a'), null)->run();
+
+        self::assertSame(1, $report->count(Action::Reactivate));
+        self::assertSame(['a' => RuntimeException::class], $report->undelivered);
+    }
+
+    public function testAKeptAccountIsKeptWhenAListenerFails(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $logger = new RecordingLogger();
+
+        self::assertTrue($this->announcing(new FailingDispatcher('a'), $logger)->keepAlive($this->notices->sent[0]->keepAliveToken));
+        self::assertNull($this->states->find('a'));
+        self::assertCount(1, $logger->records);
+        self::assertStringNotContainsString('ann@example.org', serialize($logger->records));
+    }
+
+    public function testWithoutALoggerAFailedListenerReachesTheCallerOfKeepAlive(): void
+    {
+        $this->accounts->add($this->account('a', '2020-01-01T00:00:00'));
+        $this->runner()->run();
+        $runner = $this->announcing(new FailingDispatcher('a'), null);
+
+        try {
+            $runner->keepAlive($this->notices->sent[0]->keepAliveToken);
+            self::fail('The exception of the listener was lost.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('No mailbox for ann@example.org.', $runtimeException->getMessage());
+        }
+
+        self::assertNull($this->states->find('a'));
+    }
+
     public function testANoticeHidesItsTokenFromDumps(): void
     {
         $notice = new Notice(NoticeKind::Reminder, 'a', new DateTimeImmutable('@10'), null, EraseMode::Delete, 'secret-token', false, 1);
@@ -711,6 +804,11 @@ final class LifecycleRunnerTest extends TestCase
             'verifiedContact' => false,
             'reminder' => 1,
         ], $notice->__debugInfo());
+    }
+
+    private function announcing(FailingDispatcher $dispatcher, ?RecordingLogger $logger, ?LifecyclePolicy $policy = null): LifecycleRunner
+    {
+        return new LifecycleRunner(new Lifecycle($policy ?? new LifecyclePolicy()), $this->accounts, $this->states, $this->notices, $this->eraser, $this->tokens, $this->clock, $this->deactivator, dispatcher: $dispatcher, logger: $logger);
     }
 
     /**

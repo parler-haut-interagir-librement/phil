@@ -38,6 +38,7 @@ use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
+use Phil\AuditBundle\Infrastructure\Privacy\AuditPrivacy;
 use Phil\AuditBundle\Infrastructure\Profiler\AuditDataCollector;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
 use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
@@ -172,14 +173,14 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(OtlpLogExporter::class));
 
         $otlp = $this->load(['dispatch_bus' => 'messenger.bus.audit', 'feed' => ['name' => 'siem', 'batch' => 100, 'checkpoints' => 'app.places', 'otlp' => ['endpoint' => 'https://collector.internal:4318/v1/logs', 'service_name' => 'shop', 'headers' => ['Authorization' => 'Bearer t'], 'http_client' => 'app.http']]]);
-        self::assertEquals([new Reference('app.http'), 'https://collector.internal:4318/v1/logs', 'shop', ['Authorization' => 'Bearer t']], $otlp->getDefinition(OtlpLogExporter::class)->getArguments());
+        self::assertEquals([new Reference('app.http'), 'https://collector.internal:4318/v1/logs', 'shop', ['Authorization' => 'Bearer t'], '$logger' => new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $otlp->getDefinition(OtlpLogExporter::class)->getArguments());
         self::assertEquals([$port, new Reference(OtlpLogExporter::class), new Reference('app.places'), 'siem', 100], $otlp->getDefinition(DashboardFeed::class)->getArguments());
         self::assertFalse($otlp->hasDefinition(DbalFeedCheckpoints::class));
         self::assertEquals([new Reference(DashboardFeed::class)], $otlp->getDefinition(FeedOnRecorded::class)->getArguments());
         self::assertSame([['handles' => AuditRecorded::class]], $otlp->getDefinition(FeedOnRecorded::class)->getTag('messenger.message_handler'));
 
         $defaults = $this->load(['feed' => ['otlp' => ['endpoint' => 'https://collector.internal/v1/logs']]]);
-        self::assertEquals([new Reference('http_client'), 'https://collector.internal/v1/logs', 'symfony', []], $defaults->getDefinition(OtlpLogExporter::class)->getArguments());
+        self::assertEquals([new Reference('http_client'), 'https://collector.internal/v1/logs', 'symfony', [], '$logger' => new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $defaults->getDefinition(OtlpLogExporter::class)->getArguments());
 
         $one = $this->load(['feed' => ['json_lines' => '/var/log/facts.jsonl', 'batch' => 1]]);
         self::assertSame(1, $one->getDefinition(DashboardFeed::class)->getArgument(4));
@@ -191,6 +192,27 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($none->hasDefinition(DashboardFeed::class));
         self::assertFalse($none->hasDefinition(DbalFeedCheckpoints::class));
         self::assertFalse($none->hasDefinition(FeedCommand::class));
+    }
+
+    public function testTheTrailAnswersTheRequestsOfThePrivacyBundle(): void
+    {
+        $privacy = $this->load([])->getDefinition(AuditPrivacy::class);
+        self::assertEquals([new Reference(AuditLogReader::class), 'account', null], $privacy->getArguments());
+        self::assertTrue($privacy->hasTag('phil_privacy.exporter'));
+        self::assertTrue($privacy->hasTag('phil_privacy.eraser'));
+
+        $named = $this->load(['serializer' => 'app.serializer', 'sources' => ['doctrine' => ['personal_values_eraser' => 'app.values']], 'privacy' => ['account_type' => 'member']]);
+        self::assertEquals([new Reference(AuditLogReader::class), 'member', new Reference('app.values')], $named->getDefinition(AuditPrivacy::class)->getArguments());
+
+        self::assertFalse($this->load(['privacy' => false])->hasDefinition(AuditPrivacy::class));
+    }
+
+    public function testAnAccountTypeThatIsNoSubjectTypeIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"Not a type" is not a subject type.');
+
+        $this->load(['privacy' => ['account_type' => 'Not a type']]);
     }
 
     public function testTheFactsFileIsNeverCreatedOpenToEveryone(): void

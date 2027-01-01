@@ -16,6 +16,8 @@ The next version is 0.6.0-alpha.
 
 - **Breaking**: `Pages::edit()` requires `baseFingerprint`, right after `baseRevision` and before `summary`. Without it,
   an edit was saved over an autosave that had amended the same revision since it was read.
+- The development requirements accept `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ### Fixed
 

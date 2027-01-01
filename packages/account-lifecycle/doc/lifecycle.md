@@ -63,7 +63,8 @@ stale, and nothing is erased; activity recorded before the claim releases it, an
 claimed, nothing brings the account back — neither activity, nor an exemption, nor a keep-alive link —, and an erasure
 that fails is taken up again at the next look.
 
-A state whose account the source no longer knows is removed.
+A state whose account the source no longer knows is removed, unless its erasure has started: the eraser is then called
+again. Remove the account's own record last.
 
 ## Children's accounts
 
@@ -117,3 +118,8 @@ account anonymized.
 
 With a dispatcher, the runner dispatches `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountErased` and
 `AccountReactivated`, each with the account identifier and moments only.
+
+An event is sent once, after the action. A listener that fails does not undo it and is not called again: put what must
+not be lost on a queue. The logger given to the runner records the account, the event and the class of the error, never
+its message, and `RunReport::$undelivered` names the accounts of a run. Outside a run and without a logger, the
+exception reaches the caller, and the action stands all the same.

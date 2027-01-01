@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace Phil\AccessCodes\Tests\Unit;
 
 use DateTimeImmutable;
+use Phil\AccessCodes\AccessCodes;
 use Phil\AccessCodes\Batch;
+use Phil\AccessCodes\CodeHasher;
 use Phil\AccessCodes\Contract\CodeStore;
 use Phil\AccessCodes\Exception\InvalidConfiguration;
+use Phil\AccessCodes\RedemptionOutcome;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 /**
  * Every promise of a store, run against each adapter.
@@ -93,6 +99,18 @@ abstract class CodeStoreTestCase extends TestCase
         self::assertSame('b1', $store->redeem([self::hash(1)], 'member-7', self::at(3_599)));
         self::assertNull($store->redeem([self::hash(2)], 'member-7', self::at(3_600)));
         self::assertNull($store->find([self::hash(2)])?->redeemedAt);
+    }
+
+    public function testACodeExpiresAtItsSecondInEveryStore(): void
+    {
+        $store = $this->store();
+        $clock = new MockClock('2026-11-13 10:00:00.5', 'UTC');
+        $codes = new AccessCodes($store, new CodeHasher(str_repeat('k', 32)), new RateLimiterFactory(['id' => 'codes', 'policy' => 'no_limit'], new InMemoryStorage()), $clock);
+
+        $created = $codes->create('Cards', 1, new DateTimeImmutable('2026-11-13 12:00:00.8 UTC'));
+        $clock->modify('2026-11-13 12:00:00.3 UTC');
+
+        self::assertSame(RedemptionOutcome::Expired, $codes->redeem($created->takeCodes(display: false)[0], 'member-7', '192.0.2.1')->outcome);
     }
 
     public function testARevokedBatchRedeemsNothingMore(): void

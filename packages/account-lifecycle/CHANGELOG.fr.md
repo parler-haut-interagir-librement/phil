@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=932c642aab095beaf9f86eff8d1aa37270aa8209293f9b5eedb1b87e947bfd27 -->
+<!-- phil-dev source-sha256=c2a3caef839f74580eb75d0deec67784ebc171c37dc2c52ff0cacc3b4cef900e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau :** donnez un journal à `LifecycleRunner`, son dernier argument, et ajoutez
+`RunReport::$undelivered` à une alerte qui lit `failures` : un écouteur en panne n'y est plus.
+
+### Sécurité
+
+- Un effacement qui échouait après avoir retiré le compte est repris à la tâche suivante. L'état était retiré parce que
+  le compte n'était plus là, et ce que l'effaceur avait laissé restait pour toujours.
+
+### Ajouté
+
+- `RunReport::$undelivered` nomme les comptes dont un écouteur n'a pas pu prendre l'événement, et `LifecycleRunner`
+  accepte un journal PSR-3, qui le consigne. Le paquet exige maintenant `psr/log`.
 
 ### Modifié
 
@@ -18,6 +31,10 @@ La prochaine version est la 0.1.2-alpha.
   `Phil\Ddd\Event\DomainEvent`, dont `occurredAt()` donne leur `occurredAt`. `InvalidAccount` implémente
   `Phil\Ddd\Exception\DomainError` ; `InvalidPolicy`, `InvalidKeys` et `StaleLifecycleState`, des réglages et une
   écriture concurrente, restent tels quels.
+
+### Corrigé
+
+- Un écouteur en panne ne fait plus du compte un échec de la tâche : l'action était faite, et elle est comptée.
 
 ## 0.1.1-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ee628054ec92fc3d2429f7ef18859e1ff05c9f79fbd98295f1925308c4fb45b -->
+<!-- phil-dev source-sha256=3eec341463e9b2f10aaa377de5c0920619472a98d04d35a5b2feecb1fca5ff44 -->
 # Locataires
 
 Dans une application multilocataire, chaque locataire a son propre espace `main`, ses propres membres et ses propres
@@ -88,5 +88,8 @@ effacée de tous, même depuis une commande ou un *worker* qui ne s'exécute dan
 ```php
 $erasure->forget(ResourceReference::of('member', $id), ['organization', 'team']);
 ```
+
+C'est tout ou rien : quand elle lève une exception, rien n'est supprimé, et la rappeler finit le travail. Un magasin à
+vous fait de même.
 
 C'est un service avec le magasin DBAL seulement. `phil/organizations-bundle` l'appelle quand un membre est effacé.

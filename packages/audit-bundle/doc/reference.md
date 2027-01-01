@@ -69,6 +69,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 | `Exception\ExportFailed` | A batch that did not reach its destination | Exception |
 | `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader`, `Contract\TransactionScope`, `Contract\ImpersonatorResolver` | Ports of the context and of the reading | Ports |
 | `Contract\PersonalValueKeeper` | Where the plaintext and salt of a personal field the Doctrine source committed go | Port |
+| `Contract\PersonalValueEraser` | `forget($account)`: erases what the keeper kept of a person, for an erasure request | Port |
 | `Attribute\AuditIgnore`, `Attribute\AuditPersonal` | A property left out of the recorded changes; a property written as a salted commitment | Attributes |
 | `PayloadValue` | A value of the application as a payload holds it | Implemented and tested |
 | `Contract\AuditActor`, `Contract\Auditable` | Implemented by the user class and by a workflow's subject | Interfaces |
@@ -87,6 +88,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 | `JsonLinesAnchorStore` | Anchors appended to a file: development and tests | Implemented and tested |
 | `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained] [--format=json]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implemented and tested |
 | `DbalSegmentPurger` | The purge on `phil_audit_row`, through a connection whose account may delete | Implemented and tested |
+| `AuditPrivacy` | The export and the erasure of a person's data for `phil/privacy-bundle` | Implemented and tested |
 | `AuditDataCollector`, `AuditReport` | The profiler's panel: the rows of a request, without their payload | Implemented and tested |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | The log read on the table's indexes, every row held to the query with `===`, or by scanning a repository | Implemented and tested |
 | `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `SecurityImpersonatorResolver`, `WorkflowAuditListener` | The adapters of the context | Implemented and tested |

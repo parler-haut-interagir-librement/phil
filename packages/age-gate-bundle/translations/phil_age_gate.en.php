@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'form.question' => 'How old are you?',
-    'form.privacy' => 'Only the range you choose is kept, for this visit; never your date of birth.',
+    'form.privacy' => 'The range you choose, how it was given and the time of your answer are kept for this visit; never your date of birth.',
     'form.submit' => 'Continue',
     'bracket.under' => 'Under %age%',
     'bracket.exactly' => '%age%',

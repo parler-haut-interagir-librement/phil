@@ -10,14 +10,19 @@ use Phil\AuditBundle\Domain\Contract\FactExporter;
 use Phil\AuditBundle\Domain\Export\ExportedFact;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Facts sent as OpenTelemetry log records to a collector, by OTLP over HTTP in its JSON encoding: one request per
  * batch to the collector's logs endpoint, such as `https://collector.internal:4318/v1/logs`. Each record's body is
  * the action — the kind of row when it has none —, its time the row's instant, and its attributes the facts, under
  * `phil.audit.*`; the resource names the service. A status other than 2xx, or no answer, fails the batch.
+ *
+ * Records the collector rejects while it answers 2xx are logged and never sent again, as OTLP asks: a record always
+ * rejected would hold its segment for good.
  *
  * The endpoint is read by `phil/url`, as a browser reads it: `http` or `https`, a host name of two labels at least, or
  * `localhost` for a collector beside the application; an address with credentials, an IP address or a single name is
@@ -31,6 +36,9 @@ final readonly class OtlpLogExporter implements FactExporter
 
     /** OpenTelemetry's severity number of INFO. */
     private const int INFO = 9;
+
+    /** What the log keeps of the reason a collector gives, in columns. */
+    private const int REASON_WIDTH = 200;
 
     /** The collector's logs endpoint, as `phil/url` writes it. */
     private string $endpoint;
@@ -46,6 +54,7 @@ final readonly class OtlpLogExporter implements FactExporter
         private string $serviceName,
         private array $headers = [],
         private float $timeout = 10.0,
+        private ?LoggerInterface $logger = null,
     ) {
         $this->endpoint = self::endpoint($endpoint)->toString();
     }
@@ -78,6 +87,8 @@ final readonly class OtlpLogExporter implements FactExporter
         if ($status < 200 || $status > 299) {
             throw ExportFailed::because(\sprintf('The collector answered %d to %d fact(s).', $status, \count($facts)));
         }
+
+        $this->logPartialSuccess($response, $facts);
     }
 
     /**
@@ -96,6 +107,50 @@ final readonly class OtlpLogExporter implements FactExporter
                 'logRecords' => array_map($this->record(...), $facts),
             ]],
         ]]];
+    }
+
+    /**
+     * @param list<ExportedFact> $facts
+     */
+    private function logPartialSuccess(ResponseInterface $response, array $facts): void
+    {
+        if (!$this->logger instanceof LoggerInterface || [] === $facts) {
+            return;
+        }
+
+        $context = [
+            'segment' => $facts[0]->segment,
+            'first' => $facts[0]->sequence,
+            'last' => $facts[\count($facts) - 1]->sequence,
+            'sent' => \count($facts),
+        ];
+
+        try {
+            $answer = json_decode($response->getContent(false), true);
+        } catch (ExceptionInterface) {
+            $this->logger->warning('The answer of the collector could not be read; the audit facts are taken as received.', $context);
+
+            return;
+        }
+
+        $partial = \is_array($answer) ? $answer['partialSuccess'] ?? null : null;
+
+        if (!\is_array($partial)) {
+            return;
+        }
+
+        // OTLP writes a 64-bit integer as text in JSON; some collectors write a number.
+        $count = $partial['rejectedLogRecords'] ?? 0;
+        $rejected = \is_int($count) || \is_string($count) ? max(0, (int) $count) : 0;
+        $message = $partial['errorMessage'] ?? '';
+        $reason = \is_string($message) ? mb_strimwidth((string) preg_replace('/\p{C}+/u', ' ', $message), 0, self::REASON_WIDTH, '…', 'UTF-8') : '';
+        $context += ['rejected' => $rejected, 'reason' => $reason];
+
+        if ($rejected > 0) {
+            $this->logger->error('The collector rejected audit facts; they are not sent again.', $context);
+        } elseif ('' !== $reason) {
+            $this->logger->warning('The collector took the audit facts with a warning.', $context);
+        }
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8573eaf98873b533194952c3f8217d7277e59f9c7000e2914914fcfead06256 -->
+<!-- phil-dev source-sha256=b85c352907deb8e3c6db19796036719e5c63590bdc71b356ec4b0d4ed0f82f85 -->
 # Le cycle de vie
 
 Un compte passe par trois moments : il est actif, il est averti, il est effacé — et peut être désactivé en chemin.
@@ -66,7 +66,8 @@ périmée, et rien n'est effacé ; une activité consignée avant la réservatio
 fois réservé, rien ne ramène le compte — ni activité, ni exemption, ni lien de maintien —, et un effacement qui échoue
 reprend au regard suivant.
 
-Un état dont la source ne connaît plus le compte est retiré.
+Un état dont la source ne connaît plus le compte est retiré, sauf si son effacement a commencé : l'effaceur est alors
+rappelé. Retirez la fiche du compte en dernier.
 
 ## Les comptes d'enfants
 
@@ -122,3 +123,8 @@ paquet ne dit jamais le compte anonymisé.
 
 Avec un répartiteur, l'exécuteur émet `AccountWarned`, `ReminderSent`, `AccountDeactivated`, `AccountErased` et
 `AccountReactivated`, chacun avec l'identifiant du compte et des moments seulement.
+
+Un événement part une seule fois, après l'action. Un écouteur en panne ne l'annule pas et n'est pas rappelé : mettez sur
+une file ce qui ne doit pas se perdre. Le journal donné à l'exécuteur consigne le compte, l'événement et la classe de
+l'erreur, jamais son message, et `RunReport::$undelivered` nomme les comptes d'une tâche. Hors d'une tâche et sans
+journal, l'exception remonte à l'appelant, et l'action reste faite.

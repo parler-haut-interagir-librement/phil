@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a6952f2851e5d1fb999b10a4e893ec162fd8b2e345ec27b25710843dfb508c9 -->
+<!-- phil-dev source-sha256=b86f376516e45ad3ba4b07ba86ace481a37c8ddf3a1341d676cd8bfdd24e8bd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,13 @@ La prochaine version est la 0.6.0-alpha.
 
 - Le port `OwnerTokens`, qui lit et supprime tous les jetons d'un propriétaire ; les deux stockages du bundle
   l'implémentent.
+- `ScopeVoter` donne la raison de son vote, que montre le profileur : la portée qui manque, ou une requête qu'aucun jeton
+  d'API n'authentifie.
+
+### Corrigé
+
+- Sur la page des membres, deux jetons de même nom n'ont plus le même bouton « Révoquer » pour un lecteur d'écran : il
+  lit aussi la date de création et l'identifiant. Une copie de `_tokens.html.twig` reprend le nouveau texte du bouton.
 
 ### Modifié
 

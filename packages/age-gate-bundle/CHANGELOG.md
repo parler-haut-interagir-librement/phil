@@ -6,6 +6,16 @@ All notable changes to `phil/age-gate-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- The notice of the form says what is kept: the range, how it was given and the time of the answer. It named the range
+  alone. A translation of `form.privacy` made by the site is to be read again.
+- The documentation says that adding a threshold can leave an answer already given undetermined.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security

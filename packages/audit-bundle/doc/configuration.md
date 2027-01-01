@@ -34,10 +34,12 @@ phil_audit:
 | `workflow_segment` | `null` | The segment the completed transitions of `Auditable` workflow subjects are recorded in; it needs `serializer`, and the container build fails without it |
 | `site_segments` | `false` | Whether the rows of each tenant go to a segment of that tenant's own, chained, anchored and verified on its own ([sites.md](sites.md)) |
 | `transaction_id` | `false` | Whether each event carries, in its payload under `transaction_id`, the random identifier of the request, command or worker message it belongs to, carried to the workers by a `TransactionStamp` ([sources.md](sources.md#one-unit-of-work)) |
-| `sources.doctrine` | off | The changes of `Auditable` entities, in `segment` (`entities`); `ignore` lists fields left out of every entity; `personal_values` is the service id of a `PersonalValueKeeper` ([sources.md](sources.md#doctrine)) |
+| `sources.doctrine` | off | The changes of `Auditable` entities, in `segment` (`entities`); `ignore` lists fields left out of every entity; `personal_values` is the service id of a `PersonalValueKeeper` ([sources.md](sources.md#doctrine)); `personal_values_eraser` is that of the `PersonalValueEraser` an erasure request calls ([commitments-and-erasure.md](commitments-and-erasure.md#a-persons-request)) |
 | `sources.security` | off | Logins, failed logins, logouts and switches of user, in `segment` (`security`) |
 | `sources.console` | off | The end of each command and its exit code, in `segment` (`console`), but for the names in `exclude` |
 | `sources.messenger` | off | Messages sent, handled and failed, in `segment` (`messages`), but for the classes in `exclude` |
+| `privacy` | on | Whether the trail answers the access and erasure requests of `phil/privacy-bundle`, when it is installed |
+| `privacy.account_type` | `account` | The subject type of the rows about a person's account |
 | `purge` | off | The purge of the segments whose last row is older than the retention, each removed whole once an anchor holds it; it needs `serializer` and an anchor reader, and the container build fails without them ([purge.md](purge.md)) |
 | `purge.older_than` | `null` | The retention, an ISO 8601 duration above zero such as `P7Y`; without it, `phil:audit:purge` asks for `--older-than` |
 | `purge.segment` | `audit.purges` | The service segment each purge is recorded in, never purged, and read by verification even when the purge is off |
@@ -89,6 +91,7 @@ With a connection:
 | `FeedOnRecorded` | no | With a feed and `dispatch_bus`: a handler of `AuditRecorded` |
 | `TransactionIds`, aliased `TransactionScope` | no | With `transaction_id`: on `kernel.request` and `kernel.terminate`, `console.command` and `console.terminate`, and the worker's message events, first and last; stamps a message sent to a transport, and opens its stamp's unit on the worker; reset with the container |
 | `EntityChangeListener` | no | With `sources.doctrine`: `onFlush` and `postFlush` on every connection |
+| `AuditPrivacy` | no | With `phil/privacy-bundle` and `privacy`: its exporter and its eraser |
 | `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | no | With `sources.security`, `sources.console`, `sources.messenger` |
 
 Do not alias `CanonicalSerializer` to a single implementation if you expect more than one version: each row

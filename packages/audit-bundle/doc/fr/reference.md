@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4333aee6afc291f4e5f3e54ffe2a85cc7d76a4b08a3d7bcf768b34ef47ae1c6 -->
+<!-- phil-dev source-sha256=8b2184c47a1a642dbffd817ab6479a62bd0b726d8fbfad2e8b60a4ba193a4a54 -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -70,6 +70,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `Exception\ExportFailed` | Un lot qui n'est pas arrivé à destination | Exception |
 | `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader`, `Contract\TransactionScope`, `Contract\ImpersonatorResolver` | Les ports du contexte et de la lecture | Ports |
 | `Contract\PersonalValueKeeper` | Où vont le clair et le sel d'un champ personnel que la source Doctrine a engagé | Port |
+| `Contract\PersonalValueEraser` | `forget($account)` : efface ce que le gardien a gardé d'une personne, pour une demande d'effacement | Port |
 | `Attribute\AuditIgnore`, `Attribute\AuditPersonal` | Une propriété laissée hors des changements enregistrés ; une propriété écrite en engagement salé | Attributs |
 | `PayloadValue` | Une valeur de l'application telle qu'une charge la garde | Implémenté et testé |
 | `Contract\AuditActor`, `Contract\Auditable` | Implémentées par la classe de l'utilisateur et par le sujet d'un workflow | Interfaces |
@@ -88,6 +89,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | `JsonLinesAnchorStore` | Des ancres ajoutées à un fichier : développement et tests | Implémenté et testé |
 | `AnchorCommand`, `VerifyCommand`, `FeedCommand`, `PurgeCommand` | `phil:audit:anchor`, `phil:audit:verify [--tenant] [--accept-explained] [--format=json]`, `phil:audit:feed [--max]`, `phil:audit:purge [--older-than] [--dry-run]` | Implémenté et testé |
 | `DbalSegmentPurger` | La purge sur `phil_audit_row`, par une connexion dont le compte peut supprimer | Implémenté et testé |
+| `AuditPrivacy` | L'export et l'effacement des données d'une personne pour `phil/privacy-bundle` | Implémenté et testé |
 | `AuditDataCollector`, `AuditReport` | Le panneau du profileur : les lignes d'une requête, sans leur charge | Implémenté et testé |
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | Le journal lu sur les index de la table, chaque ligne soumise à la requête avec `===`, ou en balayant un dépôt | Implémenté et testé |
 | `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `SecurityImpersonatorResolver`, `WorkflowAuditListener` | Les adaptateurs du contexte | Implémenté et testé |

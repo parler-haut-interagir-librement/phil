@@ -20,6 +20,7 @@ return [
     'api_keys.list.never' => 'Jamais',
     'api_keys.list.no_scope' => 'Aucune',
     'api_keys.list.revoke' => 'Révoquer',
+    'api_keys.list.revoke_which' => '%name%, créé le %date%, identifiant %id%',
     'api_keys.state.active' => 'Actif',
     'api_keys.state.expired' => 'Expiré',
     'api_keys.state.revoked' => 'Révoqué',

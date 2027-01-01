@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70bb0516252885fdcdf3e09402fa58d11c3aaae7034a0b94417f4a026b61b300 -->
+<!-- phil-dev source-sha256=d727bd906b9208e8951b45945d8c4d8beca10ac228535756254ad2a3db4d01d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.1.4-alpha.
 ### Modifié
 
 - Exige `phil/api-keys-bundle` 0.6, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## 0.1.3-alpha - 2026-12-29
 

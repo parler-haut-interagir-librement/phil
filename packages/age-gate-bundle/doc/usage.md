@@ -28,7 +28,7 @@ phil/age-gate: no answer could decide it, and the mistake is the application's.
 | `allowed` | The minimum age is 0, or the bracket reaches it. | The content. |
 | `refused` | The bracket lies below the minimum age. | A refusal; the form is gone for the visit. |
 | `signal-needed` | The visitor has not answered. | `phil_age_gate_form()`. |
-| `undetermined` | A bracket from elsewhere straddles the minimum age. | A refusal, or a stronger signal. |
+| `undetermined` | The bracket straddles the minimum age: it came from elsewhere, or a threshold was added since the answer. | A refusal, or a stronger signal. |
 
 ## The voter
 

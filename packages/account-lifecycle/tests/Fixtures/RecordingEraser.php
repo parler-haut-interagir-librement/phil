@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * Keeps the erasures it was asked for, and removes the account from the source as an application would; fails for
- * the accounts named.
+ * the accounts named, before it removes them, or once after.
  */
 final class RecordingEraser implements EraserInterface
 {
@@ -19,6 +19,9 @@ final class RecordingEraser implements EraserInterface
 
     /** @var list<string> */
     public array $failFor = [];
+
+    /** @var list<string> */
+    public array $failOnceAfterRemoving = [];
 
     public function __construct(
         private readonly ?InMemoryAccountSource $accounts = null,
@@ -33,5 +36,11 @@ final class RecordingEraser implements EraserInterface
 
         $this->erased[] = [$accountId, $mode];
         $this->accounts?->remove($accountId);
+
+        if (\in_array($accountId, $this->failOnceAfterRemoving, true)) {
+            $this->failOnceAfterRemoving = array_values(array_diff($this->failOnceAfterRemoving, [$accountId]));
+
+            throw new RuntimeException('Another module failed.');
+        }
     }
 }

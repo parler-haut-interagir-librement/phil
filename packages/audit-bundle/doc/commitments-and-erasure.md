@@ -1,7 +1,8 @@
 # Salted commitments and erasure
 
-**State: `Salt` and `Commitment` are implemented and tested.** The erasure operation over audit rows is not
-implemented; this page describes the contract the two value objects give it.
+**State: `Salt` and `Commitment` are implemented and tested.** The bundle never rewrites a row: the plaintexts and the
+salts are in the application's storage, which erases them. This page describes the contract the two value objects give
+it, and [the answer to a person's request](#a-persons-request).
 
 ## Why commitments
 
@@ -95,6 +96,39 @@ dictionary, and the row hash — computed over the commitment — is unchanged. 
 person (a reason, a comment) cannot be split into personal and non-personal parts and is redacted whole.
 
 Which fields are personal, and when to erase, are the application's decisions.
+
+## A person's request
+
+With `phil/privacy-bundle`, the trail answers the access and erasure requests as the module `audit`, on every site at
+once. The person of a request is the account the rows name: the identifier of the data subject is the one
+`AuditActor::auditActorId()` gives.
+
+- **Access.** `acts` holds what the person did: the instant, the action and the record. `about` holds what was done to
+  their account, the instant and the action, without saying by whom: that would be another person's data. No payload is
+  exported.
+- **Erasure.** The bundle calls the `PersonalValueEraser` named by `sources.doctrine.personal_values_eraser`, which
+  deletes the plaintexts and the salts that your `PersonalValueKeeper` keeps, and reports `phil_audit_row` as
+  `redacted`. Without one, it has erased nothing and reports `survives`.
+
+```php
+use Phil\AuditBundle\Application\Contract\PersonalValueEraser;
+use Phil\AuditBundle\Application\Contract\PersonalValueKeeper;
+
+final readonly class PersonalValues implements PersonalValueKeeper, PersonalValueEraser
+{
+    // keep() stores the salt and the value with the account they are about.
+
+    public function forget(string $account): void
+    {
+        $this->connection->delete('personal_value', ['account' => $account]);
+    }
+}
+```
+
+The identifier of the account stays in the rows, under their hash: use one that says nothing of the person once the
+account is gone. An application whose accounts have another subject type than `account` names it in
+`privacy.account_type`; `privacy: false` leaves the requests to the application, which then reads the rows with
+`AuditQuery::all()->byActor($id)` and `AuditQuery::historyOf(Subject::of('account', $id))`.
 
 ## Errors
 

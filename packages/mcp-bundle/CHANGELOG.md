@@ -13,6 +13,8 @@ The next version is 0.1.4-alpha.
 ### Changed
 
 - Requires `phil/api-keys-bundle` 0.6, its latest security release; earlier versions are no longer accepted.
+- The development requirements accept `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
 
 ## 0.1.3-alpha - 2026-12-29
 

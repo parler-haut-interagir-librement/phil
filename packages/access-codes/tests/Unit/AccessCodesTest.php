@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\AccessCodes\Tests\Unit;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\AccessCodes\AccessCodes;
 use Phil\AccessCodes\Batch;
 use Phil\AccessCodes\BatchCounts;
@@ -98,6 +100,26 @@ final class AccessCodesTest extends TestCase
         $this->expectException(InvalidConfiguration::class);
         $this->expectExceptionMessageIsOrContains('A batch is created with 100000 codes at most.');
         $this->codes()->create('Cards', 100_001);
+    }
+
+    public function testABatchThatExpiresWithinItsSecondIsRefused(): void
+    {
+        $this->clock = new MockClock('2026-11-13 10:00:00.2', 'UTC');
+
+        $this->expectException(InvalidConfiguration::class);
+
+        $this->codes()->create('Cards', 1, new DateTimeImmutable('2026-11-13 10:00:00.9 UTC'));
+    }
+
+    public function testTheSecondHourOfAClockChangeIsKept(): void
+    {
+        $lastSecond = new DateTimeImmutable('2026-11-01T01:59:59.800000-05:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $this->clock = new MockClock('2026-10-31 10:00:00.5', 'America/Toronto');
+
+        $batch = $this->codes()->create('Cards', 1, $lastSecond)->batch;
+
+        self::assertSame($lastSecond->getTimestamp(), $batch->expiresAt?->getTimestamp());
+        self::assertSame(['000000', '000000'], [$batch->createdAt->format('u'), $batch->expiresAt->format('u')]);
     }
 
     public function testABatchIsCreatedWithDistinctCodesStoredHashed(): void

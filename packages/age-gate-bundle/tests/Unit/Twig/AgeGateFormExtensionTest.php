@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\AgeGateBundle\Tests\Unit\Twig;
 
+use Phil\AgeGate\AgeBracket;
 use Phil\AgeGate\AgeBrackets;
+use Phil\AgeGate\AgeSignal;
+use Phil\AgeGate\AssuranceMethod;
 use Phil\AgeGateBundle\Infrastructure\Twig\AgeGateFormExtension;
 use Phil\AgeGateBundle\Tests\Unit\Fixture\Site;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,7 +36,7 @@ final class AgeGateFormExtensionTest extends TestCase
         self::assertSame('/tables/7?seats=4', $form->filter('input[name=_target]')->attr('value'));
         self::assertTrue($site->guard->isTrusted((string) $form->filter('input[name=_token]')->attr('value')));
         self::assertSame('Continue', $form->filter('button[type=submit]')->text());
-        self::assertStringContainsString('never your date of birth', $form->filter('p')->text());
+        self::assertSame('The range you choose, how it was given and the time of your answer are kept for this visit; never your date of birth.', $form->filter('p')->text());
     }
 
     public function testTheFormIsTranslated(): void
@@ -47,6 +50,7 @@ final class AgeGateFormExtensionTest extends TestCase
             $form->filter('label')->each(static fn (Crawler $label): string => $label->text()),
         );
         self::assertSame('Continuer', $form->filter('button')->text());
+        self::assertSame('La tranche choisie, la façon dont elle a été donnée et l’heure de la réponse sont gardées le temps de la visite ; jamais votre date de naissance.', $form->filter('p')->text());
     }
 
     public function testATargetOutsideTheSiteBecomesTheHomePage(): void
@@ -72,6 +76,16 @@ final class AgeGateFormExtensionTest extends TestCase
         $site = new Site();
         $site->check->declare('18+');
 
+        self::assertSame('', $site->forms->form($site->twig));
+    }
+
+    public function testAThresholdAddedAfterTheAnswerLeavesItUndeterminedWithoutTheForm(): void
+    {
+        $site = new Site(brackets: new AgeBrackets(14, 18));
+        $site->store->save(new AgeSignal(AgeBracket::fromKey('14+'), AssuranceMethod::SelfDeclaration, $site->clock->now()));
+
+        self::assertSame('undetermined', $site->decisions->decision(18));
+        self::assertSame('allowed', $site->decisions->decision(14));
         self::assertSame('', $site->forms->form($site->twig));
     }
 
