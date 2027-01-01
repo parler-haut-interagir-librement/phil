@@ -1,0 +1,5 @@
+# Sign-in with Discord for phil/identity-provider-bundle, whose module "external" is on. The secret goes in Symfony
+# secrets: php bin/console secrets:set DISCORD_CLIENT_SECRET
+phil_identity_provider_discord:
+    client_id: '%env(DISCORD_CLIENT_ID)%'
+    client_secret: '%env(DISCORD_CLIENT_SECRET)%'

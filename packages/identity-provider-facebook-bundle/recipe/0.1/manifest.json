@@ -1,0 +1,11 @@
+{
+    "bundles": {
+        "Phil\\IdentityProviderFacebookBundle\\PhilIdentityProviderFacebookBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "FACEBOOK_CLIENT_ID": ""
+    }
+}

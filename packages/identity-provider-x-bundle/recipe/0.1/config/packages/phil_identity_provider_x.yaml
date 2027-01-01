@@ -1,0 +1,5 @@
+# Sign-in with X for phil/identity-provider-bundle, whose module "external" is on. The secret goes in Symfony
+# secrets: php bin/console secrets:set X_CLIENT_SECRET
+phil_identity_provider_x:
+    client_id: '%env(X_CLIENT_ID)%'
+    client_secret: '%env(X_CLIENT_SECRET)%'
