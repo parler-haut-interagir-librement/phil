@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abc4f0d4d4f559eb17b6c810471b28a1f2f5baeb1dc5c843f413145f16024bdd -->
+<!-- phil-dev source-sha256=113453438b170142bdf9b438e9d13e0cb1809da141b53f610222602cfca80cdb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,11 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-Tests seulement.
-
 ### Modifié
 
 - Le test d'une erreur JSON accepte la position de l'erreur que PHP 8.6 ajoute à sa raison.
+
+### Corrigé
+
+- `ReferenceList` refuse une deuxième référence, différente, sous la clé d'un doublon, et nomme les deux titres. Elle
+  disparaissait sans un mot, et citer la clé donnait le mauvais ouvrage.
+- Un intervalle laissé ouvert, `1985/`, garde son texte à côté de son début quand il est lu de BibLaTeX ou de
+  CSL-JSON, au lieu de devenir la seule année 1985.
 
 ## 0.1.0-alpha - 2026-11-13
 

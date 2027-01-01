@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab7a0708dfd7267dcdccda3b950845af3f4b34a17c9feb1e52088dc8ebc2da64 -->
+<!-- phil-dev source-sha256=4e0d8390ea302fa8b449cdce5a62de2d34465bd32b5e011ebb07093874d2d8da -->
 # Références et import
 
 ## Le modèle
@@ -32,7 +32,9 @@ $text = $json->encode($references);   // pretty-printed, Unicode and slashes une
 
 `decode` lit une liste d'éléments, ou un seul élément. Les noms peuvent être des objets ou de simples chaînes (prises
 comme littéraux) ; les dates peuvent être des `date-parts`, un texte `raw` (`2020`, `2020-05-01`, `2019/2020`) ou un
-`literal` ; un mois supérieur à 12 est une saison de CSL. Les nombres à la place d'un texte sont pris comme du texte ;
+`literal` ; un mois supérieur à 12 est une saison de CSL. Un intervalle laissé ouvert, `1985/` ou `1985/..` dans un
+texte `raw` ou un `date` de BibLaTeX, garde son texte comme `literal` à côté de son début ; les styles n'impriment que
+le début. Les nombres à la place d'un texte sont pris comme du texte ;
 les valeurs qui ne sont ni l'un ni l'autre, et les clés que CSL-JSON ne définit pas pour les noms, sont omises.
 L'entrée est bornée : 5 Mo et 10 000 éléments par défaut (`maxBytes`, `maxItems`), une profondeur de 16, des parties de
 date d'au plus cinq chiffres. Tout le reste lève `InvalidReference`.
@@ -77,7 +79,7 @@ $references = new RisReader()->read($ris);
 Un enregistrement va de sa balise `TY` à sa balise `ER` ; une ligne sans balise prolonge la valeur qui la précède, et le
 texte hors des enregistrements est omis. `AU`/`A1` sont les auteurs, `A2`/`ED` les directeurs, `A3` les directeurs de
 collection, `A4` les traducteurs, chacun sous la forme « Nom, Prénom, Suffixe » ou un littéral ; `PY`, `Y1` ou `DA` est
-la date de publication ; `SP` et `EP` forment l'intervalle de pages ; `SN` est un ISSN pour un périodique, un ISBN
+la date de publication, jamais un intervalle ouvert : `1985/` est l'année 1985 ; `SP` et `EP` forment l'intervalle de pages ; `SN` est un ISSN pour un périodique, un ISBN
 sinon. L'identifiant est la balise `ID`, ou le nom de famille du premier auteur et l'année rendus en ASCII (`smith2020`,
 puis `smith2020a`), ou `ref` et le numéro de l'enregistrement.
 
@@ -102,5 +104,6 @@ Une `ReferenceList` contient les références qu'un texte peut citer. Une réfé
 listée — préfixes `doi:` et `https://doi.org/` et casse mis à part —, ou le même titre, la même année et le même
 premier auteur quand elle n'a pas de DOI, est le même document sous un autre identifiant : citer l'un ou l'autre
 identifiant cite le premier, et la bibliographie le liste une fois. La même référence donnée deux fois est gardée une
-fois ; deux références différentes sous un même identifiant lèvent `InvalidReference`, et citer un identifiant que la
+fois ; deux références différentes sous un même identifiant, celui d'un doublon compris, lèvent `InvalidReference`, qui
+nomme les deux titres, et citer un identifiant que la
 liste ne contient pas lève `UnknownReference`.

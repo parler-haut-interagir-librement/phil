@@ -10,11 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
-Tests only.
-
 ### Changed
 
 - The test of a JSON error accepts the position of the error that PHP 8.6 adds to its reason.
+
+### Fixed
+
+- `ReferenceList` refuses a second, different reference under the id of a duplicate, and names both titles. It was
+  dropped in silence, and citing the id gave the wrong work.
+- A range left open, `1985/`, keeps its text beside its start when it is read from BibLaTeX or CSL-JSON, instead of
+  becoming the year 1985 alone.
 
 ## 0.1.0-alpha - 2026-11-13
 

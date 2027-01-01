@@ -31,6 +31,8 @@ $text = $json->encode($references);   // pretty-printed, Unicode and slashes une
 
 `decode` reads a list of items, or one item alone. Names may be objects or plain strings (taken as literals); dates
 may be `date-parts`, a `raw` text (`2020`, `2020-05-01`, `2019/2020`) or a `literal`; a month above 12 is CSL's season.
+A range left open, `1985/` or `1985/..` in a `raw` text or a BibLaTeX `date`, keeps its text as the `literal` beside its
+start; the styles print the start alone.
 Numbers in place of text are taken as text; values that are neither, and keys CSL-JSON does not define for names, are
 left out. The input is bounded: 5 MB and 10 000 items by default (`maxBytes`, `maxItems`), a depth of 16, date parts
 of at most five digits. Anything else throws `InvalidReference`.
@@ -73,7 +75,7 @@ $references = new RisReader()->read($ris);
 
 A record runs from its `TY` tag to its `ER` tag; a line without a tag continues the value before it, and text outside records
 is left out. `AU`/`A1` are authors, `A2`/`ED` editors, `A3` collection editors, `A4` translators, each « Last, First,
-Suffix » or a literal; `PY`, `Y1` or `DA` is the issued date; `SP` and `EP` make the page range; `SN` is an ISSN for a
+Suffix » or a literal; `PY`, `Y1` or `DA` is the issued date, never an open range: `1985/` is the year 1985; `SP` and `EP` make the page range; `SN` is an ISSN for a
 periodical, an ISBN otherwise. The id is the `ID` tag, or the first author's family and the year made ASCII
 (`smith2020`, then `smith2020a`), or `ref` and the record's number.
 
@@ -97,5 +99,6 @@ The input must be UTF-8.
 A `ReferenceList` holds the references a text may cite. A reference with the DOI of one already listed — `doi:` and
 `https://doi.org/` prefixes and case aside —, or with its title, year and first author when it has no DOI, is the same
 document under another id: citing either id cites the first, and the bibliography lists it once. The same reference
-given twice is kept once; two different references under one id throw `InvalidReference`, and citing an id the list
+given twice is kept once; two different references under one id, that of a
+duplicate included, throw `InvalidReference`, which names both titles, and citing an id the list
 does not hold throws `UnknownReference`.

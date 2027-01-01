@@ -10,7 +10,8 @@ use Phil\Citations\Model\PartialDate;
 
 /**
  * A date written as text, as CSL-JSON's `raw`, BibLaTeX's `date` and RIS write it: `2020`, `2020-05`, `2020-05-01`,
- * with `-` or `/` between the parts, a range of two such dates with `/` between them when the parts use `-`. Any
+ * with `-` or `/` between the parts, a range of two such dates with `/` between them when the parts use `-`. A
+ * range left open, `1985/` or `1985/..`, keeps its text beside its start: a `CslDate` has no other way to say it. Any
  * other text, and a date that does not exist, is kept as a literal date.
  *
  * @internal
@@ -30,6 +31,10 @@ final class DateText
 
     private static function calendar(string $text, bool $circa): CslDate
     {
+        if (1 === preg_match('#^(-?\d{1,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?\s*/(?:\s*\.\.)?$#D', $text, $matches)) {
+            return new CslDate(self::date($matches), null, $circa, $text);
+        }
+
         if (1 === preg_match('#^(-?\d{1,4})(?:/(\d{1,2}))?(?:/(\d{1,2}))?/*$#D', $text, $matches)) {
             return new CslDate(self::date($matches), null, $circa);
         }
