@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74b93b6a5c9daeac29f4e67620eb8be2501245c802283f413fddacde99a5bfc9 -->
+<!-- phil-dev source-sha256=385a4fa3c49d90804a18c9c81023d2c89a66d024a21de8afa1ce2e237a212409 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.8-alpha.
+
+### Corrigé
+
+- `<phil-embed>` remontre son lien quand on le retire de la page puis qu'on l'y remet, ou quand on le copie comme le
+  fait Turbo : si le nouveau cadre ne répondait pas, il ne restait rien à suivre.
 
 ## 0.1.7-alpha - 2026-12-26
 

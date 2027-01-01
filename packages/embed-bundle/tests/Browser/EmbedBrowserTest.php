@@ -116,6 +116,46 @@ final class EmbedBrowserTest extends TestCase
         self::assertSame([0, false], $this->read('[document.querySelectorAll("#forged iframe").length, document.querySelector("#forged a").hidden]'));
     }
 
+    public function testTheLinkIsBackWhenTheElementReturnsToThePage(): void
+    {
+        $this->forge('const parent = element.parentElement; element.remove(); parent.append(element);');
+
+        self::assertSame([0, false], $this->read('[document.querySelectorAll("#good iframe").length, document.querySelector("#good a").hidden]'));
+    }
+
+    public function testACopyOfTheElementStartsWithItsLinkAndOneFrame(): void
+    {
+        $this->forge('element.replaceWith(element.cloneNode(true));');
+
+        self::assertSame([0, false], $this->read('[document.querySelectorAll("#good iframe").length, document.querySelector("#good a").hidden]'));
+    }
+
+    public function testTheElementReturnedToThePageShowsItsFrameAgain(): void
+    {
+        $this->driver()->executeScript('const element = document.querySelector("#good phil-embed"); const parent = element.parentElement; element.remove(); parent.append(element);');
+        $this->waitUntil('document.querySelector("#good phil-embed").dataset.state === "ready"');
+
+        self::assertSame([1, false, true], $this->read('[document.querySelectorAll("#good iframe").length, document.querySelector("#good iframe").hidden, document.querySelector("#good a").hidden]'));
+    }
+
+    public function testWhatThePartnerHidStaysHidden(): void
+    {
+        $this->driver()->executeScript('const element = document.querySelector("#forged phil-embed"); const note = document.createElement("p"); note.hidden = true; element.append(note); element.setAttribute("src", document.querySelector("#good phil-embed").getAttribute("src")); const parent = element.parentElement; element.remove(); parent.append(element);');
+        $this->waitUntil('document.querySelector("#forged phil-embed").dataset.state === "ready"');
+        $this->driver()->executeScript('window.taken = document.querySelector("#forged phil-embed"); window.taken.remove();');
+
+        self::assertSame([true, false], $this->read('[window.taken.querySelector("p").hidden, window.taken.querySelector("a").hidden]'));
+    }
+
+    /**
+     * Gives the ready element an address whose page never answers, moves it with `$move`, and waits until it gives up.
+     */
+    private function forge(string $move): void
+    {
+        $this->driver()->executeScript('const element = document.querySelector("#good phil-embed"); element.setAttribute("src", document.querySelector("#forged phil-embed").getAttribute("src")); element.setAttribute("timeout", "1500"); '.$move);
+        $this->waitUntil('document.querySelector("#good phil-embed").dataset.state === "fallback"');
+    }
+
     private function inFrame(callable $work): mixed
     {
         $driver = $this->driver();

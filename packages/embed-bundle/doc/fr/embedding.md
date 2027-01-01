@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1d7939be0053a3f1131abf098499757629bae83598c55ef1d6a47ffa94e635f -->
+<!-- phil-dev source-sha256=cad968bb67968e8898f42a0850090643f16270f33c3078a01411a8891d2d5a6e -->
 # Intégration
 
 ## Déclarer une intégration
@@ -87,7 +87,8 @@ personnalisé, dans le module que sert la route du bundle.
 Il crée un cadre caché, chargé paresseusement, sans référent. Lorsque la page dit qu'elle est prête, il montre le cadre,
 cache le lien et émet `phil-embed:ready` ; chaque hauteur que la page lui communique fixe celle du cadre et émet
 `phil-embed:resize` avec `{height}`. Si la page ne dit jamais qu'elle est prête — encadrement refusé, erreur réseau —,
-l'élément retire le cadre et garde le lien. `data-state` dit où il en est : `loading`, `ready` ou `fallback`.
+l'élément retire le cadre et garde le lien. Remis dans une page, ou copié comme le fait Turbo, l'élément recommence avec
+son lien visible. `data-state` dit où il en est : `loading`, `ready` ou `fallback`.
 
 ## Commentaires portés par le forum d'un autre site
 

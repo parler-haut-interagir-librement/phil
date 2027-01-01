@@ -83,7 +83,8 @@ module the bundle's route serves.
 It creates a hidden frame, lazily loaded, without referrer. When the page says it is ready, it shows the frame, hides
 the link and dispatches `phil-embed:ready`; each height the page tells it sets the frame's and dispatches
 `phil-embed:resize` with `{height}`. If the page never says it is ready — refused framing, a network error —, the
-element removes the frame and keeps the link. `data-state` says where it is: `loading`, `ready` or `fallback`.
+element removes the frame and keeps the link. Put back in a page, or copied as Turbo does, the element starts again with
+its link shown. `data-state` says where it is: `loading`, `ready` or `fallback`.
 
 ## Comments carried by another site's forum
 

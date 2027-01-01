@@ -18,6 +18,8 @@ export class PhilEmbed extends HTMLElement {
             return;
         }
 
+        this.restore();
+
         const address = this.address();
 
         if (!address) {
@@ -28,6 +30,7 @@ export class PhilEmbed extends HTMLElement {
 
         this.origin = address.origin;
         this.frame = document.createElement('iframe');
+        this.frame.dataset.philEmbed = 'frame';
         this.frame.src = address.href;
         this.frame.title = this.getAttribute('title') || this.textContent.trim() || address.host;
         this.frame.loading = 'lazy';
@@ -46,8 +49,20 @@ export class PhilEmbed extends HTMLElement {
     disconnectedCallback() {
         window.removeEventListener('message', this.onMessage);
         window.clearTimeout(this.timer);
-        this.frame?.remove();
+        this.restore();
         this.frame = null;
+    }
+
+    /** Undoes a former showing, in a copy of the element too: its frame goes, and the link it hid is back. */
+    restore() {
+        for (const child of [...this.children]) {
+            if (child.dataset.philEmbed === 'frame') {
+                child.remove();
+            } else if (child.dataset.philEmbed === 'concealed') {
+                child.hidden = false;
+                delete child.dataset.philEmbed;
+            }
+        }
     }
 
     attributeChangedCallback(name, previous, value) {
@@ -68,8 +83,10 @@ export class PhilEmbed extends HTMLElement {
             this.frame.hidden = false;
 
             for (const child of this.children) {
-                if (child !== this.frame) {
+                // What the partner hid is not ours to show again.
+                if (child !== this.frame && !child.hidden) {
                     child.hidden = true;
+                    child.dataset.philEmbed = 'concealed';
                 }
             }
 
