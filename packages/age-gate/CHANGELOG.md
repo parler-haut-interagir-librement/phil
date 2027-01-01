@@ -6,6 +6,15 @@ All notable changes to `phil/age-gate` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- `AgeSignal::fromArray()` takes the three fields in any order: a JSON column of MySQL or PostgreSQL gives them back in
+  its own, and the signal was refused.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

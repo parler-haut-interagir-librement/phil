@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=762f276e11be9614b2e41e5810d66d86c2ac43acae37d5479a6428a94fbdd8bb -->
+<!-- phil-dev source-sha256=ff623fa7e0660567c59a6f079cf26ee26ac6ac80b5fba954bc4292184506d481 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -39,7 +39,8 @@ lève `InvalidAgeSignal` et ne consigne rien.
 
 Gardez le stockage à la visite, comme la session, jamais le compte du visiteur : le signal n'est alors lié à rien
 d'autre et disparaît avec la visite. Stockez ce qu'écrit `AgeSignal::toArray()` — la tranche, la méthode et le moment
-— et relisez-le avec `AgeSignal::fromArray()`, qui refuse toute autre chose par `InvalidAgeSignal`.
+— et relisez-le avec `AgeSignal::fromArray()`, qui refuse toute autre chose par `InvalidAgeSignal`. L'ordre
+des trois champs ne compte pas.
 
 ## Les signaux venus d'ailleurs
 

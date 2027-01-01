@@ -34,8 +34,9 @@ final readonly class AgeSignal
      */
     public static function fromArray(mixed $data): self
     {
-        if (!\is_array($data) || ['bracket', 'method', 'observedAt'] !== array_keys($data)) {
-            throw InvalidAgeSignal::malformed('the keys are bracket, method and observedAt, in that order');
+        // In any order: a JSON column of MySQL or PostgreSQL gives the keys back in its own.
+        if (!\is_array($data) || 3 !== \count($data) || !\array_key_exists('bracket', $data) || !\array_key_exists('method', $data) || !\array_key_exists('observedAt', $data)) {
+            throw InvalidAgeSignal::malformed('the keys are bracket, method and observedAt');
         }
 
         if (!\is_string($data['bracket']) || !\is_string($data['method']) || !\is_string($data['observedAt'])) {

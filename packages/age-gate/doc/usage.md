@@ -36,7 +36,8 @@ and picks 18+ is still refused for the visit. An answer that is not one of the b
 
 Keep the store to the visit, such as the session, never the visitor's account: the signal is then linked to nothing
 else and is gone with the visit. Store what `AgeSignal::toArray()` writes — the bracket, the method and the moment —
-and read it back with `AgeSignal::fromArray()`, which refuses anything else with `InvalidAgeSignal`.
+and read it back with `AgeSignal::fromArray()`, which refuses anything else with `InvalidAgeSignal`. The order of
+the three fields does not matter.
 
 ## Signals from elsewhere
 
