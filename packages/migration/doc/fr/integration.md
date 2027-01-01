@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f3f22192976f7ed5360a8774927304c945948f2b2fad3e271ab08feefad6362 -->
+<!-- phil-dev source-sha256=9fb3fcfa0f312401324c7cbbb64c2c704116c9591778ef57b408903f24724928 -->
 # Intégration
 
 Les décorateurs se branchent dans le `DependencyFactory` de Doctrine Migrations. À l'intérieur d'une définition,
@@ -41,7 +41,7 @@ Un `Publisher` propre à l'application remplace `ChatterPublisher` pour envoyer 
 
 ## Changer une table sur MySQL
 
-Sur MySQL, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
+Sur MySQL et MariaDB, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
 
 ```php
 final class Version20261104130000 extends AnnouncingMigration
@@ -59,7 +59,7 @@ final class Version20261104130000 extends AnnouncingMigration
 }
 ```
 
-MySQL valide la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
+Ils valident la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
 comme ouverte. La migration suivante qui passe par l'EntityManager demande alors un point de sauvegarde dans une
 transaction qui n'existe plus, et échoue : `SAVEPOINT DOCTRINE_2 does not exist`.
 

@@ -39,7 +39,7 @@ A `Publisher` of the application's own replaces `ChatterPublisher` to send anywh
 
 ## Changing a table on MySQL
 
-On MySQL, a migration that creates, changes or drops a table says that it is not transactional:
+On MySQL and MariaDB, a migration that creates, changes or drops a table says that it is not transactional:
 
 ```php
 final class Version20261104130000 extends AnnouncingMigration
@@ -57,7 +57,7 @@ final class Version20261104130000 extends AnnouncingMigration
 }
 ```
 
-MySQL commits the open transaction at the first `CREATE`, `ALTER` or `DROP TABLE`, while DBAL still counts it as open.
+They commit the open transaction at the first `CREATE`, `ALTER` or `DROP TABLE`, while DBAL still counts it as open.
 The next migration that goes through the EntityManager then sets a `SAVEPOINT` in a transaction that no longer exists,
 and fails: `SAVEPOINT DOCTRINE_2 does not exist`.
 

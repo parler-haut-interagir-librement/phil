@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b55973a80847cb51aeb4ca2898cfd80f3c54290f2d2fe5fb4819e9af0f697999 -->
+<!-- phil-dev source-sha256=8961f4e5bfa3780e52dbb3017b72ca8ac92c26cf73fed90939f1b119d24c7700 -->
 # phil/migration
 
 **Des notes de version et des nouvelles que les migrations Doctrine envoient au clavardage une fois l'exécution
@@ -28,7 +28,7 @@ avec `ChatterPublisher` sur le chatter de Symfony comme adaptateur.
 |---|---|
 | `AnnouncingMigration`, `Announcing`, `Announces`, `Announcements` | Implémenté et testé |
 | `AnnouncingMigrationFactory`, `AnnouncingMigrator` | Implémenté et testé |
-| `PendingAnnouncements`, `DbalPendingAnnouncements` sur MySQL, PostgreSQL et SQLite | Implémenté et testé |
+| `PendingAnnouncements`, `DbalPendingAnnouncements` sur MySQL, MariaDB, PostgreSQL et SQLite | Implémenté et testé |
 | `Channel`, `Content`, messages coupés à une longueur, numérotés | Implémenté et testé |
 | `Announcer`, `Publisher`, `ChatterPublisher` | Implémenté et testé |
 

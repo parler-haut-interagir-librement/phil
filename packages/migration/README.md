@@ -24,7 +24,7 @@ chatter as its adapter.
 |---|---|
 | `AnnouncingMigration`, `Announcing`, `Announces`, `Announcements` | Implemented and tested |
 | `AnnouncingMigrationFactory`, `AnnouncingMigrator` | Implemented and tested |
-| `PendingAnnouncements`, `DbalPendingAnnouncements` on MySQL, PostgreSQL and SQLite | Implemented and tested |
+| `PendingAnnouncements`, `DbalPendingAnnouncements` on MySQL, MariaDB, PostgreSQL and SQLite | Implemented and tested |
 | `Channel`, `Content`, messages cut to a length, numbered | Implemented and tested |
 | `Announcer`, `Publisher`, `ChatterPublisher` | Implemented and tested |
 

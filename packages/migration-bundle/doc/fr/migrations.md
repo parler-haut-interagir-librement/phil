@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=728e249ca4462a946efc5940e5a375f913aae42f7f82ce49f8975abb15a29065 -->
+<!-- phil-dev source-sha256=8c0e60bb6e147c63690c3c41d6682ca362511d0502b2682726ae1af95e0095e4 -->
 # Migrations
 
 ## Une migration qui annonce
@@ -40,7 +40,7 @@ est dans la [référence de `phil/migration`](https://github.com/parler-haut-int
 
 ## Changer une table sur MySQL
 
-Sur MySQL, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
+Sur MySQL et MariaDB, une migration qui crée, change ou supprime une table dit qu'elle n'est pas transactionnelle :
 
 ```php
 final class Version20261104130000 extends AnnouncingMigration
@@ -58,7 +58,7 @@ final class Version20261104130000 extends AnnouncingMigration
 }
 ```
 
-MySQL valide la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
+Ils valident la transaction ouverte au premier `CREATE`, `ALTER` ou `DROP TABLE`, alors que DBAL la compte toujours
 comme ouverte. La migration suivante qui passe par l'EntityManager demande alors un point de sauvegarde dans une
 transaction qui n'existe plus, et échoue : `SAVEPOINT DOCTRINE_2 does not exist`.
 
