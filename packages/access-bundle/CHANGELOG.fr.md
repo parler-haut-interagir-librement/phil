@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1e4bf94bf24442e6dfef03494472c311320e3cd72e4c5506d30905a66de7069 -->
+<!-- phil-dev source-sha256=5aa55891a6cb94c5cf3059c6ed4ea83e7fb1a73bcae05fa66d71e8ed123e549b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.5.1-alpha.
 
 - Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4.
+
+### Corrigé
+
+- `SubjectErasure` supprime ce qu'une personne a reçu dans toutes les partitions, ou dans aucune si une requête échoue.
+  Une panne en chemin laissait les droits des partitions suivantes.
 
 ## 0.5.0-alpha - 2026-12-29
 

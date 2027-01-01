@@ -58,7 +58,10 @@ abstract class TuplePartitionsTestCase extends TestCase
         self::assertSame(['acme', 'globex', 'retail-2'], $found, 'Each partition once, the default one left out.');
 
         $erasure = new DbalSubjectErasure($connection, self::TABLE, $partitions);
+        $connection->beginTransaction();
         self::assertSame(2, $erasure->forget(ResourceReference::of('member', 'a'), ['group']));
+        $connection->rollBack();
+        self::assertSame(2, $erasure->forget(ResourceReference::of('member', 'a'), ['group']), 'The transaction of the caller holds the erasure.');
         self::assertSame(1, $erasure->forget(ResourceReference::of('member', 'z'), ['group', 'team']));
         self::assertSame(['b', 'c'], $connection->fetchFirstColumn('SELECT subject_id FROM '.self::TABLE.' ORDER BY subject_id'));
     }

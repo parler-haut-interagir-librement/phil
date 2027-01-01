@@ -83,4 +83,7 @@ command or a worker that runs in none.
 $erasure->forget(ResourceReference::of('member', $id), ['organization', 'team']);
 ```
 
+It is all or nothing: when it throws, nothing was deleted, and calling it again finishes the work. A store of your own
+does the same.
+
 It is a service with the DBAL store only. `phil/organizations-bundle` calls it when a member is erased.

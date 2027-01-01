@@ -16,7 +16,8 @@ use Phil\ResourcePermissions\Partition;
 
 /**
  * Deletes the tuples of a subject from the table of `phil/resource-permissions`' `DbalTupleStore`, one partition after
- * the other, so that each statement reads the index of the subjects, which starts with the partition.
+ * the other, so that each statement reads the index of the subjects, which starts with the partition. One transaction
+ * holds them all, a savepoint when the caller has one open.
  */
 final readonly class DbalSubjectErasure implements SubjectErasure
 {
@@ -37,17 +38,19 @@ final readonly class DbalSubjectErasure implements SubjectErasure
     #[Override]
     public function forget(ResourceReference $subject, array $kinds): int
     {
-        $deleted = 0;
+        return $this->connection->transactional(function () use ($subject, $kinds): int {
+            $deleted = 0;
 
-        foreach ([Partition::DEFAULT, ...$this->partitions->partitions()] as $partition) {
-            $deleted += $this->count($this->connection->executeStatement(
-                \sprintf('DELETE FROM %s WHERE scope = ? AND subject_kind = ? AND subject_id = ? AND object_kind IN (?)', $this->table),
-                [$partition, $subject->key, $subject->id, $kinds],
-                [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ArrayParameterType::STRING],
-            ));
-        }
+            foreach ([Partition::DEFAULT, ...$this->partitions->partitions()] as $partition) {
+                $deleted += $this->count($this->connection->executeStatement(
+                    \sprintf('DELETE FROM %s WHERE scope = ? AND subject_kind = ? AND subject_id = ? AND object_kind IN (?)', $this->table),
+                    [$partition, $subject->key, $subject->id, $kinds],
+                    [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ArrayParameterType::STRING],
+                ));
+            }
 
-        return $deleted;
+            return $deleted;
+        });
     }
 
     private function count(int|string $rows): int
