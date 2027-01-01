@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5349fe73ea0d2ece4a947c5ea4f638c6f68edd2c7be9bfc3b4e7dbe69442b2ce -->
+<!-- phil-dev source-sha256=03b8523ae1d4d8bdab764d3ca895c908c37b427a0437b614d0be5caff78e30a6 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
