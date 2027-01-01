@@ -4,8 +4,8 @@
 
 Import `config/routes/queues.php` behind the application's firewall. The page shows:
 
-- every transport Messenger knows, with the number of its messages — `not counted` for a transport that cannot count —, the
-  failure transports marked, and how long its due messages have waited when it is under `queue_wait`;
+- every transport Messenger knows, with the number of its messages — `not counted` for a transport that cannot count —,
+  the failure transports marked, and how long its due messages have waited when it is under `queue_wait`;
 - for each failure transport, its first failed messages, up to `queues.failed_limit`: the id, the class of the message,
   the class of the last error, the transport it failed on, its retries on that transport, and when it
   last failed.
