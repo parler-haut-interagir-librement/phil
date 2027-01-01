@@ -16,6 +16,7 @@ The next version is 0.7.1-alpha.
   as 0.9.
 - The development requirements accept `phil/legal-notices` and `phil/legal-notices-bundle` 0.3, the minor version their
   main branches open, as well as the earlier ones.
+- The development requirements take `phil/identity-provider-bundle` 0.10, and no earlier one.
 
 ### Security
 

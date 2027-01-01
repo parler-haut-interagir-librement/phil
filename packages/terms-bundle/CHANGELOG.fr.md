@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57d93ceaebf9f00ac5088454f2e9312508c319454605d640912201b302fec9a4 -->
+<!-- phil-dev source-sha256=2aad519537a950b666b26e190e88d84516634e4f2dc1a2c1d68de0225271ab8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.7.1-alpha.
   principale, ainsi que 0.9.
 - Les dépendances de développement acceptent `phil/legal-notices` et `phil/legal-notices-bundle` 0.3, la version mineure
   qu'ouvrent leurs branches principales, ainsi que les précédentes.
+- Les dépendances de développement prennent `phil/identity-provider-bundle` 0.10, et rien d'antérieur.
 
 ### Sécurité
 
