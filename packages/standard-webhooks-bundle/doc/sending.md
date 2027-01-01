@@ -1,7 +1,8 @@
 # Sending
 
 `WebhookSender::send()` makes one attempt of a delivery: the body signed with the configured signing keys at the
-current time, sent as a JSON `POST` that follows no redirect and waits ten seconds at most.
+current time, sent as a JSON `POST` that follows no redirect and lasts ten seconds at most, whatever the
+pace of the receiver.
 
 ```php
 use Phil\StandardWebhooksBundle\Infrastructure\Http\{DeliveryFailed, WebhookSender};
@@ -49,7 +50,21 @@ A receiver's URL often holds the receiver's own secret, in its path or its query
 into its transport errors. The message of a `DeliveryFailed` therefore shows each URL as `Phil\Url\ShownAddress` does,
 by its origin alone — `https://hooks.example.com/…`, with the port when there is one, `/…` standing for what followed
 —, on one line of at most 500 bytes, and the transport error is not its previous exception: `DeliveryFailed::$cause`
-names its class. A log or a failed Messenger message keeps the failure without the receiver's secret.
+names its class. The failure, wherever it is logged or kept, never repeats the receiver's secret.
+
+Two other places hold the whole URL. Symfony's HTTP client writes it at the `info` level, on the `http_client` channel,
+at each request and each answer: leave that channel out of the handlers that keep the logs, those that write every line
+once an error happens included. And with [`webhook.transport`](#through-the-webhook-component), a queued or failed
+`SendWebhookMessage` carries the subscriber, URL included: who reads the queue, or the failure transport, reads it.
+
+```yaml
+# config/packages/monolog.yaml
+when@prod:
+    monolog:
+        handlers:
+            main:
+                channels: ['!event', '!http_client']
+```
 
 ## Receiver URLs given by others
 
@@ -145,7 +160,7 @@ The component's own services are decorated, not replaced:
 - its `webhook.signer` gives way to `StandardWebhooksRequestSigner`, which signs the body the component serialized
   with every configured signing key, at the clock's time, with the event's id as `webhook-id`: the same id on every
   attempt of one event, which the receiver's deduplication absorbs. The three signature headers replace any header of
-  the same name, whatever its case; the request follows no redirect and waits ten seconds at most;
+  the same name, whatever its case; the request follows no redirect and lasts ten seconds at most;
 - its `webhook.transport` is wrapped, closest to the HTTP client, in `GuardedWebhookTransport`, which refuses the URLs
   `WebhookSender` refuses, under the same `allow_plain_http`, `allow_localhost` and `allowed_ports`, and fails with the same
   `DeliveryFailed`: an answer outside `2xx` gives its status, no answer the transport error with each URL cut to its
