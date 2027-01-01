@@ -48,8 +48,8 @@ chaque proposition au minimum avant qu'une proposition reçoive beaucoup d'éval
 `PairwiseVoting::nextPair($voter, $campaign)` :
 
 1. Les propositions admissibles sont celles avec lesquelles le votant n'est pas en conflit.
-2. L'exposition de chacune est le nombre de votes qui comptent, par n'importe qui, auxquels elle a participé : le dernier
-   de chaque votant sur chaque paire, sans ceux d'un votant en conflit depuis avec l'une des deux propositions.
+2. L'exposition de chacune est le nombre de votes qui comptent, par n'importe qui, auxquels elle a participé : le
+   dernier de chaque votant sur chaque paire, sans ceux d'un votant en conflit depuis avec l'une des deux propositions.
 3. Elles sont classées par exposition, puis par le SHA-256 de la campagne, du votant, du nombre de paires que le votant a
    jugées et de la proposition — un départage qui diffère d'un votant à l'autre et d'un vote à l'autre, de sorte que
    deux votants ne voient pas la même paire en premier, mais qu'on peut le recalculer à partir du journal —, puis par

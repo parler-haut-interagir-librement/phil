@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb19b8a0a249455dd9d217e51b1d14c78eb32131405baaa347181af826ffb39a -->
+<!-- phil-dev source-sha256=a211b54d80196ec293f0400e66f89ad66510351620ff7d8467396cd43a33fb21 -->
 # Vote par paires
 
 Certains jurys trouvent plus facile de comparer que de noter : lequel de ces deux costumes, de ces deux idées de jeu, de

@@ -57,9 +57,10 @@ $chance = $first->chanceAgainst($second); // the model's chance that $first is p
 ```
 
 The scores are computed from the whole log each time, the strongest first; pass `\SortDirection::Ascending` for the
-weakest first. The same log always gives the same scores, so anyone holding the log can compute them again and check
-the ranking. The votes of a voter who declared a conflict with either proposal since are set aside: they stay in the
-log and no longer count, so the conflicts of the campaign are needed to compute the scores again. A proposal without votes has strength 0, like the model's reference.
+weakest first. The same log always gives the same scores, so anyone holding the log can compute them again and check the
+ranking. The votes of a voter who declared a conflict with either proposal since are set aside: they stay in the log and
+no longer count, so the conflicts of the campaign are needed to compute the scores again. A proposal without votes has
+strength 0, like the model's reference.
 
 ## Tuning the model
 

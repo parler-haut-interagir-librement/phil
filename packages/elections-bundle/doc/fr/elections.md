@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cec3ce312df081b4a4f97d31a1953c5578724b0bc05312b67ca1b5597501438f -->
+<!-- phil-dev source-sha256=d2fcc9a92fc90888a85bfc5268d6b8cca44ea0e4cca4fff20184fe9c86dfc9bc -->
 # Mener une élection
 
 ## Les phases
