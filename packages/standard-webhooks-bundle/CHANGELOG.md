@@ -14,6 +14,7 @@ The next version is 0.8.1-alpha.
 
 - The development requirements accept `phil/secrets-rotation-bundle` 0.3, the minor version its main branch opens, as
   well as 0.2.
+- The upgrade from 0.1 advises a backup, and says when going back fails.
 
 ### Fixed
 

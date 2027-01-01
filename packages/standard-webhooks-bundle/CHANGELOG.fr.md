@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6283d31296e06326c860030962c9e72772e66fb864c7f50f745b2b426840344 -->
+<!-- phil-dev source-sha256=0359a1e9fa399ecaca9dfcf34fac3d99453013542db4ac6e095bf3f12d715479 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.8.1-alpha.
 
 - Les dépendances de développement acceptent `phil/secrets-rotation-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2.
+- La mise à niveau depuis la 0.1 conseille une sauvegarde, et dit quand le retour arrière échoue.
 
 ### Corrigé
 
