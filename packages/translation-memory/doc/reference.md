@@ -39,6 +39,7 @@
 | `Phil\TranslationMemory\Check\Checked` | `final readonly class` | A target, its source, their languages and the segment's flags |
 | `Phil\TranslationMemory\Check\CheckIssue` | `final readonly class` | What a check found, and its name |
 | `Phil\TranslationMemory\Check\Flags` | `final readonly class` | The flags of a segment |
+| `Phil\TranslationMemory\Check\Amounts` | `final readonly class` | The prices and percentages |
 | `Phil\TranslationMemory\Check\Punctuation` | `final readonly class` | The final punctuation |
 | `Phil\TranslationMemory\Check\Spaces` | `final readonly class` | White space at both ends, and double spaces |
 | `Phil\TranslationMemory\Check\Tags` | `final readonly class` | The tags of the source |

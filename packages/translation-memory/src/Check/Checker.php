@@ -23,12 +23,12 @@ final readonly class Checker
     }
 
     /**
-     * The checks of the library: punctuation, spaces, tags, plurals and targets identical to their source; the size
-     * in pixels when the template's text width is given, and the characters its font draws when the face is.
+     * The checks of the library: punctuation, spaces, tags, plurals, targets identical to their source, and amounts; the
+     * size in pixels when the template's text width is given, and the characters its font draws when the face is.
      */
     public static function defaults(?TextWidth $width = null, ?float $maximum = null, ?Font $font = null): self
     {
-        $checks = [new Punctuation(), new Spaces(), new Tags(), new Plurals(), new SameAsSource()];
+        $checks = [new Punctuation(), new Spaces(), new Tags(), new Plurals(), new SameAsSource(), new Amounts()];
 
         if ($width instanceof TextWidth) {
             $checks[] = new MaxSize($width, $maximum);

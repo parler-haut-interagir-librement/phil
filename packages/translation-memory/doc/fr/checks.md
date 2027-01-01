@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcecb03d4ca0ea72b3bb81049920418ca5b486c57afbba416ffecdd5b17746a9 -->
+<!-- phil-dev source-sha256=0dd88ded357c47c7ccb3eea04818ec9c26050de0433cf98d430ea9bbce0af283 -->
 # Contrôles de qualité
 
 Les contrôles de l'espace de noms `Check` lisent un segment traduit et signalent ce qui semble anormal dans sa cible par
@@ -42,12 +42,16 @@ et donne `null` quand le segment n'a pas de cible.
 | `tags` | `Tags` | Une balise de la source absente de la cible, ou écrite moins souvent ; une balise de la cible que la source ne contient pas. Les balises sont comparées telles qu'écrites, attributs compris |
 | `plurals` | `Plurals` | La source contient un pluriel ICU, `{count, plural, one {…} other {…}}`, et la cible n'a pas de pluriel du même nom, lui manque une catégorie dont sa langue a besoin pour les nombres entiers, ou a des accolades non équilibrées |
 | `same` | `SameAsSource` | La cible en texte brut est la source en texte brut, mot pour mot et casse comprise, et la source contient une lettre |
+| `amounts` | `Amounts` | Un prix ou un pourcentage de la source absent de la cible, ou un que la source n'a pas : `12.50 CAD` devenu `125,00 CAD` ou `12,50 USD`, `15%` devenu `50 %`. L'ordre, les espaces et les séparateurs de chaque langue sont ignorés, et un `$` seul s'accorde avec toute devise qui s'écrit ainsi. Un nombre sans devise ni signe de pourcentage est laissé tranquille |
 | `max-size` | `MaxSize` | La ligne la plus large de la cible est dessinée plus large que sa limite, en pixels |
 | `glyphs` | `Glyphs` | Un caractère de la cible que la police du gabarit ne peut pas dessiner |
 
-`Checker::defaults()` exécute les cinq premiers. Avec un `TextWidth`, et une limite ou des segments qui en portent une,
+`Checker::defaults()` exécute les six premiers. Avec un `TextWidth`, et une limite ou des segments qui en portent une,
 il ajoute `max-size` ; avec un `Phil\Fonts\Font`, il ajoute `glyphs`. `new Checker([...])` exécute n'importe quelle
 liste de contrôles, y compris ceux de l'application, dans l'ordre donné.
+
+Un prix converti exprès est signalé aussi : le contrôle ne bloque jamais une traduction, et l'option `ignore-amounts`
+l'écarte pour le segment.
 
 ### Catégories de pluriel
 

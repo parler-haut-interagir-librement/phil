@@ -40,12 +40,16 @@ foreach ($issues as $issue) {
 | `tags` | `Tags` | A tag of the source missing from the target, or written fewer times; a tag in the target the source does not hold. Tags are compared as written, attributes included |
 | `plurals` | `Plurals` | The source holds an ICU plural, `{count, plural, one {…} other {…}}`, and the target has no plural of the same name, lacks a category its language needs for whole numbers, or has braces that do not balance |
 | `same` | `SameAsSource` | The plain target is the plain source, word for word and case included, and the source holds a letter |
+| `amounts` | `Amounts` | A price or a percentage of the source missing from the target, or one the source does not have: `12.50 CAD` become `125,00 CAD` or `12,50 USD`, `15%` become `50 %`. The order, the spaces and the separators of each language are looked past, and a bare `$` agrees with any currency written with it. A number with neither currency nor percent sign is left alone |
 | `max-size` | `MaxSize` | The widest line of the target is drawn wider than its limit, in pixels |
 | `glyphs` | `Glyphs` | A character of the target that the template's font cannot draw |
 
-`Checker::defaults()` runs the first five. Given a `TextWidth` — and a limit, or segments that carry one —, it adds
+`Checker::defaults()` runs the first six. Given a `TextWidth` — and a limit, or segments that carry one —, it adds
 `max-size`; given a `Phil\Fonts\Font`, it adds `glyphs`. `new Checker([...])` runs any list of checks, the
 application's own included, in the order given.
+
+A price converted on purpose is reported as well: the check never blocks a translation, and the flag `ignore-amounts`
+dismisses it for the segment.
 
 ### Plural categories
 

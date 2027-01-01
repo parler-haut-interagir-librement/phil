@@ -92,6 +92,7 @@ return [
     'error.unusable' => 'This translation is too long, or holds characters that are not text.',
     'error.nothing_to_approve' => 'The source changed since this translation was written. Correct it, or say that it is still right, then approve it.',
     'error.not_stale' => 'The source of this translation did not change.',
+    'check.amounts' => 'Price, currency or percentage.',
     'check.glyphs' => 'Characters the font does not have.',
     'check.max-size' => 'Too long for its place.',
     'check.plurals' => 'Plural forms.',

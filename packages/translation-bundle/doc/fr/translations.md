@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4ef4fca8aee816cb9ae5ecda6f780693c7bfaf4e925dab730d701ac19d9b205 -->
+<!-- phil-dev source-sha256=f6431b647ff72c953918548f4655c8dc497ad75701c3689f332dd67603fd6d43 -->
 # Traduire des documents
 
 `Phil\TranslationBundle\Application\Translations` traduit les documents de l'application segment par segment, dans les

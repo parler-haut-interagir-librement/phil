@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=899589e5a8a9587ae18cbe69a21f3b855edd213b0e456181c4d30e6a2eb6462c -->
+<!-- phil-dev source-sha256=c9609f153729cc772e1ec6b837aef2ba047aa2f7366de62235c0fc9d4d7d6eea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/translation-ui` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Accepte `phil/translation-memory` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3 : les prix, les
+  devises et les pourcentages qui diffèrent de la source sont signalés avec les autres contrôles.
 
 ## 0.1.0-alpha - 2026-12-29
 

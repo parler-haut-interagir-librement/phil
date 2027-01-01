@@ -92,6 +92,7 @@ return [
     'error.unusable' => 'Cette traduction est trop longue, ou contient des caractères qui ne sont pas du texte.',
     'error.nothing_to_approve' => 'La source a changé depuis que cette traduction a été écrite. Corrigez-la, ou dites qu’elle est toujours juste, puis approuvez-la.',
     'error.not_stale' => 'La source de cette traduction n’a pas changé.',
+    'check.amounts' => 'Prix, devise ou pourcentage.',
     'check.glyphs' => 'Caractères absents de la police.',
     'check.max-size' => 'Trop long pour sa place.',
     'check.plurals' => 'Formes du pluriel.',

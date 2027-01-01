@@ -146,8 +146,8 @@ final class SizeTest extends TestCase
     public function testRunsTheChecksTheFlagsDoNotDismiss(): void
     {
         $checker = Checker::defaults();
-        self::assertSame(['punctuation', 'spaces', 'tags', 'plurals', 'same'], $checker->names());
-        self::assertSame(['punctuation', 'spaces', 'tags', 'plurals', 'same', 'max-size', 'glyphs'], Checker::defaults($this->tenPixels(), 10.0, new Font())->names());
+        self::assertSame(['punctuation', 'spaces', 'tags', 'plurals', 'same', 'amounts'], $checker->names());
+        self::assertSame(['punctuation', 'spaces', 'tags', 'plurals', 'same', 'amounts', 'max-size', 'glyphs'], Checker::defaults($this->tenPixels(), 10.0, new Font())->names());
 
         $checked = new Checked('<b>Done.</b>', 'Done', LanguageTag::of('en'), LanguageTag::of('fr'));
         self::assertSame(['punctuation', 'tags', 'tags'], array_map(static fn (CheckIssue $issue): string => $issue->check, $checker->check($checked)));
