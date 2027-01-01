@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5aac13017fff857ee0c69d00f28bd8d88d231d7494a9c7f94268b8db0359c6e -->
+<!-- phil-dev source-sha256=5a1dcf4f552f0df793277ea1df2ad6e4585f90765b7131a849053f06910a4fb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,7 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche principale, en plus de 0.5.
 - **Rupture.** `ProgrammeStore` gagne `recordRefund()`, qu'un magasin à vous implémente.
 - `Programme::cancelSession()` garde au calendrier l'événement d'une séance publiée, marqué annulé : les flux donnent le
   même `UID` avec `STATUS:CANCELLED` et un `SEQUENCE` plus haut, alors que l'événement restait comme si la séance avait

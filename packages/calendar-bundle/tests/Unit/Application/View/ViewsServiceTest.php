@@ -29,6 +29,7 @@ use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
 use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryVenues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -206,6 +207,50 @@ final class ViewsServiceTest extends ViewTestCase
 
         self::assertSame(DateTimeImmutable::class, $component->todayDate()::class);
         self::assertGreaterThan(new DateTimeImmutable('2000-01-01'), new CalendarComponent($this->views(), new NativeClock())->todayDate(), "the system's clock");
+    }
+
+    /**
+     * `auto`: the month, and beside it the list a narrow screen shows, of the dates to come or of the month asked for.
+     */
+    public function testTheMonthAndItsList(): void
+    {
+        $component = new CalendarComponent($this->views(), $this->clock());
+        self::assertFalse($component->isAuto());
+        self::assertFalse($component->isComing());
+
+        $component->view = CalendarComponent::AUTO;
+        self::assertTrue($component->isAuto());
+        self::assertTrue($component->isComing());
+        self::assertSame(CalendarView::Month, $component->period()->view);
+        self::assertSame(['2026-09-15', '2026-11-01'], [$component->listPeriod()->from->format('Y-m-d'), $component->listPeriod()->until->format('Y-m-d')]);
+        self::assertSame(['Game', 'Fair'], array_map(static fn (Item $item): string => $item->title, $component->agenda()->items()));
+
+        $component->next();
+        self::assertSame([CalendarComponent::AUTO, '2026-10-15'], [$component->view, $component->date], 'the next month, still in both');
+        self::assertFalse($component->isComing());
+        self::assertSame([CalendarView::List, '2026-10-01', '2026-11-01'], [$component->listPeriod()->view, $component->listPeriod()->from->format('Y-m-d'), $component->listPeriod()->until->format('Y-m-d')]);
+
+        $component->today();
+        self::assertTrue($component->isComing());
+
+        $component->views = ['list', 'month', 'posters'];
+        self::assertSame(CalendarView::Month, $component->period()->view, 'the month, whatever view is offered first');
+
+        $component->view = 'posters';
+        self::assertSame(CalendarView::Posters, $component->listPeriod()->view, 'a view asked for is listed over its own period');
+
+        foreach ([['month', 'week'], ['week', 'list']] as $views) {
+            $component->view = CalendarComponent::AUTO;
+            $component->views = $views;
+            self::assertFalse($component->isAuto(), 'both views have to be offered');
+            self::assertFalse($component->isComing());
+            self::assertSame($views[0], $component->period()->view->value);
+        }
+    }
+
+    private function clock(): ClockInterface
+    {
+        return new MockClock('2026-09-16 03:00 UTC');
     }
 
     /**

@@ -45,7 +45,7 @@
         "ext-gd": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/calendar-bundle": "^0.5@dev",
+        "phil/calendar-bundle": "^0.5@dev || ^0.6@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/recurrence": "^0.1@dev",

@@ -47,6 +47,19 @@ final class PeriodTest extends ViewTestCase
         self::assertSame('2026-02-28', Period::of(CalendarView::List, $this->day('2026-03-31'), $this->zone)->previous()->date->format('Y-m-d'));
     }
 
+    public function testTheDatesToCome(): void
+    {
+        $date = new DateTimeImmutable('2026-09-16 03:00 UTC');
+
+        self::assertSame(['2026-09-15', '2026-11-01', '2026-09-15'], $this->bounds(Period::coming($date, $this->zone)), 'from the day in Toronto to the end of the next month');
+        self::assertSame(['2026-01-31', '2026-03-01', '2026-01-31'], $this->bounds(Period::coming($this->day('2026-01-31'), $this->zone)), 'the last day of a month');
+        self::assertSame(['2026-12-01', '2027-02-01', '2026-12-01'], $this->bounds(Period::coming($this->day('2026-12-01'), $this->zone)), 'across the year');
+
+        $coming = Period::coming($date, $this->zone, 7);
+        self::assertSame([CalendarView::List, 7, 1], [$coming->view, $coming->firstWeekday, Period::coming($date, $this->zone)->firstWeekday]);
+        self::assertSame(['00:00 America/Toronto', '00:00 America/Toronto'], [$coming->from->format('H:i e'), $coming->until->format('H:i e')]);
+    }
+
     public function testTheDaysAndTheMonth(): void
     {
         $month = Period::of(CalendarView::Month, $this->day('2026-03-08'), $this->zone);

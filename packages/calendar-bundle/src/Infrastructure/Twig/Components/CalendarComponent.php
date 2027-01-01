@@ -26,6 +26,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * without reloading the page. Its view, date and tags are in the address, so a link, a reload or a browser without
  * JavaScript shows the same period: the toolbar's buttons are links the component follows when it can.
  *
+ * In the view `auto`, it draws the month for a wide screen and a list for a narrow one; the stylesheet shows one of them.
+ *
  * Given a `member`, `kind:reference`, it shows that member's own calendar: what they attend, host and follow, less what
  * they hide. The page sets it from who is signed in; it is not writable, and Live Component refuses a request that
  * changes it. When the request's `ExpansionBudget` stops the period short, `isCut()` says so for the template.
@@ -40,6 +42,9 @@ final class CalendarComponent
      * far from today is no calendar's.
      */
     public const int YEARS = 100;
+
+    /** The month on a wide screen, the list on a narrow one: the page's choice until the visitor asks for a view. */
+    public const string AUTO = 'auto';
 
     #[LiveProp(writable: true, url: true)]
     public string $view = 'month';
@@ -110,6 +115,34 @@ final class CalendarComponent
         return $this->calendar->period($this->viewOf($this->view), $this->day());
     }
 
+    /**
+     * Whether it draws both the month and the list: asked for, and both offered.
+     */
+    public function isAuto(): bool
+    {
+        return self::AUTO === $this->view && [] === array_diff([CalendarView::Month->value, CalendarView::List->value], $this->views);
+    }
+
+    /**
+     * Whether the list beside the month is that of the dates to come: no date was asked for.
+     */
+    public function isComing(): bool
+    {
+        return $this->isAuto() && '' === $this->date;
+    }
+
+    /**
+     * The period `agenda()` lists: that of the view, or the one of the list beside the month.
+     */
+    public function listPeriod(): Period
+    {
+        return match (true) {
+            $this->isComing() => $this->calendar->coming($this->now()),
+            $this->isAuto() => $this->period()->in(CalendarView::List),
+            default => $this->period(),
+        };
+    }
+
     public function month(): MonthGrid
     {
         return $this->calendar->month($this->period(), $this->tagFilter(), $this->lanes, $this->memberOf());
@@ -122,7 +155,7 @@ final class CalendarComponent
 
     public function agenda(): Agenda
     {
-        return $this->calendar->agenda($this->period(), $this->tagFilter(), $this->memberOf());
+        return $this->calendar->agenda($this->listPeriod(), $this->tagFilter(), $this->memberOf());
     }
 
     /**
@@ -143,6 +176,10 @@ final class CalendarComponent
 
     private function viewOf(string $view): CalendarView
     {
+        if (self::AUTO === $view && $this->isAuto()) {
+            return CalendarView::Month;
+        }
+
         $known = CalendarView::tryFrom($view);
 
         return null !== $known && \in_array($known->value, $this->views, true) ? $known : CalendarView::from($this->views[0] ?? 'month');

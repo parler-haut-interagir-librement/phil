@@ -50,6 +50,17 @@ final readonly class Period
     }
 
     /**
+     * The dates to come, as a list: from a day to the end of the month after it, so that the end of a month is never
+     * an empty list.
+     */
+    public static function coming(DateTimeInterface $date, DateTimeZone $zone, int $firstWeekday = 1): self
+    {
+        $month = self::of(CalendarView::List, $date, $zone, $firstWeekday);
+
+        return new self($month->view, $month->date, $month->date, $month->next()->until, $firstWeekday);
+    }
+
+    /**
      * The period before: the month, the week or the day.
      */
     public function previous(): self

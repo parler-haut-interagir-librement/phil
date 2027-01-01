@@ -32,6 +32,7 @@ return [
     'calendar.toolbar.previous' => 'Précédent',
     'calendar.toolbar.next' => 'Suivant',
     'calendar.toolbar.today' => 'Aujourd’hui',
+    'calendar.coming' => 'Prochaines dates',
     'calendar.toolbar.views' => 'Vue',
     'calendar.view.month' => 'Mois',
     'calendar.view.week' => 'Semaine',

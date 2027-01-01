@@ -10,21 +10,21 @@
         --phil-calendar-line: var(--phil-color-border, #dde1e4);
         --phil-calendar-muted: var(--phil-color-text-muted, #5b656d);
         --phil-calendar-surface: var(--phil-color-surface, #fff);
-        --phil-calendar-sunken: var(--phil-color-surface-muted, #f6f7f8);
-        --phil-calendar-event: var(--phil-color-accent, #1f6f78);
-        --phil-calendar-almanac: var(--phil-color-info, #2563a8);
-        --phil-calendar-today: var(--phil-color-accent-soft, #eef8f8);
+        --phil-calendar-sunken: var(--phil-color-surface-raised, #f6f7f8);
+        --phil-calendar-event: var(--phil-color-brand-fill-loud, #1f6f78);
+        --phil-calendar-almanac: var(--phil-color-info-fill-loud, #2563a8);
+        --phil-calendar-today: var(--phil-color-brand-fill-quiet, #eef8f8);
         --phil-calendar-hour-height: 3rem;
         display: flex;
         flex-direction: column;
-        gap: var(--phil-space-3, 0.75rem);
+        gap: var(--phil-space-sm, 0.75rem);
     }
 
     .phil-calendar__toolbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--phil-space-3, 0.75rem);
+        gap: var(--phil-space-sm, 0.75rem);
     }
 
     .phil-calendar__title {
@@ -55,11 +55,13 @@
     .phil-calendar__item {
         --phil-calendar-color: var(--phil-calendar-event);
         display: flex;
-        gap: var(--phil-space-1, 0.25rem);
-        align-items: baseline;
+        gap: var(--phil-space-2xs, 0.25rem);
+        align-items: center;
+        justify-content: flex-start;
         width: 100%;
         min-width: 0;
-        padding: 0.0625rem var(--phil-space-2, 0.5rem);
+        min-height: 1.5rem;
+        padding: 0.0625rem var(--phil-space-xs, 0.5rem);
         border: 0;
         border-radius: var(--phil-radius-sm, 0.25rem);
         background: color-mix(in srgb, var(--phil-calendar-color) 14%, var(--phil-calendar-surface));
@@ -108,24 +110,24 @@
     }
 
     .phil-calendar__details-title {
-        margin: 0 0 var(--phil-space-2, 0.5rem);
+        margin: 0 0 var(--phil-space-xs, 0.5rem);
         font-size: var(--phil-text-lg, 1.125rem);
     }
 
     .phil-calendar__details p {
-        margin: 0 0 var(--phil-space-2, 0.5rem);
+        margin: 0 0 var(--phil-space-xs, 0.5rem);
     }
 
     .phil-calendar__tags {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--phil-space-1, 0.25rem);
+        gap: var(--phil-space-2xs, 0.25rem);
     }
 
     .phil-calendar__items {
         display: flex;
         flex-direction: column;
-        gap: var(--phil-space-1, 0.25rem);
+        gap: var(--phil-space-2xs, 0.25rem);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -145,7 +147,7 @@
     }
 
     .phil-calendar__weekday {
-        padding: var(--phil-space-2, 0.5rem);
+        padding: var(--phil-space-xs, 0.5rem);
         border-bottom: 1px solid var(--phil-calendar-line);
         color: var(--phil-calendar-muted);
         font-size: var(--phil-text-sm, 0.875rem);
@@ -158,7 +160,8 @@
     }
 
     .phil-calendar__week {
-        grid-template-rows: auto repeat(var(--phil-calendar-lanes), auto) 1fr;
+        /* The days span every row and give none its height: room for their numbers in the first, for "more" in the last. */
+        grid-template-rows: 2rem repeat(var(--phil-calendar-lanes), auto) minmax(1.75rem, 1fr);
         min-height: 7rem;
         row-gap: 2px;
         border-bottom: 1px solid var(--phil-calendar-line);
@@ -173,7 +176,7 @@
         flex-direction: column;
         align-items: flex-end;
         grid-row: 1 / -1;
-        padding: var(--phil-space-1, 0.25rem);
+        padding: var(--phil-space-2xs, 0.25rem);
         border-inline-end: 1px solid var(--phil-calendar-line);
     }
 
@@ -196,7 +199,7 @@
     }
 
     .phil-calendar__day-number {
-        padding: 0 var(--phil-space-1, 0.25rem);
+        padding: 0 var(--phil-space-2xs, 0.25rem);
         border-radius: var(--phil-radius-full, 999px);
         color: inherit;
         font-weight: var(--phil-weight-medium, 500);
@@ -205,13 +208,15 @@
 
     .phil-calendar__day.is-today .phil-calendar__day-number {
         background: var(--phil-calendar-event);
-        color: var(--phil-color-on-accent, #fff);
+        color: var(--phil-color-brand-on-loud, #fff);
     }
 
     .phil-calendar__more {
         margin-top: auto;
         align-self: stretch;
-        padding: 0 var(--phil-space-1, 0.25rem);
+        justify-content: flex-start;
+        min-height: 1.5rem;
+        padding: 0 var(--phil-space-2xs, 0.25rem);
         border: 0;
         background: none;
         color: var(--phil-calendar-muted);
@@ -251,14 +256,14 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: var(--phil-space-2, 0.5rem);
+        padding: var(--phil-space-xs, 0.5rem);
         border-inline-start: 1px solid var(--phil-calendar-line);
         text-transform: capitalize;
     }
 
     .phil-calendar__column-head a {
         display: flex;
-        gap: var(--phil-space-1, 0.25rem);
+        gap: var(--phil-space-2xs, 0.25rem);
         align-items: baseline;
         color: inherit;
         text-decoration: none;
@@ -278,7 +283,7 @@
     .phil-calendar__all-day {
         grid-template-rows: repeat(var(--phil-calendar-lanes), auto);
         gap: 2px 0;
-        padding-block: var(--phil-space-1, 0.25rem);
+        padding-block: var(--phil-space-2xs, 0.25rem);
         border-bottom: 1px solid var(--phil-calendar-line);
     }
 
@@ -287,7 +292,7 @@
     }
 
     .phil-calendar__corner {
-        padding: var(--phil-space-1, 0.25rem);
+        padding: var(--phil-space-2xs, 0.25rem);
         color: var(--phil-calendar-muted);
         font-size: var(--phil-text-xs, 0.75rem);
     }
@@ -302,7 +307,7 @@
     }
 
     .phil-calendar__hour {
-        padding-inline: var(--phil-space-1, 0.25rem);
+        padding-inline: var(--phil-space-2xs, 0.25rem);
         border-top: 1px solid var(--phil-calendar-line);
         color: var(--phil-calendar-muted);
         font-size: var(--phil-text-xs, 0.75rem);
@@ -344,12 +349,12 @@
     .phil-calendar__list {
         display: flex;
         flex-direction: column;
-        gap: var(--phil-space-5, 1.5rem);
+        gap: var(--phil-space-lg, 1.5rem);
     }
 
     .phil-calendar__group-title {
-        margin: 0 0 var(--phil-space-2, 0.5rem);
-        padding-bottom: var(--phil-space-1, 0.25rem);
+        margin: 0 0 var(--phil-space-xs, 0.5rem);
+        padding-bottom: var(--phil-space-2xs, 0.25rem);
         border-bottom: 1px solid var(--phil-calendar-line);
         font-size: var(--phil-text-lg, 1.125rem);
     }
@@ -361,13 +366,14 @@
     .phil-calendar__entry {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--phil-space-1, 0.25rem) var(--phil-space-3, 0.75rem);
-        align-items: baseline;
+        gap: var(--phil-space-2xs, 0.25rem) var(--phil-space-sm, 0.75rem);
+        align-items: center;
     }
 
     .phil-calendar__entry > .phil-calendar__popover > .phil-calendar__item {
         width: auto;
         max-width: 100%;
+        min-height: var(--phil-control-md, 2.75rem);
         background: none;
         font-size: var(--phil-text-md, 1rem);
     }
@@ -381,7 +387,7 @@
     .phil-calendar__posters {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-        gap: var(--phil-space-4, 1rem);
+        gap: var(--phil-space-md, 1rem);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -406,7 +412,7 @@
 
     /* The note of a period cut short by the budget of the request. */
     .phil-calendar__cut {
-        margin: var(--phil-space-2, 0.5rem) 0 0;
+        margin: var(--phil-space-xs, 0.5rem) 0 0;
         color: var(--phil-calendar-muted);
         font-size: var(--phil-text-sm, 0.875rem);
     }
@@ -419,7 +425,7 @@
     .phil-calendar-choices__list {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--phil-space-2, 0.5rem);
+        gap: var(--phil-space-xs, 0.5rem);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -428,7 +434,7 @@
     .phil-calendar-choices__list > li {
         display: inline-flex;
         align-items: center;
-        gap: var(--phil-space-1, 0.25rem);
+        gap: var(--phil-space-2xs, 0.25rem);
     }
 
     .phil-calendar-choices__forget {
@@ -437,7 +443,7 @@
     }
 
     .phil-calendar-choices__heading {
-        margin: var(--phil-space-3, 0.75rem) 0 var(--phil-space-2, 0.5rem);
+        margin: var(--phil-space-sm, 0.75rem) 0 var(--phil-space-xs, 0.5rem);
         font-size: var(--phil-text-sm, 0.875rem);
     }
 
@@ -446,14 +452,27 @@
         color: var(--phil-calendar-muted);
     }
 
-    /* A narrow screen reads the list better than the grid: the grid keeps its bars, smaller. */
+    /* The view `auto`: the month on a wide screen, the list on a narrow one, or on a page enlarged as much. */
+    @media (max-width: 40rem) {
+        .phil-calendar__wide {
+            display: none;
+        }
+    }
+
+    @media not all and (max-width: 40rem) {
+        .phil-calendar__narrow {
+            display: none;
+        }
+    }
+
+    /* The month asked for on a narrow screen: the grid keeps its bars, smaller. */
     @media (max-width: 40rem) {
         .phil-calendar__week {
             min-height: 4.5rem;
         }
 
-        .phil-calendar__item-title,
-        .phil-calendar__time {
+        .phil-calendar__bar .phil-calendar__item-title,
+        .phil-calendar__bar .phil-calendar__time {
             font-size: var(--phil-text-xs, 0.75rem);
         }
     }
