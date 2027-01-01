@@ -48,6 +48,17 @@ final class StylesheetTest extends TestCase
         self::assertStringContainsString('@layer phil.components', $css);
     }
 
+    public function testTheWrapperHoldsItsFloatedNotesOnWideViewports(): void
+    {
+        $css = $this->read(Stylesheet::Screen);
+        $wide = strpos($css, '@media (min-width: 72rem)');
+        $narrow = strpos($css, '@media (max-width: 71.99rem)');
+
+        self::assertIsInt($wide);
+        self::assertIsInt($narrow);
+        self::assertStringContainsString('display: flow-root;', substr($css, $wide, $narrow - $wide));
+    }
+
     public function testAnAnimationStandsOnlyWhereMotionIsWelcome(): void
     {
         $css = $this->read(Stylesheet::Screen);

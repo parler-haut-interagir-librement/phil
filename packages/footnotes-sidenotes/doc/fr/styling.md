@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b54ad0b0166028c4f35f9899644ed0cd4696e840d51c1b0f23b8db1605842d29 -->
+<!-- phil-dev source-sha256=4950c926f5f9d6a8be8702915affa7df3d6472bb2e5f00d3522b941c904f5d1e -->
 # Style
 
 `resources/css/notes.css` met en forme du HTML sémantique avec des classes à la manière de phil-ux, `isX` et `hasX`,
@@ -18,7 +18,8 @@ sans `!important`. Chaque valeur lit un jeton `--phil-*` et se rabat sur une val
 
 À partir de 72 rem de large, `hasSidenotes` garde une colonne libre grâce à son remplissage de fin, et chaque note y
 flotte, à côté de la ligne de son renvoi. La largeur et l'écart sont `--sidenote-column` et `--sidenote-gap`, réglés sur
-`hasSidenotes`. Le flottement est `inline-end` : un document de droite à gauche a donc sa colonne à gauche.
+`hasSidenotes`. Le flottement est `inline-end` : un document de droite à gauche a donc sa colonne à gauche. Le conteneur
+est aussi haut que ses notes ; ses marges ne se fondent donc pas avec celles qui l'entourent.
 
 ## Écrans étroits
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a9dd22872bcd9fdadac550c898b920a328e0c25d5b5ed4918bbbb666d109f08 -->
+<!-- phil-dev source-sha256=69487493f6eb3f6e4b5d290b5c2caf12d1b32485999cdc0f80ecb1f083301ea5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.1-alpha.
 
 - La documentation ne dit plus que le préfixe couvre les titres, et dit quand en donner deux : une traduction ou une
   copie qui garde les identifiants de ses blocs a le même. Elle dit aussi comment numéroter les notes d'un texte brut.
+- Une longue note de marge à la fin d'un texte ne déborde plus sur ce qui suit. Un site qui a copié `notes.css` la copie
+  de nouveau ; l'espace au-dessus et au-dessous d'un tel texte peut changer un peu.
 
 ## 0.2.0-alpha - 2026-12-29
 
