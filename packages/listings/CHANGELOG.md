@@ -6,6 +6,14 @@ All notable changes to `phil/listings` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- The documentation says that `Listing::$location` holds the exact place, for storage: show `locationFor()`.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Security

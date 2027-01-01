@@ -18,7 +18,7 @@ moderator or the scheduler. `report()` alone takes the reporting member, to coun
 | `author` | `MemberId` | Who wrote it. |
 | `title` | `Title` | Valid UTF-8, white space folded, no control or format character, 1 to 120 characters. |
 | `criteria` | `Criteria` | See [Criteria](criteria.md). |
-| `location` | `Location` | Online, or an area with an optional exact place. |
+| `location` | `Location` | Online, or an area with an optional exact place: for storage, never shown as it is. |
 | `minimumAge` | `?int` | The older of the listing's and the kind's; null for none. |
 | `status` | `ListingStatus` | See below. |
 | `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` is the first publication, or the last relaunch. |
@@ -40,6 +40,9 @@ character left, such as a zero-width space or a soft hyphen, and anything empty 
 city, a neighbourhood — of up to 120 characters, and an optional exact place of up to 255, folded the same way.
 `approximate()` drops the exact place, and `Listing::locationFor($viewer, $acceptedRespondent)` gives the whole
 location to the author and to a respondent the author accepted, the area alone to anyone else.
+
+`location` holds the exact place: it is for storage. Show `locationFor()`, never `location`, and do not serialize a
+whole `Listing` in a public answer.
 
 ## The minimum age
 
