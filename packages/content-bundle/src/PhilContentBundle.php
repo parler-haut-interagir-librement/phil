@@ -12,6 +12,7 @@ use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\CanonicalAddresses;
 use Phil\ContentBundle\Application\Contract\ContentOwners;
+use Phil\ContentBundle\Application\Contract\ContentTenant;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\ContentBundle\Application\DataMapper\BodyDataMapper;
 use Phil\ContentBundle\Application\DataMapper\ExcerptDataMapper;
@@ -61,6 +62,7 @@ use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures;
+use Phil\ContentBundle\Infrastructure\Console\AssignTenantsCommand;
 use Phil\ContentBundle\Infrastructure\Console\CreateContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\EditContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\ListContentCommand;
@@ -111,6 +113,10 @@ use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
 use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
 use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
+use Phil\ContentBundle\Infrastructure\Tenancy\AddressTenants;
+use Phil\ContentBundle\Infrastructure\Tenancy\EveryTenant;
+use Phil\ContentBundle\Infrastructure\Tenancy\ScopedKinds;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
 use Phil\ContentBundle\Infrastructure\Workflow\ApprovedDraftGuard;
@@ -286,6 +292,14 @@ final class PhilContentBundle extends AbstractBundle
                             ->info('The secret preview links are signed with.')
                             ->defaultValue('%kernel.secret%')
                             ->cannotBeEmpty()
+                        ->end()
+                        ->arrayNode('previous_secrets')
+                            ->info('The secrets "secret" replaced, the latest first, seven at most: the links signed under them open until they expire. Never a secret that leaked.')
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                            ->validate()
+                                ->ifTrue(static fn (array $secrets): bool => \count($secrets) > 7)
+                                ->thenInvalid('Seven previous secrets at most.')
+                            ->end()
                         ->end()
                         ->integerNode('ttl')
                             ->info('How many seconds a preview link stays valid.')
@@ -524,6 +538,7 @@ final class PhilContentBundle extends AbstractBundle
         $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         $this->loadDoctrinePersistence($config, $container);
+        $this->loadTenants($this->entityManagerId($config), $this->hasBundle($builder, 'PhilTenancyBundle'), $container);
 
         if ($this->hasBundle($builder, 'PhilScheduledTransitionsBundle')) {
             $this->loadScheduling($container);
@@ -605,6 +620,28 @@ final class PhilContentBundle extends AbstractBundle
     }
 
     /**
+     * @param bool $scoped whether `phil/tenancy-bundle` is in the kernel
+     */
+    private function loadTenants(string $entityManagerId, bool $scoped, ContainerConfigurator $container): void
+    {
+        $services = $container->services();
+
+        if (!$scoped) {
+            $services->set(SharedByAll::class);
+            $services->alias(ContentTenant::class, SharedByAll::class);
+
+            return;
+        }
+
+        $entityManager = service($entityManagerId);
+        $services->set(ScopedKinds::class)->args([$entityManager, service(ContentRoots::class), service(TenantContext::class)]);
+        $services->alias(ContentTenant::class, ScopedKinds::class);
+        $services->set(EveryTenant::class)->args([$entityManager]);
+        $services->set(AddressTenants::class)->autowire()->arg('$entityManager', $entityManager);
+        $services->set(AssignTenantsCommand::class)->autowire()->tag('console.command');
+    }
+
+    /**
      * The Doctrine adapters of the persistence ports, and the console commands that write through them.
      *
      * @param array<array-key, mixed> $config
@@ -614,12 +651,12 @@ final class PhilContentBundle extends AbstractBundle
         $services = $container->services();
         $entityManager = service($this->entityManagerId($config));
 
-        $services->set(DoctrineRouteRepository::class)->args([$entityManager]);
+        $services->set(DoctrineRouteRepository::class)->args([$entityManager, service(ContentTenant::class)]);
         $services->set(DoctrineContentRootRepository::class)->args([$entityManager, service(ContentRoots::class)]);
         $services->set(DoctrinePublishedRowRepository::class)->args([$entityManager, service(ContentRoots::class)]);
         $services->set(DoctrineContentTransaction::class)->args([$entityManager]);
         $services->set(DoctrineWorkingCopyRepository::class)->args([$entityManager]);
-        $services->set(DoctrineSingleRootRepository::class)->args([$entityManager]);
+        $services->set(DoctrineSingleRootRepository::class)->args([$entityManager, service(ContentTenant::class)]);
         $services->set(DoctrineApprovedDraftRepository::class)->args([$entityManager]);
         $services->set(ConstructorContentRootFactory::class)->args([service(ContentRoots::class)]);
 
@@ -670,11 +707,11 @@ final class PhilContentBundle extends AbstractBundle
      */
     private function loadRendering(array $config, ContainerConfigurator $container): void
     {
-        /** @var array{preview: array{secret: string, ttl: int}, feed_limit: int, sitemap: bool, admin: array{enabled: bool, role: string, layout: string, timezone: string}, roots?: list<string>} $config */
+        /** @var array{preview: array{secret: string, previous_secrets: list<string>, ttl: int}, feed_limit: int, sitemap: bool, admin: array{enabled: bool, role: string, layout: string, timezone: string}, roots?: list<string>} $config */
         $services = $container->services();
 
         $services->set(PreviewLinks::class)
-            ->args([service('router'), $config['preview']['secret'], service('clock'), $config['preview']['ttl'], service(TenantContext::class)->nullOnInvalid()]);
+            ->args([service('router'), $config['preview']['secret'], service('clock'), $config['preview']['ttl'], service(TenantContext::class)->nullOnInvalid(), $config['preview']['previous_secrets']]);
         $services->set(PreviewLinkCommand::class)->autowire()->tag('console.command');
 
         if ($config['sitemap']) {

@@ -20,6 +20,7 @@ use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineDimensionContentRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrinePublishedRowRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineRouteRepository;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\ContentBundle\Tests\Unit\Fixture\InMemoryContents;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Article;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleDimension;
@@ -55,7 +56,7 @@ final readonly class ContentDatabase
 
         $roots = ContentRoots::fromClassNames([Article::class, Page::class]);
         $rows = new DoctrineDimensionContentRepository($this->entityManager);
-        $this->routes = new DoctrineRouteRepository($this->entityManager);
+        $this->routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $this->published = new PublishedContents(
             new DoctrinePublishedRowRepository($this->entityManager, $roots),
             new DoctrineContentRootRepository($this->entityManager, $roots),

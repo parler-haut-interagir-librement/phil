@@ -88,13 +88,14 @@ use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Application\Publication\{ContentPublisher, ContentVersions, ContentWorkflow,
     DimensionContentCopier};
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Symfony\Component\Clock\MockClock;
 
 $mergers = [new TemplateMerger(), new WorkflowMerger(), new ExcerptMerger(), new RoutableMerger()];
 $copier = new DimensionContentCopier($mergers);
 $versions = new ContentVersions($rows, $copier, $transaction);
 $publisher = new ContentPublisher(
-    $rows, $roots, $versions, $copier, ContentWorkflow::create(), new RouteUpdater($routes, $roots),
+    $rows, $roots, $versions, $copier, ContentWorkflow::create(), new RouteUpdater($routes, $roots, new SharedByAll()),
     $transaction, new ContentNormalizer([new WorkflowNormalizer()]), new MockClock('2026-11-02 12:00:00'),
 );
 ```

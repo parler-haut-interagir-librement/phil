@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88156837fe61c87da807118a84844fb7754908e1ca27b6e680d592726eca386d -->
+<!-- phil-dev source-sha256=ea7d0e1cd26bd247dfc95c9f778d62db04d3f67519256c9c93e2127131e7ead1 -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -68,6 +68,9 @@ référencement — et ses boutons :
 
 - **Un refus montre sa raison** et garde ce qui a été saisi, avec la réponse 422 : un slug pris, une valeur refusée,
   une publication qui perd du contenu.
+- **Seuls les champs modifiés sont écrits**, quand on enregistre ou publie l'écran et quand on utilise une copie de
+  travail : une valeur commune aux locales n'est pas recopiée sur la locale, qui continue de la suivre, et une case que
+  personne n'a réglée reste sans réglage.
 - **Deux personnes sur un même brouillon** : chaque formulaire porte la `revision` du brouillon qu'il montre. Quand
   quelqu'un d'autre a modifié le brouillon depuis, enregistrer, publier, écarter les modifications, utiliser un brouillon
   nommé ou restaurer un enregistrement automatique est refusé, avec la réponse 422, et rien n'est écrit. L'écran garde ce
@@ -77,6 +80,8 @@ référencement — et ses boutons :
 - **Ce qui est planifié** est listé pour toute personne qui peut enregistrer ou publier le contenu. Un brouillon modifié
   après la planification de sa publication n'est pas mis en ligne : la liste le dit, et une personne qui peut publier le
   planifie de nouveau ([publication.md](publication.md#publication-planifiée)).
+- **Un moment dans l'heure qui se répète**, quand on recule l'heure, est son premier passage, dans tous les fuseaux ; un
+  moment dans l'heure sautée au printemps est refusé.
 - **Chaque formulaire porte un jeton CSRF** d'identifiant `phil_content_admin` ; un formulaire qui en est dépourvu reçoit
   la réponse 400.
 - **Chaque écran est servi `no-store`.**

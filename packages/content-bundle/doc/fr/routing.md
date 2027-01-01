@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=accb6661f853505058935fe0566fe20d832f8628ba7286ce9ff2a41c69698f74 -->
+<!-- phil-dev source-sha256=cd10d0faf4ab5e8f9c8ae20bc6d736a0278a400768f94f59e7b4e5fe0ba88dde -->
 # Routage
 
 Le contenu publié a des adresses : une **table de routes** contient le slug de chaque racine dans chaque locale, le
@@ -11,19 +11,38 @@ Le contenu publié a des adresses : une **table de routes** contient le slug de 
 | Colonne | Contient |
 |---|---|
 | `id` | le type de `RouteId`, un UUIDv7 généré à la construction de la route |
+| `tenant_key` | le locataire auquel le contenu appartient, vide pour un genre que tous les locataires partagent (`VARCHAR(255)`) |
 | `resource_key` | le genre de contenu (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |
 | `resource_id` | l'identifiant de la racine vers laquelle elle pointe, en chaîne (`VARCHAR(64)`) |
 | `history` | `false` pour la route actuelle, `true` pour un ancien slug |
 
-Elle est **unique sur `(resource_key, locale, slug)`** : deux genres de contenu peuvent donc partager un slug, et un
-genre ne peut pas utiliser deux fois un slug dans une locale. Elle est indexée sur `(resource_key, resource_id, locale)`
-pour les recherches par contenu.
+Elle est **unique sur `(tenant_key, resource_key, locale, slug)`** : deux locataires, ou deux genres de contenu, peuvent
+donc partager un slug, et un genre ne peut pas utiliser deux fois un slug dans une locale. Elle est indexée sur
+`(tenant_key, resource_key, resource_id, locale)` pour les recherches par contenu.
 
-`Route` expose `current(ContentReference, Locale, Slug)` (son seul constructeur), `id()`, `content()`, `locale()`,
-`slug()`, `isHistory()`, `retire()` et `pointTo(ContentReference)` ; `pointTo()` refuse une référence d'un autre genre
+`Route` expose `current(ContentReference, Locale, Slug, string $tenant = '')` (son seul constructeur), `id()`,
+`content()`, `locale()`, `slug()`, `tenant()`, `isHistory()`, `retire()` et `pointTo(ContentReference)` ; `pointTo()` refuse une référence d'un autre genre
 (`InvalidContent`).
+
+### Plusieurs locataires
+
+Avec `phil/tenancy-bundle`, un genre dont la classe racine porte `#[TenantScoped]` donne à chaque locataire ses propres
+adresses, et son propre contenu quand le genre est unique. Il n'y a rien d'autre à configurer :
+
+- deux locataires publient sous le même slug, et chacun sert son propre contenu ;
+- une recherche ne trouve que les adresses du locataire actif, et rien en dehors de tout locataire : la page est un
+  `404` ;
+- publier un tel contenu en dehors de tout locataire est refusé (`InvalidContent`), comme lui donner un slug ;
+- la `ContentRootFactory` de l'application donne son locataire à chaque racine qu'elle construit.
+
+Avec `phil_tenancy.doctrine_filter` désactivé, les adresses restent séparées, mais les listes, et le contenu d'un genre
+unique, lisent les racines de tous les locataires.
+
+Un genre sans l'attribut est partagé : ses adresses sont les mêmes pour tous les locataires. Une application qui nomme
+ses locataires autrement fait du port `Application\Contract\ContentTenant` un alias vers son propre service ;
+l'index de recherche ne suit que l'attribut.
 
 ### Invariants
 
@@ -123,18 +142,21 @@ et la locale dans la requête, puis :
 1. **404** quand la route ne sert aucun genre sous `phil_content.routes`, ou que la locale de la requête est mal
    formée ou non servie ;
 2. résout le slug le long de la chaîne déclarée de la locale ; **404** pour un slug inconnu ;
-3. **301** vers le slug actuel pour un slug d'historique — sur la même route, ou sur la route de génération quand la
-   route qui a correspondu a une adresse fixe ;
-4. lit le contenu en ligne de la racine le long de la chaîne ; **404** quand la racine n'existe plus ou qu'aucune
-   locale de la chaîne ne la publie ;
-5. **un contenu, une adresse** : quand la locale servie n'est pas celle dont la route a correspondu — le slug `fr`
-   demandé en `fr_CA`, alors que la racine publie `fr_CA` sous son propre slug —, répond **301** vers le slug de la
-   locale servie. Une locale servie sans route propre n'a pas d'adresse : le contenu est alors lu à partir de la
-   locale de la route qui a correspondu, le long du reste de la chaîne ;
+3. lit le contenu en ligne de la racine le long de la chaîne ; **404** quand la racine n'existe plus ou qu'aucune
+   locale de la chaîne ne la publie, pour un ancien slug aussi ;
+4. **un contenu, une adresse** : répond **301** vers le slug actuel de la locale servie quand le slug demandé en est un
+   autre, un ancien slug ou le slug `fr` demandé en `fr_CA` alors que la racine publie `fr_CA` sous son propre slug. Une
+   locale servie sans route propre n'a pas d'adresse : le contenu est alors lu à partir de la locale de la route qui a
+   correspondu, le long du reste de la chaîne, et son adresse est le slug actuel de cette locale ;
+5. **une redirection mène au même contenu** : sur la même route, ou sur la route de génération quand la route qui a
+   correspondu a une adresse fixe. Quand un autre contenu a ce slug dans la locale demandée, elle va à la route de
+   génération dans la locale de l'adresse, et répond **404** quand les adresses du site ne disent pas leur locale ;
 6. **200** : produit le rendu du gabarit de la clé de gabarit de la ligne, ou du gabarit par défaut
    ([rendering.md](rendering.md)).
 
-Une redirection garde les autres paramètres de la route (`_locale`, …) et remplace `slug`.
+Une redirection garde les autres paramètres de la route (`_locale`, …) et remplace `slug`. Elle est permanente pour un
+moteur de recherche et revérifiée par un navigateur (`Cache-Control: no-cache`) : un slug remis en place ne tourne
+jamais en boucle.
 
 Une clé de gabarit que personne n'a déclarée, sans gabarit par défaut, est une erreur de configuration : la
 `LogicException` de `TemplateResolver` n'est pas transformée en 404.

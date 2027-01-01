@@ -10,6 +10,7 @@ use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\CanonicalAddresses;
 use Phil\ContentBundle\Application\Contract\ContentOwners;
+use Phil\ContentBundle\Application\Contract\ContentTenant;
 use Phil\ContentBundle\Application\Contract\ConversionLosses;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
 use Phil\ContentBundle\Application\Contract\RawHtmlPermission;
@@ -71,6 +72,7 @@ use Phil\ContentBundle\Domain\Repository\PublishedRowRepository;
 use Phil\ContentBundle\Domain\Repository\RouteRepository;
 use Phil\ContentBundle\Domain\Routing\RouteId;
 use Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures;
+use Phil\ContentBundle\Infrastructure\Console\AssignTenantsCommand;
 use Phil\ContentBundle\Infrastructure\Console\CreateContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\EditContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\ListContentCommand;
@@ -122,6 +124,10 @@ use Phil\ContentBundle\Infrastructure\Search\ContentDocumentProvider;
 use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
 use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
+use Phil\ContentBundle\Infrastructure\Tenancy\AddressTenants;
+use Phil\ContentBundle\Infrastructure\Tenancy\EveryTenant;
+use Phil\ContentBundle\Infrastructure\Tenancy\ScopedKinds;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
 use Phil\ContentBundle\Infrastructure\Workflow\ApprovedDraftGuard;
@@ -895,6 +901,37 @@ final class PhilContentBundleTest extends TestCase
         $this->load(['archives' => ['now-page']]);
     }
 
+    public function testEveryKindIsSharedWithoutTheTenancyBundle(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle']);
+        $this->load([], $container);
+
+        self::assertSame(SharedByAll::class, (string) $container->getAlias(ContentTenant::class));
+        self::assertTrue($container->hasDefinition(SharedByAll::class));
+        self::assertFalse($container->hasDefinition(ScopedKinds::class));
+        self::assertFalse($container->hasDefinition(AssignTenantsCommand::class));
+
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle', 'PhilTenancyBundle' => 'PhilTenancyBundle']);
+        $this->load([], $container);
+
+        self::assertSame(ScopedKinds::class, (string) $container->getAlias(ContentTenant::class));
+        self::assertFalse($container->hasDefinition(SharedByAll::class));
+        self::assertTrue($container->hasDefinition(AssignTenantsCommand::class));
+        self::assertSame(
+            [
+                ScopedKinds::class => ['doctrine.orm.entity_manager', ContentRoots::class, TenantContext::class],
+                EveryTenant::class => ['doctrine.orm.entity_manager'],
+                AddressTenants::class => ['doctrine.orm.entity_manager'],
+            ],
+            array_map(
+                static fn (string $id): array => array_map(static fn (mixed $argument): string => $argument instanceof Reference ? (string) $argument : '', array_values($container->getDefinition($id)->getArguments())),
+                [ScopedKinds::class => ScopedKinds::class, EveryTenant::class => EveryTenant::class, AddressTenants::class => AddressTenants::class],
+            ),
+        );
+    }
+
     public function testThePreviewAndTheFeedsAreConfigurable(): void
     {
         $container = new ContainerBuilder();
@@ -904,7 +941,15 @@ final class PhilContentBundleTest extends TestCase
         self::assertSame(['s3cret', 60], [$container->getDefinition(PreviewLinks::class)->getArgument(1), $container->getDefinition(PreviewLinks::class)->getArgument(3)]);
         self::assertSame(500, $container->getDefinition(FeedController::class)->getArgument('$limit'));
 
-        foreach ([[['preview' => ['ttl' => 59]], 'Should be greater than or equal to 60'], [['preview' => ['secret' => '']], 'cannot contain an empty value'], [['feed_limit' => 0], 'Should be greater than or equal to 1'], [['feed_limit' => 501], 'Should be less than or equal to 500']] as [$config, $message]) {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle', 'TwigBundle' => 'TwigBundle']);
+        $this->load(['preview' => ['previous_secrets' => ['old', '%env(OLDER)%']]], $container);
+        self::assertSame(['old', '%env(OLDER)%'], $container->getDefinition(PreviewLinks::class)->getArgument(5));
+
+        $this->load(['preview' => ['previous_secrets' => ['a', 'b', 'c', 'd', 'e', 'f', 'g']]], $container);
+        self::assertSame(['a', 'b', 'c', 'd', 'e', 'f', 'g'], $container->getDefinition(PreviewLinks::class)->getArgument(5));
+
+        foreach ([[['preview' => ['ttl' => 59]], 'Should be greater than or equal to 60'], [['preview' => ['secret' => '']], 'cannot contain an empty value'], [['preview' => ['previous_secrets' => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']]], 'Seven previous secrets at most.'], [['preview' => ['previous_secrets' => ['']]], 'cannot contain an empty value'], [['feed_limit' => 0], 'Should be greater than or equal to 1'], [['feed_limit' => 501], 'Should be less than or equal to 500']] as [$config, $message]) {
             try {
                 $this->load($config);
                 self::fail($message);

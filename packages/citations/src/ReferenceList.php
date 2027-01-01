@@ -33,6 +33,7 @@ final readonly class ReferenceList
     public function __construct(iterable $references)
     {
         $json = new CslJson();
+        $given = [];
         $kept = [];
         $aliases = [];
         $byKey = [];
@@ -40,14 +41,15 @@ final readonly class ReferenceList
         foreach ($references as $reference) {
             $id = $reference->id;
 
-            if (isset($aliases[$id])) {
-                if ($aliases[$id] === $id && $json->encode([$kept[$id]]) !== $json->encode([$reference])) {
-                    throw InvalidReference::because(\sprintf('two different references share the id "%s"', $id));
+            if (isset($given[$id])) {
+                if ($json->encode([$given[$id]]) !== $json->encode([$reference])) {
+                    throw InvalidReference::because(\sprintf('two different references share the id "%s": %s', $id, $this->toldApart($given[$id], $reference)));
                 }
 
                 continue;
             }
 
+            $given[$id] = $reference;
             $key = $this->key($reference);
             $canonical = $byKey[$key] ?? $id;
             $byKey[$key] = $canonical;
@@ -85,6 +87,55 @@ final readonly class ReferenceList
     public function all(): array
     {
         return array_values($this->references);
+    }
+
+    /**
+     * The two references by their title; by their year too, then their first author, when that is what differs.
+     */
+    private function toldApart(Reference $first, Reference $second): string
+    {
+        $titles = [$this->title($first), $this->title($second)];
+        $years = [$first->date(DateVariable::Issued)?->startYear(), $second->date(DateVariable::Issued)?->startYear()];
+        $authors = [$this->firstAuthor($first), $this->firstAuthor($second)];
+
+        if ($titles[0] !== $titles[1] || ($years[0] === $years[1] && $authors[0] === $authors[1])) {
+            return implode(' and ', $titles);
+        }
+
+        if ($years[0] !== $years[1]) {
+            $authors = [null, null];
+        }
+
+        $named = [];
+
+        foreach ($titles as $index => $title) {
+            $details = implode(', ', array_filter([$years[$index], $authors[$index]], static fn (int|string|null $detail): bool => null !== $detail));
+            $named[] = '' === $details ? $title : $title.' ('.$details.')';
+        }
+
+        return implode(' and ', $named);
+    }
+
+    private function title(Reference $reference): string
+    {
+        $title = $this->printable($reference->title());
+
+        return null === $title ? 'an untitled reference' : '"'.$title.'"';
+    }
+
+    private function firstAuthor(Reference $reference): ?string
+    {
+        return $this->printable((Creators::of($reference)[0] ?? null)?->familyName());
+    }
+
+    /**
+     * One line of at most 120 columns, for a message; null when nothing is left to read.
+     */
+    private function printable(?string $text): ?string
+    {
+        $text = trim((string) preg_replace('/[\p{C}\s]+/u', ' ', $text ?? ''));
+
+        return '' === $text ? null : mb_strimwidth($text, 0, 120, '…', 'UTF-8');
     }
 
     private function key(Reference $reference): string

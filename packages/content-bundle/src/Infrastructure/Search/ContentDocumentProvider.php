@@ -15,9 +15,12 @@ use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\ValueObject\Body;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
+use Phil\ContentBundle\Infrastructure\Tenancy\EveryTenant;
+use Phil\ContentBundle\Infrastructure\Tenancy\ScopedKinds;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;
+use Phil\SearchBundle\Application\Contract\VisibleDocuments;
 use Phil\SearchBundle\Application\DocumentProvider;
 use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\Ujo\Exception\UjoException;
@@ -31,15 +34,26 @@ use Phil\Ujo\Text\PlainText;
  * - **Its text**: `title`, the excerpt title or else the SEO title; `body`, the passage of the published UJO
  *   (Universal JSON Output) in the row's own language; and each passage another language tunes, as
  *   `body_<language>` — `body_en` for an English quotation in a French page —, so an index reads each in its language.
- * - **Its filters**: `kind`, the resource key; `locale`, the locale of the row; `reference`, the content to link to.
- * - **Its identifier**: the kind, the identifier of the root and the locale, as `news-42-fr`.
+ * - **Its filters**: `kind`, the resource key; `locale`, the locale of the row; `reference`, the content to link to;
+ *   for a kind whose contents each belong to a tenant, `tenant`, the tenant of the content.
+ * - **Its identifier**: the kind, the identifier of the root and the locale, as `news-42-fr`. Of a
+ *   content that belongs to a tenant, it starts with a digest of the tenant, `T-<32 hexadecimal digits>-page-42-fr`: two
+ *   tenants whose databases share an index do not overwrite each other's documents.
+ * - **A search shows the documents of the tenant at work**, and those of the kinds every tenant shares, whatever the
+ *   index holds (`VisibleDocuments`).
  * - A row marked `noindex` is not found: it has no document.
  *
- * The whole index is rebuilt from every root of every kind, in each declared locale.
+ * The whole index is rebuilt from every root of every kind, in each declared locale, those of every tenant included:
+ * rebuilt for one tenant, it would lose the others.
  */
-final readonly class ContentDocumentProvider implements DocumentProvider
+final readonly class ContentDocumentProvider implements DocumentProvider, VisibleDocuments
 {
     public const string DEFAULT_INDEX = 'content';
+
+    /**
+     * The identifier of a document that belongs to a tenant; a resource key starts with a lowercase letter.
+     */
+    private const string TENANT_ID = '/^T-[0-9a-f]{32}-/';
 
     public function __construct(
         private ContentRoots $contentRoots,
@@ -49,6 +63,8 @@ final readonly class ContentDocumentProvider implements DocumentProvider
         private string $index = self::DEFAULT_INDEX,
         private JsonDecoder $decoder = new JsonDecoder(),
         private PlainText $text = new PlainText(),
+        private ?ScopedKinds $tenants = null,
+        private ?EveryTenant $everyTenant = null,
     ) {
     }
 
@@ -84,13 +100,22 @@ final readonly class ContentDocumentProvider implements DocumentProvider
             return null;
         }
 
+        $filters = ['kind' => $reference->resourceKey, 'locale' => $locale->value, 'reference' => $reference->toString()];
+
+        if ($this->belongsToTenant($resource)) {
+            $tenant = $this->tenant($resource);
+
+            // A content nobody owns is shown to nobody.
+            if (null === $tenant) {
+                return null;
+            }
+
+            $filters['tenant'] = $tenant;
+        }
+
         $text = array_filter(['title' => $this->title($resource), ...$this->passages($resource, $locale)], static fn (string $value): bool => '' !== $value);
 
-        return Document::of($this->index, $this->id($resource), $text, [
-            'kind' => $reference->resourceKey,
-            'locale' => $locale->value,
-            'reference' => $reference->toString(),
-        ]);
+        return Document::of($this->index, $this->id($resource), $text, $filters);
     }
 
     #[Override]
@@ -102,17 +127,36 @@ final readonly class ContentDocumentProvider implements DocumentProvider
 
         $reference = $this->roots->referenceOf($resource->root());
 
-        return $reference->resourceKey.'-'.$reference->resourceId.'-'.($resource->dimension()->locale->value ?? '');
+        $prefix = $this->belongsToTenant($resource) ? $this->prefix($this->tenant($resource) ?? '') : '';
+
+        return $prefix.$reference->resourceKey.'-'.$reference->resourceId.'-'.($resource->dimension()->locale->value ?? '');
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function visible(array $ids): array
+    {
+        $active = $this->tenants?->active();
+        $own = null === $active ? null : $this->prefix($active);
+
+        return array_values(array_filter($ids, static fn (string $id): bool => 1 !== preg_match(self::TENANT_ID, $id) || (null !== $own && str_starts_with($id, $own))));
     }
 
     #[Override]
     public function all(): iterable
     {
         foreach ($this->contentRoots->resourceKeys() as $resourceKey) {
-            foreach ($this->roots->findAll($resourceKey) as $root) {
+            foreach ($this->read(fn (): array => $this->roots->findAll($resourceKey)) as $root) {
                 foreach ($this->locales->all() as $locale) {
-                    $version = $this->rows->latestLocalizedVersion($root, Stage::Live, $locale);
-                    $row = $version instanceof Version ? $this->rows->find($root, DimensionKey::localized($locale, Stage::Live, $version)) : null;
+                    $row = $this->read(function () use ($root, $locale): ?DimensionContent {
+                        $version = $this->rows->latestLocalizedVersion($root, Stage::Live, $locale);
+
+                        return $version instanceof Version ? $this->rows->find($root, DimensionKey::localized($locale, Stage::Live, $version)) : null;
+                    });
 
                     if ($row instanceof DimensionContent) {
                         yield $row;
@@ -120,6 +164,38 @@ final readonly class ContentDocumentProvider implements DocumentProvider
                 }
             }
         }
+    }
+
+    private function belongsToTenant(DimensionContent $row): bool
+    {
+        return $this->tenants?->isScoped($this->contentRoots->resourceKeyOf($row->root())) ?? false;
+    }
+
+    /**
+     * The tenant is read from the content, never from the tenant at work: a worker has none.
+     */
+    private function tenant(DimensionContent $row): ?string
+    {
+        return $this->read(fn (): ?string => $this->tenants?->owner($row->root()));
+    }
+
+    private function prefix(string $tenant): string
+    {
+        return 'T-'.substr(hash('sha256', $tenant), 0, 32).'-';
+    }
+
+    /**
+     * Never around a `yield`, which would leave the filter suspended for the code that reads the generator.
+     *
+     * @template T
+     *
+     * @param callable(): T $read
+     *
+     * @return T
+     */
+    private function read(callable $read): mixed
+    {
+        return $this->everyTenant instanceof EveryTenant ? $this->everyTenant->read($read) : $read();
     }
 
     private function title(DimensionContent $row): string

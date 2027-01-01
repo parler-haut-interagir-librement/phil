@@ -228,7 +228,7 @@ final class EventDatesCapabilityMapping extends CapabilityMapping
 
     protected function fields(): array
     {
-        return [['fieldName' => 'startsAt', 'type' => 'datetime_immutable', 'columnName' => 'starts_at', 'nullable' => true]];
+        return [['fieldName' => 'startsAt', 'type' => 'datetime_utc_immutable', 'columnName' => 'starts_at', 'nullable' => true]];
     }
 }
 

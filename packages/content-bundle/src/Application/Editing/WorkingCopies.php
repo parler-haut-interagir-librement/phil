@@ -143,9 +143,10 @@ final readonly class WorkingCopies
         // The content and the copy are read before the transaction, whose first statement must be the lock of the root
         // that `ContentManager::edit()` takes.
         $copy = $this->autosaved($content, $this->locale($content, $locale), $author) ?? throw ContentNotFound::autosave($content, $author);
+        $changes = $this->changes($content, $copy);
 
-        $this->transaction->run(function () use ($content, $copy, $revision): void {
-            $this->write($content, $copy, $revision);
+        $this->transaction->run(function () use ($content, $copy, $changes, $revision): void {
+            $this->write($content, $copy, $changes, $revision);
             $this->copies->remove($copy);
         });
     }
@@ -160,7 +161,9 @@ final readonly class WorkingCopies
      */
     public function applyNamed(ContentReference $content, Locale|string $locale, string $name, ?string $revision = null): void
     {
-        $this->write($content, $this->findNamed($content, $locale, $name), $revision);
+        $copy = $this->findNamed($content, $locale, $name);
+
+        $this->write($content, $copy, $this->changes($content, $copy), $revision);
     }
 
     /**
@@ -176,15 +179,33 @@ final readonly class WorkingCopies
     }
 
     /**
+     * What the working copy says that the draft does not: a copy keeps every field of the form it was saved from.
+     *
+     * @return array<string, mixed>
+     */
+    private function changes(ContentReference $content, WorkingCopy $copy): array
+    {
+        try {
+            $draft = $this->contents->draft($content, $copy->locale());
+        } catch (ContentNotFound) {
+            $draft = [];
+        }
+
+        return ChangedFields::of($copy->data(), $draft);
+    }
+
+    /**
      * Writes the working copy into the draft as its author saved it: its body carries the raw HTML permission of
      * that author, not that of the editor applying it.
      *
+     * @param array<string, mixed> $changes
+     *
      * @throws DomainError
      */
-    private function write(ContentReference $content, WorkingCopy $copy, ?string $revision): void
+    private function write(ContentReference $content, WorkingCopy $copy, array $changes, ?string $revision): void
     {
-        $edit = function () use ($content, $copy, $revision): null {
-            $this->contents->edit($content, $copy->locale(), $copy->data(), $revision);
+        $edit = function () use ($content, $copy, $changes, $revision): null {
+            $this->contents->edit($content, $copy->locale(), $changes, $revision);
 
             return null;
         };

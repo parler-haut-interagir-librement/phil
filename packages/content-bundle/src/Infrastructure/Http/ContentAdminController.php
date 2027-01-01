@@ -6,10 +6,10 @@ namespace Phil\ContentBundle\Infrastructure\Http;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Exception;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Contract\ConversionLosses;
 use Phil\ContentBundle\Application\Contract\PublicationSchedule;
+use Phil\ContentBundle\Application\Editing\ChangedFields;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
 use Phil\ContentBundle\Application\Exception\PublicationLosesContent;
 use Phil\ContentBundle\Application\Publication\ContentArchive;
@@ -70,7 +70,7 @@ final readonly class ContentAdminController
 
     public const string CSRF_TOKEN_ID = 'phil_content_admin';
 
-    public const string MOMENT_FORMAT = 'Y-m-d\TH:i';
+    public const string MOMENT_FORMAT = LocalMoment::FORMAT;
 
     /**
      * The text fields of the editing form, in their order, each shown when the draft has the key.
@@ -273,12 +273,12 @@ final readonly class ContentAdminController
 
         switch ($action) {
             case 'save':
-                $this->contents->edit($content, $locale, $data, $revision);
+                $this->contents->edit($content, $locale, ChangedFields::of($data, $this->draft($content, $locale)), $revision);
                 $this->copies->discardAutosave($content, $locale, $author);
 
                 return 'saved';
             case 'publish':
-                $this->contents->editAndPublish($content, $locale, $data, '1' === $request->request->getString('accept_losses'), $revision);
+                $this->contents->editAndPublish($content, $locale, ChangedFields::of($data, $this->draft($content, $locale)), '1' === $request->request->getString('accept_losses'), $revision);
                 $this->copies->discardAutosave($content, $locale, $author);
 
                 return 'published';
@@ -341,12 +341,7 @@ final readonly class ContentAdminController
             throw new NotFoundHttpException($domainError->getMessage(), $domainError);
         }
 
-        try {
-            $draft = $this->contents->draft($content, $locale);
-        } catch (ContentNotFound) {
-            $draft = [];
-        }
-
+        $draft = $this->draft($content, $locale);
         $values = [...$draft, ...$submitted ?? []];
         $source = $values['bodySource'] ?? null;
         $format = $values['bodyFormat'] ?? null;
@@ -363,7 +358,7 @@ final readonly class ContentAdminController
             'refusal' => $refusal === $error?->getMessage() ? null : $refusal,
             'error' => $error?->getMessage(),
             'stale' => $stale,
-            'current' => $stale ? array_filter($draft, static fn (mixed $value, string $field): bool => \array_key_exists($field, $submitted ?? []) && $submitted[$field] !== $value, \ARRAY_FILTER_USE_BOTH) : [],
+            'current' => $stale ? $this->saidOtherwise($draft, $submitted ?? []) : [],
             'revision' => $stale ? $current : $revision ?? $current,
             'done' => '' === $done ? null : $done,
             'named' => $this->copies->named($content, $locale),
@@ -378,6 +373,37 @@ final readonly class ContentAdminController
                 'history' => $this->history instanceof ContentArchive && $this->isGranted(ContentPermission::History, $content),
             ],
         ], $status, true);
+    }
+
+    /**
+     * The draft the page shows, its shared values included; empty when the content has none.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws DomainError when the locale is not served
+     */
+    private function draft(ContentReference $content, string $locale): array
+    {
+        try {
+            return $this->contents->draft($content, $locale);
+        } catch (ContentNotFound) {
+            return [];
+        }
+    }
+
+    /**
+     * The fields whose draft says something else than what was typed.
+     *
+     * @param array<string, mixed> $draft
+     * @param array<string, mixed> $submitted
+     *
+     * @return array<string, mixed>
+     */
+    private function saidOtherwise(array $draft, array $submitted): array
+    {
+        $changed = array_intersect_key($draft, ChangedFields::of($submitted, $draft));
+
+        return array_filter($changed, static fn (mixed $value, string $field): bool => $value !== $submitted[$field], \ARRAY_FILTER_USE_BOTH);
     }
 
     /**
@@ -439,19 +465,8 @@ final readonly class ContentAdminController
      */
     private function moment(string $moment): DateTimeImmutable
     {
-        $zone = new DateTimeZone($this->timezone);
-
-        try {
-            $parsed = DateTimeImmutable::createFromFormat('!'.self::MOMENT_FORMAT, trim($moment), $zone);
-        } catch (Exception) {
-            $parsed = false;
-        }
-
-        if (!$parsed instanceof DateTimeImmutable || $parsed->format(self::MOMENT_FORMAT) !== trim($moment)) {
-            throw InvalidContent::because(\sprintf('"%s" is not a moment of the form 2026-12-01T08:00.', mb_substr($moment, 0, 40)));
-        }
-
-        return $parsed;
+        return LocalMoment::read($moment, new DateTimeZone($this->timezone))
+            ?? throw InvalidContent::because(\sprintf('"%s" is not a moment of the form 2026-12-01T08:00.', mb_substr($moment, 0, 40)));
     }
 
     private function reference(string $reference): ContentReference

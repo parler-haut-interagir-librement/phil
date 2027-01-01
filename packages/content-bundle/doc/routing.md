@@ -10,18 +10,37 @@ Published content has addresses: a **route table** holds the slug of each root i
 | Column | Holds |
 |---|---|
 | `id` | the type of `RouteId`, a UUIDv7 generated when the route is built |
+| `tenant_key` | the tenant the content belongs to, empty for a kind every tenant shares (`VARCHAR(255)`) |
 | `resource_key` | the kind of content (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |
 | `resource_id` | the identifier of the root it points to, as a string (`VARCHAR(64)`) |
 | `history` | `false` for the current route, `true` for an old slug |
 
-It is **unique on `(resource_key, locale, slug)`**, so two kinds of content may share a slug, and one kind may not
-use a slug twice in a locale; it is indexed on `(resource_key, resource_id, locale)` for the lookups by content.
+It is **unique on `(tenant_key, resource_key, locale, slug)`**, so two tenants, or two kinds of content, may share a
+slug, and one kind may not use a slug twice in a locale; it is indexed on `(tenant_key, resource_key, resource_id,
+locale)` for the lookups by content.
 
-`Route` exposes `current(ContentReference, Locale, Slug)` (its only constructor), `id()`, `content()`, `locale()`,
-`slug()`, `isHistory()`, `retire()` and `pointTo(ContentReference)`; `pointTo()` refuses a reference of another
+`Route` exposes `current(ContentReference, Locale, Slug, string $tenant = '')` (its only constructor), `id()`,
+`content()`, `locale()`, `slug()`, `tenant()`, `isHistory()`, `retire()` and `pointTo(ContentReference)`; `pointTo()` refuses a reference of another
 kind (`InvalidContent`).
+
+### Several tenants
+
+With `phil/tenancy-bundle`, a kind whose root class carries `#[TenantScoped]` gives each tenant its own addresses, and
+its own content when the kind is single. Nothing else is configured:
+
+- two tenants publish under the same slug, and each serves its own content;
+- a lookup finds the addresses of the tenant at work only, and nothing outside any tenant: the page is a `404`;
+- publishing such a content outside any tenant is refused (`InvalidContent`), as setting its slug is;
+- the application's `ContentRootFactory` gives the tenant to each root it builds.
+
+With `phil_tenancy.doctrine_filter` off, the addresses are kept apart all the same, but the lists, and the content of a
+single kind, read the roots of every tenant.
+
+A kind without the attribute is shared: its addresses are the same for every tenant. An application that names its
+tenants another way aliases the port `Application\Contract\ContentTenant` to its own service; the search index follows
+the attribute only.
 
 ### Invariants
 
@@ -117,18 +136,20 @@ route) and the locale from the request, then:
 1. **404** when the route serves no kind under `phil_content.routes`, or the request's locale is malformed or not
    served;
 2. resolves the slug along the locale's declared chain; **404** for an unknown slug;
-3. **301** to the current slug for a history slug — on the same route, or on the generating route when the route
-   that matched has a fixed address;
-4. reads the live content of the root along the chain; **404** when the root no longer exists or no locale of the
-   chain publishes it;
-5. **one content, one address**: when the locale served is not the locale whose route matched — the `fr` slug
-   requested in `fr_CA`, where the root publishes `fr_CA` under a slug of its own — answers **301** to the slug of
-   the locale served. A locale served without a route of its own has no address: the content is then read from
-   the locale of the route that matched onward, along the rest of the chain;
+3. reads the live content of the root along the chain; **404** when the root no longer exists or no locale of the
+   chain publishes it, for an old slug too;
+4. **one content, one address**: answers **301** to the current slug of the locale served when the slug asked for is
+   another one, an old slug or the `fr` slug requested in `fr_CA` where the root publishes `fr_CA` under a slug of its
+   own. A locale served without a route of its own has no address: the content is then read from the locale of the
+   route that matched onward, along the rest of the chain, and its address is the current slug of that locale;
+5. **a redirect leads to the same content**: on the same route, or on the generating route when the route that matched
+   has a fixed address. When another content holds the slug in the requested locale, it goes to the generating route in
+   the locale of the address, and answers **404** when the addresses of the site do not say their locale;
 6. **200**: renders the template of the row's template key, or the default template
    ([rendering.md](rendering.md)).
 
-A redirect keeps the route's other parameters (`_locale`, …) and replaces `slug`.
+A redirect keeps the route's other parameters (`_locale`, …) and replaces `slug`. It is permanent for a search engine,
+and revalidated by a browser (`Cache-Control: no-cache`), so a slug put back never loops.
 
 A template key nobody declared, without a default template, is a mistake of the configuration: the
 `LogicException` of `TemplateResolver` is not turned into a 404.

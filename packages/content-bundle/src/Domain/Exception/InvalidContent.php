@@ -24,6 +24,14 @@ final class InvalidContent extends InvalidArgumentException implements DomainErr
     }
 
     /**
+     * The address, or the only content, of a kind whose contents each belong to a tenant, written outside any tenant.
+     */
+    public static function withoutTenant(string $resourceKey): self
+    {
+        return new self(\sprintf('The kind "%s" belongs to a tenant, and none is active.', $resourceKey));
+    }
+
+    /**
      * A second root of a single kind, refused before it is written or by the store.
      */
     public static function singleKindTaken(string $resourceKey, ?Throwable $previous = null): self

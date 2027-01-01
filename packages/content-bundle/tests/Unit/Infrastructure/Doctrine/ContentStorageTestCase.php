@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\ContentBundle\Application\Contract\ContentTenant;
 use Phil\ContentBundle\Application\Exception\WriteConflict;
 use Phil\ContentBundle\Application\Merger\TemplateMerger;
 use Phil\ContentBundle\Application\Merger\WorkflowMerger;
@@ -26,6 +27,7 @@ use Phil\ContentBundle\Domain\Content\SingleRoot;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\ContentBundle\Domain\Draft\ApprovedDraft;
+use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Routing\Route;
 use Phil\ContentBundle\Domain\Routing\RouteId;
@@ -44,6 +46,7 @@ use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineRouteRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineSingleRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\InvalidContentMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
+use Phil\ContentBundle\Infrastructure\Tenancy\SharedByAll;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Article;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleDimension;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleId;
@@ -100,7 +103,7 @@ abstract class ContentStorageTestCase extends TestCase
         $this->repository = new DoctrineDimensionContentRepository($this->entityManager);
         $this->classes = array_map(
             $this->entityManager->getClassMetadata(...),
-            [Article::class, ArticleDimension::class, Page::class, PageDimension::class, Route::class, SingleRoot::class, ApprovedDraft::class],
+            [Article::class, ArticleDimension::class, Page::class, PageDimension::class, Route::class, SingleRoot::class, ApprovedDraft::class, WorkingCopy::class],
         );
 
         $this->dropTables();
@@ -542,7 +545,7 @@ abstract class ContentStorageTestCase extends TestCase
 
     public function testRoutesAreFoundBySlugAndByContent(): void
     {
-        $routes = new DoctrineRouteRepository($this->entityManager);
+        $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $news = ContentReference::of('article', '0192f3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b');
         // Another kind, under the same identifier, written first.
         $routes->add(Route::current(ContentReference::of('page', $news->resourceId), Locale::fromString('fr'), Slug::fromString('meme-identifiant')));
@@ -572,9 +575,64 @@ abstract class ContentStorageTestCase extends TestCase
         self::assertNull($routes->findBySlug('article', Locale::fromString('fr'), Slug::fromString('ouverture')));
     }
 
+    public function testTheRoutesOfAnotherTenantAreNotFound(): void
+    {
+        $french = Locale::fromString('fr');
+        $slug = Slug::fromString('ouverture');
+        $content = ContentReference::of('article', '1');
+        $of = function (?string $tenant): DoctrineRouteRepository {
+            $tenants = self::createStub(ContentTenant::class);
+            $tenants->method('of')->willReturn($tenant);
+
+            return new DoctrineRouteRepository($this->entityManager, $tenants);
+        };
+        $of('acme')->add(Route::current($content, $french, $slug, 'acme'));
+        $this->flushAndClear();
+
+        self::assertSame('acme', $of('acme')->findBySlug('article', $french, $slug)?->tenant());
+
+        foreach (['globex', null] as $other) {
+            if (null === $other) {
+                $this->connection->executeStatement('DROP TABLE phil_content_route');
+            }
+
+            self::assertNull($of($other)->findBySlug('article', $french, $slug));
+            self::assertNull($of($other)->findCurrent($content, $french));
+            self::assertSame([], $of($other)->findCurrentAmong('article', $french, ['1']));
+            self::assertSame([], $of($other)->findAllOf($content));
+        }
+    }
+
+    /**
+     * An identifier may name a root of each tenant, when their kinds are kept apart.
+     */
+    public function testATenantFreesItsOwnSingleKindOnly(): void
+    {
+        $tenants = self::createStub(ContentTenant::class);
+        $tenants->method('of')->willReturn('acme', 'globex', 'globex');
+        $singles = new DoctrineSingleRootRepository($this->entityManager, $tenants);
+        $home = ContentReference::of('home_page', '1');
+        $singles->claim($home);
+        $singles->claim($home);
+
+        $singles->release($home);
+
+        self::assertSame(['acme'], $this->connection->fetchFirstColumn('SELECT tenant_key FROM '.SingleRoot::TABLE));
+    }
+
+    public function testASingleKindOfATenantIsNotRecordedOutsideOfOne(): void
+    {
+        $outside = self::createStub(ContentTenant::class);
+        $outside->method('of')->willReturn(null);
+
+        $this->expectExceptionObject(InvalidContent::withoutTenant('home_page'));
+
+        new DoctrineSingleRootRepository($this->entityManager, $outside)->claim(ContentReference::of('home_page', '1'));
+    }
+
     public function testContentsWhoseIdentifiersDifferByCaseKeepTheirOwnRoutesAndRoots(): void
     {
-        $routes = new DoctrineRouteRepository($this->entityManager);
+        $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $identifiers = ['Doc-A', 'doc-a', 'DOC-A'];
 
         foreach ($identifiers as $i => $identifier) {
@@ -588,7 +646,7 @@ abstract class ContentStorageTestCase extends TestCase
             self::assertSame([$identifier], array_map(static fn (Route $route): string => $route->content()->resourceId, $routes->findAllOf(ContentReference::of('article', $identifier))), $identifier);
         }
 
-        $singles = new DoctrineSingleRootRepository($this->entityManager);
+        $singles = new DoctrineSingleRootRepository($this->entityManager, new SharedByAll());
         $singles->claim(ContentReference::of('home', 'Doc-A'));
         $singles->release(ContentReference::of('home', 'doc-a'));
 
@@ -597,7 +655,7 @@ abstract class ContentStorageTestCase extends TestCase
 
     public function testOneKindCannotHoldOneSlugTwiceInALocale(): void
     {
-        $routes = new DoctrineRouteRepository($this->entityManager);
+        $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $routes->add(Route::current(ContentReference::of('article', '1'), Locale::fromString('fr'), Slug::fromString('ouverture')));
         $routes->add(Route::current(ContentReference::of('article', '2'), Locale::fromString('fr'), Slug::fromString('ouverture')));
 
@@ -608,7 +666,7 @@ abstract class ContentStorageTestCase extends TestCase
 
     public function testASlugTakenMeanwhileIsAWriteConflictOfTheFlush(): void
     {
-        $routes = new DoctrineRouteRepository($this->entityManager);
+        $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $transaction = new DoctrineContentTransaction($this->entityManager);
         $failure = null;
 
@@ -630,9 +688,42 @@ abstract class ContentStorageTestCase extends TestCase
         self::assertSame(0, $this->rowCount('phil_content_route'), 'The transaction rolled back.');
     }
 
+    /**
+     * The column keeps the hour of UTC: a process in another time zone reads the same instant back.
+     */
+    public function testAnInstantIsTheSameInEveryTimeZone(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('America/Toronto');
+
+        try {
+            $instant = new DateTimeImmutable('2026-12-25 22:30:00');
+            $article = $this->article();
+            $this->row($article, 'fr', Stage::Live, 1, published: $instant);
+            $copy = WorkingCopy::autosave(ContentReference::of('article', '1'), Locale::fromString('fr'), 'ana', [], $instant);
+            $this->entityManager->persist($copy);
+            $this->flushAndClear();
+
+            $hours = [$this->connection->fetchOne('SELECT workflow_published FROM '.$this->entityManager->getClassMetadata(ArticleDimension::class)->getTableName()), $this->connection->fetchOne('SELECT saved_at FROM '.WorkingCopy::TABLE)];
+
+            foreach ($hours as $hour) {
+                self::assertIsString($hour);
+                self::assertStringStartsWith('2026-12-26 03:30:00', $hour);
+            }
+
+            date_default_timezone_set('Asia/Tokyo');
+            $row = $this->repository->find($this->reload($article), $this->key('fr', Stage::Live, 1));
+            self::assertInstanceOf(ArticleDimension::class, $row);
+            self::assertSame($instant->getTimestamp(), $row->getWorkflowPublished()?->getTimestamp());
+            self::assertSame($instant->getTimestamp(), $this->entityManager->getRepository(WorkingCopy::class)->findOneBy([])?->savedAt()->getTimestamp());
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
     public function testASingleKindHasOneRecordedRoot(): void
     {
-        $singles = new DoctrineSingleRootRepository($this->entityManager);
+        $singles = new DoctrineSingleRootRepository($this->entityManager, new SharedByAll());
         $singles->claim(ContentReference::of('home_page', '1'));
         $singles->claim(ContentReference::of('contact', '1'));
 
@@ -652,7 +743,7 @@ abstract class ContentStorageTestCase extends TestCase
         $singles->release(ContentReference::of('home_page', '1'));
         $singles->claim(ContentReference::of('home_page', '2'));
 
-        $kept = $this->entityManager->find(SingleRoot::class, 'home_page');
+        $kept = $this->entityManager->find(SingleRoot::class, ['tenantKey' => '', 'resourceKey' => 'home_page']);
         self::assertInstanceOf(SingleRoot::class, $kept);
         self::assertTrue($kept->root()->equals(ContentReference::of('home_page', '2')));
         self::assertSame(2, $this->rowCount(SingleRoot::TABLE));
@@ -843,11 +934,12 @@ abstract class ContentStorageTestCase extends TestCase
 
     public function testTheCurrentRoutesOfManyContentsAreFoundAtOnce(): void
     {
-        $routes = new DoctrineRouteRepository($this->entityManager);
+        $routes = new DoctrineRouteRepository($this->entityManager, new SharedByAll());
         $french = Locale::fromString('fr');
         $routes->add(Route::current(ContentReference::of('article', '1'), $french, Slug::fromString('un')));
         $routes->add(Route::current(ContentReference::of('article', '2'), $french, Slug::fromString('deux')));
         $routes->add(Route::current(ContentReference::of('article', '2'), Locale::fromString('en'), Slug::fromString('two')));
+        $routes->add(Route::current(ContentReference::of('article', '4'), $french, Slug::fromString('quatre')));
         $routes->add(Route::current(ContentReference::of('page', '1'), $french, Slug::fromString('page')));
 
         $old = Route::current(ContentReference::of('article', '3'), $french, Slug::fromString('trois'));

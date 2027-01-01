@@ -112,12 +112,6 @@ return [
                 'path' => 'tests/Unit/Application/Publication/PublishedContentsTest.php',
                 'count' => 1,
             ],
-            // à corriger : complexité cognitive au-dessus de 25, à découper : ContentUrlProvider::provide() (30).
-            [
-                'identifier' => 'complexity.functionLike',
-                'path' => 'src/Infrastructure/Sitemap/ContentUrlProvider.php',
-                'count' => 1,
-            ],
             // à corriger : API dépréciée de Doctrine à remplacer.
             [
                 'identifier' => 'method.deprecated',

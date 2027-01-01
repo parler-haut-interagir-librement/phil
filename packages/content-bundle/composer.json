@@ -83,7 +83,7 @@
         "phil/privacy-bundle": "For an author's autosaves and named drafts in the export and the erasure of their data",
         "phil/scheduled-transitions-bundle": "To publish and take offline at a set moment (PublicationSchedule)",
         "phil/search-bundle": "To feed the published contents to a search index (ContentDocumentProvider)",
-        "phil/tenancy-bundle": "To bind the preview links to the active tenant rather than to the host",
+        "phil/tenancy-bundle": "To give each tenant its own addresses, single contents and search results, and bind the preview links to the active tenant rather than to the host",
         "symfony/security-core": "To let a trusted role publish raw HTML (raw_html_role), and for the administration (admin.enabled)",
         "symfony/security-csrf": "For the administration (admin.enabled), with symfony/security-core",
         "symfony/translation": "For the administration in English and French"

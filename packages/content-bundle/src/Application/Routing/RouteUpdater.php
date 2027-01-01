@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Application\Routing;
 
+use Phil\ContentBundle\Application\Contract\ContentTenant;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
+use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Exception\SlugTaken;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\RouteRepository;
@@ -20,12 +22,16 @@ use Phil\Slug\Slug;
  * A route whose root no longer exists — deleted by the application around `ContentManager::delete()`, which
  * removes the routes with the root — holds its slug for nobody: it is free, and taken over like a history
  * route.
+ *
+ * The routes of a kind that belongs to tenants are those of the tenant at work: outside any, such a content has no
+ * address to take.
  */
 final readonly class RouteUpdater
 {
     public function __construct(
         private RouteRepository $routes,
         private ContentRootRepository $roots,
+        private ContentTenant $tenants,
     ) {
     }
 
@@ -34,9 +40,11 @@ final readonly class RouteUpdater
      * gives it up, or the route of a root that no longer exists.
      *
      * @throws SlugTaken
+     * @throws InvalidContent when the kind belongs to a tenant and none is active
      */
     public function assertAvailable(ContentReference $content, Locale $locale, Slug $slug): void
     {
+        $this->tenant($content);
         $route = $this->routes->findBySlug($content->resourceKey, $locale, $slug);
 
         if (!$route instanceof Route || $route->isHistory() || $route->content()->equals($content)) {
@@ -53,6 +61,7 @@ final readonly class RouteUpdater
      * history and redirects.
      *
      * @throws SlugTaken
+     * @throws InvalidContent when the kind belongs to a tenant and none is active
      */
     public function assign(ContentReference $content, Locale $locale, Slug $slug): void
     {
@@ -68,9 +77,17 @@ final readonly class RouteUpdater
         if ($existing instanceof Route) {
             $existing->pointTo($content);
         } else {
-            $this->routes->add(Route::current($content, $locale, $slug));
+            $this->routes->add(Route::current($content, $locale, $slug, $this->tenant($content)));
         }
 
         $current?->retire();
+    }
+
+    /**
+     * @throws InvalidContent
+     */
+    private function tenant(ContentReference $content): string
+    {
+        return $this->tenants->of($content->resourceKey) ?? throw InvalidContent::withoutTenant($content->resourceKey);
     }
 }

@@ -1,7 +1,7 @@
 # Console commands
 
-Beside the administration ([administration.md](administration.md)), content is edited with six commands, five of
-them registered when the kernel has DoctrineBundle. Each calls `ContentManager` ([content-manager.md](content-manager.md)).
+Beside the administration ([administration.md](administration.md)), content is edited with the first six commands
+below, five of them registered when the kernel has DoctrineBundle. Each calls `ContentManager` ([content-manager.md](content-manager.md)).
 
 | Command | Arguments | Options | Does |
 |---|---|---|---|
@@ -11,6 +11,7 @@ them registered when the kernel has DoctrineBundle. Each calls `ContentManager` 
 | `phil:content:unpublish` | `reference`, `locale` | — | takes the locale offline |
 | `phil:content:preview-link` | `reference`, `locale` | — | prints a signed link to the draft of the locale ([sitemap-feeds-previews.md](sitemap-feeds-previews.md)); needs TwigBundle |
 | `phil:content:list` | `resource-key…` (optional, several) | — | one line per locale of the latest draft version of each root: content, locale, draft version, place, slug, live version; every declared kind when none is given |
+| `phil:content:tenancy:assign` | — | `--dry-run` | gives their tenant to the addresses written before 0.7 ([storage.md](storage.md#upgrading-from-06)); needs `phil/tenancy-bundle` |
 
 A `reference` is `resource_key:identifier` (`news:0192f3c4-…`, `static_page:12`).
 

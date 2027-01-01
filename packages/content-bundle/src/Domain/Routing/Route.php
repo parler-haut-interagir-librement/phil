@@ -13,9 +13,10 @@ use Phil\Slug\Slug;
 /**
  * One address of a content root in one locale: a slug, under the resource key of its kind of content.
  *
- * - **One table for every kind of content, keyed by `(resource_key, locale, slug)`.** The application mounts
+ * - **One table for every kind of content, keyed by `(tenant_key, resource_key, locale, slug)`.** The application mounts
  *   one Symfony route per kind (`/news/{slug}`, `/{slug}`), so two kinds may share a slug, and one kind may
- *   not use the same slug twice in one locale.
+ *   not use the same slug twice in one locale. The tenant is the one the contents of the kind belong to, `''` for a
+ *   kind every tenant shares: two tenants may share a slug.
  * - **A route is current or history.** When a published slug changes, the old route stays, marked as
  *   history, so a request for it is answered with a permanent redirect to the current route of the same root
  *   and locale. A history route stores no target: the current route is looked up when the request comes, so a
@@ -28,8 +29,8 @@ use Phil\Slug\Slug;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_content_route')]
-#[ORM\UniqueConstraint(columns: ['resource_key', 'locale', 'slug'])]
-#[ORM\Index(columns: ['resource_key', 'resource_id', 'locale'])]
+#[ORM\UniqueConstraint(columns: ['tenant_key', 'resource_key', 'locale', 'slug'])]
+#[ORM\Index(columns: ['tenant_key', 'resource_key', 'resource_id', 'locale'])]
 final class Route
 {
     #[ORM\Id]
@@ -53,6 +54,8 @@ final class Route
         #[ORM\Column(name: 'locale')]
         private Locale $locale,
         Slug $slug,
+        #[ORM\Column(name: 'tenant_key', length: 255, options: ['default' => ''])]
+        private string $tenantKey,
     ) {
         $this->id = RouteId::generate();
         $this->resourceKey = $content->resourceKey;
@@ -60,9 +63,12 @@ final class Route
         $this->slug = $slug->value;
     }
 
-    public static function current(ContentReference $content, Locale $locale, Slug $slug): self
+    /**
+     * @param string $tenant the reference of the tenant `$content` belongs to, `''` for a kind every tenant shares
+     */
+    public static function current(ContentReference $content, Locale $locale, Slug $slug, string $tenant = ''): self
     {
-        return new self($content, $locale, $slug);
+        return new self($content, $locale, $slug, $tenant);
     }
 
     public function id(): RouteId
@@ -83,6 +89,14 @@ final class Route
     public function slug(): Slug
     {
         return Slug::fromString($this->slug);
+    }
+
+    /**
+     * The reference of the tenant the content belongs to, `''` for a kind every tenant shares.
+     */
+    public function tenant(): string
+    {
+        return $this->tenantKey;
     }
 
     public function isHistory(): bool

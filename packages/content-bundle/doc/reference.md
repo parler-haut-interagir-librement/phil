@@ -21,7 +21,7 @@ here is implemented and tested; what is not started is listed at the end.
 | `AbstractContentRoot` | implemented, mapped superclass | Base of the application's root entities: `dimensionContentClass()`, `resourceKey()` |
 | `AbstractDimensionContent` | implemented, mapped superclass | Base of the application's row entities: identifier and dimension columns, final constructor |
 | `DimensionContentId` | implemented | UUIDv7 surrogate identifier of a row (`Identifier` of `phil/ddd-bundle`) |
-| `SingleRoot` | implemented, entity | Entity of `phil_content_single_root`: the one root of a single kind, its resource key the primary key |
+| `SingleRoot` | implemented, entity | Entity of `phil_content_single_root`: the one root of a single kind, of a tenant when the kind belongs to tenants |
 
 ### `Domain\Dimension`
 
@@ -108,6 +108,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `ContentManager` | implemented | The PHP interface: create, edit, publish, unpublish, remove a draft, delete, read, list, status |
 | `ContentStatus` | implemented | Where one locale of a root stands |
 | `Content\SingleKinds` | implemented | The kinds that have a single content |
+| `Contract\ContentTenant` | port | The tenant at work the addresses and the single content of a kind belong to |
 | `Contract\CanonicalAddresses` | port | The absolute address of a content in a locale |
 | `Contract\PublicationSchedule` | port | Publishing or taking offline at a set moment |
 | `Exception\PublicationLosesContent` | exception | A publication refused for what its body would lose in UJO, with the losses |
@@ -206,7 +207,16 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 
 | Class | Role |
 |---|---|
-| `ContentDocumentProvider` | The `DocumentProvider` of `phil/search-bundle` that feeds it the live rows |
+| `ContentDocumentProvider` | The `DocumentProvider` of `phil/search-bundle` that feeds it the live rows, and its `VisibleDocuments`: a search shows the documents of the tenant at work |
+
+### `Infrastructure\Tenancy`
+
+| Class | Role |
+|---|---|
+| `ScopedKinds` | Adapter of `ContentTenant` over `phil/tenancy-bundle`: the kinds whose root is `#[TenantScoped]` |
+| `SharedByAll` | Adapter of `ContentTenant` without that bundle: every kind is shared |
+| `EveryTenant` | Reads the contents of every tenant, the Doctrine filter of that bundle suspended |
+| `AddressTenants` | Gives their tenant to the addresses written before 0.7, for `phil:content:tenancy:assign` |
 
 ### `Infrastructure\Markup`
 
@@ -238,6 +248,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 |---|---|
 | `ContentCommand` | Abstract base: data options, `DomainError` as an error message |
 | `CreateContentCommand`, `EditContentCommand`, `PublishContentCommand`, `UnpublishContentCommand`, `ListContentCommand` | `phil:content:create`, `edit`, `publish`, `unpublish`, `list` |
+| `AssignTenantsCommand` | `phil:content:tenancy:assign` |
 | `SubmittedFields` | Reads `--file`, `--field` and `--json` |
 
 `ContentManager::removeDraft()` and `ContentManager::delete()` have no console command; they are called from PHP or,

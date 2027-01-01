@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Infrastructure\Http;
 
+use InvalidArgumentException;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\LocaleDimensions\Locale;
 use Phil\TenancyBundle\Application\TenantContext;
@@ -21,6 +22,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * tenant, or on another host of an application without tenants, is refused, although the secret is shared and a
  * content of the same name exists there.
  *
+ * A secret is replaced without breaking the links already sent: those signed under a previous secret still open until
+ * they expire, and a new link is signed under the current secret alone.
+ *
  * The signature starts with its version, `v2.`, then the HMAC-SHA256 in hexadecimal; a signature of another version,
  * a link made before the scope was signed included, is refused.
  */
@@ -29,8 +33,12 @@ final readonly class PreviewLinks
     /** The usage label the key is derived under, by HKDF-SHA256, from the secret given. */
     public const string USAGE = 'phil_content.preview_link';
 
-    /** The key of this usage alone: no other usage of the same secret gives the same hash. */
-    private string $key;
+    /**
+     * The keys of this usage alone, that of the current secret first: no other usage of a secret gives the same hash.
+     *
+     * @var non-empty-list<string>
+     */
+    private array $keys;
 
     public const string ROUTE = 'phil_content_preview';
 
@@ -39,6 +47,11 @@ final readonly class PreviewLinks
      */
     public const string VERSION = 'v2';
 
+    /**
+     * @param list<string> $previousSecrets the secrets the current one replaced, whose links still open until they expire
+     *
+     * @throws InvalidArgumentException when a secret is empty
+     */
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
         #[SensitiveParameter]
@@ -46,8 +59,10 @@ final readonly class PreviewLinks
         private ClockInterface $clock,
         private int $ttl = 604_800,
         private ?TenantContext $tenants = null,
+        #[SensitiveParameter]
+        array $previousSecrets = [],
     ) {
-        $this->key = hash_hkdf('sha256', $secret, 32, self::USAGE);
+        $this->keys = array_map($this->key(...), [$secret, ...$previousSecrets]);
     }
 
     /**
@@ -61,7 +76,7 @@ final readonly class PreviewLinks
             'reference' => $reference->toString(),
             'locale' => $locale->value,
             'expires' => $expires,
-            'signature' => $this->signature($this->scope($this->urlGenerator->getContext()->getHost()), $reference->toString(), $locale->value, $expires),
+            'signature' => $this->signature($this->keys[0], $this->scope($this->urlGenerator->getContext()->getHost()), $reference->toString(), $locale->value, $expires),
         ], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
@@ -71,8 +86,19 @@ final readonly class PreviewLinks
      */
     public function verify(string $reference, string $locale, int $expires, string $signature, string $host): bool
     {
+        $scope = $this->scope($host);
+
         return $expires >= $this->now()
-            && hash_equals($this->signature($this->scope($host), $reference, $locale, $expires), $signature);
+            && array_any($this->keys, fn (string $key): bool => hash_equals($this->signature($key, $scope, $reference, $locale, $expires), $signature));
+    }
+
+    private function key(#[SensitiveParameter] string $secret): string
+    {
+        if ('' === $secret) {
+            throw new InvalidArgumentException('A secret of the preview links is empty: see "phil_content.preview.secret" and "phil_content.preview.previous_secrets".');
+        }
+
+        return hash_hkdf('sha256', $secret, 32, self::USAGE);
     }
 
     private function scope(string $host): string
@@ -85,7 +111,7 @@ final readonly class PreviewLinks
     /**
      * Each part is written after its length, so that no two sets of parts give one input.
      */
-    private function signature(string $scope, string $reference, string $locale, int $expires): string
+    private function signature(#[SensitiveParameter] string $key, string $scope, string $reference, string $locale, int $expires): string
     {
         $input = self::VERSION;
 
@@ -93,7 +119,7 @@ final readonly class PreviewLinks
             $input .= '|'.\strlen($part).':'.$part;
         }
 
-        return self::VERSION.'.'.hash_hmac('sha256', $input.'|'.$expires, $this->key);
+        return self::VERSION.'.'.hash_hmac('sha256', $input.'|'.$expires, $key);
     }
 
     private function now(): int

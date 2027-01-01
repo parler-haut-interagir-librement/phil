@@ -40,8 +40,8 @@ final class MySqlBinaryKeysTest extends TestCase
         'phil_content_approved_draft' => ['locale', 'resource_id', 'resource_key'],
         'phil_content_probe_article' => [],
         'phil_content_probe_article_dimension' => ['locale', 'locale_key', 'stage'],
-        'phil_content_route' => ['locale', 'resource_id', 'resource_key', 'slug'],
-        'phil_content_single_root' => ['resource_id', 'resource_key'],
+        'phil_content_route' => ['locale', 'resource_id', 'resource_key', 'slug', 'tenant_key'],
+        'phil_content_single_root' => ['resource_id', 'resource_key', 'tenant_key'],
         'phil_content_working_copy' => ['author', 'locale', 'resource_id', 'resource_key'],
     ];
 

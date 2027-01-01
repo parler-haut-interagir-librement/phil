@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Functional;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -331,6 +333,59 @@ final class ContentAdminTest extends WebTestCase
         self::assertSame([], $this->copies()->named($news, 'fr'));
     }
 
+    /**
+     * The news shares no value with its locale until a row of every locale says so: saving the page untouched leaves the
+     * locale without a value of its own, and the shared one is still followed.
+     */
+    public function testSavingAnUntouchedPageCopiesNothingOntoTheLocale(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture', 'bodySource' => "Un **texte**\nsur deux lignes."]);
+        $connection = $this->connection();
+        $connection->executeStatement("UPDATE test_news_dimension SET seo_no_index = NULL WHERE locale_key <> '*'");
+        $this->signIn('alice');
+
+        $this->client->submit($this->client->request('GET', $this->page($news))->selectButton('Save the draft')->form());
+
+        self::assertResponseRedirects($this->page($news).'?done=saved');
+        self::assertNull($this->localized('seo_no_index'), 'A flag nobody set.');
+
+        $connection->executeStatement("UPDATE test_news_dimension SET seo_no_index = ?, seo_title = 'Commun' WHERE locale_key = '*'", [true], [Types::BOOLEAN]);
+        $crawler = $this->client->request('GET', $this->page($news));
+        self::assertNotNull($crawler->filter('#phil-content-seoNoIndex')->attr('checked'));
+        self::assertSame('Commun', $crawler->filter('#phil-content-seoTitle')->attr('value'));
+
+        $this->client->submit($crawler->selectButton('Save the draft')->form());
+
+        self::assertNull($this->localized('seo_no_index'), 'A flag the locales share.');
+        self::assertNull($this->localized('seo_title'), 'A text the locales share.');
+        self::assertSame("Un **texte**\nsur deux lignes.", $this->localized('body_source'));
+
+        $form = $this->client->request('GET', $this->page($news))->selectButton('Save the draft')->form();
+        $flag = $form['content[seoNoIndex]'];
+        self::assertInstanceOf(ChoiceFormField::class, $flag);
+        $flag->untick();
+        $this->client->submit($form);
+
+        self::assertFalse($this->contents()->draft($news, 'fr')['seoNoIndex']);
+        self::assertNotNull($this->localized('seo_no_index'), 'Unticked for this locale.');
+    }
+
+    public function testApplyingAWorkingCopyCopiesNothingOntoTheLocale(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture']);
+        $connection = $this->connection();
+        $connection->executeStatement("UPDATE test_news_dimension SET seo_no_index = NULL WHERE locale_key <> '*'");
+        $this->signIn('alice');
+        $form = $this->client->request('GET', $this->page($news))->selectButton('Save as a named draft')->form(['name' => 'Court', 'content[excerptTitle]' => 'Court']);
+        $this->client->submit($form);
+        self::assertFalse($this->copies()->named($news, 'fr')[0]->data()['seoNoIndex'], 'The copy keeps the whole form.');
+
+        $this->client->submit($this->client->followRedirect()->selectButton('Use it')->form());
+
+        self::assertSame('Court', $this->localized('excerpt_title'));
+        self::assertNull($this->localized('seo_no_index'));
+    }
+
     public function testAFormWithoutItsTokenIsRefused(): void
     {
         $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture']);
@@ -418,6 +473,22 @@ final class ContentAdminTest extends WebTestCase
         $entityManager->clear();
 
         return $service;
+    }
+
+    private function connection(): Connection
+    {
+        $connection = self::getContainer()->get('doctrine.dbal.default_connection');
+        self::assertInstanceOf(Connection::class, $connection);
+
+        return $connection;
+    }
+
+    /**
+     * A column of the draft of the only news, on the row of its locale.
+     */
+    private function localized(string $column): mixed
+    {
+        return $this->connection()->fetchOne("SELECT {$column} FROM test_news_dimension WHERE locale_key <> '*' AND stage = 'draft'");
     }
 
     private function copies(): WorkingCopies

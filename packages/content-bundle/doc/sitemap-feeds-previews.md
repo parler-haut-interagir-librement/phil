@@ -43,9 +43,10 @@ routes: one section per kind under `phil_content.routes` — `news`, `page`; a k
 digits, as `news_2026`, is the section `news-2026` (`Sitemap::sectionNamed()`), since that ending names the numbered
 parts of a section —, each content in every served locale at its absolute URL (`ContentUrlGenerator`), with when it was
 last published as `lastmod` and, when the same content is published in other locales, every locale as an alternate —
-`fr_CA` written `fr-CA`. A content hidden from sitemaps, or without a URL in the locale, is left out. Each locale is
-read in chunks, and the URLs of a chunk in one lookup of routes (`ContentUrlGenerator::generateAll()`). Without
-`phil/sitemap-bundle`, the provider is registered and nothing asks it. `phil_content.sitemap: false` leaves it out, when a
+`fr_CA` written `fr-CA`. A content hidden from sitemaps, or without a URL in the locale, is left out, and so is
+one whose canonical address is on another host: a sitemap lists canonical pages, and the alternates of its translations
+do without it. Each locale is read in chunks, and the URLs of a chunk in one lookup of routes
+(`ContentUrlGenerator::generateAll()`). Without `phil/sitemap-bundle`, the provider is registered and nothing asks it. `phil_content.sitemap: false` leaves it out, when a
 `UrlProvider` of the application gives these pages itself.
 
 ## Feeds
@@ -93,6 +94,20 @@ So a secret shared by several tenants or several sites does not let a link made 
 of the same name in another. The link is made on the host of the router's request context: the request's in a page,
 and in the console the host of `framework.router.default_uri`, which should be the host the link is read on. The
 console's tenant is the one `phil/tenancy-bundle` reads from its command option.
+
+### Changing the secret
+
+A new `preview.secret` breaks every link already sent, unless the former one is listed:
+
+```yaml
+phil_content:
+    preview:
+        secret: '%env(PREVIEW_SECRET)%'
+        previous_secrets: ['%env(PREVIOUS_PREVIEW_SECRET)%']
+```
+
+The links signed under it open until they expire, and new ones are signed under `preview.secret` alone: take it off the
+list after `preview.ttl` seconds. **Never list a secret that leaked**: whoever holds it could sign a link to any draft.
 
 ### The signature
 

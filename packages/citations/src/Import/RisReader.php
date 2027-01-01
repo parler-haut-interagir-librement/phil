@@ -175,7 +175,8 @@ final readonly class RisReader
         $issued = $record['PY'][0] ?? $record['Y1'][0] ?? $record['DA'][0] ?? '';
 
         if ('' !== $issued) {
-            $dates[DateVariable::Issued->value] = DateText::parse($issued);
+            // RIS has no ranges: the bar after a year only precedes a month that is not given.
+            $dates[DateVariable::Issued->value] = DateText::parse((string) preg_replace('#^(\s*-?\d{1,4})/\s*$#D', '$1', $issued));
         }
 
         $id = trim($record['ID'][0] ?? '');

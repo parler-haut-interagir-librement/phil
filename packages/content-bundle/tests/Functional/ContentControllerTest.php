@@ -4,12 +4,29 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Functional;
 
+use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
+use Phil\ContentBundle\Application\Publication\LiveContentReader;
+use Phil\ContentBundle\Application\Rendering\TemplateResolver;
+use Phil\ContentBundle\Application\Routing\RouteResolver;
+use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
+use Phil\ContentBundle\Domain\Repository\RouteRepository;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Http\ContentController;
 use Phil\ContentBundle\Infrastructure\Http\ContentUrlGenerator;
+use Phil\ContentBundle\Infrastructure\Http\ResourceRoutes;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
+use Phil\LocaleDimensions\DeclaredLocales;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route as SymfonyRoute;
+use Symfony\Component\Routing\RouteCollection;
+use Twig\Environment;
 
 /**
  * Requests through the kernel: the controller, the route table, the template chosen by its key, and the
@@ -64,6 +81,170 @@ final class ContentControllerTest extends FunctionalTestCase
         self::assertSame(301, $response->getStatusCode());
         self::assertSame('/fr/news/grande-ouverture', $response->headers->get('Location'));
         self::assertSame(200, $this->request('/fr/news/grande-ouverture')->getStatusCode());
+    }
+
+    /**
+     * `/fr_CA/news/ouverture` was the `fr` address of the first news; its `fr` address now is the `fr_CA` address of
+     * another one: the redirect goes to the address of the first news in `fr`.
+     */
+    public function testAnOldSlugOfAFallbackLocaleNeverRedirectsToAnotherContent(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->publishAnother('fr_CA', 'grande-ouverture');
+
+        $response = $this->request('/fr_CA/news/ouverture');
+
+        self::assertSame(301, $response->getStatusCode());
+        self::assertSame('/fr/news/grande-ouverture', $response->headers->get('Location'));
+        self::assertStringContainsString('<h1>Le site ouvre &amp; accueille</h1>', (string) $this->request('/fr/news/grande-ouverture')->getContent());
+    }
+
+    public function testAnOldSlugOfAContentTakenOfflineIsNotFound(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->contents()->unpublish($news, 'fr');
+
+        self::assertSame(404, $this->request('/fr/news/ouverture')->getStatusCode());
+        self::assertSame(404, $this->request('/fr_CA/news/ouverture')->getStatusCode());
+    }
+
+    public function testAnOldSlugOfAFallbackLocaleRedirectsOnceToTheSlugOfTheLocaleServed(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->publishUnder($news, 'fr_CA', 'ouverture-qc');
+
+        $response = $this->request('/fr_CA/news/ouverture');
+
+        self::assertSame(301, $response->getStatusCode());
+        self::assertSame('/fr_CA/news/ouverture-qc', $response->headers->get('Location'));
+    }
+
+    /**
+     * The content is served in `fr` once `fr_CA` is offline, and another content holds its `fr` slug in `fr_CA`.
+     */
+    public function testTheSlugOfALocaleTakenOfflineNeverRedirectsToAnotherContent(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr_CA', 'ouverture-qc');
+        $this->contents()->unpublish($news, 'fr_CA');
+        $this->publishAnother('fr_CA', 'ouverture');
+
+        $response = $this->request('/fr_CA/news/ouverture-qc');
+
+        self::assertSame(301, $response->getStatusCode());
+        self::assertSame('/fr/news/ouverture', $response->headers->get('Location'));
+    }
+
+    /**
+     * The old `fr_CA` slug of the news is its `fr` slug: served in `fr`, it is the address already asked for.
+     */
+    public function testAnOldSlugThatIsTheSlugOfTheLocaleServedIsServed(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr_CA', 'ouverture');
+        $this->publishUnder($news, 'fr_CA', 'ouverture-qc');
+        $this->contents()->unpublish($news, 'fr_CA');
+
+        $response = $this->request('/fr_CA/news/ouverture');
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('<p class="locale">fr_CA|fr|stayed</p>', (string) $response->getContent());
+    }
+
+    /**
+     * Without the locale in its addresses, a site has no address to give the content another one hides.
+     *
+     * @param array<string, string> $parameters
+     */
+    #[DataProvider('addressesOfOneLocale')]
+    public function testAnAddressThatCannotNameTheLocaleIsNotFoundRatherThanAnotherContent(SymfonyRoute $route, array $parameters): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->publishAnother('fr_CA', 'grande-ouverture');
+
+        $this->expectException(NotFoundHttpException::class);
+        $this->expectExceptionMessageIsOrContains('The content "'.$news->toString().'" has no address to redirect to.');
+
+        $this->serve(['news_show' => $route], 'news_show', $parameters);
+    }
+
+    /**
+     * @return iterable<string, array{SymfonyRoute, array<string, string>}>
+     */
+    public static function addressesOfOneLocale(): iterable
+    {
+        yield 'no locale' => [new SymfonyRoute('/news/{slug}'), []];
+        yield 'the locale as a default only' => [new SymfonyRoute('/news/{slug}', ['_locale' => 'fr_CA']), ['_locale' => 'fr_CA']];
+        yield 'a locale the route refuses' => [new SymfonyRoute('/{_locale}/news/{slug}', requirements: ['_locale' => 'fr_CA|en']), ['_locale' => 'fr_CA']];
+    }
+
+    /**
+     * A generator told not to check the requirements answers an address the route refuses with an empty one.
+     */
+    public function testAnEmptyAddressIsNotRedirectedTo(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->publishAnother('fr_CA', 'grande-ouverture');
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->serve(['news_show' => new SymfonyRoute('/{_locale}/news/{slug}', requirements: ['_locale' => 'fr_CA|en'])], 'news_show', ['_locale' => 'fr_CA'], strict: false);
+    }
+
+    /**
+     * A localized route is one Symfony route per locale, `news_show.fr_CA` among them: the redirect to another locale
+     * goes through their common name.
+     */
+    public function testARedirectToAnotherLocaleLeavesTheLocalizedRouteThatMatched(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+        $this->publishAnother('fr_CA', 'grande-ouverture');
+
+        $response = $this->serve([
+            'news_show.fr' => new SymfonyRoute('/actualites/{slug}', ['_locale' => 'fr', '_canonical_route' => 'news_show'], ['_locale' => 'fr']),
+            'news_show.fr_CA' => new SymfonyRoute('/nouvelles/{slug}', ['_locale' => 'fr_CA', '_canonical_route' => 'news_show'], ['_locale' => 'fr_CA']),
+        ], 'news_show.fr_CA', ['_locale' => 'fr_CA', '_canonical_route' => 'news_show']);
+
+        self::assertSame('/actualites/grande-ouverture', $response->headers->get('Location'));
+    }
+
+    /**
+     * The localized routes of a fixed address redirect to the generating route, which does not know their common name.
+     */
+    public function testAFixedLocalizedAddressRedirectsWithoutNamingItsRoute(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+
+        $response = $this->serve([
+            'news_show' => new SymfonyRoute('/{_locale}/news/{slug}'),
+            'opening.fr' => new SymfonyRoute('/ouverture', ['_locale' => 'fr', '_canonical_route' => 'opening', 'slug' => 'ouverture'], ['_locale' => 'fr']),
+        ], 'opening.fr', ['_locale' => 'fr', '_canonical_route' => 'opening'], 'fr');
+
+        self::assertSame('/fr/news/grande-ouverture', $response->headers->get('Location'));
+    }
+
+    public function testARedirectIsRevalidatedSoASlugPutBackDoesNotLoop(): void
+    {
+        $news = $this->publishedNews();
+        $this->publishUnder($news, 'fr', 'grande-ouverture');
+
+        self::assertTrue($this->request('/fr/news/ouverture')->headers->hasCacheControlDirective('no-cache'), 'an old slug');
+
+        $this->publishUnder($news, 'fr_CA', 'ouverture-qc');
+
+        self::assertTrue($this->request('/fr_CA/news/grande-ouverture')->headers->hasCacheControlDirective('no-cache'), 'the slug of another locale');
+
+        $this->publishUnder($news, 'fr', 'ouverture');
+
+        self::assertSame(200, $this->request('/fr/news/ouverture')->getStatusCode());
+        self::assertSame('/fr/news/ouverture', $this->request('/fr/news/grande-ouverture')->headers->get('Location'));
     }
 
     /**
@@ -216,5 +397,56 @@ final class ContentControllerTest extends FunctionalTestCase
         $this->contents()->publish($news, 'fr');
 
         return $news;
+    }
+
+    private function publishUnder(ContentReference $news, string $locale, string $slug): void
+    {
+        $this->contents()->edit($news, $locale, ['slug' => $slug]);
+        $this->contents()->publish($news, $locale);
+    }
+
+    private function publishAnother(string $locale, string $slug): void
+    {
+        $another = $this->contents()->create('news', $locale, ['templateKey' => 'news', 'slug' => $slug, 'excerptTitle' => 'Une autre nouvelle']);
+        $this->contents()->publish($another, $locale);
+    }
+
+    /**
+     * The controller on routes of its own, asked for the slug `ouverture`.
+     *
+     * @param array<string, SymfonyRoute> $routes
+     * @param array<string, string>       $parameters
+     */
+    private function serve(array $routes, string $matched, array $parameters, string $locale = 'fr_CA', bool $strict = true): Response
+    {
+        $collection = new RouteCollection();
+
+        foreach ($routes as $name => $route) {
+            $collection->add($name, $route);
+        }
+
+        $generator = new UrlGenerator($collection, new RequestContext());
+        $generator->setStrictRequirements($strict);
+
+        $locales = $this->service(DeclaredLocales::class);
+        $repository = $this->service(RouteRepository::class);
+        $controller = new ContentController(
+            $locales,
+            new ResourceRoutes(['news' => ['news_show', 'opening']]),
+            new RouteResolver($repository),
+            $this->service(ContentRootRepository::class),
+            $this->service(LiveContentReader::class),
+            $this->service(ContentNormalizer::class),
+            $this->service(TemplateResolver::class),
+            $this->service(Environment::class),
+            $generator,
+            $repository,
+        );
+
+        $request = new Request(attributes: ['_route' => $matched, '_route_params' => ['slug' => 'ouverture', ...$parameters], ...$parameters]);
+        $request->setLocale($locale);
+        $this->entityManager()->clear();
+
+        return $controller($request, 'ouverture');
     }
 }

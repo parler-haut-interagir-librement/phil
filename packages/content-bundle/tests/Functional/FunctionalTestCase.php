@@ -29,6 +29,11 @@ abstract class FunctionalTestCase extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
+        $this->createSchema();
+    }
+
+    protected function createSchema(): void
+    {
         $entityManager = $this->entityManager();
         $schemaTool = new SchemaTool($entityManager);
         $metadata = $entityManager->getMetadataFactory()->getAllMetadata();

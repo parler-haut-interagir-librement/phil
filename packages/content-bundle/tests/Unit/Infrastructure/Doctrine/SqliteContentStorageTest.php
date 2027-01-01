@@ -11,6 +11,7 @@ use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentTransaction;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineDimensionContentRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrinePublishedRowRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineRouteRepository;
+use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineSingleRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\RootIdentifiers;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DoctrineContentRootRepository::class)]
 #[CoversClass(DoctrinePublishedRowRepository::class)]
 #[CoversClass(DoctrineRouteRepository::class)]
+#[CoversClass(DoctrineSingleRootRepository::class)]
 #[CoversClass(RootIdentifiers::class)]
 #[CoversClass(DimensionContentMappingListener::class)]
 #[CoversClass(LocaleType::class)]
