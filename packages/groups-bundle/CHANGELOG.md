@@ -6,6 +6,23 @@ All notable changes to `phil/groups-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Changed
+
+- **Break**: `GroupRepositoryInterface` gains `transactional()`, `lock()` and `currentMembership()`: a store of your own
+  implements them.
+
+### Fixed
+
+- Two organizers who leave, are removed or step down at once no longer leave a group without any: each change of a group
+  waits for the other and reads the roles again.
+- Creating or deleting a group is done whole or not at all: a failure in between left a group without an organizer, or
+  one without its meetings.
+- Two erasures of the same person at once announce each membership and each group orphaned once.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

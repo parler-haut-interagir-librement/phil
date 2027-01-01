@@ -22,6 +22,19 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     /** @var array<string, array<string, Membership>> by group, then member */
     private array $memberships = [];
 
+    /** Undoes nothing when the work throws: what it wrote stays. */
+    #[Override]
+    public function transactional(callable $work): mixed
+    {
+        return $work();
+    }
+
+    #[Override]
+    public function lock(string $id): ?Group
+    {
+        return $this->find($id);
+    }
+
     #[Override]
     public function find(string $id): ?Group
     {
@@ -65,6 +78,12 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     public function membership(string $groupId, string $member): ?Membership
     {
         return $this->memberships[$groupId][$member] ?? null;
+    }
+
+    #[Override]
+    public function currentMembership(string $groupId, string $member): ?Membership
+    {
+        return $this->membership($groupId, $member);
     }
 
     #[Override]

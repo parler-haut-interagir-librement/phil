@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5723f347cef55cfa97c19655d29d86e851ed3cfcf27c5c0def325ec690d12635 -->
+<!-- phil-dev source-sha256=eba9495f69af56243d20d62e88d40cbcf309134262b25d405cc13162887a208e -->
 # Installation
 
 ```sh
@@ -61,6 +61,17 @@ métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur tou
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
 octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.5
+
+Avant la 0.6, deux organisateurs qui partaient en même temps pouvaient laisser un groupe sans organisateur. Trouvez ces
+groupes :
+
+```sql
+SELECT g.id, g.slug FROM phil_groups_group g
+WHERE NOT EXISTS (SELECT 1 FROM phil_groups_membership m
+                  WHERE m.group_id = g.id AND m.role = 'organizer' AND m.status = 'active');
+```
 
 ### Mise à niveau depuis 0.4
 

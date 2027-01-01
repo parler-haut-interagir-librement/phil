@@ -12,6 +12,24 @@ use Phil\GroupsBundle\Domain\Model\Membership;
  */
 interface GroupRepositoryInterface
 {
+    /**
+     * Runs the work in one transaction: all it writes is kept, or nothing when it throws. A refusal the caller goes on
+     * from is returned, not thrown: a store may be unusable after an exception.
+     *
+     * @template T
+     *
+     * @param callable(): T $work
+     *
+     * @return T
+     */
+    public function transactional(callable $work): mixed;
+
+    /**
+     * The group as the store holds it now, held until the transaction ends: another change that locks it waits. Null
+     * when it is gone. Call it first in `transactional()`.
+     */
+    public function lock(string $id): ?Group;
+
     public function find(string $id): ?Group;
 
     public function findBySlug(string $slug): ?Group;
@@ -29,6 +47,9 @@ interface GroupRepositoryInterface
     public function listed(int $limit, int $offset): array;
 
     public function membership(string $groupId, string $member): ?Membership;
+
+    /** The membership as the store holds it now, even when it was read before. */
+    public function currentMembership(string $groupId, string $member): ?Membership;
 
     public function saveMembership(Membership $membership): void;
 

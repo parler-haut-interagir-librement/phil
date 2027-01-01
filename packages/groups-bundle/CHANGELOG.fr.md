@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d541d90bd70c11dd7762d2abca95b5b861066de352f92556595275815711d44e -->
+<!-- phil-dev source-sha256=befdde819d9156b6ea073e8c9096856ee1c8658537e901d989a0c7faba2d0eb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/groups-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Modifié
+
+- **Rupture** : `GroupRepositoryInterface` gagne `transactional()`, `lock()` et `currentMembership()` : un magasin à
+  vous les implémente.
+
+### Corrigé
+
+- Deux organisateurs qui partent, sont retirés ou se démettent en même temps ne laissent plus un groupe sans
+  organisateur : chaque changement d'un groupe attend l'autre et relit les rôles.
+- Créer ou supprimer un groupe se fait en entier ou pas du tout : un échec au milieu laissait un groupe sans
+  organisateur, ou sans ses rencontres.
+- Deux effacements de la même personne en même temps annoncent une seule fois chaque adhésion et chaque groupe resté
+  sans organisateur.
 
 ## 0.5.0-alpha - 2026-12-29
 

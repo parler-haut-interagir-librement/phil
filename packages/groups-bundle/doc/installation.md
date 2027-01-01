@@ -61,6 +61,16 @@ On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `ut
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
 columns keep the default.
 
+### Upgrading from 0.5
+
+Until 0.6, two organizers who left at once could leave a group without any. Find those groups:
+
+```sql
+SELECT g.id, g.slug FROM phil_groups_group g
+WHERE NOT EXISTS (SELECT 1 FROM phil_groups_membership m
+                  WHERE m.group_id = g.id AND m.role = 'organizer' AND m.status = 'active');
+```
+
 ### Upgrading from 0.4
 
 Until 0.5, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f4f183fc966319a61859d03a3e82e660b00cee8d23b9a5984292bcba9ca374a -->
+<!-- phil-dev source-sha256=d6f3f3345e907ccc21f5f0dcab739be504bf9bd4db93a57cdf6c891d6c4be41d -->
 # Groupes
 
 `Phil\GroupsBundle\Application\Groups` crée, révise et supprime des groupes et change leurs adhésions.
@@ -25,6 +25,9 @@ $groups->delete($group->id(), $organizer);
 `create()` interroge d'abord la politique de création ; un refus lance `ActionNotAllowed` avec la raison de la
 politique. Le créateur devient le premier organisateur, et l'espace du groupe active les `default_modules`. Un slug déjà
 utilisé lance `SlugTaken`. `delete()` retire les adhésions, les rencontres et leurs présences, et oublie l'espace.
+
+Les deux se font en entier ou pas du tout. Un magasin des espaces sur une autre connexion ne suit pas : un échec peut y
+laisser les modules d'un groupe qui n'existe pas, que rien ne montre.
 
 ## Visibilité
 
@@ -62,6 +65,10 @@ une demande ou retirer une invitation.
 `changeRole()` est réservé aux organisateurs, sur des membres actifs. Un groupe garde au moins un organisateur : le
 dernier ne part pas, n'est pas retiré et ne se démet pas (`LastOrganizer`) ; faites d'abord d'un autre membre un
 organisateur, ce qui est la façon dont le groupe change de mains.
+
+Deux changements d'un même groupe se font l'un après l'autre : la règle tient donc quand deux organisateurs partent en
+même temps. Appelez le service hors d'une transaction à vous : sur MySQL et MariaDB, une transaction qui a déjà lu garde
+son ancienne vue.
 
 `roleOf()` donne le rôle d'un membre actif et null pour toute autre personne. `allows($groupId, $member, $permission)`
 demande à l'espace du groupe si le rôle du membre détient une permission d'un module actif ; une personne qui n'est pas

@@ -131,6 +131,26 @@ abstract class RepositoryContract extends TestCase
         self::assertNotNull($this->groupStore()->membership(self::GO, 'bo'));
     }
 
+    public function testAChangeIsGivenTheRowsOfTheStoreAndGivesItsResult(): void
+    {
+        $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);
+        $this->groupNamed(self::GO, 'go', 'Go', Visibility::Public);
+        $this->member(self::CHESS, 'bo', GroupRole::CoOrganizer, MembershipStatus::Active, '2026-12-01 09:00');
+        $this->refresh();
+        $store = $this->groupStore();
+
+        self::assertSame(
+            ['chess', null, GroupRole::CoOrganizer, null, null],
+            $store->transactional(static fn (): array => [
+                $store->lock(self::CHESS)?->slug(),
+                $store->lock('01JKGRP0000000000000000009'),
+                $store->currentMembership(self::CHESS, 'bo')?->role(),
+                $store->currentMembership(self::GO, 'bo'),
+                $store->currentMembership(self::CHESS, 'cy'),
+            ]),
+        );
+    }
+
     public function testRemovingAGroupRemovesItsMemberships(): void
     {
         $chess = $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);
