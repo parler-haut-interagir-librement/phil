@@ -22,4 +22,4 @@
         {%- endfor %}
     </ul>
 {%- endmacro -%}
-<nav class="menu menu--{{ menu.name }}">{{ _self.items(menu.items, menu) }}</nav>
+<nav aria-label="{{ 'menu.navigation'|trans({}, 'phil_menu') }}" class="menu menu--{{ menu.name }}">{{ _self.items(menu.items, menu) }}</nav>

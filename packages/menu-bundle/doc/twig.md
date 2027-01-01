@@ -20,11 +20,11 @@ runs the builder and each decorator once.
 
 | Template | Shows |
 |---|---|
-| `menu.html.twig` | A `<nav>` of nested lists; the current link has `aria-current="page"`, its ancestors `data-active-trail`; an item's attributes are its `<li>`'s |
+| `menu.html.twig` | A `<nav>` of nested lists, named *Menu* for screen readers; the current link has `aria-current="page"`, its ancestors `data-active-trail`; an item's attributes are its `<li>`'s |
 | `breadcrumb.html.twig` | A `<nav>` of the trail, the last item `aria-current="page"`; nothing when no item is current |
-| `cards.html.twig` | The items, or the given `items`, as cards: icon as a class, label, description, counts, last change |
+| `cards.html.twig` | The items, or the given `items`, as cards: icon as a class, label, description, counts, last change; one that leads nowhere is a `<div>`, not a link |
 
-Labels are translated in the menu's domain; the templates' own words — *Breadcrumb*, the counts — are in the
+Labels are translated in the menu's domain; the templates' own words — *Menu*, *Breadcrumb*, the counts — are in the
 `phil_menu` domain, in English and French. An application overrides a template in
 `templates/bundles/PhilMenuBundle/`.
 

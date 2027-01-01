@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae07e489e46e4c95688b0ce37db972dbafad9af6d359d08f4928dc40280bf176 -->
+<!-- phil-dev source-sha256=5232acad80ad4ff7d25d28ceb5fa241946eb035c44d593a0ad22e56e2ab3d5fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le nom du `<nav>` et les cartes sans lien.
+
+### Corrigé
+
+- Le `<nav>` du menu a un nom pour les lecteurs d'écran. Une carte montre sa date sans compteur, et celle qui ne mène
+  nulle part n'est plus un lien vers `#` : c'est un `<div>`.
+- La clé d'un élément et le nom d'un attribut n'acceptent plus un saut de ligne à la fin.
 
 ## 0.1.5-alpha - 2026-12-22
 
