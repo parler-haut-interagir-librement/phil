@@ -69,7 +69,8 @@ final readonly class Polls
      * Creates a poll.
      *
      * @throws PollRefused           when the policy refuses the actor
-     * @throws InvalidPoll           when the options or the bounds break the rules of a poll
+     * @throws InvalidPoll           when the options or the bounds break the rules of a poll, or the counting method
+     *                               cannot count them
      * @throws InvalidPollDefinition when the question, a label, the counting method, the seats or the dates cannot be kept
      */
     public function create(PollDraft $draft, ResourceReference $actor): Poll
@@ -88,6 +89,9 @@ final readonly class Polls
         if (1 !== $draft->seats && !$this->methods->get($counting) instanceof ElectingMethod) {
             throw InvalidPollDefinition::because(\sprintf('The counting method "%s" fills one seat.', $counting));
         }
+
+        // A method refuses the options it cannot count, which the results would otherwise discover once ballots are cast.
+        $this->methods->get($counting)->count($rules, []);
 
         $poll = Poll::create(Uuid::v4()->toRfc4122(), $draft->question, $draft->options, $rules, $counting, $draft->anonymous, $draft->results, $actor, $this->now(), $draft->subject, $draft->opensAt, $draft->closesAt, $draft->seats);
         $this->polls->save($poll);

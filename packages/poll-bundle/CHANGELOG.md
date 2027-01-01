@@ -32,6 +32,9 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 
 - A count read inside a transaction is no longer kept in the cache: rolled back, it was served for the next ballot, and
   on MySQL and MariaDB it could miss the ballots of others.
+- A poll whose counting method cannot count its options is refused when it is created, such as `nps` on a scale from 1
+  to 5: it took ballots, then its results never opened. See [Upgrading from 0.5](doc/installation.md#upgrading-from-05)
+  for the polls already created.
 
 ## 0.5.1-alpha - 2026-12-26
 

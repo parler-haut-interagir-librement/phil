@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a148a97a816800fc9275f792fcae5ce45bac24d3bdc7605f9330ec2b1ee9a72 -->
+<!-- phil-dev source-sha256=d829f6e2e2cc94776a1240db71558fcbb7ba74d2e44f62cd69fc7b8e0c715359 -->
 # Installation
 
 ## Prérequis
@@ -92,6 +92,13 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
   connexion, `false` pour un magasin sans transactions.
 - **Le cache des dépouillements**, s'il y en a un, se vide une fois : un dépouillement gardé dans une transaction peut
   encore s'y trouver.
+- **Un sondage dépouillé par `nps`** sur une échelle autre que 0 à 10 est désormais refusé. Un sondage créé avant n'ouvre
+  jamais ses résultats : dépouillez-le par `scale`, qui donne la distribution et la moyenne. Ses bulletins restent bons.
+
+  ```sql
+  SELECT id, question, options FROM phil_poll WHERE counting = 'nps';
+  UPDATE phil_poll SET counting = 'scale' WHERE id = '…' AND counting = 'nps';
+  ```
 
 ## Un premier sondage
 
