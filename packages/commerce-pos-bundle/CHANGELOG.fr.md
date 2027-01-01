@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41eb8f0cc820a323048cb0dd32da0c237f1fcb82288a09ccdabf2018ce203b3d -->
+<!-- phil-dev source-sha256=7e5fca38ab2e8fb741a5321838aad11b572f660b428426a040fc7cadbbda1dcb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.7.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/api-contract-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.10.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 - **Rupture** pour un `CashSessionRepository` à vous : il donne tous les mouvements d'argent comptant d'un paiement, avec

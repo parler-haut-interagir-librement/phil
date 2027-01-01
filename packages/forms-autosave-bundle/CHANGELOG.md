@@ -26,6 +26,7 @@ and with `phil/privacy-bundle` the owner of a draft changes. See the [upgrade no
 
 ### Changed
 
+- Accepts `phil/api-contract-bundle` 0.4, the minor version its main branch opens, as well as 0.3.10.
 - **Break.** `DraftStore` has two more methods, `ofOwner()` and `deleteOwner()`.
 - A draft in the browser holds its expiry, `expiresAt`, written when it is saved: raising `ttl` no longer brings back an
   expired draft whose form was not opened since. A shorter `ttl` still applies at once.

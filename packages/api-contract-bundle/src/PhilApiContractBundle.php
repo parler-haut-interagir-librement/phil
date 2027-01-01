@@ -7,6 +7,7 @@ namespace Phil\ApiContractBundle;
 use Override;
 use Phil\ApiContractBundle\Application\Library;
 use Phil\ApiContractBundle\Infrastructure\Console\DeprecationsCommand;
+use Phil\ApiContractBundle\Infrastructure\Console\PurgeIdempotencyCommand;
 use Phil\ApiContractBundle\Infrastructure\Console\VerifyCommand;
 use Phil\ApiContractBundle\Infrastructure\DependencyInjection\AddTenantIdempotencyScopeMiddleware;
 use Phil\ApiContractBundle\Infrastructure\DependencyInjection\CheckDeprecatedEndpoints;
@@ -264,6 +265,12 @@ final class PhilApiContractBundle extends AbstractBundle
             $services->set(IdempotencySchemaListener::class)
                 ->args([$reference])
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $connection]);
+
+            if (class_exists(Command::class)) {
+                $services->set(PurgeIdempotencyCommand::class)
+                    ->args([new Reference(DbalIdempotencyStore::class)])
+                    ->tag('console.command');
+            }
         }
     }
 }

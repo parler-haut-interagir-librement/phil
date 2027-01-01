@@ -74,6 +74,7 @@ A `verification.skip` id that no rule has fails when the verifier is built.
 | `DeprecationObservingHttpClient` | Decorates `http_client`, when there is one |
 | `Phil\ApiContract\OpenApi\ContractVerifier` | Public; built by `ContractVerifierFactory` from the library's rules, the services tagged `phil_api_contract.openapi_rule`, and `verification.skip` |
 | `DeprecationsCommand`, `VerifyCommand` | `phil:api-contract:deprecations` and `phil:api-contract:verify`, when Symfony Console is installed |
+| `PurgeIdempotencyCommand` | `phil:api-contract:purge-idempotency`, with a connection and Symfony Console |
 
 Every service implementing `Phil\ApiContract\Contract\OpenApiRule` is tagged `phil_api_contract.openapi_rule` by
 autoconfiguration.
