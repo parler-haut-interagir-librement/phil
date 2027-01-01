@@ -63,6 +63,7 @@ final class ReturnValuationTest extends TestCase
         $order = Order::open('A-6', Currency::of('CAD'));
         $order->add(Sellable::of(SellableReference::of('product', 'DICE'), 'Dice', $this->cad(499), 'standard'), 6, $this->cad(499));
         $order->place(new DateTimeImmutable());
+
         $return = fn (int $quantity, ReturnRequest ...$holding): ReturnRequest => $this->held($order, $this->valuation()->value($order, [$this->ask('product:DICE', $quantity)], array_values($holding), DeliveryRefund::Never));
 
         $first = $return(1);

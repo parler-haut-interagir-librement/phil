@@ -128,8 +128,8 @@ final readonly class RegisterPayments
      */
     public function cashRefunds(Payment $payment, CashSession $session): CashRefunds
     {
-        $refunded = $given = Money::zero($payment->amount->currency);
-
+        $refunded = Money::zero($payment->amount->currency);
+        $given = $refunded;
         foreach ($this->sessions->cashMovementsFor($payment->id) as $movement) {
             if (CashMovementKind::Refund === $movement->kind) {
                 $given = $given->subtract($movement->amount);

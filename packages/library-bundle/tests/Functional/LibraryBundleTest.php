@@ -245,6 +245,7 @@ final class LibraryBundleTest extends WebTestCase
         $this->shelve('Azul', ['G-1'], 2, 4);
         $loans = $this->service(Loans::class, Loans::class);
         $loans->lend('G-1', 'card-7');
+
         $this->client->setServerParameter('HTTP_X_ROLE', 'ROLE_LIBRARIAN');
         $shown = $this->client->request('GET', '/library/desk');
 
