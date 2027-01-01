@@ -33,10 +33,19 @@ final readonly class DoctrineNamedRuleRepository implements NamedRuleRepositoryI
     #[Override]
     public function add(NamedRule $rule): void
     {
-        $this->entityManager->persist($rule);
+        $first = $rule->revision();
 
         try {
-            $this->entityManager->flush();
+            $this->entityManager->wrapInTransaction(static function (EntityManagerInterface $entityManager) use ($rule, $first): void {
+                $entityManager->persist($rule);
+                $entityManager->flush();
+                // Doctrine leaves a version column to its default on an insertion, and reads that default back.
+                $entityManager->createQuery('UPDATE '.NamedRule::class.' r SET r.revision = :first WHERE r.name = :name')
+                    ->setParameter('first', $first)
+                    ->setParameter('name', $rule->name)
+                    ->execute();
+                $entityManager->refresh($rule);
+            });
         } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
             throw StaleRule::concurrent($rule->name, $uniqueConstraintViolationException);
         }

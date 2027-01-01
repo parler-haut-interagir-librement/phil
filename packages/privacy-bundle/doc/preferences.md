@@ -22,6 +22,8 @@ The bundle mounts its pages itself, in front of the application's routes, under 
 | `phil_privacy_guest_request` | `/request` | `GET`, `POST` |
 | `phil_privacy_guest_confirm` | `/request/{id}` | `GET`, `POST` |
 
+The pages fill the blocks `title` and `content` of the layout: a layout of your own (`pages.layout`) needs both.
+
 To mount them elsewhere, set `pages.auto_mount: false` and import `@PhilPrivacyBundle/config/routes.php`. No address
 carries anything about a person: the link of a request made without an account carries its identifier (a UUID v7) and
 a single-use secret.

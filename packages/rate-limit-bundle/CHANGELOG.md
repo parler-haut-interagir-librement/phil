@@ -6,6 +6,15 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Fixed
+
+- A delay of one second reads `1 second`, not `1 seconds`, in the four messages and in both languages. The error of a
+  form gives the number of seconds as its plural.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Fixed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91e974e4de933ac8046b6a5da0aeea6a70f6626d775e73af768b92d92b70332d -->
+<!-- phil-dev source-sha256=76096039e03701e7c20cf02b07368d5ab33eebe168df804b65e39e93af8f628a -->
 # Installation
 
 ```sh
@@ -31,7 +31,7 @@ php bin/console doctrine:migrations:diff
 | `label` | `VARCHAR(255)`, nullable | Une étiquette pour les personnes qui modifient la règle |
 | `definition` | `TEXT` | La forme JSON canonique de la règle |
 | `fingerprint` | `CHAR(64)` | Le SHA-256 de la définition |
-| `revision` | `INT` | La version conservée, augmentée à chaque changement |
+| `revision` | `INT` | La version conservée : un premier nombre au hasard, augmenté à chaque changement |
 | `updated_at` | `DATETIME`, UTC | Le moment où la règle a été définie ou révisée pour la dernière fois |
 
 Les noms et les portées sont en ASCII sans espaces : toute collation les compare donc octet par octet.

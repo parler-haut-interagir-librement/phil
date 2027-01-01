@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc410c4b4c45a1fb7f5aa681321602bac31bbe4406f4872be901661156044fb5 -->
+<!-- phil-dev source-sha256=bcdeb74af102cdf2c3c6f73f3b6bdbdc252b07bf56af00321c336da8dcd94377 -->
 # Consentement aux témoins
 
 Déclarez les catégories qu'utilise un site, et lisez le consentement là où il compte.
@@ -71,6 +71,16 @@ conservation sur le stockage `phil_privacy_consent_proof`.
 
 Une page qui lit le consentement reçoit `Vary: Cookie, Sec-GPC`, pour qu'un cache partagé ne remette pas la page d'une
 personne à une autre.
+
+## Les pages dans un cache partagé, et ESI
+
+Dans une page gardée par un mandataire inverse, c'est le fragment qui lit le consentement qui reçoit le `Vary`, et non
+la page autour. Donnez à ce fragment `Cache-Control: private, no-store` : le mandataire garde la page et redemande le
+fragment à chaque fois. Le `HttpCache` de Symfony porte les deux en-têtes sur la page assemblée ; avec un autre
+mandataire, vérifiez qu'aucun cache devant lui ne garde cette page.
+
+N'appelez pas `privacy_consent_banner()` dans un fragment : sans JavaScript, son formulaire ramène à l'adresse du
+fragment.
 
 ## Sans JavaScript, et avec
 

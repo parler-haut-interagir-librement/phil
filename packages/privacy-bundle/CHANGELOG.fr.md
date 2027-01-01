@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=041e2828b83d73ad6aacdf438e1b88847488185f55db5d351825f6e13948473c -->
+<!-- phil-dev source-sha256=acdfdc0a6dd77b0c40159839f696ddc4547ddbed3af851401849835e78555d69 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,17 @@ La prochaine version est la 0.7.1-alpha.
 
 - Les dépendances de développement acceptent `phil/legal-notices` 0.3, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.1 et 0.2.
+- La documentation du consentement traite des fragments ESI et des caches partagés.
+
+### Corrigé
+
+- Un passage de conservation journalise chaque règle dès qu'elle finit. Un passage interrompu, par une règle en échec ou
+  un verrou perdu, ne laissait aucune trace de ce qu'il avait déjà purgé. Une règle en échec laisse un avertissement
+  avec son nom et la classe de l'erreur.
+- Le `README.txt` d'un export compte les rubriques de chaque fichier qui contiennent quelque chose, et le dit. Il les
+  appelait des entrées, et une liste vide comptait pour une.
+- Le titre de la page des préférences dit qu'une demande est déjà en cours, comme son alerte. Un lecteur d'écran lit le
+  titre d'abord.
 
 ### Sécurité
 

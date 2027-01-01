@@ -119,6 +119,14 @@ final class TooManyRequestsResponderTest extends TestCase
         self::assertSame(0, $this->retryAfter($negative));
     }
 
+    public function testADelayOfOneSecondIsWrittenInTheSingular(): void
+    {
+        $event = $this->event(new TooManyRequestsHttpException(1, '', new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+1 second'), false, 1))), $this->request());
+        new TooManyRequestsResponder($this->twig(), 'mine.html.twig')->onKernelException($event);
+
+        self::assertSame('Too many requests|Too many requests. Try again in 1 second.|1||fr', $event->getResponse()?->getContent());
+    }
+
     public function testAFailedStorageIsAnsweredServiceUnavailable(): void
     {
         $unavailable = new RateLimitUnavailable('api', 60);

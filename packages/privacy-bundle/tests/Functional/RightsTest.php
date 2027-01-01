@@ -28,11 +28,14 @@ use Phil\PrivacyBundle\Tests\Functional\App\RightsKernel;
 use Phil\PrivacyBundle\Tests\Functional\App\TestModule;
 use Phil\PrivacyBundle\Tests\Unit\Fixture\Unzip;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[CoversClass(ConsentContext::class)]
 #[CoversClass(ConsentController::class)]
@@ -300,11 +303,46 @@ final class RightsTest extends WebTestCase
         $files = Unzip::files((string) $this->response()->getContent());
         self::assertSame(['members.json', 'README.txt'], array_keys($files));
         self::assertSame(['subject' => 'member-1'], json_decode($files['members.json'], true, 512, \JSON_THROW_ON_ERROR));
-        self::assertStringContainsString('members.json : 1 entry.', $files['README.txt']);
+        self::assertStringContainsString('members.json : 1 section.', $files['README.txt']);
         self::assertSame('attachment; filename="personal-data.zip"', $this->response()->headers->get('Content-Disposition'));
         self::assertTrue($this->response()->headers->hasCacheControlDirective('no-store'));
         self::assertSame('nosniff', $this->response()->headers->get('X-Content-Type-Options'));
         self::assertSame('application/zip', $this->response()->headers->get('Content-Type'));
+    }
+
+    /**
+     * @param list<string> $counts
+     */
+    #[TestWith(['en', ['nothing is kept about you here.', '1 section.', '2 sections.']])]
+    #[TestWith(['fr', ['rien n’est conservé à votre sujet ici.', '1 rubrique.', '2 rubriques.']])]
+    public function testTheReadmeNamesWhatItCountsInBothLanguages(string $locale, array $counts): void
+    {
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+
+        self::assertSame($counts, array_map(static fn (int $count): string => $translator->trans('export.readme.entries', ['%count%' => $count], 'phil_privacy', $locale), [0, 1, 2]));
+    }
+
+    #[TestWith(['phil_privacy.export.', '/privacy-choices/export', Response::HTTP_TOO_MANY_REQUESTS])]
+    #[TestWith(['phil_privacy.account_deletion.', '/privacy-choices/erasure', Response::HTTP_CONFLICT])]
+    #[TestWith(['phil_privacy.account_deletion.', '/privacy-choices/erasure/cancel', Response::HTTP_CONFLICT])]
+    public function testTheTitleSaysThatARequestIsAlreadyInProgress(string $lock, string $path, int $status): void
+    {
+        $locks = self::getContainer()->get('lock.factory');
+        self::assertInstanceOf(LockFactory::class, $locks);
+        $held = $locks->createLock($lock.hash('xxh128', 'member-1'), 60.0);
+        self::assertTrue($held->acquire());
+
+        try {
+            $crawler = $this->client->request('POST', $path, ['_token' => 'csrf-token'], [], self::FRESH);
+        } finally {
+            $held->release();
+        }
+
+        self::assertResponseStatusCodeSame($status);
+        self::assertSame('Request already in progress – Your privacy', $crawler->filter('title')->text());
+        self::assertCount(1, $crawler->filter('[role=alert]'));
+        self::assertSame('Your privacy', $this->client->request('GET', '/privacy-choices/', [], [], self::STALE)->filter('title')->text());
     }
 
     public function testAnExportNeedsTheFormsToken(): void

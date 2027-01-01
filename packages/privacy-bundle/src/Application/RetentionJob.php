@@ -12,6 +12,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Lock\LockFactory;
+use Throwable;
 
 /**
  * The retention run as a job: at the present instant, one at a time, and with a log line per rule that names the rule
@@ -72,7 +73,14 @@ final readonly class RetentionJob
         $held = new HeldLock($lock);
 
         try {
-            $purged = $this->run->run($this->clock->now(), $held);
+            $purged = [];
+
+            foreach ($this->run->orders($this->clock->now()) as $order) {
+                $held->renew();
+                $purged[$order->ruleId] = $this->purge($order);
+            }
+
+            return $purged;
         } catch (LockLost) {
             $this->logger->warning('The retention run lost its lock and stopped before its next rule.');
 
@@ -80,11 +88,24 @@ final readonly class RetentionJob
         } finally {
             $held->release();
         }
+    }
 
-        foreach ($purged as $rule => $count) {
-            $this->logger->info('Retention rule {rule}: {count} record(s) purged.', ['rule' => $rule, 'count' => $count]);
+    /**
+     * Logged as soon as the rule ends: what it deleted stays deleted, even if the run stops at the next one.
+     */
+    private function purge(PurgeOrder $order): int
+    {
+        try {
+            $count = $this->run->purge($order);
+        } catch (Throwable $throwable) {
+            // The class alone: the message may name a person.
+            $this->logger->warning('Retention rule {rule} failed with {exception}: what it purged is unknown.', ['rule' => $order->ruleId, 'exception' => get_debug_type($throwable)]);
+
+            throw $throwable;
         }
 
-        return $purged;
+        $this->logger->info('Retention rule {rule}: {count} record(s) purged.', ['rule' => $order->ruleId, 'count' => $count]);
+
+        return $count;
     }
 }

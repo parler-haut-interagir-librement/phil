@@ -57,9 +57,8 @@ final class RuleBookTest extends TestCase
         self::assertSame($json, $rule->definition());
         self::assertSame($fingerprint, $rule->fingerprint());
         self::assertSame('Intro first', $rule->label());
-        self::assertSame(1, $rule->revision());
         self::assertSame('2026-11-28 10:00:00', $rule->updatedAt()->format('Y-m-d H:i:s'));
-        self::assertEquals([new RuleDefined('intro', 'course.access', 1, $fingerprint)], $this->dispatcher->events);
+        self::assertEquals([new RuleDefined('intro', 'course.access', $rule->revision(), $fingerprint)], $this->dispatcher->events);
     }
 
     public function testARuleIsDefinedFromItsDecodedForm(): void
@@ -109,17 +108,17 @@ final class RuleBookTest extends TestCase
     public function testARevisionAtTheRevisionRead(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
+        $first = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
 
         $this->clock->modify('+1 day');
 
-        $rule = $book->define('intro', 'course.access', Rules::STUDENTS, 'Students', 1);
+        $rule = $book->define('intro', 'course.access', Rules::STUDENTS, 'Students', $first);
 
-        self::assertSame(2, $rule->revision());
+        self::assertSame($first + 1, $rule->revision());
         self::assertSame(Rules::STUDENTS, $rule->definition());
         self::assertSame('2026-11-29', $rule->updatedAt()->format('Y-m-d'));
         self::assertCount(2, $this->dispatcher->events);
-        self::assertEquals(new RuleDefined('intro', 'course.access', 2, $rule->fingerprint()), $this->dispatcher->events[1]);
+        self::assertEquals(new RuleDefined('intro', 'course.access', $first + 1, $rule->fingerprint()), $this->dispatcher->events[1]);
     }
 
     public function testDefiningWhatIsStoredChangesNothing(): void
@@ -127,34 +126,62 @@ final class RuleBookTest extends TestCase
         $book = $this->book();
         $first = $book->define('intro', 'course.access', Rules::PREREQUISITES, 'Intro');
 
-        $again = $book->define('intro', 'course.access', Rules::PREREQUISITES, 'Intro', 1);
+        $revision = $first->revision();
+
+        $again = $book->define('intro', 'course.access', Rules::PREREQUISITES, 'Intro', $revision);
 
         self::assertSame($first, $again);
-        self::assertSame(1, $again->revision());
+        self::assertSame($revision, $again->revision());
         self::assertCount(1, $this->dispatcher->events);
     }
 
     public function testARevisionOnAnOlderRevisionIsRefused(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
-        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: 1);
+        $first = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
+        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: $first);
 
         $this->expectException(StaleRule::class);
-        $this->expectExceptionMessageIsOrContains('The rule "intro" is at revision 2, not 1');
+        $this->expectExceptionMessageIsOrContains(\sprintf('The rule "intro" is at revision %d, not %d', $first + 1, $first));
 
-        $book->define('intro', 'course.access', Rules::PREREQUISITES, expectedRevision: 1);
+        $book->define('intro', 'course.access', Rules::PREREQUISITES, expectedRevision: $first);
+    }
+
+    public function testARuleDefinedAgainIsNotTheOneAnOlderFormRead(): void
+    {
+        $book = $this->book();
+        $read = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
+        $book->remove('intro', $read);
+        $again = $book->define('intro', 'course.access', Rules::STUDENTS, 'Students');
+        $revision = $again->revision();
+
+        foreach ([
+            static fn (): mixed => $book->define('intro', 'course.access', Rules::PREREQUISITES, expectedRevision: $read),
+            static function () use ($book, $read): void {
+                $book->remove('intro', $read);
+            },
+        ] as $change) {
+            try {
+                $change();
+                self::fail('The change made on the removed rule was accepted.');
+            } catch (StaleRule) {
+                self::assertSame($again, $book->find('intro'));
+                self::assertSame(Rules::STUDENTS, $again->definition());
+                self::assertSame('Students', $again->label());
+                self::assertSame($revision, $again->revision());
+            }
+        }
     }
 
     public function testANameKeepsItsScope(): void
     {
         $book = $this->book();
-        $book->define('students', 'course.access', Rules::STUDENTS);
+        $revision = $book->define('students', 'course.access', Rules::STUDENTS)->revision();
 
         $this->expectException(RuleScopeMismatch::class);
         $this->expectExceptionMessageIsOrContains('The rule "students" belongs to the scope "course.access", not "commerce.price".');
 
-        $book->define('students', 'commerce.price', Rules::STUDENTS, expectedRevision: 1);
+        $book->define('students', 'commerce.price', Rules::STUDENTS, expectedRevision: $revision);
     }
 
     public function testARuleIsEvaluatedByName(): void
@@ -243,10 +270,10 @@ final class RuleBookTest extends TestCase
     public function testADefinitionIsReadAgainAfterARevision(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
+        $revision = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
         $book->rule('intro');
 
-        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: 1);
+        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: $revision);
 
         self::assertSame(['fact.equals'], $book->rule('intro')->typeNames());
     }
@@ -288,13 +315,13 @@ final class RuleBookTest extends TestCase
     public function testARuleIsRemovedAtTheRevisionRead(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
+        $revision = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
         $book->rule('intro');
 
-        $book->remove('intro', 1);
+        $book->remove('intro', $revision);
 
         self::assertNull($book->find('intro'));
-        self::assertEquals(new RuleRemoved('intro', 'course.access', 1), $this->dispatcher->events[1]);
+        self::assertEquals(new RuleRemoved('intro', 'course.access', $revision), $this->dispatcher->events[1]);
 
         $this->expectException(UnknownRule::class);
 
@@ -311,11 +338,11 @@ final class RuleBookTest extends TestCase
     public function testRemovingAtAnOlderRevisionIsRefused(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
-        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: 1);
+        $first = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
+        $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: $first);
 
         try {
-            $book->remove('intro', 1);
+            $book->remove('intro', $first);
             self::fail('The rule was removed.');
         } catch (StaleRule) {
             self::assertNotNull($book->find('intro'));
@@ -326,8 +353,7 @@ final class RuleBookTest extends TestCase
     public function testWithoutADispatcherNothingIsAnnounced(): void
     {
         $book = new RuleBook($this->store, Rules::scopes(), $this->clock);
-        $book->define('intro', 'course.access', Rules::PREREQUISITES);
-        $book->remove('intro', 1);
+        $book->remove('intro', $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision());
 
         self::assertNull($book->find('intro'));
     }

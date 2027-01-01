@@ -19,6 +19,8 @@ interface NamedRuleRepositoryInterface
     public function get(string $name): ?NamedRule;
 
     /**
+     * Stores the rule at the revision it holds.
+     *
      * @throws StaleRule when another request stored a rule under the same name first
      */
     public function add(NamedRule $rule): void;

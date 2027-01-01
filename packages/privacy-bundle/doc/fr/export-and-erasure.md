@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0a0fe140d9ca6f2ad58ef7ce1e2fe8f0a8f0a47141f2001b7481558aca2e7fa -->
+<!-- phil-dev source-sha256=1581ac837d55defeb97c210705295d02f67d9396ac293f64d05939998c8ef9bf -->
 # Export et effacement d'une personne
 
 **État :** `SubjectExport`, `SubjectErasure`, les objets valeur et les exceptions sont implémentés et testés.
@@ -254,7 +254,8 @@ d'une demande sans compte, est encore construit entier en mémoire, pendant la r
 
 Le README vient d'un `ExportReadme` : avec Twig, `@PhilPrivacy/export/README.txt.twig` dans la langue de la requête, ses
 textes dans le domaine `phil_privacy` ; sans Twig, `PlainExportReadme`, en anglais. Remplacez le gabarit pour parler de
-votre site et de la personne à joindre.
+votre site et de la personne à joindre. Il compte les rubriques de premier niveau qui contiennent quelque chose, pas les
+éléments qu'elles rangent.
 
 Le téléchargement d'un membre depuis ses préférences, la réponse à une demande faite sans compte
 ([requests-without-an-account.md](requests-without-an-account.md)) et l'export écrit avant l'effacement d'un compte sont

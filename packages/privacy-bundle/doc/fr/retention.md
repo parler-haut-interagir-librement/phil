@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86fc18513977023ca02604d3f42b39cab8d9ab55b18f626cbef3c6ce9b89e1d3 -->
+<!-- phil-dev source-sha256=d37073d1059d9a696208387895e5c3892be9bc17ee39f2027f46cf15ee42578d -->
 # Calendrier de conservation et purges
 
 Le calendrier vient de la configuration ou d'une `RetentionScheduleSource` de l'application. Les adaptateurs
@@ -184,6 +184,9 @@ $purged = $run->run(new DateTimeImmutable());   // ['R-1' => 5, 'R-2' => 0]
 `RetentionJob` est l'exécution comme tâche : à l'instant présent, une à la fois sous un verrou, avec une ligne de
 journal par règle qui donne la règle et le compte, jamais ce qui a été purgé. Une seconde exécution pendant qu'une autre
 est en cours ne fait rien.
+
+Chaque ligne est écrite quand sa règle finit. Une règle en échec laisse un avertissement avec son nom et la classe de
+l'erreur, et arrête l'exécution ; ce qu'elle a purgé reste inconnu.
 
 Le verrou dure une heure et est renouvelé avant chaque ordre de purge : une exécution peut donc durer plus longtemps,
 pourvu que chaque ordre finisse dans l'heure. Une exécution dont le verrou a expiré et a été pris par une autre s'arrête

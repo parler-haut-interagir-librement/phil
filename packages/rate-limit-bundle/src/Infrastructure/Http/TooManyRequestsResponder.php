@@ -7,6 +7,7 @@ namespace Phil\RateLimitBundle\Infrastructure\Http;
 use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
+use Phil\RateLimitBundle\Infrastructure\RefusalMessage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +40,7 @@ final readonly class TooManyRequestsResponder
 
     public const string UNAVAILABLE_DETAIL = 'The service is unavailable for now. Try again in %seconds% seconds.';
 
-    public const string DOMAIN = 'phil_rate_limit';
+    public const string DOMAIN = RefusalMessage::DOMAIN;
 
     public function __construct(
         private ?Environment $twig = null,
@@ -70,8 +71,8 @@ final readonly class TooManyRequestsResponder
             return;
         }
 
-        $title = $this->translated($title, []);
-        $detail = $this->translated($detail, ['%seconds%' => (string) $seconds]);
+        $title = $this->translator?->trans($title, [], self::DOMAIN) ?? $title;
+        $detail = RefusalMessage::of($this->translator, $detail, $seconds);
 
         if ($this->wantsJson($request)) {
             $response = new JsonResponse(['type' => 'about:blank', 'title' => $title, 'status' => $status, 'detail' => $detail, 'retry_after' => $seconds], $status, ['Content-Type' => 'application/problem+json']);
@@ -98,13 +99,5 @@ final readonly class TooManyRequestsResponder
         $first = $request->getAcceptableContentTypes()[0] ?? '';
 
         return 'application/json' === $first || str_ends_with($first, '+json');
-    }
-
-    /**
-     * @param array<string, string> $parameters
-     */
-    private function translated(string $message, array $parameters): string
-    {
-        return $this->translator?->trans($message, $parameters, self::DOMAIN) ?? strtr($message, $parameters);
     }
 }

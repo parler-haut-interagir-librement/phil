@@ -69,6 +69,16 @@ database the proof is a log line. Remove old proofs with a retention rule on the
 A page that reads the consent gets `Vary: Cookie, Sec-GPC`, so that a shared cache does not hand one person's page to
 another.
 
+## Pages in a shared cache, and ESI
+
+In a page cached by a reverse proxy, a fragment that reads the consent gets the `Vary`, not the page around it. Give that
+fragment `Cache-Control: private, no-store`: the proxy keeps the page and asks for the fragment each time. The
+`HttpCache` of Symfony carries both headers to the assembled page; with another proxy, make sure no cache in front of it
+keeps that page.
+
+Keep `privacy_consent_banner()` out of a fragment: without JavaScript, its form comes back to the address of the
+fragment.
+
 ## Without JavaScript, and with it
 
 Every decision is a plain `POST` that comes back to the page with a `303`: `accept`, `refuse`, `save` with the boxes

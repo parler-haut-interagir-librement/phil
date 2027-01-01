@@ -75,33 +75,70 @@ final class NamedRulesTest extends KernelTestCase
     public function testARuleIsStoredRevisedAndRemoved(): void
     {
         $book = $this->book();
-        $book->define('intro', 'course.access', Rules::PREREQUISITES, 'Intro first');
+        $revision = $book->define('intro', 'course.access', Rules::PREREQUISITES, 'Intro first')->revision();
 
         $this->entityManager->clear();
 
         $stored = $this->store()->get('intro');
         self::assertInstanceOf(NamedRule::class, $stored);
-        self::assertSame(1, $stored->revision());
+        self::assertSame($revision, $stored->revision());
         self::assertSame('Intro first', $stored->label());
         self::assertSame('2026-11-28 10:00:00', $stored->updatedAt()->format('Y-m-d H:i:s'));
         $first = $stored->fingerprint();
 
-        $revised = $book->define('intro', 'course.access', Rules::STUDENTS, 'Students', 1);
-        self::assertSame(2, $revised->revision());
+        $revised = $book->define('intro', 'course.access', Rules::STUDENTS, 'Students', $revision);
+        self::assertSame($revision + 1, $revised->revision());
         $this->entityManager->clear();
         $book->reset();
         self::assertSame(['fact.equals'], $book->rule('intro')->typeNames());
 
-        $book->remove('intro', 2);
+        $book->remove('intro', $revision + 1);
         self::assertNull($this->store()->get('intro'));
 
         $events = self::getContainer()->get(RecordedEvents::class);
         self::assertInstanceOf(RecordedEvents::class, $events);
         self::assertEquals([
-            new RuleDefined('intro', 'course.access', 1, $first),
-            new RuleDefined('intro', 'course.access', 2, $revised->fingerprint()),
-            new RuleRemoved('intro', 'course.access', 2),
+            new RuleDefined('intro', 'course.access', $revision, $first),
+            new RuleDefined('intro', 'course.access', $revision + 1, $revised->fingerprint()),
+            new RuleRemoved('intro', 'course.access', $revision + 1),
         ], $events->events);
+    }
+
+    public function testARuleDefinedAgainIsNotTheOneAnOlderFormRead(): void
+    {
+        $book = $this->book();
+        $read = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
+        $this->entityManager->clear();
+        $book->remove('intro', $read);
+        $this->entityManager->clear();
+        $book->define('intro', 'course.access', Rules::STUDENTS);
+        $this->entityManager->clear();
+
+        foreach ([
+            static fn (): mixed => $book->define('intro', 'course.access', Rules::PREREQUISITES, expectedRevision: $read),
+            static function () use ($book, $read): void {
+                $book->remove('intro', $read);
+            },
+        ] as $change) {
+            try {
+                $change();
+                self::fail('The change made on the removed rule was accepted.');
+            } catch (StaleRule) {
+                $this->entityManager->clear();
+                self::assertSame(Rules::STUDENTS, $this->store()->get('intro')?->definition());
+            }
+        }
+    }
+
+    public function testARuleJustDefinedIsRevisedInTheSameRequest(): void
+    {
+        $book = $this->book();
+        $first = $book->define('intro', 'course.access', Rules::PREREQUISITES)->revision();
+
+        self::assertSame($first + 1, $book->define('intro', 'course.access', Rules::STUDENTS, expectedRevision: $first)->revision());
+
+        $this->entityManager->clear();
+        self::assertSame($first + 1, $this->store()->get('intro')?->revision());
     }
 
     public function testASaveOnAnOlderRevisionIsRefused(): void
@@ -109,7 +146,7 @@ final class NamedRulesTest extends KernelTestCase
         $this->book()->define('intro', 'course.access', Rules::PREREQUISITES);
         $rule = $this->store()->get('intro');
         self::assertInstanceOf(NamedRule::class, $rule);
-        $this->entityManager->getConnection()->executeStatement('UPDATE phil_rules_named_rule SET revision = 2 WHERE name = ?', ['intro']);
+        $this->entityManager->getConnection()->executeStatement('UPDATE phil_rules_named_rule SET revision = revision + 1 WHERE name = ?', ['intro']);
         $rule->revise('Changed', $rule->definition(), $rule->fingerprint(), new DateTimeImmutable());
 
         $this->expectException(StaleRule::class);
@@ -123,7 +160,7 @@ final class NamedRulesTest extends KernelTestCase
         $this->book()->define('intro', 'course.access', Rules::PREREQUISITES);
         $rule = $this->store()->get('intro');
         self::assertInstanceOf(NamedRule::class, $rule);
-        $this->entityManager->getConnection()->executeStatement('UPDATE phil_rules_named_rule SET revision = 2 WHERE name = ?', ['intro']);
+        $this->entityManager->getConnection()->executeStatement('UPDATE phil_rules_named_rule SET revision = revision + 1 WHERE name = ?', ['intro']);
 
         try {
             $this->store()->remove($rule);

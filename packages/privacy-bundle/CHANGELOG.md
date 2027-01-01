@@ -14,6 +14,17 @@ The next version is 0.7.1-alpha.
 
 - The development requirements accept `phil/legal-notices` 0.3, the minor version its main branch opens, as well as 0.1
   and 0.2.
+- The documentation of the consent covers ESI fragments and shared caches.
+
+### Fixed
+
+- A retention run logs each rule as soon as it ends. A run cut short, by a rule that failed or a lock that was lost,
+  left no trace of what it had already purged. A rule that fails leaves a warning with its name and the class of the
+  error.
+- The `README.txt` of an export counts the sections of each file that hold something, and says so. It called them
+  entries, and an empty list counted as one.
+- The title of the preferences page says when a request is already in progress, as its alert does. A screen reader reads
+  the title first.
 
 ### Security
 

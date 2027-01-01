@@ -57,7 +57,7 @@ final class PrivacyRightsAndDownloadTest extends TestCase
         self::assertIsString($document);
         $files = Unzip::files($document);
         self::assertSame(['members.json', 'README.txt'], array_keys($files));
-        self::assertStringContainsString('members.json: 3 entries.', $files['README.txt']);
+        self::assertStringContainsString('members.json: 3 sections.', $files['README.txt']);
         self::assertStringContainsString("\n", $files['members.json']);
         self::assertStringContainsString('Éloïse', $files['members.json']);
         self::assertStringContainsString('https://example.org/a', $files['members.json']);

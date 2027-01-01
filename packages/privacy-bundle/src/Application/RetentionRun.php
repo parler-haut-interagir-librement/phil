@@ -66,10 +66,20 @@ final readonly class RetentionRun
 
         foreach ($this->orders($now) as $order) {
             $lock?->renew();
-            $purged[$order->ruleId] = $this->purgers[$order->store]->purge($order);
+            $purged[$order->ruleId] = $this->purge($order);
         }
 
         return $purged;
+    }
+
+    /**
+     * @internal
+     *
+     * @param PurgeOrder $order one that `orders()` gave, whose purger is known
+     */
+    public function purge(PurgeOrder $order): int
+    {
+        return $this->purgers[$order->store]->purge($order);
     }
 
     /**

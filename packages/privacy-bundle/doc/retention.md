@@ -176,6 +176,9 @@ $purged = $run->run(new DateTimeImmutable());   // ['R-1' => 5, 'R-2' => 0]
 `RetentionJob` is the run as a job: at the present instant, one at a time under a lock, with a log line per rule that
 gives the rule and the count, never what was purged. A second run while one is in progress does nothing.
 
+Each line is written when its rule ends. A rule that fails leaves a warning with its name and the class of the error, and
+stops the run; how much it purged is unknown.
+
 The lock lives an hour and is renewed before each purge order, so a run may last longer as long as each order ends
 within the hour. A run whose lock expired and was taken by another stops before its next order, logs a warning, and
 answers `null`, as a run that found the lock taken ([Locks and long work](export-and-erasure.md#locks-and-long-work)).
