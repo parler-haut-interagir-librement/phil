@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41fba6f8ec580310194cf506da01a76ffa0a571c9517943435da7b799b0e80a6 -->
+<!-- phil-dev source-sha256=064a1fb7335910c797120dc7908e980a6201ac66525b63fd0bfcc67182063b3f -->
 # Résumé et conservation
 
 ## Les résumés
@@ -161,6 +161,9 @@ nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## La conservation
 
-`Retention::purge()` supprime les notifications lues et archivées modifiées pour la dernière fois il y a plus de
-`retention.read_days` jours, et les non lues il y a plus de `retention.unread_days` jours, mille à la fois, jusqu'à cent
-mille par exécution. `bin/console phil:notifications:purge` l'exécute sur-le-champ.
+`Retention::purge()` supprime les notifications lues et archivées datées d'il y a plus de `retention.read_days` jours,
+et les non lues d'il y a plus de `retention.unread_days` jours, mille à la fois, jusqu'à cent mille par exécution.
+`bin/console phil:notifications:purge` l'exécute sur-le-champ.
+
+La date qui compte est celle de la notification, ou de la dernière qui s'y est regroupée : la lire ou l'archiver ne la
+fait pas repartir. Lue à son 100e jour, elle est supprimée au passage suivant, avec `read_days: 90`.

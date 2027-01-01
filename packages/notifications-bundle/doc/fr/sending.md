@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=017fe50fc06b7f9fb52f483a16735f61ac229001c6555ca161fbc5c0b37b5297 -->
+<!-- phil-dev source-sha256=940551c31fff5d0a44135474f0dbe150248f8c65875d5a921661a7a914f59d59 -->
 # Envoi
 
 ## Types
@@ -27,6 +27,9 @@ Avec `collapse: true`, une notification rejoint celle du destinataire qui est no
 venue du même site : une de plus dans son compte, avec l'acteur et les données de la plus récente. Sans sujet, toutes les
 notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
 `SubjectReference` à ce qui doit rester distinct.
+
+Le sujet décide : deux offres pour deux séances d'une même série se rejoignent si la série est leur sujet, et il ne
+reste que la plus récente. Donnez la séance comme sujet.
 
 ## Le point d'entrée
 
