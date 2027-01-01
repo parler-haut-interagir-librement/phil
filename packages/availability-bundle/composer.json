@@ -55,7 +55,7 @@
         "phil/almanac": "^0.2@dev || ^0.3@dev",
         "phil/almanac-bundle": "^0.2.2@dev || ^0.3@dev",
         "phil/booking-bundle": "^0.2.1@dev",
-        "phil/calendar-bundle": "^0.5@dev",
+        "phil/calendar-bundle": "^0.5@dev || ^0.6@dev",
         "phil/calendar-import": "^0.3@dev",
         "phil/privacy-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",

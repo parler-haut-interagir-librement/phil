@@ -12,6 +12,8 @@ The next version is 0.3.1-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/calendar-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
 - Accepts `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
 ## 0.3.0-alpha - 2026-12-29

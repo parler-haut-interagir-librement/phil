@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6098a3c7380aa67b351b98adf9035db43caa86a51e0c58e045eec8b7452ebe43 -->
+<!-- phil-dev source-sha256=c5fc42ab0813a6a205b3185adf9f4e84556b227575f5b2bfd46f361dd1ef6f92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
+- Les exigences de développement acceptent `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de 0.5.
 - Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ## 0.1.1-alpha - 2026-12-29

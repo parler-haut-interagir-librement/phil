@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b51869c7b671416d57a43e0d6299b2e599227a05f762b55a6047086e3dd56f2 -->
+<!-- phil-dev source-sha256=f744dc5f2a672ca347d31116b8a775094f49bea06d5a1c2b2899fca501b0470a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,11 @@ La prochaine version est la 0.3.0-alpha.
 - L'événement `HolderErasing`, émis avant que le titulaire soit retiré, pour ce que l'application garde à côté d'une
   réservation.
 - Le port `HolderReservations`, qui lit toutes les réservations d'un titulaire.
+
+### Modifié
+
+- Les exigences de développement acceptent `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de 0.5.
 
 ## 0.2.0-alpha - 2026-12-29
 

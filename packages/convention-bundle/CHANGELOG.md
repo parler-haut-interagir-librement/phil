@@ -27,6 +27,7 @@ The next version is 0.3.0-alpha.
 
 ### Changed
 
+- Accepts `phil/calendar-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 - **Break.** `ProgrammeStore` gains `recordRefund()`, which a store of your own implements.
 - `Programme::cancelSession()` keeps the event of a published session in the calendar, marked cancelled: the feeds give
   the same `UID` with `STATUS:CANCELLED` and a higher `SEQUENCE`, where the event stayed as if the session still ran.

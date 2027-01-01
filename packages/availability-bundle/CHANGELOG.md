@@ -6,6 +6,15 @@ All notable changes to `phil/availability-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- The development requirements accept `phil/calendar-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
+
 ## 0.1.0-alpha - 2027-01-01
 
 ### Added
