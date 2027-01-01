@@ -72,6 +72,8 @@ $messages = FeedbackMessages::forLocale('fr_CA');   // fr_CA, then fr, then en
 $sentences = $messages->describe($strength->feedback);
 ```
 
+The case of the locale does not matter, nor `-` or `_`: `FR-CA` reads as `fr_CA`.
+
 ## What the application knows
 
 The user inputs become a dictionary of their own, `user_inputs`, ranked in their order: each input, and its parts of

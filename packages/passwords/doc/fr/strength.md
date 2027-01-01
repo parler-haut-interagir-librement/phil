@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fc6f7278fd089a476daa6ad261cc78c8b18103b96feb0bbb1baba226b252df5 -->
+<!-- phil-dev source-sha256=d5bc7a73020b7c89ac8f1853ffe738ae1132ff7eac383cd2823d681d64a2aef3 -->
 # Estimer la robustesse
 
 ## L'estimation
@@ -74,6 +74,8 @@ français. Sans traducteur, `FeedbackMessages` lit les mêmes fichiers :
 $messages = FeedbackMessages::forLocale('fr_CA');   // fr_CA, then fr, then en
 $sentences = $messages->describe($strength->feedback);
 ```
+
+La casse de la langue ne compte pas, ni `-` ou `_` : `FR-CA` se lit comme `fr_CA`.
 
 ## Ce que l'application sait
 

@@ -10,6 +10,7 @@ use Phil\Passwords\Strength\Score;
 use Phil\Passwords\Strength\Suggestion;
 use Phil\Passwords\Strength\Warning;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FeedbackMessages::class)]
@@ -23,6 +24,17 @@ final class FeedbackMessagesTest extends TestCase
         self::assertSame('fr', FeedbackMessages::forLocale('fr-BE')->locale);
         self::assertSame('en', FeedbackMessages::forLocale('de_DE')->locale);
         self::assertSame('en', FeedbackMessages::forLocale('../../etc/passwd')->locale);
+    }
+
+    #[TestWith(['FR-CA', 'fr'])]
+    #[TestWith(['FR', 'fr'])]
+    #[TestWith(['Fr_ca', 'fr'])]
+    #[TestWith(['EN-us', 'en'])]
+    #[TestWith(['DE', 'en'])]
+    #[TestWith(['', 'en'])]
+    public function testTheCaseOfALocaleDoesNotMatter(string $locale, string $chosen): void
+    {
+        self::assertSame($chosen, FeedbackMessages::forLocale($locale)->locale);
     }
 
     public function testSentences(): void

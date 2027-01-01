@@ -6,6 +6,14 @@ All notable changes to `phil/passwords` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Fixed
+
+- `FeedbackMessages::forLocale()` reads a locale whatever its case: `FR-CA` gave the messages in English.
+
 ## 0.4.2-alpha - 2026-12-26
 
 ### Changed
