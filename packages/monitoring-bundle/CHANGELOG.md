@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.7.0-alpha.
 
+### Added
+
+- `HeartbeatStatus::$aheadOfClock` tells a last beat dated more than a minute ahead of the clock; the check
+  `heartbeats` is then degraded, for a server whose clock is wrong hid a late task.
+
 ### Changed
 
 - `Queues::failed()` answers `null` for a transport that could not be read, and `QueueSummary` says so with
@@ -36,6 +41,7 @@ The next version is 0.7.0-alpha.
 - An "email" or "sms" channel without an admin recipient is logged once per lateness, as documented: the notifier of
   Symfony refused it, and the alert failed at every round. A chat channel receives one message, whatever the number of
   admin recipients.
+- A beat from a server whose clock is up to a minute behind no longer replaces a later one.
 
 ## 0.6.1-alpha - 2026-12-29
 

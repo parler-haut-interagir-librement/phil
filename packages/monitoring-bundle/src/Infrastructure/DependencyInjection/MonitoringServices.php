@@ -169,7 +169,7 @@ final class MonitoringServices
         }
 
         $container->register(Heartbeats::class, Heartbeats::class)
-            ->setArguments([$tasks, new Reference(HeartbeatStore::class), $clock]);
+            ->setArguments([$tasks, new Reference(HeartbeatStore::class), $clock, $logger]);
         $container->register(DeadManSwitch::class, DeadManSwitch::class)
             ->setArguments([
                 new Reference(Heartbeats::class),

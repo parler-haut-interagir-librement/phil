@@ -39,10 +39,11 @@ final class WatchCommand extends Command
         foreach ($this->heartbeats->statuses() as $status) {
             $late = $late || HeartbeatState::Late === $status->state;
             $output->writeln(\sprintf(
-                '%s: %s%s%s',
+                '%s: %s%s%s%s',
                 $status->task,
                 $status->state->value,
                 null === $status->lastBeatAt ? '' : ', last run '.$status->lastBeatAt->format(DateTimeInterface::ATOM),
+                $status->aheadOfClock ? ', ahead of the clock' : '',
                 \in_array($status->task, $alerted, true) ? ', alerted' : '',
             ));
         }

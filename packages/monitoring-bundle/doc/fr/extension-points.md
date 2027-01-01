@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86b7ea66e7386acb691b6e1dc5e2aba73626e5468e9c57bd942448acebacf76c -->
+<!-- phil-dev source-sha256=ba1d0ab4319f1f13005754691a6cbec525bc68b39d3d6cecfe6d143e0585e550 -->
 # Points d'extension
 
 ## Une vérification à vous
@@ -93,7 +93,7 @@ d'état publique, un tableau de bord, un *widget* d'administration :
 | Méthode | Réponse |
 |---|---|
 | `health()` | Un `HealthReport` : ses `results`, chacun un `CheckResult` avec son `name`, son `outcome` et sa `durationMilliseconds`, son `checkedAt`, et son `status()` global. |
-| `heartbeats()` | Une liste de `HeartbeatStatus` : la `task`, son `state`, son `lastBeatAt`, son `dueBy`, et `lateSince()` tant qu'elle est en retard. |
+| `heartbeats()` | Une liste de `HeartbeatStatus` : la `task`, son `state`, son `lastBeatAt`, son `dueBy`, `lateSince()` tant qu'elle est en retard, et `aheadOfClock`. |
 | `maintenance()` | Le `MaintenanceState` en vigueur — `since`, `retryAfterSeconds` — ou `null`. |
 
 Injectez l'interface, jamais `Monitoring`. Ses méthodes et les objets-valeurs qu'elles rendent gardent leur forme au

@@ -89,7 +89,7 @@ status page, a dashboard, a widget of a back office:
 | Method | Answer |
 |---|---|
 | `health()` | A `HealthReport`: its `results`, each a `CheckResult` with its `name`, `outcome` and `durationMilliseconds`, its `checkedAt`, and its overall `status()`. |
-| `heartbeats()` | A list of `HeartbeatStatus`: the `task`, its `state`, its `lastBeatAt`, its `dueBy`, and `lateSince()` while it is late. |
+| `heartbeats()` | A list of `HeartbeatStatus`: the `task`, its `state`, its `lastBeatAt`, its `dueBy`, `lateSince()` while it is late, and `aheadOfClock`. |
 | `maintenance()` | The `MaintenanceState` in force — `since`, `retryAfterSeconds` — or `null`. |
 
 Inject the interface, never `Monitoring`. Its methods and the value objects they answer keep their shape within a major

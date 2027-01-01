@@ -84,7 +84,7 @@ final class WiringTest extends TestCase
 
         self::assertEquals([new Reference('cache.app')], $container->getDefinition(CacheHeartbeatStore::class)->getArguments());
         self::assertSame(CacheHeartbeatStore::class, (string) $container->getAlias(HeartbeatStore::class));
-        self::assertEquals([[], new Reference(HeartbeatStore::class), $clock], $container->getDefinition(Heartbeats::class)->getArguments());
+        self::assertEquals([[], new Reference(HeartbeatStore::class), $clock, $logger], $container->getDefinition(Heartbeats::class)->getArguments());
         self::assertEquals([new Reference(Heartbeats::class), new Reference(HeartbeatStore::class), new Reference('lock.factory'), new Reference('notifier', ContainerInterface::NULL_ON_INVALID_REFERENCE), ['chat'], 'urgent', $logger, 30.0, new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DeadManSwitch::class)->getArguments());
         self::assertEquals([new Reference(DeadManSwitch::class)], $container->getDefinition(WatchHeartbeatsHandler::class)->getArguments());
         self::assertSame([['handles' => WatchHeartbeats::class]], $container->getDefinition(WatchHeartbeatsHandler::class)->getTag('messenger.message_handler'));
@@ -232,6 +232,7 @@ final class WiringTest extends TestCase
             [new Definition(ExpectedTask::class, ['backup', 86_400, 3600]), new Definition(ExpectedTask::class, ['report', 60, 0])],
             new Reference(HeartbeatStore::class),
             new Reference('app.clock'),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(Heartbeats::class)->getArguments());
         $switch = $container->getDefinition(DeadManSwitch::class)->getArguments();
         self::assertEquals(new Reference('lock.factory'), $switch[2]);

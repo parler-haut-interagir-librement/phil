@@ -42,6 +42,10 @@ From a cron job, beat once the work succeeded:
 The command fails for a task that is not declared. From the application's code, `Heartbeats::beat()` answers whether
 the task is declared.
 
+Each beat is dated by the clock of the server that runs the task: keep the servers on time, with NTP. A beat up to 60
+seconds ahead is kept over an earlier one; further ahead, it makes the check `heartbeats` degraded, and the next beat
+replaces it, with a warning in the log.
+
 ## The dead-man switch
 
 A round of the switch alerts every task late since its last alert, once: the task is marked, and stays quiet until it

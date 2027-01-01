@@ -11,7 +11,8 @@ use Phil\MonitoringBundle\Domain\Status\HeartbeatState;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 
 /**
- * The scheduled tasks as a check: degraded while one of them is late, naming them, since the site still answers.
+ * The scheduled tasks as a check: degraded while one of them is late, or its last beat ahead of the clock, naming them,
+ * since the site still answers.
  */
 final readonly class HeartbeatsCheck implements HealthCheck
 {
@@ -32,16 +33,22 @@ final readonly class HeartbeatsCheck implements HealthCheck
     public function check(): CheckOutcome
     {
         $statuses = $this->heartbeats->statuses();
-        $late = [];
+        $late = $ahead = [];
 
         foreach ($statuses as $status) {
             if (HeartbeatState::Late === $status->state) {
                 $late[] = $status->task;
             }
+
+            if ($status->aheadOfClock) {
+                $ahead[] = $status->task;
+            }
         }
 
-        if ([] !== $late) {
-            return CheckOutcome::degraded(\sprintf('Late: %s.', implode(', ', $late)));
+        $summary = trim(([] === $late ? '' : \sprintf('Late: %s. ', implode(', ', $late))).([] === $ahead ? '' : \sprintf('Ahead of the clock: %s.', implode(', ', $ahead))));
+
+        if ('' !== $summary) {
+            return CheckOutcome::degraded($summary);
         }
 
         return CheckOutcome::up(\sprintf('%d tasks, none late.', \count($statuses)));

@@ -24,6 +24,7 @@ use Phil\MonitoringBundle\Tests\Unit\Support\RecordingNotifier;
 use Phil\MonitoringBundle\Tests\Unit\Support\ScriptedLockStore;
 use Phil\MonitoringBundle\Tests\Unit\Support\SlowNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -67,6 +68,31 @@ final class HeartbeatsTest extends TestCase
         self::assertTrue($this->heartbeats->beat('backup'));
         self::assertFalse($this->heartbeats->beat('unknown'));
         self::assertEquals(['backup' => new DateTimeImmutable('2026-11-08 10:00:00 UTC')], $this->store->beats);
+    }
+
+    /**
+     * @param int $ahead the seconds the beat kept is ahead of this server
+     */
+    #[TestWith([-1, false, false])]
+    #[TestWith([0, false, false])]
+    #[TestWith([1, true, false])]
+    #[TestWith([60, true, false])]
+    #[TestWith([61, false, true])]
+    #[TestWith([86400, false, true])]
+    public function testABeatOfAServerBehindDoesNotReplaceALaterOneUnlessTheClocksDisagree(int $ahead, bool $kept, bool $warned): void
+    {
+        $now = $this->clock->now();
+        $other = $now->setTimestamp($now->getTimestamp() + $ahead);
+        $this->store->beat('backup', $other);
+        $logger = new RecordingLogger();
+
+        self::assertTrue(new Heartbeats([new ExpectedTask('backup', 3600)], $this->store, $this->clock, $logger)->beat('backup'));
+        self::assertEquals($kept ? $other : $now, $this->store->beats['backup']);
+        self::assertSame($warned ? [['warning', 'The last beat of the scheduled task {task} is {seconds} s ahead of this clock: check the clocks of the servers.', ['task' => 'backup', 'seconds' => $ahead]]] : [], $logger->logs);
+
+        $this->store->beat('backup', $other);
+        self::assertTrue($this->heartbeats->beat('backup'), 'Without a logger.');
+        self::assertEquals($kept ? $other : $now, $this->store->beats['backup']);
     }
 
     public function testEveryTaskStandsInTheOrderOfTheConfiguration(): void
@@ -783,6 +809,18 @@ final class HeartbeatsTest extends TestCase
 
         self::assertSame(HealthStatus::Degraded, $check->check()->status);
         self::assertSame('Late: backup, report.', $check->check()->summary);
+    }
+
+    public function testTheCheckIsDegradedWhileABeatIsAheadOfTheClock(): void
+    {
+        $check = new HeartbeatsCheck($this->heartbeats);
+        $this->store->beat('backup', new DateTimeImmutable('2026-11-09 10:00:00 UTC'));
+
+        self::assertSame(HealthStatus::Degraded, $check->check()->status);
+        self::assertSame('Ahead of the clock: backup.', $check->check()->summary);
+
+        $this->store->beat('report', new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
+        self::assertSame('Late: report. Ahead of the clock: backup.', $check->check()->summary);
     }
 
     /**

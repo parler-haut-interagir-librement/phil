@@ -13,7 +13,7 @@
 | `…\Domain\ValueObject\CheckStreak` | The consecutive rounds of a check: `failures`, `successes`, `incidentSince`, `after()` |
 | `…\Domain\ValueObject\HealthReport` | A round of checks: `results`, `checkedAt`, `status()` |
 | `…\Domain\ValueObject\ExpectedTask` | A declared task: `name`, `periodSeconds`, `graceSeconds`, `dueBy()`, `stateAt()` |
-| `…\Domain\ValueObject\HeartbeatStatus` | A task as it stands: `task`, `state`, `lastBeatAt`, `dueBy`, `lateSince()` |
+| `…\Domain\ValueObject\HeartbeatStatus` | A task as it stands: `task`, `state`, `lastBeatAt`, `dueBy`, `aheadOfClock`, `lateSince()`, `CLOCK_TOLERANCE_SECONDS` |
 | `…\Domain\ValueObject\MaintenanceState` | `since`, `retryAfterSeconds` |
 | `…\Domain\Contract\HealthCheck` | A check: `name()`, `check()` |
 | `…\Domain\Contract\HeartbeatStore` | The store of the beats |

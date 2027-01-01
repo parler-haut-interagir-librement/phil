@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7bfc9d1442c582dc1c3fb102fe86f09bcfe4856e8f48df9333bb21c776692271 -->
+<!-- phil-dev source-sha256=77eef235e1899d53a0fa5284c5e8b0f7cd5680e19f9e39006f10d345e272656e -->
 # Battements de cœur
 
 ## Déclarer les tâches
@@ -43,6 +43,10 @@ Depuis une tâche cron, émettez le battement une fois le travail réussi :
 
 La commande échoue pour une tâche non déclarée. Depuis le code de l'application, `Heartbeats::beat()` indique si la
 tâche est déclarée.
+
+Chaque battement est daté par l'horloge du serveur qui exécute la tâche : gardez les serveurs à l'heure, avec NTP. Un
+battement en avance de 60 secondes au plus est gardé devant un plus ancien ; au-delà, il rend la vérification
+`heartbeats` dégradée, et le battement suivant le remplace, avec un avertissement au journal.
 
 ## L'interrupteur d'homme mort
 

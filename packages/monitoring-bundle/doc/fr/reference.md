@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57441c2ec40015d1da85eba89af1ce91ee0340c5b411d5795e16b02b4239f9b9 -->
+<!-- phil-dev source-sha256=707e9db9e0ea4d9701fcc4fc8f4862c8cd5005a488c3aa91169bd4ec632cc51d -->
 # Référence
 
 ## Classes
@@ -14,7 +14,7 @@
 | `…\Domain\ValueObject\CheckStreak` | Les rondes consécutives d'une vérification : `failures`, `successes`, `incidentSince`, `after()` |
 | `…\Domain\ValueObject\HealthReport` | Une ronde de vérifications : `results`, `checkedAt`, `status()` |
 | `…\Domain\ValueObject\ExpectedTask` | Une tâche déclarée : `name`, `periodSeconds`, `graceSeconds`, `dueBy()`, `stateAt()` |
-| `…\Domain\ValueObject\HeartbeatStatus` | Une tâche dans son état actuel : `task`, `state`, `lastBeatAt`, `dueBy`, `lateSince()` |
+| `…\Domain\ValueObject\HeartbeatStatus` | Une tâche dans son état actuel : `task`, `state`, `lastBeatAt`, `dueBy`, `aheadOfClock`, `lateSince()`, `CLOCK_TOLERANCE_SECONDS` |
 | `…\Domain\ValueObject\MaintenanceState` | `since`, `retryAfterSeconds` |
 | `…\Domain\Contract\HealthCheck` | Une vérification : `name()`, `check()` |
 | `…\Domain\Contract\HeartbeatStore` | Le stockage des battements |

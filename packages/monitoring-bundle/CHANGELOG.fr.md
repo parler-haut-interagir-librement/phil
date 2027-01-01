@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=199aa6cda325fa217f7651b56bc81ce66010168e782163e52b53bf1132841c80 -->
+<!-- phil-dev source-sha256=f0ad26ceb23c9f22af871f42ec56076ab791e1f4512291cff51a9d6480f19651 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `HeartbeatStatus::$aheadOfClock` signale un dernier battement daté de plus d'une minute en avance sur l'horloge ; la
+  vérification `heartbeats` est alors dégradée, car un serveur mal réglé cachait une tâche en retard.
 
 ### Modifié
 
@@ -37,6 +42,7 @@ La prochaine version est la 0.7.0-alpha.
 - Un canal « email » ou « sms » sans destinataire administrateur est journalisé une fois par retard, comme la doc le
   dit : le notificateur de Symfony le refusait, et l'alerte échouait à chaque ronde. Un canal de clavardage reçoit un
   seul message, quel que soit le nombre de destinataires administrateurs.
+- Un battement venu d'un serveur en retard d'une minute au plus ne remplace plus un battement plus récent.
 
 ## 0.6.1-alpha - 2026-12-29
 

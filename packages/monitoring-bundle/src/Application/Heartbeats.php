@@ -8,6 +8,7 @@ use Phil\MonitoringBundle\Domain\Contract\HeartbeatStore;
 use Phil\MonitoringBundle\Domain\ValueObject\ExpectedTask;
 use Phil\MonitoringBundle\Domain\ValueObject\HeartbeatStatus;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * The scheduled tasks the application expects, and their beats. Only a declared task beats: the store holds one entry
@@ -27,6 +28,7 @@ final readonly class Heartbeats
         iterable $tasks,
         private HeartbeatStore $store,
         private ClockInterface $clock,
+        private ?LoggerInterface $logger = null,
     ) {
         $byName = [];
 
@@ -39,6 +41,9 @@ final readonly class Heartbeats
 
     /**
      * Records that `$task` ran now; false, and nothing recorded, when the task is not declared.
+     *
+     * A beat another server dated up to `HeartbeatStatus::CLOCK_TOLERANCE_SECONDS` ahead is the later one, and is kept.
+     * Further ahead, nothing tells which clock is wrong: it is replaced, since keeping it would hide a task that stops.
      */
     public function beat(string $task): bool
     {
@@ -46,7 +51,18 @@ final readonly class Heartbeats
             return false;
         }
 
-        $this->store->beat($task, $this->clock->now());
+        $now = $this->clock->now();
+        $ahead = ($this->store->lastBeat($task)?->getTimestamp() ?? 0) - $now->getTimestamp();
+
+        if ($ahead > 0 && $ahead <= HeartbeatStatus::CLOCK_TOLERANCE_SECONDS) {
+            return true;
+        }
+
+        if ($ahead > 0) {
+            $this->logger?->warning('The last beat of the scheduled task {task} is {seconds} s ahead of this clock: check the clocks of the servers.', ['task' => $task, 'seconds' => $ahead]);
+        }
+
+        $this->store->beat($task, $now);
 
         return true;
     }
