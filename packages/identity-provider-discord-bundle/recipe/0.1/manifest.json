@@ -1,0 +1,11 @@
+{
+    "bundles": {
+        "Phil\\IdentityProviderDiscordBundle\\PhilIdentityProviderDiscordBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "DISCORD_CLIENT_ID": ""
+    }
+}

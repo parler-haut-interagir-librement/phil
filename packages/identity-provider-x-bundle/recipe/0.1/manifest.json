@@ -1,0 +1,11 @@
+{
+    "bundles": {
+        "Phil\\IdentityProviderXBundle\\PhilIdentityProviderXBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "X_CLIENT_ID": ""
+    }
+}

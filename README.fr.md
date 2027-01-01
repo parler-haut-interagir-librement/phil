@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2247f2934e3554121310dfff2fcf432661265ce94bf16f4b7a0b8db827d875b -->
+<!-- phil-dev source-sha256=70587a1a783e28d8ebfb86c87a92a6127bc9a784152a6fe198c490c55544050f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -434,6 +434,10 @@ règles que suit un changement.
 | [`phil/identity-provider-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-bundle) | Un fournisseur d'identité ouvert, un module par méthode : comptes vérifiés, mots de passe vérifiés contre les fuites, clés d'accès, TOTP, liens de connexion, réauthentification et OpenID Connect avec PKCE et clés tournantes. |
 | [`phil/identity-provider-google-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-google-bundle) | Laissez les gens se connecter avec Google et le lier à leur compte en toute sécurité : connexion Google pour phil/identity-provider-bundle, avec les événements de Cross-Account Protection. |
 | [`phil/identity-provider-apple-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-apple-bundle) | Permettez la connexion avec Apple, relais privé compris, et liez-la au compte en toute sûreté ; les sessions prennent fin quand la personne retire son accès ou efface son identifiant Apple. |
+| [`phil/identity-provider-microsoft-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-microsoft-bundle) | Permettez la connexion avec Microsoft et liez-la au compte en toute sûreté : la connexion Microsoft de phil/identity-provider-bundle. |
+| [`phil/identity-provider-discord-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-discord-bundle) | Permettez la connexion avec Discord et liez-la au compte en toute sûreté : la connexion Discord de phil/identity-provider-bundle. |
+| [`phil/identity-provider-facebook-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-facebook-bundle) | Permettez la connexion avec Facebook et liez-la au compte en toute sûreté : la connexion Facebook de phil/identity-provider-bundle. |
+| [`phil/identity-provider-x-bundle`](https://github.com/parler-haut-interagir-librement/identity-provider-x-bundle) | Permettez la connexion avec X et liez-la au compte en toute sûreté : la connexion X de phil/identity-provider-bundle. |
 | [`phil/saml-sp`](https://github.com/parler-haut-interagir-librement/saml-sp) | Laissez les gens se connecter avec le compte de leur organisation : un fournisseur de services SAML 2.0 pour PHP qui vérifie les assertions signées et les associe aux utilisateurs. |
 | [`phil/saml-sp-bundle`](https://github.com/parler-haut-interagir-librement/saml-sp-bundle) | Laissez les gens se connecter avec le compte de leur organisation dans Symfony : authentification unique SAML 2.0, un fournisseur d'identité par organisation, comptes créés à la première connexion. |
 | [`phil/email-address`](https://github.com/parler-haut-interagir-librement/email-address) | Des adresses de courriel qu'un serveur peut livrer, avec des suggestions pour les fautes comme gmial.com. |

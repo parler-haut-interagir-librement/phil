@@ -1,0 +1,5 @@
+# Sign-in with Facebook for phil/identity-provider-bundle, whose module "external" is on. The secret goes in Symfony
+# secrets: php bin/console secrets:set FACEBOOK_CLIENT_SECRET
+phil_identity_provider_facebook:
+    client_id: '%env(FACEBOOK_CLIENT_ID)%'
+    client_secret: '%env(FACEBOOK_CLIENT_SECRET)%'

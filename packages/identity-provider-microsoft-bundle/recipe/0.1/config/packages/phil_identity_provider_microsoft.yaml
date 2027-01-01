@@ -1,0 +1,6 @@
+# Sign-in with Microsoft for phil/identity-provider-bundle, whose module "external" is on. The secret goes in Symfony
+# secrets: php bin/console secrets:set MICROSOFT_CLIENT_SECRET
+phil_identity_provider_microsoft:
+    client_id: '%env(MICROSOFT_CLIENT_ID)%'
+    client_secret: '%env(MICROSOFT_CLIENT_SECRET)%'
+    # tenant: common
