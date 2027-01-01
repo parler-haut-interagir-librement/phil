@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\HttpCacheTagsBundle\Infrastructure\Http\ResponseTagsListener;
+
 /*
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
@@ -12,7 +14,7 @@ return [
             'DecrementInteger' => [
                 'ignore' => [
                     // ResponseTags::lifetimes() ramène une durée négative à 0.
-                    'Phil\\HttpCacheTagsBundle\\Infrastructure\\Http\\ResponseTagsListener::gatherFragment',
+                    ResponseTagsListener::class.'::gatherFragment',
                 ],
             ],
         ],
