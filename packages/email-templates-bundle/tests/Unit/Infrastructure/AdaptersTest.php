@@ -261,7 +261,9 @@ final class AdaptersTest extends TestCase
         $handler(new SendTemplatedEmail('welcome', 'gone'));
         self::assertSame([['notice', 'The email "{template}" is not sent: the application has nothing to send for {reference}.', ['template' => 'welcome', 'reference' => 'gone']]], $logger->entries);
 
-        self::assertSame(['welcome:r-1', 'welcome:gone'], $resolver->asked);
+        new SendTemplatedEmailHandler($resolver, new EmailComposer($stage->renderer), $mailer)(new SendTemplatedEmail('welcome', 'gone'));
+
+        self::assertSame(['welcome:r-1', 'welcome:gone', 'welcome:gone'], $resolver->asked);
         self::assertCount(1, $mailer->sent);
         $email = $mailer->sent[0];
         self::assertInstanceOf(Email::class, $email);

@@ -93,7 +93,7 @@ final class EmailAddressType extends AbstractType
         }
 
         // The theme writes such a help as it is, and the hint quotes what the person typed.
-        if (true === ($view->vars['help_html'] ?? false)) {
+        if (true === ($view->vars['help_html'] ?? null)) {
             $hint = htmlspecialchars($hint, \ENT_QUOTES | \ENT_SUBSTITUTE);
         }
 

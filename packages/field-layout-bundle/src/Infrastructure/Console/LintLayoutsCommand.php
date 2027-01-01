@@ -79,7 +79,7 @@ final readonly class LintLayoutsCommand
         $warnings = [];
 
         foreach (array_keys($placements) as $handle) {
-            if (1 === preg_match('/^(.+)_(?:help|error\d+)$/D', $handle, $match) && isset($placements[$match[1]])) {
+            if (1 === preg_match('/(.+)_(?:help|error\d+)$/', $handle, $match) && isset($placements[$match[1]])) {
                 $warnings[] = \sprintf('The field "%s" has the id of the help or of an error of the field "%s".', $handle, $match[1]);
             }
         }
