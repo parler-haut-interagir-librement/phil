@@ -48,7 +48,7 @@ refuses them.
 
 With `claims: true`, the page of a listing has a link, "This listing is mine", for whoever is signed in and does not write
 it yet. They say what shows that the listing is theirs; an administrator answers on the page of the claims of the genre,
-`podcasts/claims`:
+`podcasts/claims`, which shows the 50 oldest that wait:
 
 - **accepted, as an editor**: the person changes the listing from then on;
 - **accepted, as the owner**: the person becomes its author, and the author before them stays an editor;

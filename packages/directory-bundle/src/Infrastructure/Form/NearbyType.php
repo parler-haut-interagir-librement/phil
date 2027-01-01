@@ -51,6 +51,5 @@ final class NearbyType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['translation_domain' => 'phil_directory', 'city' => false])->setAllowedTypes('city', 'bool');
-        $resolver->setInfo('city', 'Whether the site finds a city by its name.');
     }
 }

@@ -17,8 +17,6 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-
 /**
  * An application whose readers report the listings of a genre, with `phil/moderation-bundle` and the recipes of the kit
  * its report form calls.
@@ -97,7 +95,7 @@ final class TestKernel extends Kernel
             'translator' => ['fallbacks' => ['fr']],
         ]);
         $container->services()->set('logger', NullLogger::class);
-        $container->services()->set(CurrentMember::class, SignedInMember::class)->args([service('security.token_storage')]);
+        $container->services()->set(CurrentMember::class, SignedInMember::class)->autowire();
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///%kernel.cache_dir%/directory.sqlite'], 'orm' => []]);
         $container->extension('twig', ['strict_variables' => true, 'paths' => [$this->installRecipes()]]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);

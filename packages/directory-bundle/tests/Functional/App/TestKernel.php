@@ -109,6 +109,7 @@ final class TestKernel extends Kernel
             'relations' => [
                 'played_at' => ['from' => 'larp', 'to' => 'larp_site', 'title' => 'Joué à', 'inverse_title' => 'GN joués ici'],
                 'heard_on' => ['from' => 'larp', 'to' => 'podcast', 'multiple' => false, 'title' => 'Entendu sur', 'inverse_title' => 'GN entendus ici'],
+                'follows' => ['from' => 'season_2', 'to' => 'season_2', 'title' => 'Suite de', 'inverse_title' => 'Suites'],
             ],
             'page_size' => 2,
             'words' => ['new' => 'ajouter', 'edit' => 'modifier', 'editors' => 'redacteurs', 'history' => 'historique', 'publish' => 'publier', 'refuse' => 'refuser', 'confirm' => 'confirmer', 'claim' => 'demander', 'claims' => 'demandes', 'nearby' => 'par-distance'],

@@ -55,7 +55,8 @@ table of their own: see
 
 ### Changed
 
-- Declares `ext-ctype`, which reads the page number of the query string.
+- Declares `ext-ctype`, which reads the page number of the query string, and `ext-mbstring`, which counts the characters
+  of what a person writes.
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.

@@ -62,11 +62,11 @@ final readonly class ClaimController
         }
 
         [$reference, $title] = $this->online($genre, $id, $request->getLocale());
-        $form = $this->forms->createNamedBuilder('claim', FormType::class, null, ['translation_domain' => 'phil_directory'])
+        $form = $this->forms->createNamedBuilder('claim', FormType::class)
             ->add('proof', WordsType::class, ['label' => 'phil_directory.claim_proof', 'help' => 'phil_directory.claim_proof_help'])
             ->getForm()
             ->handleRequest($request);
-        $withdraw = $this->forms->createNamedBuilder('withdraw', FormType::class)->add('confirm', HiddenType::class, ['data' => '1'])->getForm()->handleRequest($request);
+        $withdraw = $this->forms->createNamedBuilder('withdraw', FormType::class)->add('confirm', HiddenType::class)->getForm()->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && !$this->claims->obstacle($reference, $actor) instanceof ClaimObstacle) {
             $this->attempt(fn () => $this->claims->ask($reference, $request->getLocale(), $this->text($form->get('proof')), $actor));
@@ -175,7 +175,7 @@ final readonly class ClaimController
     private function decision(ListingClaim $claim): FormInterface
     {
         // A page holds several: each has its own name, so that no two fields share an identifier.
-        return $this->forms->createNamed('decision_'.str_replace('-', '', $claim->id()->toString()), ClaimDecisionType::class);
+        return $this->forms->createNamed('decision_'.$claim->id()->toString(), ClaimDecisionType::class);
     }
 
     /**

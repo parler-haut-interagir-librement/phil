@@ -92,7 +92,6 @@ final readonly class Directory
         return $this->transaction->run(function () use ($genre, $locale, $data, $actor, $user): ContentReference {
             $reference = $this->contents->create(self::RESOURCE_KEY, $locale, ['editedBy' => $user] + $data);
             $this->listing($reference)->assign($genre->key, $user, $this->clock->now());
-            $this->transaction->flush();
             $this->publishFor($reference, $locale, $actor);
 
             return $reference;
@@ -166,8 +165,6 @@ final readonly class Directory
 
     public function publish(ContentReference $reference, string $locale, Actor $actor): void
     {
-        $this->listing($reference);
-
         if (!$actor->admin) {
             throw ListingRefused::because('Only an administrator publishes a listing.');
         }
@@ -186,8 +183,6 @@ final readonly class Directory
      */
     public function refuse(ContentReference $reference, string $locale, string $reason, Actor $actor): void
     {
-        $this->listing($reference);
-
         if (!$actor->admin) {
             throw ListingRefused::because('Only an administrator refuses the draft of a listing.');
         }
@@ -242,8 +237,6 @@ final readonly class Directory
     public function served(ContentReference $reference, string $locale): ?array
     {
         try {
-            $this->listing($reference);
-
             return $this->contents->live($reference, $locale);
         } catch (DomainError) {
             return null;
@@ -294,10 +287,7 @@ final readonly class Directory
             throw ListingRefused::because('Only the author of a listing and the administrators decide who finds it.');
         }
 
-        $this->transaction->run(function () use ($listing, $indexing): void {
-            $listing->changeIndexing($indexing);
-            $this->transaction->flush();
-        });
+        $this->transaction->run(static fn () => $listing->changeIndexing($indexing));
     }
 
     /**
@@ -408,14 +398,14 @@ final readonly class Directory
     }
 
     /**
-     * The listings of a genre that have a position, as its list shows them, at most `$limit`. From an origin, the
+     * The listings of a genre that have a position, as its list shows them. From an origin, the
      * nearest first, each with its distance; without one, in the order of the list.
      *
      * @return list<NearbyListing>
      */
-    public function nearby(string $genre, string $locale, ?Coordinates $origin, int $limit, bool $withClosed = true): array
+    public function nearby(string $genre, string $locale, ?Coordinates $origin, bool $withClosed): array
     {
-        return \array_slice(NearbyListing::among($this->published($genre, $locale, withClosed: $withClosed), $origin), 0, $limit);
+        return NearbyListing::among($this->published($genre, $locale, withClosed: $withClosed), $origin);
     }
 
     /**
@@ -425,9 +415,14 @@ final readonly class Directory
     public function find(string $genre, string $slug, string $locale): ?ListingPage
     {
         $match = $this->routes->resolve(self::RESOURCE_KEY, DimensionLocales::chain($this->locales, DimensionLocales::parse($locale)), $slug);
-        $listing = $match instanceof RouteMatch ? $this->listing($match->route->content()) : null;
 
-        if (!$match instanceof RouteMatch || !$listing instanceof Listing || $listing->genre() !== $this->genres->get($genre)->key || $listing->isHidden()) {
+        if (!$match instanceof RouteMatch) {
+            return null;
+        }
+
+        $listing = $this->listing($match->route->content());
+
+        if ($listing->genre() !== $this->genres->get($genre)->key || $listing->isHidden()) {
             return null;
         }
 
@@ -480,7 +475,7 @@ final readonly class Directory
                 self::RESOURCE_KEY,
                 DimensionLocales::parse($locale),
                 PublishedOrder::Slug,
-                ['genre' => $relation->from] + $this->reach(Reader::SiteListings),
+                $this->reach(Reader::SiteListings),
                 $ids,
                 withSlug: true,
             ));
@@ -639,10 +634,7 @@ final readonly class Directory
             throw ListingRefused::because('Only the author of a listing and the administrators name its editors.');
         }
 
-        $this->transaction->run(function () use ($listing, $change): void {
-            $change($listing);
-            $this->transaction->flush();
-        });
+        $this->transaction->run(static fn () => $change($listing));
     }
 
     /**

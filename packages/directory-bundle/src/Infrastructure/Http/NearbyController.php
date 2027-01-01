@@ -50,18 +50,19 @@ final readonly class NearbyController
     {
         $form = $this->forms->create(NearbyType::class, null, ['city' => $this->geocoder instanceof Geocoder])->handleRequest($request);
         $valid = $form->isSubmitted() && $form->isValid();
-        $data = $valid ? (array) $form->getData() : [];
-        $city = \is_string($data['city'] ?? null) ? trim($data['city']) : '';
-        $origin = '' === $city ? null : $this->locate($form, $city, $request->getLocale());
+        $data = $valid ? $form->getData() : [];
+        $city = \is_string($data['city'] ?? null) ? $data['city'] : '';
+        $origin = $this->geocoder instanceof Geocoder && '' !== $city ? $this->locate($this->geocoder, $form, $city, $request->getLocale()) : null;
         $radius = \is_int($data['radius'] ?? null) ? $data['radius'] : NearbyType::DEFAULT_RADIUS;
         $declared = $this->genres->get($genre);
-        $listings = $this->directory->nearby($genre, $request->getLocale(), $origin, $this->maxListings + 1, $declared->listClosed);
+        $all = $this->directory->nearby($genre, $request->getLocale(), $origin, $declared->listClosed);
+        $listings = \array_slice($all, 0, $this->maxListings);
 
         $response = new Response($this->twig->render('@PhilDirectory/nearby.html.twig', [
             'genre' => $declared,
             'form' => $form->createView(),
-            'listings' => \array_slice($listings, 0, $this->maxListings),
-            'cut' => \count($listings) > $this->maxListings,
+            'listings' => $listings,
+            'cut' => \count($all) > $this->maxListings,
             'max' => $this->maxListings,
             'city' => $origin instanceof Coordinates ? $city : null,
             'radius' => $radius,
@@ -81,7 +82,7 @@ final readonly class NearbyController
      *
      * @param FormInterface<array<string, mixed>|null> $form
      */
-    private function locate(FormInterface $form, string $city, string $locale): ?Coordinates
+    private function locate(Geocoder $geocoder, FormInterface $form, string $city, string $locale): ?Coordinates
     {
         if (mb_strlen($city) > NearbyType::MAX_CITY_LENGTH) {
             $form->get('city')->addError($this->errors->error('phil_directory.nearby_city_unknown'));
@@ -90,7 +91,7 @@ final readonly class NearbyController
         }
 
         try {
-            $place = ($this->geocoder?->geocode($city, $locale) ?? [])[0] ?? null;
+            $place = $geocoder->geocode($city, $locale)[0] ?? null;
         } catch (GeoException) {
             $form->get('city')->addError($this->errors->error('phil_directory.nearby_city_failed'));
 

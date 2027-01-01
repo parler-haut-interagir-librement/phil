@@ -56,7 +56,8 @@ final class ListingClaimTest extends TestCase
     public function testWordsAreKeptAsWrittenWithinTheirBounds(): void
     {
         self::assertSame("Une ligne\n\tet une autre\nencore", Words::of("  Une ligne\r\n\tet une autre\rencore \n")->text);
-        self::assertSame(2000, mb_strlen(Words::of(str_repeat('é', 2000))->text));
+        self::assertSame(2000, mb_strlen(Words::of('  '.str_repeat('é', 2000)."\n")->text));
+        self::assertNull(Words::problem('  '.str_repeat('é', 2000)), 'What surrounds the text is not kept.');
         self::assertNull(Words::problem(str_repeat("é\r\n", 999).'éé'), 'A line break counts once, however the browser sends it.');
     }
 

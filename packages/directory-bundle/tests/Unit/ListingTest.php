@@ -155,4 +155,11 @@ final class ListingTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The directory has no genre "museum".');
         $genres->get('museum');
     }
+
+    public function testWhatAGenreOffersToItsReadersIsAsked(): void
+    {
+        $genre = new Genre('podcast', 'balados', 'Balados');
+
+        self::assertSame([false, false, false], [$genre->claims, $genre->reports, $genre->nearby]);
+    }
 }

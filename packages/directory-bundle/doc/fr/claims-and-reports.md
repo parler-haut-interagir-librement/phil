@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fd7708d80e9526fbe493a4d27d26c05018c43ca0e623abc2cda6c691600293e -->
+<!-- phil-dev source-sha256=7bf2af1ccb6a7bcdcff3e241dab2361b035433ef8846e2137a8f78a84b8187b5 -->
 <!-- phil-dev source-sha256=0 -->
 # Réponses, signalements et demandes
 
@@ -51,7 +51,7 @@ adresse de courriel n'est pas nommé dans la file, qui les refuse.
 
 Avec `claims: true`, la page d'une fiche a un lien, « C'est ma fiche », pour toute personne connectée qui ne l'écrit pas
 déjà. Elle dit ce qui montre que la fiche est la sienne ; un administrateur répond sur la page des demandes du genre,
-`podcasts/claims` :
+`podcasts/claims`, qui montre les 50 plus anciennes en attente :
 
 - **acceptée, comme rédactrice** : la personne modifie dès lors la fiche ;
 - **acceptée, comme propriétaire** : la personne en devient l'auteur, et l'auteur précédent reste rédacteur ;

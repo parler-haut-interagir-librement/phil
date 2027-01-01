@@ -372,7 +372,7 @@ final readonly class DirectoryController
      */
     private function refusalForm(): FormInterface
     {
-        return $this->forms->createNamedBuilder('refuse', FormType::class, null, ['translation_domain' => 'phil_directory'])
+        return $this->forms->createNamedBuilder('refuse', FormType::class)
             ->add('reason', WordsType::class, ['label' => 'phil_directory.refusal_reason', 'help' => 'phil_directory.refusal_help'])
             ->getForm();
     }
@@ -384,7 +384,7 @@ final readonly class DirectoryController
      */
     private function confirmation(string $name): FormInterface
     {
-        return $this->forms->createNamedBuilder($name, FormType::class)->add('confirm', HiddenType::class, ['data' => '1'])->getForm();
+        return $this->forms->createNamedBuilder($name, FormType::class)->add('confirm', HiddenType::class)->getForm();
     }
 
     /**
@@ -396,7 +396,7 @@ final readonly class DirectoryController
         $remove = $data['remove'] ?? [];
         $indexing = $data['indexing'] ?? null;
 
-        if ($indexing instanceof Indexing && $indexing !== $this->directory->listing($reference)->indexing()) {
+        if ($indexing instanceof Indexing) {
             $this->directory->changeIndexing($reference, $indexing, $actor);
         }
 
@@ -409,8 +409,8 @@ final readonly class DirectoryController
             $this->directory->reopen($reference, $actor);
         }
 
-        if (\is_string($add) && '' !== trim($add)) {
-            $this->directory->addEditor($reference, trim($add), $actor);
+        if (\is_string($add)) {
+            $this->directory->addEditor($reference, $add, $actor);
         }
 
         foreach (\is_array($remove) ? $remove : [] as $editor) {

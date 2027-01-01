@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95c72d327e4c4655e04511b1e6e5aae1d46daf867a22d89ca22911f2d12366cd -->
+<!-- phil-dev source-sha256=d3fb3994be7d835f79c9fd75f04527361c2bc87bb37d6db6d412f4f8f9f6d22d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -58,7 +58,8 @@ propre table : voir
 
 ### Modifié
 
-- Déclare `ext-ctype`, qui lit le numéro de page de la chaîne de requête.
+- Déclare `ext-ctype`, qui lit le numéro de page de la chaîne de requête, et `ext-mbstring`, qui compte les caractères de
+  ce qu'une personne écrit.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.

@@ -48,9 +48,8 @@ final class ClaimDecisionType extends AbstractType
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
             $reason = $event->getForm()->get('reason');
-            $text = $reason->getData();
 
-            if (self::refuses($event->getForm()->get('refuse')) && (!\is_string($text) || '' === trim($text))) {
+            if (self::refuses($event->getForm()->get('refuse')) && null === $reason->getData()) {
                 $reason->addError($this->errors->error('phil_directory.words_empty'));
             }
         });

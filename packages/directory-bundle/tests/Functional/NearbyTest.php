@@ -10,7 +10,9 @@ use Phil\DirectoryBundle\Application\Genres;
 use Phil\DirectoryBundle\Application\NearbyListing;
 use Phil\DirectoryBundle\Infrastructure\Form\NearbyType;
 use Phil\DirectoryBundle\Infrastructure\Http\NearbyController;
+use Phil\DirectoryBundle\Tests\Fixture\CityGeocoder;
 use Phil\Geo\Coordinates;
+use Phil\Geo\Geocoding\Geocoder;
 use Phil\IndexingConsent\Indexing;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -76,8 +78,18 @@ final class NearbyTest extends DirectoryTestCase
 
     public function testACityTooLongIsNotSent(): void
     {
-        $this->client->request('POST', '/balados/par-distance', ['nearby' => ['city' => str_repeat('a', 121), 'radius' => '10']]);
-        self::assertResponseStatusCodeSame(422);
+        $this->client->request('POST', '/balados/par-distance', ['nearby' => ['city' => ' ', 'radius' => '10']]);
+        self::assertResponseIsSuccessful();
+
+        foreach ([121, 120] as $length) {
+            $this->client->request('POST', '/balados/par-distance', ['nearby' => ['city' => str_repeat('é', $length), 'radius' => '10']]);
+            self::assertResponseStatusCodeSame(422);
+            self::assertSame(['Cette ville est introuvable.'], $this->texts('form ul li'));
+        }
+
+        $geocoder = $this->service(Geocoder::class);
+        self::assertInstanceOf(CityGeocoder::class, $geocoder);
+        self::assertSame([str_repeat('é', 120)], $geocoder->asked);
         $this->client->request('POST', '/balados/par-distance', ['nearby' => ['city' => 'Laval', 'radius' => '11']]);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', "Aucune fiche n'a de position.");
@@ -119,9 +131,9 @@ final class NearbyTest extends DirectoryTestCase
     public function testTheNearestComeFirst(): void
     {
         $this->places();
-        $near = $this->directory->nearby('podcast', 'fr', Coordinates::of(46.81, -71.2), 2);
+        $near = $this->directory->nearby('podcast', 'fr', Coordinates::of(46.81, -71.2), withClosed: true);
 
-        self::assertSame(['Quebec', 'Terrebonne'], array_map(static fn (NearbyListing $listing): string => $listing->listing->title(), $near));
+        self::assertSame(['Quebec', 'Terrebonne', 'Montreal'], array_map(static fn (NearbyListing $listing): string => $listing->listing->title(), $near));
     }
 
     /**

@@ -29,15 +29,18 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class Claims
 {
+    /** How many claims an administrator reads at once. */
+    private const int SHOWN = 50;
+
     public function __construct(
         private Directory $directory,
         private ClaimRepository $claims,
         private ContentRootRepository $roots,
         private ContentTransaction $transaction,
         private ClockInterface $clock,
-        private ?EventDispatcherInterface $events = null,
+        private EventDispatcherInterface $events,
         /** How many claims of a person wait at once. */
-        private int $maxWaiting = 3,
+        private int $maxWaiting,
     ) {
     }
 
@@ -104,7 +107,7 @@ final readonly class Claims
             throw ListingRefused::because('This person claimed the listing in the meantime.', $writeConflict);
         }
 
-        $this->events?->dispatch(new ListingClaimed($claim->id(), $claim->listing()));
+        $this->events->dispatch(new ListingClaimed($claim->id(), $claim->listing()));
     }
 
     /**
@@ -122,13 +125,13 @@ final readonly class Claims
     }
 
     /**
-     * The claims that wait on the listings of a genre, the oldest first.
+     * The claims that wait on the listings of a genre, the 50 oldest first.
      *
      * @return list<ListingClaim>
      */
-    public function waiting(string $genre, int $limit = 50): array
+    public function waiting(string $genre): array
     {
-        return $this->claims->waiting($genre, $limit);
+        return $this->claims->waiting($genre, self::SHOWN);
     }
 
     public function find(ClaimId $id): ListingClaim
@@ -177,13 +180,8 @@ final readonly class Claims
             // Two administrators decide one after the other: the second reads what the first wrote.
             $this->roots->lock($listing);
             $this->claims->refresh($claim);
-
-            if (!$claim->isPending()) {
-                throw ListingRefused::because('This claim is already decided.');
-            }
-
             $decision($claim, $listing);
         });
-        $this->events?->dispatch(new ClaimDecided($claim->id(), $claim->listing(), $claim->status()));
+        $this->events->dispatch(new ClaimDecided($claim->id(), $claim->listing(), $claim->status()));
     }
 }

@@ -16,9 +16,14 @@ use ReflectionClass;
  */
 final class CityGeocoder implements Geocoder
 {
+    /** @var list<string> */
+    public array $asked = [];
+
     #[Override]
     public function geocode(string $address, ?string $locale = null): array
     {
+        $this->asked[] = $address;
+
         return match ($address) {
             'Laval' => [new Place(Coordinates::of(45.6066, -73.7124), 'test')],
             'Panne' => throw new ReflectionClass(GeocodingFailed::class)->newInstanceWithoutConstructor(),

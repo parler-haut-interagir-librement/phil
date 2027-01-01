@@ -60,7 +60,7 @@ final class BinaryKeysTest extends TestCase
             'phil_membership_*.membership_id', 'phil_reaction.id',
         ],
         'A typed identifier of phil/ddd-bundle: BINARY(16) in an application, where the bundle registers its type.' => [
-            'phil_availability_absence.id', 'phil_availability_date.id',
+            'phil_availability_absence.id', 'phil_availability_date.id', 'phil_directory_claim.*id',
         ],
         'A random identifier or a hash of 128 bits or more: no two differ by case only.' => [
             'phil_contract_signer.token_hash', 'phil_easy_read_version.validated_slot', 'phil_guardian_consent_*.id', 'phil_identity_token.parent_id',

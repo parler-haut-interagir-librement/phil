@@ -40,6 +40,7 @@ use Phil\DirectoryBundle\Domain\Capability\LocationCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
+use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\DependencyInjection\DirectoryServices;
@@ -72,6 +73,7 @@ use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
+use Phil\Geo\Geocoding\Geocoder;
 use Phil\ModerationBundle\Infrastructure\DependencyInjection\ModerationServices;
 use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
@@ -176,6 +178,11 @@ final class InfrastructureTest extends TestCase
         self::assertSame(DoctrineClaimRepository::class, (string) $container->getAlias(ClaimRepository::class));
         self::assertSame(3, $container->getDefinition(Claims::class)->getArgument('$maxWaiting'));
         self::assertTrue($container->getDefinition(Claims::class)->isPublic());
+        self::assertTrue($container->getDefinition(Claims::class)->isAutowired());
+        self::assertSame([[]], $container->getDefinition(ClaimId::class)->getTag(IdentifierTypesPass::TAG));
+        self::assertEquals([new Reference(Claims::class), new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(ClaimController::class)->getArguments());
+        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference('form.factory'), new Reference('twig'), new Reference(Geocoder::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(NearbyController::class)->getArguments());
+        self::assertTrue($this->load(['waiting_claims' => 1, 'genres' => ['shop' => ['path' => 'shops', 'title' => 'Shops', 'reports' => true]]])->hasDefinition(ListingModerationTarget::class));
         self::assertFalse($container->hasDefinition(ListingModerationTarget::class), 'No genre lets its readers report.');
 
         foreach ([ClaimController::class, NearbyController::class] as $controller) {
