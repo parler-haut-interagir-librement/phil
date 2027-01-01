@@ -10,6 +10,7 @@ use Phil\CouponsBundle\Application\Batches;
 use Phil\CouponsBundle\Application\NextOrderCoupons;
 use Phil\CouponsBundle\Domain\Offer;
 use Phil\CouponsBundle\Infrastructure\Commerce\NextOrderOnPurchase;
+use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
 use Phil\CouponsBundle\Tests\Fixtures\RecordingLogger;
 use Phil\CouponsBundle\Tests\Fixtures\RecordingSender;
@@ -43,6 +44,29 @@ final class NextOrderOnPurchaseTest extends TestCase
         self::assertSame('next-order:2026-0001', $coupon->source);
         self::assertSame([['member-1', $coupon->code->value]], $sender->sent);
         self::assertEquals($coupon, new NextOrderOnPurchase($this->coupons)($this->purchased('2026-0001', 'member-1')));
+    }
+
+    public function testTheEventToldAgainSendsTheCouponOnce(): void
+    {
+        $sender = new RecordingSender();
+        $deliveries = new InMemoryCouponDeliveries();
+        $listener = new NextOrderOnPurchase($this->coupons, $sender, deliveries: $deliveries);
+        $coupon = $listener($this->purchased('2026-0001', 'member-1'));
+
+        self::assertNotNull($coupon);
+        self::assertTrue($deliveries->wasSent($coupon->code));
+        self::assertEquals($coupon, $listener($this->purchased('2026-0001', 'member-1')));
+        self::assertCount(1, $sender->sent);
+    }
+
+    public function testACouponThatFailedToLeaveIsSentTheNextTime(): void
+    {
+        $sender = new RecordingSender();
+        $deliveries = new InMemoryCouponDeliveries();
+        new NextOrderOnPurchase($this->coupons, new RecordingSender('member-1'), deliveries: $deliveries)($this->purchased('2026-0004', 'member-1'));
+        new NextOrderOnPurchase($this->coupons, $sender, deliveries: $deliveries)($this->purchased('2026-0004', 'member-1'));
+
+        self::assertCount(1, $sender->sent);
     }
 
     public function testAGuestsCouponIsIssuedAndNotSent(): void

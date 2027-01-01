@@ -51,12 +51,14 @@ final readonly class ReturnValuation
     public function value(Order $order, array $asked, array $holding, DeliveryRefund $policy): array
     {
         $held = [];
+        $taken = [];
         $charged = [];
         $deliveryTaken = false;
 
         foreach ($holding as $return) {
             foreach ($return->lines() as $returned) {
                 $held[$returned->line] = ($held[$returned->line] ?? 0) + $returned->quantity;
+                $taken[$returned->line] = [...$taken[$returned->line] ?? [], ...$returned->units];
             }
 
             foreach ($return->specialCharges() as $origin => $charge) {
@@ -87,7 +89,7 @@ final readonly class ReturnValuation
             }
 
             $paid = $this->paid($line, $adjustments[$request['line']] ?? []) + ($effects[$request['line']] ?? 0);
-            $lines[] = ReturnLine::of($request['line'], $request['quantity'], $request['reason'], $paid, $line->quantity, $line->quantity - $left, $request['shop_reason'] ?? null);
+            $lines[] = ReturnLine::of($request['line'], $request['quantity'], $request['reason'], $paid, $line->quantity, $line->quantity - $left, $request['shop_reason'] ?? null, $taken[$request['line']] ?? []);
             $back[$request['line']] = $request['quantity'];
             $shopsFault = $shopsFault && $request['reason']->isShopsFault();
         }

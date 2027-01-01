@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9208b8c2e21e9b9e0823c7023d8b3d44a3413780b31d343823d2ecf541508b90 -->
+<!-- phil-dev source-sha256=7fc1b0a5798997ccec250aa5cb01dd30d65766e2648489fb243378d5ed963ed2 -->
 # Coupons
 
 ## Les offres
@@ -185,8 +185,12 @@ Les destinataires sont les identifiants stables des membres de l'application : j
 `--shared` (`personal: false`). La commande n'affiche jamais les codes.
 
 Une campagne est nommée une fois, par jusqu'à 64 lettres minuscules, chiffres, `.`, `_` et `-`, et le code de chaque
-personne est gardé sous son nom : une campagne envoyée de nouveau, après un échec par exemple, envoie les mêmes codes et
-ne tire que ceux qui manquent. Une campagne ne tire pas plus de codes qu'un lot de son format peut en contenir. Chaque
+personne est gardé sous son nom. Son envoi est noté à part de son tirage : une campagne envoyée de nouveau, après un
+échec par exemple, ne tire que les codes qui manquent et n'envoie que ceux qui ne l'ont pas encore été. `--resend`
+(`resend: true`) envoie de nouveau les mêmes codes à tout le monde. Un processus arrêté juste après un envoi, avant de
+le noter, envoie ce seul code une deuxième fois.
+
+Une campagne ne tire pas plus de codes qu'un lot de son format peut en contenir. Chaque
 destinataire est vérifié avant qu'aucun code ne soit tiré.
 
 Avec `phil/notifications-bundle` inscrit, les codes sont envoyés comme notifications du type `phil_coupons.code`, que

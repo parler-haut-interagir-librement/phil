@@ -8,12 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.6.1-alpha.
+The next version is 0.7.0-alpha.
+
+### Added
+
+- `RegisterPayments::cashRefunds()` gives what the cash refunds of a payment come to, in every session, and the
+  difference between the cash given and what one refund of the whole would have given: several refunds round each on
+  their own. Nothing is compensated.
 
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- **Breaking** for a `CashSessionRepository` of your own: it gives every cash movement of a payment, with
+  `cashMovementsFor()`.
 
 ### Fixed
 

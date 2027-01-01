@@ -128,15 +128,23 @@ final readonly class Loans
     /**
      * Takes back the copy that is out, recording the condition it is in and a note on it when they are given.
      *
+     * @param ?DateTimeImmutable $seenAt when the return was begun — the desk's form shown —: a loan that started since is
+     *                                   another member's, and stays
+     *
      * @throws NotFound           when no copy carries the barcode, or it is not out
      * @throws InvalidLibraryData when the note is not one
+     * @throws LoanRefused        when the loan started after the moment given
      */
-    public function giveBack(string $barcode, ?CopyCondition $condition = null, ?string $note = null): Loan
+    public function giveBack(string $barcode, ?CopyCondition $condition = null, ?string $note = null, ?DateTimeImmutable $seenAt = null): Loan
     {
-        return $this->transactional(function () use ($barcode, $condition, $note): Loan {
+        return $this->transactional(function () use ($barcode, $condition, $note, $seenAt): Loan {
             $now = $this->clock->now();
             $copy = new CopyLookup($this->copies)->find($barcode) ?? throw NotFound::copy($barcode);
             $loan = $this->loans->activeOf($copy) ?? throw NotFound::notOut($barcode);
+
+            if ($seenAt instanceof DateTimeImmutable && $loan->checkedOutAt()?->getTimestamp() > $seenAt->getTimestamp()) {
+                throw LoanRefused::because('changed');
+            }
 
             if ($condition instanceof CopyCondition) {
                 $copy->assess($condition, $note);

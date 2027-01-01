@@ -282,6 +282,39 @@ final class RegisterTest extends TestCase
         self::assertSame(11_600, $session->expected->minorUnits);
     }
 
+    /**
+     * 21.98 taken; 4.99 given back three times rounds to 5.00 each: 15.00, where one refund of 14.97 gives 14.95.
+     */
+    public function testTheRoundingOfSeveralCashRefundsIsReported(): void
+    {
+        $session = $this->till->sessions->open('front', 'ada', $this->cad(10_000), $this->at);
+        $order = $this->till->cart(['TEA' => 2, 'MUG' => 1]);
+        $this->till->checkout->ring($order, $session, 'ada', $this->at);
+        $payment = $this->till->registerPayments->cash($order, $session, $this->cad(2_200), 'ada', $this->at)->payment;
+        $refunds = fn (): array => array_map(static fn (Money $amount): int => $amount->minorUnits, [($all = $this->till->registerPayments->cashRefunds($payment, $session))->refunded, $all->given, $all->atOnce, $all->difference()]);
+
+        self::assertSame([0, 0, 0, 0], $refunds(), 'the cash taken is no refund');
+
+        $this->till->registerPayments->refundCash($payment, $this->cad(499), $session, 'bob', $this->at, 'refund-1');
+        self::assertSame([499, 500, 500, 0], $refunds());
+
+        $this->till->registerPayments->refundCash($payment, $this->cad(499), $session, 'bob', $this->at, 'refund-2');
+        $this->till->registerPayments->refundCash($payment, $this->cad(499), $session, 'bob', $this->at, 'refund-3');
+        self::assertSame([1_497, 1_500, 1_495, 5], $refunds());
+    }
+
+    public function testTheCustomerMayGetLessInSeveralCashRefunds(): void
+    {
+        $session = $this->till->sessions->open('front', 'ada', $this->cad(10_000), $this->at);
+        $order = $this->till->cart(['TEA' => 1]);
+        $this->till->checkout->ring($order, $session, 'ada', $this->at);
+        $payment = $this->till->registerPayments->cash($order, $session, $this->cad(500), 'ada', $this->at)->payment;
+        $this->till->registerPayments->refundCash($payment, $this->cad(102), $session, 'bob', $this->at, 'refund-1');
+        $this->till->registerPayments->refundCash($payment, $this->cad(102), $session, 'bob', $this->at, 'refund-2');
+
+        self::assertSame(-5, $this->till->registerPayments->cashRefunds($payment, $session)->difference()->minorUnits);
+    }
+
     public function testOnlyCashIsRefundedInCash(): void
     {
         $session = $this->till->sessions->open('front', 'ada', $this->cad(0), $this->at);

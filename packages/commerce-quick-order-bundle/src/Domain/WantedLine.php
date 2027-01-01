@@ -24,6 +24,7 @@ final readonly class WantedLine
         public ?int $quantity,
         public ?array $candidates,
         public ?LineStatus $problem,
+        public string $key = '',
     ) {
     }
 
@@ -43,10 +44,31 @@ final readonly class WantedLine
     }
 
     /**
+     * The lines of a paste, each with a key made of its code and its quantity, and of its place among the lines that
+     * are the same: a line edited, or a twin added or taken away, has another key.
+     *
+     * @param list<self> $lines
+     *
+     * @return list<self>
+     */
+    public static function keyed(array $lines): array
+    {
+        $texts = array_map(static fn (self $line): string => hash('xxh128', $line->code."\n".$line->quantity), $lines);
+        $twins = array_count_values($texts);
+        $seen = [];
+
+        return array_map(static function (self $line, string $text) use ($twins, &$seen): self {
+            $seen[$text] = ($seen[$text] ?? 0) + 1;
+
+            return new self($line->number, $line->code, $line->quantity, $line->candidates, $line->problem, \sprintf('%s-%d-%d', $text, $seen[$text], $twins[$text]));
+        }, $lines, $texts);
+    }
+
+    /**
      * @param list<SellableReference> $candidates
      */
     public function lookedUp(array $candidates): self
     {
-        return new self($this->number, $this->code, $this->quantity, $candidates, $this->problem);
+        return new self($this->number, $this->code, $this->quantity, $candidates, $this->problem, $this->key);
     }
 }

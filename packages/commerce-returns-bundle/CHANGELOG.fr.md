@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=798df9f32aa8ad06e6bcd400211addb3da0cec76037dfaaf8146ee8389686829 -->
+<!-- phil-dev source-sha256=9ef58565f06e1f2f84d5a51b3233e33e533c472b6026cad67c2eea13a96c8077 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,13 @@ La prochaine version est la 0.7.0-alpha.
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+
+### Corrigé
+
+- Un retour demandé après l'annulation d'un autre prend les unités que celui-ci a laissées, avec leurs cents, dans sa
+  valeur et dans les taxes de sa note de crédit : il recevait les cents d'unités qu'un autre retour gardait encore, et les
+  retours d'une ligne entière pouvaient donner quelques cents de plus ou de moins que la ligne. Les retours déjà demandés
+  gardent leur valeur.
 
 ## 0.6.0-alpha - 2026-12-29
 

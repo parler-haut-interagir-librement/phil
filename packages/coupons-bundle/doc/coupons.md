@@ -179,7 +179,10 @@ The recipients are the stable identifiers of the application's members: up to 12
 The command never prints the codes.
 
 A campaign is named once, by up to 64 lowercase letters, digits, `.`, `_` and `-`, and each person's code is kept under
-its name: a campaign sent again, after a failure for instance, sends the same codes and draws only the missing ones.
+its name. So is whether it was sent, apart from its drawing: a campaign sent again, after a failure for instance, draws
+only the missing codes and sends only those not sent yet. `--resend` (`resend: true`) sends the same codes again to
+everyone. A process stopped right after a sending, before recording it, sends that one code a second time.
+
 A campaign draws no more codes than a batch of its format may hold. Every recipient is checked before any code is
 drawn.
 

@@ -65,7 +65,7 @@ hand, and `glossary()` gives the glossary of the pair of languages to `find()` a
 ## Quality checks
 
 `check($segment, $sourceLanguage, $targetLanguage, $flags)` runs the quality checks of `phil/translation-memory` on a
-segment at hand — punctuation, spaces, tags, ICU plurals and targets identical to their source — and gives their
+segment at hand — punctuation, spaces, tags, ICU plurals, targets identical to their source, and amounts — and gives their
 `CheckIssue`s; none without a target. The flags of a segment are kept with its row:
 
 ```php

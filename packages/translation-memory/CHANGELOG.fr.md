@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb618eb6c8f008044055969c1dad803282fc02f33b45ffbc179430bbae0735d0 -->
+<!-- phil-dev source-sha256=8364032739d06a83dade20cddbb2132250236317d78e0bb4ab6b71ccfa1d37f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/translation-memory` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Le contrôle `amounts`, parmi ceux par défaut : un prix, sa devise ou un pourcentage qui diffère entre la source et la
+  cible est signalé à la personne qui révise. La façon d'écrire les nombres de chaque langue n'est pas une différence.
+  L'option `ignore-amounts` l'écarte, pour une conversion faite exprès.
 
 ## 0.3.0-alpha - 2026-12-29
 

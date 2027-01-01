@@ -226,6 +226,12 @@ final class PosSoldLinesTest extends TestCase
             }
 
             #[Override]
+            public function cashMovementsFor(string $payment): array
+            {
+                throw new LogicException('Not read.');
+            }
+
+            #[Override]
             public function closedBetween(DateTimeImmutable $from, DateTimeImmutable $to, ?string $register = null): array
             {
                 ($this->asked)($from, $to);

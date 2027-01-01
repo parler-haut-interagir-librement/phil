@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=062a70123d0fdc85b883a72dba7bc9d9479348b72312498b332f695f9f9856c3 -->
+<!-- phil-dev source-sha256=8d93ed8869c031e8663e9d68af321cf2580874d4d5983ffc052168dfd5de1194 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `phil/translation-memory` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3 : les prix, les
+  devises et les pourcentages qui diffèrent de la source sont signalés avec les autres contrôles.
 
 ### Corrigé
 

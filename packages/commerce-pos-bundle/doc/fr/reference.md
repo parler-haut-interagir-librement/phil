@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61a3e443fda8bfd6f6dd49b2e29473655b4a48b1a4a3e5a2fc9c2fe71c106826 -->
+<!-- phil-dev source-sha256=7c7a4a3e1c295ebd6cc8cc2f6a6c02257b9288f19efc102b2bbcdb17f290864f -->
 # Référence
 
 Chaque type public du module.
@@ -35,6 +35,7 @@ Chaque type public du module.
 | `Application\SessionReport` | `final readonly class` | Le rapport de fin de journée |
 | `Application\RegisterCheckout` | `final readonly class` | La mise en attente et la reprise, le pourboire, l'enregistrement de la vente sous un préréglage |
 | `Application\RegisterPayments` | `final readonly class` | L'argent comptant, les méthodes enregistrées, le comptage, les remboursements |
+| `Application\CashRefunds` | `final readonly class` | Ce que donnent les remboursements en argent comptant d'un paiement, et l'écart que fait leur arrondi |
 | `Application\CashTender` | `final readonly class` | L'argent comptant reçu : dû, remis, monnaie rendue |
 | `Application\RegisterGateway` | `final readonly class`, le `PaymentGateway` du noyau | `cash` et les méthodes enregistrées |
 | `Application\Layaways` | `final readonly class` | Les acomptes, l'ouverture, l'achèvement, l'annulation |

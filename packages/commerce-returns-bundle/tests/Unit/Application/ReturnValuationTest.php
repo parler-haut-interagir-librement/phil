@@ -58,6 +58,23 @@ final class ReturnValuationTest extends TestCase
         self::assertSame(2_700 + 2_000 - 1_000, $this->value($order, $valued));
     }
 
+    public function testAReturnTakesTheUnitsNoneOfTheOthersHolds(): void
+    {
+        $order = Order::open('A-6', Currency::of('CAD'));
+        $order->add(Sellable::of(SellableReference::of('product', 'DICE'), 'Dice', $this->cad(499), 'standard'), 6, $this->cad(499));
+        $order->place(new DateTimeImmutable());
+
+        $return = fn (int $quantity, ReturnRequest ...$holding): ReturnRequest => $this->held($order, $this->valuation()->value($order, [$this->ask('product:DICE', $quantity)], array_values($holding), DeliveryRefund::Never));
+
+        $first = $return(1);
+        $cancelled = $return(2, $first);
+        $third = $return(1, $first, $cancelled);
+        $around = $return(3, $first, $third);
+        self::assertSame([[1, 2], [4, 1]], $around->lines()[0]->units);
+
+        self::assertSame([[3, 1], [5, 1]], $return(2, $around, $first)->lines()[0]->units);
+    }
+
     /**
      * Two specials bought, a book returned: one special breaks, half the discount; the second book breaks the other.
      */

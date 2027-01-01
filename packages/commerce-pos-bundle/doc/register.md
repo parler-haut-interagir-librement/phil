@@ -131,6 +131,19 @@ records a refund made on the terminal. Both take an idempotency key, the same on
 under its key — a second tap, a retry —, a refund is recorded once, and a cash refund gives nothing more and moves no
 cash.
 
+Several cash refunds of one payment round each on their own, and the cents add up: 4.99 given back three times gives
+15.00, where one refund of 14.97 gives 14.95. `cashRefunds()` tells it, whichever sessions gave them:
+
+```php
+$refunds = $registerPayments->cashRefunds($payment, $session);
+
+if (!$refunds->difference()->isZero()) {
+    // 0.05 more than one refund of the whole would have given; negative when the customer got less.
+}
+```
+
+The bundle signals the difference and compensates nothing: what to do with it is the shop's choice.
+
 ## The end-of-day report
 
 `SessionReport`, from `close()` or `report()` while the session is open:

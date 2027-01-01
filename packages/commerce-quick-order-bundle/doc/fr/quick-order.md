@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61a064d97430ffab9de5dfe4fae9ece524c940e8e3c5bbb262330e207c314cfa -->
+<!-- phil-dev source-sha256=ea2026455f88644e30866c10a634142cefdd98ab563356ad780c37d47ad51dd7 -->
 # Commande rapide
 
 `QuickOrder` remplit un panier à partir de beaucoup de lignes d'un coup. Chaque opération se fait en deux temps : un
@@ -61,12 +61,16 @@ noyau, ou `SmallestQuantity` pour un minimum seul.
 ## Appliquer
 
 ```php
-$applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, [3 => 'product:GAME-EN']);
+$applied = $quickOrder->apply($cart, $pasted, PasteMode::SetTo, $now, [$line->key => 'product:GAME-EN']);
 ```
 
-Le collage est lu et recherché de nouveau : l'aperçu n'est jamais renvoyé par l'acheteur. `$choices` donne, par numéro
-de ligne, la valeur du candidat choisi pour un code ambigu ; une valeur qui n'est pas l'un des candidats de la ligne la
-laisse ambiguë.
+Le collage est lu et recherché de nouveau : l'aperçu n'est jamais renvoyé par l'acheteur. `$choices` donne la valeur du
+candidat choisi pour un code ambigu, selon la `$key` qu'avait sa `QuickOrderLine` dans l'aperçu ; une valeur qui n'est
+pas l'un des candidats de la ligne la laisse ambiguë.
+
+La clé suit le code et la quantité de la ligne, pas son numéro : nommez le champ du formulaire d'après elle, et un
+collage que l'acheteur modifie après avoir choisi garde les choix des lignes qui n'ont pas changé. Une ligne modifiée, ou
+dont la jumelle a été ajoutée ou enlevée, redevient ambiguë.
 
 Chaque `AppliedLine` donne le résultat de la ligne — `Added`, `Changed`, `Unchanged` ou `Refused` —, son statut,
 l'article et les unités que le panier en contient maintenant. Les prix sont ceux que donnent les résolveurs du noyau :

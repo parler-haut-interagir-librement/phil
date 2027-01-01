@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72715ab304a9502a8a342233dca499392055aaeecd4166a82d2ec4d9195977b7 -->
+<!-- phil-dev source-sha256=61778bd10093492bba3f5dae8195eaecfcfd44ac0410e95116fa9b5ae6cd56e5 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_coupons` :
@@ -25,7 +25,7 @@ phil_coupons:
 | Option | Par défaut | Ce qu'elle fait |
 |---|---|---|
 | `enabled` | `true` | Inscrit les services du bundle ; `false` n'en inscrit aucun. |
-| `store` | `doctrine` | Où sont gardés les offres, les codes et leurs usages : `doctrine`, dans quatre tables, ou `memory`, pour les tests. |
+| `store` | `doctrine` | Où sont gardés les offres, les codes et leurs usages : `doctrine`, dans cinq tables, ou `memory`, pour les tests. |
 | `connection` | `default` | La connexion Doctrine DBAL des tables. |
 | `link_parameter` | `coupon` | Le paramètre de requête d'un lien qui ouvre la boutique avec un code appliqué ; `null` ne lit aucun lien. |
 | `sender` | `null` | Le service, un `CouponSender`, qui envoie un code à son destinataire à la place des notifications ; `null` envoie par `phil/notifications-bundle` quand il est inscrit, et n'envoie rien sans lui. |

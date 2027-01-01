@@ -112,8 +112,6 @@ final readonly class ReturnCreditNotes
                 continue;
             }
 
-            $tax = $taxes[$line->line] ?? 0;
-            $share = static fn (int $units): int => intdiv(2 * $tax * $units + $line->lineQuantity, 2 * $line->lineQuantity);
             $orderLine = $sold[$line->line] ?? null;
 
             $lines[] = [
@@ -122,7 +120,7 @@ final readonly class ReturnCreditNotes
                 'quantity' => $line->quantity,
                 'line_quantity' => $line->lineQuantity,
                 'amount' => $line->value(),
-                'taxes' => $share($line->returnedBefore + $line->quantity) - $share($line->returnedBefore),
+                'taxes' => $line->shareOf($taxes[$line->line] ?? 0),
                 'fee' => $return->feeOn($line),
             ];
         }

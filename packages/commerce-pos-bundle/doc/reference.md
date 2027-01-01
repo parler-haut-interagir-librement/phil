@@ -34,6 +34,7 @@ Every public type of the module.
 | `Application\SessionReport` | `final readonly class` | The end-of-day report |
 | `Application\RegisterCheckout` | `final readonly class` | Holding and picking up, tipping, ringing up under a preset |
 | `Application\RegisterPayments` | `final readonly class` | Cash, recorded methods, counting, refunds |
+| `Application\CashRefunds` | `final readonly class` | What the cash refunds of a payment come to, and the difference their rounding makes |
 | `Application\CashTender` | `final readonly class` | Cash taken: due, tendered, change |
 | `Application\RegisterGateway` | `final readonly class`, the core's `PaymentGateway` | `cash` and the recorded methods |
 | `Application\Layaways` | `final readonly class` | Deposits, opening, settling, cancelling |

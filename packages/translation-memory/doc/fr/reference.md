@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9cce76fa73411c18065e4c4ec62479cddef71e81ac429561455686619187b6cd -->
+<!-- phil-dev source-sha256=e9d4f1f5ef3c6a06673f36ddb1584dae5bbcd583cdf09436d4555177e6135de7 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -40,6 +40,7 @@
 | `Phil\TranslationMemory\Check\Checked` | `final readonly class` | Une cible, sa source, leurs langues et les indicateurs du segment |
 | `Phil\TranslationMemory\Check\CheckIssue` | `final readonly class` | Ce qu'un contrôle a trouvé, et son nom |
 | `Phil\TranslationMemory\Check\Flags` | `final readonly class` | Les indicateurs d'un segment |
+| `Phil\TranslationMemory\Check\Amounts` | `final readonly class` | Les prix et les pourcentages |
 | `Phil\TranslationMemory\Check\Punctuation` | `final readonly class` | La ponctuation finale |
 | `Phil\TranslationMemory\Check\Spaces` | `final readonly class` | Les espaces blancs aux deux extrémités, et les doubles espaces |
 | `Phil\TranslationMemory\Check\Tags` | `final readonly class` | Les balises de la source |

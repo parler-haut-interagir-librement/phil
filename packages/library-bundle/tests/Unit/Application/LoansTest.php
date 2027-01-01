@@ -317,6 +317,32 @@ final class LoansTest extends TestCase
         $this->loans->checkOut($reserved->id);
     }
 
+    /**
+     * The form to take G-1 back was shown while card-7 held it; the copy came back at another desk and left with card-8.
+     */
+    public function testACopyLentAgainSinceTheReturnWasBegunStaysOut(): void
+    {
+        $this->loans->lend('G-1', 'card-7');
+        $this->library->clock->modify('+3 days');
+        $seen = $this->library->clock->now();
+        $this->loans->giveBack('G-1', seenAt: $seen);
+        $this->library->clock->modify('+1 minute');
+        $loan = $this->loans->lend('G-1', 'card-8');
+        $events = \count($this->library->recorders->events);
+
+        try {
+            $this->loans->giveBack('G-1', CopyCondition::Incomplete, 'Two tiles missing.', $seen);
+            self::fail("Another member's loan was closed.");
+        } catch (LoanRefused $loanRefused) {
+            self::assertSame(['changed', []], [$loanRefused->reason, $loanRefused->parameters]);
+        }
+
+        self::assertSame(LoanStatus::Active, $loan->status());
+        self::assertNotSame(CopyCondition::Incomplete, $loan->copy()->condition());
+        self::assertCount($events, $this->library->recorders->events);
+        self::assertSame(LoanStatus::Returned, $this->loans->giveBack('G-1', seenAt: $this->library->clock->now())->status(), 'a loan of the same second was seen');
+    }
+
     public function testACopyComesBackWithItsCondition(): void
     {
         $loan = $this->loans->lend('G-1', 'card-7');

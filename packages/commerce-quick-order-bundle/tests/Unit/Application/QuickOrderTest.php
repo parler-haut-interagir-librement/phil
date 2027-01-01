@@ -110,11 +110,12 @@ final class QuickOrderTest extends TestCase
         $preview = $this->shop->quickOrder->preview($this->cart, "DICE;5\nNOPE\nCARDS 3\nbad;row;here", PasteMode::SetTo);
 
         self::assertSame(PasteMode::SetTo, $preview->mode);
+        [$first, $second, $third, $fourth] = array_column($preview->lines, 'key');
         self::assertEquals([
-            new QuickOrderLine(1, 'DICE', 5, LineStatus::Resolved, [$dice], 'Dice set', 2, 5),
-            new QuickOrderLine(2, 'NOPE', 1, LineStatus::Unknown, [Catalogue::product('NOPE')]),
-            new QuickOrderLine(3, 'CARDS', 3, LineStatus::Resolved, [Catalogue::product('CARDS')], 'Product CARDS', 0, 3),
-            new QuickOrderLine(4, '', null, LineStatus::Unreadable),
+            new QuickOrderLine(1, 'DICE', 5, LineStatus::Resolved, [$dice], 'Dice set', 2, 5, key: $first),
+            new QuickOrderLine(2, 'NOPE', 1, LineStatus::Unknown, [Catalogue::product('NOPE')], key: $second),
+            new QuickOrderLine(3, 'CARDS', 3, LineStatus::Resolved, [Catalogue::product('CARDS')], 'Product CARDS', 0, 3, key: $third),
+            new QuickOrderLine(4, '', null, LineStatus::Unreadable, key: $fourth),
         ], $preview->lines);
         self::assertSame(2, $this->cart->line($dice)?->quantity);
         self::assertNull($this->cart->line(Catalogue::product('CARDS')));
@@ -153,7 +154,9 @@ final class QuickOrderTest extends TestCase
     {
         $this->shop->codes->answer('NOPE');
 
-        self::assertEquals([new QuickOrderLine(1, 'NOPE', 1, LineStatus::Unknown)], $this->shop->quickOrder->preview($this->cart, 'NOPE', PasteMode::Add)->lines);
+        $lines = $this->shop->quickOrder->preview($this->cart, 'NOPE', PasteMode::Add)->lines;
+
+        self::assertEquals([new QuickOrderLine(1, 'NOPE', 1, LineStatus::Unknown, key: $lines[0]->key)], $lines);
     }
 
     public function testACodeOfATypeNoResolverSellsIsUnknown(): void
@@ -170,7 +173,9 @@ final class QuickOrderTest extends TestCase
         $english = $this->shop->catalogue->sell('GAME-EN');
         $this->shop->codes->answer('GAME', $french, $english, $french);
 
-        self::assertEquals([new QuickOrderLine(1, 'GAME', 2, LineStatus::Ambiguous, [$french, $english])], $this->shop->quickOrder->preview($this->cart, 'GAME;2', PasteMode::Add)->lines);
+        $lines = $this->shop->quickOrder->preview($this->cart, 'GAME;2', PasteMode::Add)->lines;
+        self::assertNotSame('', $lines[0]->key);
+        self::assertEquals([new QuickOrderLine(1, 'GAME', 2, LineStatus::Ambiguous, [$french, $english], key: $lines[0]->key)], $lines);
     }
 
     public function testACandidateWithOptionValuesIsLookedUpWithout(): void
@@ -286,13 +291,43 @@ final class QuickOrderTest extends TestCase
         self::assertSame(8, $this->cart->line($dice)?->quantity);
     }
 
+    /**
+     * The buyer chose the edition of a line, then went back to the paste: the choice follows its line, wherever it now
+     * is, and never goes to another.
+     */
+    public function testAChoiceFollowsTheTextOfItsLineNotItsNumber(): void
+    {
+        $this->shop->codes->answer('GAME', $this->shop->catalogue->sell('GAME-FR'), $this->shop->catalogue->sell('GAME-EN'));
+        $this->shop->codes->answer('DECK', $this->shop->catalogue->sell('DECK-FR'), $this->shop->catalogue->sell('DECK-EN'));
+        [$choice] = $this->keys("GAME;2\nDECK");
+        $choices = [$choice => 'product:GAME-EN'];
+        $statuses = fn (string $pasted): array => array_map(static fn (AppliedLine $line): LineStatus => $line->status, $this->shop->quickOrder->apply($this->cart, $pasted, PasteMode::Add, Shop::at(), $choices));
+
+        self::assertSame([LineStatus::Ambiguous, LineStatus::Resolved], $statuses("DECK\nGAME;2"), 'a line put before it');
+        self::assertSame([LineStatus::Ambiguous], $statuses('DECK'), 'the line taken away');
+        self::assertSame([LineStatus::Ambiguous], $statuses('GAME;3'), 'the line edited');
+        self::assertSame([LineStatus::Ambiguous, LineStatus::Ambiguous], $statuses("GAME;2\nGAME;2"), 'a twin added');
+    }
+
+    public function testLinesThatAreTheSameHaveTheirOwnKeys(): void
+    {
+        $this->shop->codes->answer('GAME', $this->shop->catalogue->sell('GAME-FR'), $this->shop->catalogue->sell('GAME-EN'));
+        [$first, $second, $other] = $this->keys("GAME;2\nGAME;2\nGAME;3");
+
+        self::assertCount(3, array_unique([$first, $second, $other]));
+
+        $applied = $this->shop->quickOrder->apply($this->cart, "GAME;2\nGAME;2\nGAME;3", PasteMode::Add, Shop::at(), [$second => 'product:GAME-EN']);
+        self::assertSame([LineStatus::Ambiguous, LineStatus::Resolved, LineStatus::Ambiguous], array_map(static fn (AppliedLine $line): LineStatus => $line->status, $applied));
+    }
+
     public function testTheChosenCandidateOfAnAmbiguousCodeIsAdded(): void
     {
         $french = $this->shop->catalogue->sell('GAME-FR');
         $english = $this->shop->catalogue->sell('GAME-EN');
         $this->shop->codes->answer('GAME', $french, $english);
 
-        $applied = $this->shop->quickOrder->apply($this->cart, "GAME;2\nGAME", PasteMode::Add, Shop::at(), [1 => 'product:GAME-EN', 2 => 'product:OTHER']);
+        [$two, $one] = $this->keys("GAME;2\nGAME");
+        $applied = $this->shop->quickOrder->apply($this->cart, "GAME;2\nGAME", PasteMode::Add, Shop::at(), [$two => 'product:GAME-EN', $one => 'product:OTHER']);
 
         self::assertEquals(new AppliedLine(1, 'GAME', LineOutcome::Added, LineStatus::Resolved, $english, 2, asked: 2), $applied[0]);
         self::assertEquals(new AppliedLine(2, 'GAME', LineOutcome::Refused, LineStatus::Ambiguous, asked: 1), $applied[1]);
@@ -304,7 +339,7 @@ final class QuickOrderTest extends TestCase
         $dice = $this->shop->catalogue->sell('DICE');
         $this->shop->catalogue->sell('GOLD');
 
-        $applied = $this->shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at(), [1 => 'product:GOLD']);
+        $applied = $this->shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at(), [$this->keys('DICE')[0] => 'product:GOLD']);
 
         self::assertSame($dice->value(), $applied[0]->reference?->value());
         self::assertNull($this->cart->line(Catalogue::product('GOLD')));
@@ -586,7 +621,8 @@ final class QuickOrderTest extends TestCase
         self::assertEquals($empty->quickOrder->preview(Shop::cart(), $pasted, PasteMode::Add), $shop->quickOrder->preview(Shop::cart(), $pasted, PasteMode::Add));
 
         $cart = Shop::cart();
-        self::assertEquals($empty->quickOrder->apply(Shop::cart(), $pasted, PasteMode::SetTo, Shop::at(), [1 => 'product:CLUB']), $shop->quickOrder->apply($cart, $pasted, PasteMode::SetTo, Shop::at(), [1 => 'product:CLUB']));
+        $choices = [$this->keys($pasted)[0] => 'product:CLUB'];
+        self::assertEquals($empty->quickOrder->apply(Shop::cart(), $pasted, PasteMode::SetTo, Shop::at(), $choices), $shop->quickOrder->apply($cart, $pasted, PasteMode::SetTo, Shop::at(), $choices));
         self::assertEquals($empty->quickOrder->scan(Shop::cart(), 'CLUB', Shop::at()), $shop->quickOrder->scan($cart, 'CLUB', Shop::at()));
         self::assertTrue($cart->isEmpty());
 
@@ -621,5 +657,13 @@ final class QuickOrderTest extends TestCase
         $this->shop->door->reserve('CLUB');
 
         self::assertSame(LineStatus::Resolved, $quickOrder->preview($this->cart, 'CLUB', PasteMode::Add)->lines[0]->status);
+    }
+
+    /**
+     * @return list<string> the keys the preview of a paste gives its lines
+     */
+    private function keys(string $pasted): array
+    {
+        return array_column($this->shop->quickOrder->preview($this->cart, $pasted, PasteMode::Add)->lines, 'key');
     }
 }

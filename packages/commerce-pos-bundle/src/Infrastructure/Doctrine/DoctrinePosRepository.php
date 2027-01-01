@@ -156,6 +156,12 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     }
 
     #[Override]
+    public function cashMovementsFor(string $payment): array
+    {
+        return $this->entityManager->getRepository(CashMovement::class)->findBy(['payment' => $payment], ['occurredAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
     public function closedBetween(DateTimeImmutable $from, DateTimeImmutable $to, ?string $register = null): array
     {
         $query = $this->entityManager->createQueryBuilder()

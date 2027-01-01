@@ -36,7 +36,7 @@ return [
             // all of them, is `intdiv(-2 * units + line units, 2 * line units)`, which truncates to 0.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
-                    '\\$tax = \\$taxes\\[\\$line->line\\] \\?\\? 0;',
+                    '.*\\$line->shareOf\\(\\$taxes\\[\\$line->line\\] \\?\\? 0\\).*',
                     // The discount of a special is never negative, nor are the units, so no share is below 0 and the
                     // greatest of the shares starts from 0 or from -1 alike.
                     '\\$target = 0;',

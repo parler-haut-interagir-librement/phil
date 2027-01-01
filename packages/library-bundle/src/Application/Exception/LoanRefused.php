@@ -16,7 +16,8 @@ use DomainException;
  * - `too_long`: the loan lasts longer than allowed, `minutes`;
  * - `overdue`: the member has a copy out past its due date;
  * - `limit`: the member holds as many loans as allowed, `max`;
- * - `renewals`: the loan was renewed as many times as allowed, `max`.
+ * - `renewals`: the loan was renewed as many times as allowed, `max`;
+ * - `changed`: the copy went out again since the return was begun.
  */
 final class LoanRefused extends DomainException
 {

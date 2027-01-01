@@ -240,6 +240,44 @@ final class LibraryBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(422, 'without its token, nothing is lent');
     }
 
+    public function testACopyLentAgainSinceTheFormWasShownIsNotTakenBack(): void
+    {
+        $this->shelve('Azul', ['G-1'], 2, 4);
+        $loans = $this->service(Loans::class, Loans::class);
+        $loans->lend('G-1', 'card-7');
+
+        $this->client->setServerParameter('HTTP_X_ROLE', 'ROLE_LIBRARIAN');
+        $shown = $this->client->request('GET', '/library/desk');
+
+        $loans->giveBack('G-1');
+        $this->clock()->modify('+1 minute');
+        $loans->lend('G-1', 'card-8');
+
+        $refused = $this->client->submit($shown->selectButton('Take back')->form(['return[barcode]' => 'G-1', 'return[note]' => 'Torn box.']));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('The loan has changed. Check the copy.', $refused->filter('main')->text());
+        self::assertStringNotContainsString('card-8', $refused->filter('main')->text());
+
+        $form = $refused->selectButton('Take back')->form();
+        $kept = $form->getValues();
+        self::assertSame(['G-1', 'Torn box.'], [$kept['return[barcode]'], $kept['return[note]']]);
+        $back = $this->client->submit($form);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Azul (G-1) is back.', trim($back->filter('[data-slot="alert"]')->text()));
+    }
+
+    public function testAReturnWithoutItsMomentIsTakenBack(): void
+    {
+        $this->shelve('Azul', ['G-1'], 2, 4);
+
+        foreach (['', 'yesterday', '99999999999999999999'] as $seen) {
+            $this->service(Loans::class, Loans::class)->lend('G-1', 'card-7');
+            $this->client->setServerParameter('HTTP_X_ROLE', 'ROLE_LIBRARIAN');
+            $this->client->submit($this->client->request('GET', '/library/desk')->selectButton('Take back')->form(['return[barcode]' => 'G-1', 'return[seen]' => $seen]));
+            self::assertResponseIsSuccessful();
+        }
+    }
+
     public function testTheAdministrationAddsTitlesAndCopies(): void
     {
         $this->client->request('GET', '/library/admin/titles/new');

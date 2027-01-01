@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Override;
 use Phil\CommercePosBundle\Domain\Model\CashierPin;
+use Phil\CommercePosBundle\Domain\Model\CashMovement;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
@@ -160,6 +161,8 @@ abstract class RepositoryTestCase extends TestCase
         $repository->addSession($session);
         $repository->addCashMovement($float);
         $repository->addCashMovement($session->move(CashMovementKind::Sale, Money::of(500, $this->cad()), Money::of(1, $this->cad()), 'ada', $this->at('2026-11-03 09:00:00'), self::PAY_1));
+        $repository->addCashMovement($session->move(CashMovementKind::Refund, Money::of(200, $this->cad()), Money::of(-1, $this->cad()), 'ada', $this->at('2026-11-03 09:40:00'), self::PAY_1));
+        $repository->addCashMovement($session->move(CashMovementKind::Refund, Money::of(100, $this->cad()), Money::of(0, $this->cad()), 'ada', $this->at('2026-11-03 09:35:00'), self::PAY_1));
         $repository->addSale(RegisterSale::of('A-2', $session, 'ada', $this->at('2026-11-03 09:10:00'), Money::of(100, $this->cad()), 'con'));
         $repository->addSale(RegisterSale::of('A-1', $session, 'ada', $this->at('2026-11-03 09:05:00')));
         $repository->addPayment(SessionPayment::of(self::PAY_1, $session, 'A-1', 'cash', Money::of(499, $this->cad()), null, $this->at('2026-11-03 09:05:00')));
@@ -180,7 +183,9 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame([['A-1', 0, null], ['A-2', 100, 'con']], array_map(static fn (RegisterSale $sale): array => [$sale->orderNumber, $sale->tip()->minorUnits, $sale->preset], $repository->salesOf($session->id)));
         self::assertSame(499, $repository->findPayment(self::PAY_1)?->amount->minorUnits);
         self::assertSame([self::PAY_1], array_map(static fn (SessionPayment $payment): string => $payment->payment, $repository->paymentsOf($session->id)));
-        self::assertSame(1, $repository->cashMovementOf(self::PAY_1)?->rounding->minorUnits);
+        self::assertSame([500, -100, -200], array_map(static fn (CashMovement $movement): int => $movement->amount->minorUnits, $repository->cashMovementsFor(self::PAY_1)));
+        self::assertSame([], $repository->cashMovementsFor(self::PAY_2));
+        self::assertSame(self::PAY_1, $repository->cashMovementOf(self::PAY_1)?->payment);
         self::assertSame(['A-4', 'A-3'], array_map(static fn (HeldSale $sale): string => $sale->orderNumber, $repository->heldAt('front')));
         self::assertSame(['L-1', 'L-2'], array_map(static fn (Layaway $layaway): string => $layaway->orderNumber, $repository->layawaysDue($this->at('2026-12-01 00:00:00'))));
         self::assertSame([], $repository->layawaysDue($this->at('2026-11-30 23:59:59')));

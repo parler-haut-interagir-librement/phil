@@ -17,6 +17,7 @@ Every public type of the package, with its role.
 | `Domain\Redemption` | One use of a code by a placed order, with its discount. |
 | `Domain\Refusal` | Why a code is refused; `translationKey()`. |
 | `Domain\Values` | Reads and writes the values kept in JSON; internal. |
+| `Domain\Contract\CouponDeliveries` | Which codes were sent to the person they were drawn for: `wasSent()`, `recordSent()`. |
 | `Domain\Contract\CouponStore` | Where the offers, coupons and uses are kept; `usedBy()` says whether a customer used a code. |
 | `Domain\Exception\CouponsException` | Every exception of the bundle. |
 | `Domain\Exception\InvalidCoupon` | A value the coupons refuse, or a stored row that cannot be read back. |
@@ -30,9 +31,11 @@ Every public type of the package, with its role.
 | `Application\Distributions` | `distribute()` hands one code to each person of a list and sends it. |
 | `Application\Contract\CouponSender` | Sends a coupon to its recipient. |
 | `Infrastructure\Doctrine\DbalCouponStore` | The store in four tables, through Doctrine DBAL. |
-| `Infrastructure\Doctrine\CouponTables` | The tables `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions`, `phil_coupons_customer_uses`. |
+| `Infrastructure\Doctrine\DbalCouponDeliveries` | The codes sent, in a fifth table. |
+| `Infrastructure\Doctrine\CouponTables` | The tables `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions`, `phil_coupons_customer_uses`, `phil_coupons_deliveries`. |
 | `Infrastructure\Doctrine\CouponSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Memory\InMemoryCouponStore` | The store in memory, for tests. |
+| `Infrastructure\Memory\InMemoryCouponDeliveries` | The codes sent, in memory, for tests. |
 | `Infrastructure\Http\CouponLinkListener` | Keeps the code of a link in the session. |
 | `Infrastructure\Http\PendingCoupon` | The code a link brought: `get()`, `keep()`, `forget()`. |
 | `Infrastructure\Console\GenerateCommand` | `phil:coupons:generate`. |

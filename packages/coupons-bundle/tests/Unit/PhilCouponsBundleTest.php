@@ -11,15 +11,18 @@ use Phil\CouponsBundle\Application\Distributions;
 use Phil\CouponsBundle\Application\Imports;
 use Phil\CouponsBundle\Application\NextOrderCoupons;
 use Phil\CouponsBundle\Domain\CodeFormat;
+use Phil\CouponsBundle\Domain\Contract\CouponDeliveries;
 use Phil\CouponsBundle\Domain\Contract\CouponStore;
 use Phil\CouponsBundle\Infrastructure\Commerce\NextOrderOnPurchase;
 use Phil\CouponsBundle\Infrastructure\Console\GenerateCommand;
 use Phil\CouponsBundle\Infrastructure\Console\ImportCommand;
 use Phil\CouponsBundle\Infrastructure\Console\SendCommand;
 use Phil\CouponsBundle\Infrastructure\Doctrine\CouponSchemaListener;
+use Phil\CouponsBundle\Infrastructure\Doctrine\DbalCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Doctrine\DbalCouponStore;
 use Phil\CouponsBundle\Infrastructure\Http\CouponLinkListener;
 use Phil\CouponsBundle\Infrastructure\Http\PendingCoupon;
+use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
 use Phil\CouponsBundle\Infrastructure\Notifications\CouponSubjects;
 use Phil\CouponsBundle\Infrastructure\Notifications\NotificationsCouponSender;
@@ -69,6 +72,9 @@ final class PhilCouponsBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(CouponSchemaListener::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'default']], $container->getDefinition(CouponSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertFalse($container->hasDefinition(InMemoryCouponStore::class));
+        self::assertSame(DbalCouponDeliveries::class, (string) $container->getAlias(CouponDeliveries::class));
+        self::assertTrue($container->getAlias(CouponDeliveries::class)->isPublic());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection'), new Reference(ClockInterface::class)], $container->getDefinition(DbalCouponDeliveries::class)->getArguments());
 
         $store = new Reference(CouponStore::class);
         $clock = new Reference(ClockInterface::class);
@@ -104,7 +110,7 @@ final class PhilCouponsBundleTest extends TestCase
         self::assertEquals([new Reference(Notifications::class)], $container->getDefinition(NotificationsCouponSender::class)->getArguments());
         self::assertEquals([new Reference(CouponStore::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), 'app_shop', 'code'], $container->getDefinition(CouponSubjects::class)->getArguments());
         self::assertTrue($container->getDefinition(CouponSubjects::class)->isAutoconfigured());
-        self::assertEquals([new Reference(CouponStore::class), new Reference(Batches::class), new Reference(NotificationsCouponSender::class)], $container->getDefinition(Distributions::class)->getArguments());
+        self::assertEquals([new Reference(CouponStore::class), new Reference(Batches::class), new Reference(NotificationsCouponSender::class), new Reference(CouponDeliveries::class)], $container->getDefinition(Distributions::class)->getArguments());
         self::assertTrue($container->getDefinition(Distributions::class)->isPublic());
         self::assertEquals([new Reference(Distributions::class)], $container->getDefinition(SendCommand::class)->getArguments());
         self::assertSame([['command' => 'phil:coupons:send', 'description' => 'Sends a promo code to each person of a list']], $container->getDefinition(SendCommand::class)->getTag('console.command'));
@@ -140,7 +146,7 @@ final class PhilCouponsBundleTest extends TestCase
     {
         $container = $this->load([['next_order' => ['offer' => 'thank-you']]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class]);
 
-        self::assertEquals([new Reference(NextOrderCoupons::class), new Reference(NotificationsCouponSender::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(NextOrderOnPurchase::class)->getArguments());
+        self::assertEquals([new Reference(NextOrderCoupons::class), new Reference(NotificationsCouponSender::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(CouponDeliveries::class)], $container->getDefinition(NextOrderOnPurchase::class)->getArguments());
         self::assertSame([['event' => OrderPurchased::class]], $container->getDefinition(NextOrderOnPurchase::class)->getTag('kernel.event_listener'));
         self::assertNull($this->load([['next_order' => ['offer' => 'thank-you']]])->getDefinition(NextOrderOnPurchase::class)->getArgument(1));
         self::assertNull($this->load([['next_order' => ['offer' => 'thank-you', 'send' => false]]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class])->getDefinition(NextOrderOnPurchase::class)->getArgument(1));
@@ -186,6 +192,9 @@ final class PhilCouponsBundleTest extends TestCase
         self::assertTrue($container->getAlias(CouponStore::class)->isPublic());
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryCouponStore::class)->getTag('kernel.reset'));
         self::assertFalse($container->hasDefinition(DbalCouponStore::class));
+        self::assertSame(InMemoryCouponDeliveries::class, (string) $container->getAlias(CouponDeliveries::class));
+        self::assertTrue($container->getAlias(CouponDeliveries::class)->isPublic());
+        self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryCouponDeliveries::class)->getTag('kernel.reset'));
         self::assertFalse($container->hasDefinition(CouponSchemaListener::class));
     }
 

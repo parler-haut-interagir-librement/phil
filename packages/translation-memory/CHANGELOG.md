@@ -6,6 +6,16 @@ All notable changes to `phil/translation-memory` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- The check `amounts`, among the default ones: a price, its currency or a percentage that differs between the source and
+  the target is reported to the reviewer. The way each language writes numbers is not a difference. The flag
+  `ignore-amounts` dismisses it, for a conversion made on purpose.
+
 ## 0.3.0-alpha - 2026-12-29
 
 ### Added

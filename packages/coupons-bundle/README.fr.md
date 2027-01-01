@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=254f0c880594b0b9b2fd3f649ce2d6ffcd761f5522bccec929795551494c6442 -->
+<!-- phil-dev source-sha256=de252d805d9a2510c332b1995c791565f0e7b6d0ce7d6bbe5617e8f8f1494cc1 -->
 # phil/coupons-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/coupons-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/coupons-bundle)
@@ -45,7 +45,7 @@ la prochaine commande du même client, qui le reçoit.
 | L'import de codes en CSV, `phil:coupons:import` | Implémenté, testé et fuzzé |
 | Les codes envoyés à une liste par `phil/notifications-bundle`, `phil:coupons:send` | Implémenté et testé |
 | Le lien qui garde un code dans la session, le coupon de la prochaine commande, émis et envoyé à chaque `OrderPurchased` de `phil/commerce-bundle` | Implémenté et testé |
-| Les offres, codes et usages dans Doctrine DBAL (quatre tables, ajoutées au schéma de l'ORM) ou en mémoire | Implémenté et testé |
+| Les offres, codes et usages dans Doctrine DBAL (cinq tables, ajoutées au schéma de l'ORM) ou en mémoire | Implémenté et testé |
 | Une page d'administration | Pas écrit |
 
 ## Documentation

@@ -39,11 +39,17 @@ It is refused when another loan reserved the copy after it. Its reminders and no
 ```php
 $loans->giveBack('G-0042');                                          // the condition kept
 $loans->giveBack('G-0042', CopyCondition::Incomplete, 'Two tiles missing.');
+$loans->giveBack('G-0042', seenAt: $shownAt);                         // refused if it was lent again since
 $loans->lose($loan->id, 'Never came back.');                          // the copy withdrawn
 ```
 
 The copy that is out comes back by its barcode, with the condition it is in and a note when they changed. A copy lost
 closes its loan and is withdrawn.
+
+A copy taken back at another desk may leave with another member while the form is open. `$seenAt`, the moment the return
+was begun, protects that new loan: it is refused as `changed`, and nothing is written. The page of the desk sends it, says
+that the loan has changed without naming the member, and keeps what was typed for the staff to check the copy and send
+again.
 
 ## The member
 
@@ -68,6 +74,7 @@ code and `parameters` the numbers of its message — translated in the `phil_lib
 | `overdue` | The member has a copy overdue | |
 | `limit` | The member holds as many loans as allowed | `max` |
 | `renewals` | The loan was renewed as many times as allowed | `max` |
+| `changed` | The copy was lent again since the return was begun | |
 
 A copy, a loan or a title that does not exist, or a copy that is not out, throws `NotFound`; a value out of its bounds
 or a change the loan's state forbids throws `InvalidLibraryData`.

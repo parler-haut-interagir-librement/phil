@@ -13,6 +13,7 @@ use Phil\CouponsBundle\Domain\Exception\CouponNotSent;
 use Phil\CouponsBundle\Domain\Exception\InvalidCoupon;
 use Phil\CouponsBundle\Domain\Offer;
 use Phil\CouponsBundle\Domain\Terms;
+use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponDeliveries;
 use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
 use Phil\CouponsBundle\Tests\Fixtures\RecordingSender;
 use Phil\CouponsBundle\Tests\Fixtures\Shop;
@@ -27,6 +28,8 @@ final class DistributionsTest extends TestCase
 {
     private InMemoryCouponStore $store;
 
+    private InMemoryCouponDeliveries $deliveries;
+
     private RecordingSender $sender;
 
     private Distributions $distributions;
@@ -37,8 +40,9 @@ final class DistributionsTest extends TestCase
         $this->store = new InMemoryCouponStore();
         $this->store->addOffer(Offer::percentage('members', 15));
 
+        $this->deliveries = new InMemoryCouponDeliveries();
         $this->sender = new RecordingSender();
-        $this->distributions = new Distributions($this->store, new Batches($this->store, new MockClock(Shop::NOW)), $this->sender);
+        $this->distributions = new Distributions($this->store, new Batches($this->store, new MockClock(Shop::NOW)), $this->sender, $this->deliveries);
     }
 
     public function testEachPersonGetsTheirOwnCode(): void
@@ -55,20 +59,30 @@ final class DistributionsTest extends TestCase
         self::assertEquals($coupons[0], $this->store->find($coupons[0]->code));
     }
 
-    public function testACampaignSentAgainSendsTheSameCodes(): void
+    public function testACampaignSentAgainSendsOnlyTheCodesNotSentYet(): void
     {
         $first = $this->distributions->distribute('winter-2026', 'members', ['member-1']);
         $again = $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-2']);
 
-        self::assertEquals($first[0], $again[0]);
-        self::assertSame($first[0]->code->value, $this->sender->sent[1][1]);
-        self::assertCount(3, $this->sender->sent);
+        self::assertCount(1, $again);
+        self::assertSame(['member-1', 'member-2'], array_column($this->sender->sent, 0));
+        self::assertTrue($this->deliveries->wasSent($first[0]->code));
+        self::assertSame([], $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-2']));
         self::assertNotEquals($first[0]->code, $this->distributions->distribute('spring-2027', 'members', ['member-1'])[0]->code);
+    }
+
+    public function testTheSameCodesAreSentAgainOnlyWhenAsked(): void
+    {
+        $first = $this->distributions->distribute('winter-2026', 'members', ['member-1']);
+        $again = $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-1'], resend: true);
+
+        self::assertEquals($first, $again);
+        self::assertSame([['member-1', $first[0]->code->value], ['member-1', $first[0]->code->value]], $this->sender->sent);
     }
 
     public function testAFailedSendingKeepsTheCodesDrawnAndResumes(): void
     {
-        $distributions = new Distributions($this->store, new Batches($this->store, new MockClock(Shop::NOW)), new RecordingSender('member-2'));
+        $distributions = new Distributions($this->store, new Batches($this->store, new MockClock(Shop::NOW)), new RecordingSender('member-2'), $this->deliveries);
 
         try {
             $distributions->distribute('winter-2026', 'members', ['member-1', 'member-2', 'member-3']);
@@ -79,10 +93,9 @@ final class DistributionsTest extends TestCase
 
         self::assertInstanceOf(Coupon::class, $this->store->findBySource('send:winter-2026:'.hash('sha256', 'member-2')));
         self::assertNull($this->store->findBySource('send:winter-2026:'.hash('sha256', 'member-3')));
-        self::assertSame(
-            $this->store->findBySource('send:winter-2026:'.hash('sha256', 'member-2'))?->code->value,
-            $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-2', 'member-3'])[1]->code->value,
-        );
+        $rest = $this->distributions->distribute('winter-2026', 'members', ['member-1', 'member-2', 'member-3']);
+        self::assertSame($this->store->findBySource('send:winter-2026:'.hash('sha256', 'member-2'))?->code->value, $rest[0]->code->value);
+        self::assertSame(['member-2', 'member-3'], array_column($this->sender->sent, 0), 'the one the sending failed on, and those after it');
     }
 
     public function testSharedCodesServeAnyoneAndKeepTheirTerms(): void
@@ -155,13 +168,13 @@ final class DistributionsTest extends TestCase
         $store = new SpyStore();
         $store->addOffer(Offer::percentage('members', 15));
 
-        $distributions = new Distributions($store, new Batches($store, new MockClock(Shop::NOW)), $this->sender);
+        $distributions = new Distributions($store, new Batches($store, new MockClock(Shop::NOW)), $this->sender, $this->deliveries);
 
         $distributions->distribute('winter-2026', 'members', ['member-1', 'member-2']);
         $distributions->distribute('winter-2026', 'members', ['member-2', 'member-1']);
 
         self::assertSame(2, $store->adds);
-        self::assertCount(4, $this->sender->sent);
+        self::assertCount(2, $this->sender->sent);
     }
 
     public function testAnEmptyListIsRefused(): void
