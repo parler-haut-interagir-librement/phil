@@ -141,15 +141,20 @@ final readonly class SendDeliveryHandler
         }
 
         $asks = Inactivity::asks($delivery);
-        $kept = $asks ? $this->stay?->lists($delivery, $subscriber) ?? [] : [];
+        $kept = [];
 
-        if ($asks && [] === $kept) {
-            $this->skip($delivery);
+        if ($asks) {
+            $kept = $this->stay?->lists($delivery, $subscriber) ?? [];
 
-            return;
+            if ([] === $kept) {
+                $this->skip($delivery);
+
+                return;
+            }
         }
 
-        $profile = $this->profiles->get($run->senderProfile ?? $campaign->senderProfile ?? $list->senderProfile ?? $kept[0]->senderProfile ?? null);
+        $from = $asks ? array_first($kept) : $list;
+        $profile = $this->profiles->get($run->senderProfile ?? $campaign->senderProfile ?? $from?->senderProfile);
         $sender = $profile->identified();
 
         if (!$profile->window->contains($now)) {
@@ -238,8 +243,8 @@ final readonly class SendDeliveryHandler
             return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $this->layout($campaign, $delivery->runId), $context, $track, $sender);
         }
 
-        if ([] !== $kept) {
-            return $this->stay?->render($subscriber, $kept, $context, $sender);
+        if ($this->stay instanceof StayMessage && [] !== $kept) {
+            return $this->stay->render($subscriber, $kept, $context, $sender);
         }
 
         $template = null === $delivery->template ? null : $this->templates->find($subscriber->site, $delivery->template);

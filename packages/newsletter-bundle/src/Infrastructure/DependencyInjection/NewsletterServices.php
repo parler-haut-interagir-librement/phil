@@ -455,7 +455,7 @@ final class NewsletterServices
         // registered. Through the bag, because static analysis types `getParameter()` from the analysing application.
         $bundles = $builder->getParameterBag()->all()['kernel.bundles'] ?? null;
 
-        if (class_exists(ToolEvents::class) && \is_array($bundles) && isset($bundles['DoctrineBundle'])) {
+        if (class_exists(ToolEvents::class) && isset(self::array($bundles)['DoctrineBundle'])) {
             $services->set(NewsletterSchemaListener::class)
                 ->args([service(self::string($config['connection']))])
                 ->tag('doctrine.event_listener', ['event' => ToolEvents::postGenerateSchema]);
@@ -533,24 +533,28 @@ final class NewsletterServices
         $unconfirmed = self::array($config['confirmation'])['expire_after'];
         $unconfirmed = null === $unconfirmed ? null : self::string($unconfirmed);
 
-        $kept = array_map(static fn (mixed $duration): ?string => null === $duration ? null : self::string($duration), self::array($config['retention']));
-
         if (null !== $unconfirmed && self::duration('phil_newsletter.confirmation.expire_after', $unconfirmed) < $linkSeconds) {
             throw new InvalidConfigurationException(\sprintf('"phil_newsletter.confirmation.expire_after" is no shorter than "phil_newsletter.confirmation.link_lifetime", "%s", not "%s".', $linkLifetime, $unconfirmed));
         }
 
-        foreach ($kept as $option => $duration) {
-            if (null !== $duration) {
-                self::duration('phil_newsletter.retention.'.$option, $duration);
-            }
-        }
+        [$recipients, $ended] = array_map(static function (string $option) use ($config): ?string {
+            $duration = self::array($config['retention'])[$option];
 
-        $services->set(Retention::class)->args([service(Subscriptions::class), service(DeliveryRepository::class), service(EngagementRepository::class), $clock, $unconfirmed, $kept['recipients'], $kept['ended']]);
+            if (null === $duration) {
+                return null;
+            }
+
+            self::duration('phil_newsletter.retention.'.$option, self::string($duration));
+
+            return self::string($duration);
+        }, ['recipients', 'ended']);
+
+        $services->set(Retention::class)->args([service(Subscriptions::class), service(DeliveryRepository::class), service(EngagementRepository::class), $clock, $unconfirmed, $recipients, $ended]);
         $reviewed = $inactivity ? service(Inactivity::class) : null;
         $services->set(PurgeExpiredHandler::class)->args([service(Retention::class), $reviewed])->tag('messenger.message_handler');
         $services->set(PurgeCommand::class)->args([service(Retention::class), $reviewed])->tag('console.command', ['command' => 'phil:newsletter:purge']);
 
-        return $inactivity || [] !== array_filter([$unconfirmed, ...array_values($kept)], is_string(...));
+        return $inactivity || [] !== array_filter([$unconfirmed, $recipients, $ended], is_string(...));
     }
 
     /**

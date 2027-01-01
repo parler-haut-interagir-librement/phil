@@ -17,6 +17,7 @@ use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\Sending\StayMessage;
+use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
 use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
@@ -40,6 +41,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Mime\Email;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 /**
  * Who has done nothing for eighteen months is asked once to stay, then leaves their lists thirty days after the message.
@@ -49,6 +53,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(SendDeliveryHandler::class)]
 #[CoversClass(PurgeExpiredHandler::class)]
 #[CoversClass(PurgeCommand::class)]
+#[CoversClass(Subscriptions::class)]
 final class InactivityTest extends TestCase
 {
     private Newsletter $newsletter;
@@ -245,6 +250,23 @@ final class InactivityTest extends TestCase
         self::assertStringContainsString('The news until '.$n->clock->now()->modify('+30 days')->format('Y-m-d').': <a href="https://example.com/newsletter/stay/', (string) $email->getHtmlBody());
     }
 
+    public function testTheTemplateOfTheApplicationMaySpreadItsSubjectOverLines(): void
+    {
+        $n = $this->newsletter;
+        $twig = new Environment(new ArrayLoader([StayMessage::BUILT_IN => "{% block subject %}\n    Still there?\n{% endblock %}{% block html %}<p>{{ stop_on }}</p>{% endblock %}"]));
+        $message = new StayMessage($n->subscriptions, $n->templates, $n->renderer(), $n->links, $n->urls(), $twig, $n->clock);
+
+        self::assertSame('Still there?', $message->render($this->get($this->subscribe('ada@example.com')), [$this->news], [], Newsletter::identity())->subject);
+    }
+
+    public function testTheMessageOfASubscriberIsTheSameAllDayLong(): void
+    {
+        $id = Delivery::idForKey('stay_subscribed|ada|20600');
+
+        self::assertSame($id, Inactivity::delivery('ada', new DateTimeImmutable('@'.(20_600 * 86_400)))->id);
+        self::assertSame($id, Inactivity::delivery('ada', new DateTimeImmutable('@'.(20_601 * 86_400 - 1)))->id);
+    }
+
     public function testATemplateOfThatNameSentByAnAutomationIsAMessageLikeAnother(): void
     {
         $n = $this->newsletter;
@@ -253,7 +275,11 @@ final class InactivityTest extends TestCase
         $n->deliveries->create(new Delivery('d1', $ada, null, 'stay_subscribed', $n->clock->now()));
         $this->handler()(new SendDelivery('d1'));
 
-        self::assertSame('Hello', $n->mailer->sent[0]->getSubject());
+        $n->templates->save(new Template('welcome', Site::default(), 'Welcome', 'Hi', $n->clock->now()));
+        $n->deliveries->create(new Delivery('d2', $ada, null, 'welcome', $n->clock->now()));
+        $this->handler()(new SendDelivery('d2'));
+
+        self::assertSame(['Hello', 'Welcome'], array_map(static fn (Email $email): ?string => $email->getSubject(), $n->mailer->sent));
         self::assertNull($this->get($ada)->stayAskedAt);
     }
 
@@ -263,6 +289,7 @@ final class InactivityTest extends TestCase
         $ada = $this->subscribe('ada@example.com');
         $delivery = Inactivity::delivery($ada, $n->clock->now()->modify('+1 minute'));
         $n->deliveries->create($delivery);
+        $n->templates->save(new Template('stay_subscribed', Site::default(), 'Still there?', 'Nothing would follow.', $n->clock->now()));
         $this->handler(false)(new SendDelivery($delivery->id));
 
         self::assertSame([], $n->mailer->sent);
