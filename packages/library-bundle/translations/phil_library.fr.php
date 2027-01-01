@@ -86,6 +86,7 @@ return [
     'refusal.too_long' => 'Un prêt dure au plus %minutes% minutes.',
     'refusal.overdue' => 'Le membre a un exemplaire en retard : il revient avant qu’un autre ne sorte.',
     'refusal.limit' => 'Le membre a déjà %max% prêts, le plus permis.',
+    'refusal.changed' => 'Le prêt a changé. Vérifiez l’exemplaire.',
     'refusal.renewals' => 'Ce prêt a déjà été renouvelé %max% fois, le plus permis.',
     'admin.new_title' => 'Nouveau titre',
     'admin.edit_title' => 'Modifier la notice',

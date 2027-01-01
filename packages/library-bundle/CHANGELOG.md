@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
+
+### Added
+
+- A copy that changed hands while the desk's form was open is no longer taken back from its new member: the page says “The
+  loan has changed. Check the copy.” and keeps what was typed. `Loans::giveBack()` takes the moment the return was begun
+  as `$seenAt`, and refuses a later loan with the reason `changed`.
 
 ### Fixed
 

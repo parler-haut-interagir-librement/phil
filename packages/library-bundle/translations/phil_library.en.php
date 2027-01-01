@@ -86,6 +86,7 @@ return [
     'refusal.too_long' => 'A loan lasts at most %minutes% minutes.',
     'refusal.overdue' => 'The member has a copy overdue: it comes back before another goes out.',
     'refusal.limit' => 'The member holds %max% loans already, the most allowed.',
+    'refusal.changed' => 'The loan has changed. Check the copy.',
     'refusal.renewals' => 'This loan was renewed %max% times already, the most allowed.',
     'admin.new_title' => 'New title',
     'admin.edit_title' => 'Edit the record',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LibraryBundle\Infrastructure\Http;
 
+use DateTimeImmutable;
 use Phil\LibraryBundle\Application\Exception\LoanRefused;
 use Phil\LibraryBundle\Application\Exception\NotFound;
 use Phil\LibraryBundle\Application\Loans;
@@ -12,6 +13,7 @@ use Phil\LibraryBundle\Domain\Model\Loan;
 use Phil\LibraryBundle\Domain\Status\CopyCondition;
 use Phil\LibraryBundle\Infrastructure\Form\LendType;
 use Phil\LibraryBundle\Infrastructure\Form\ReturnType;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -21,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The desk, for the staff: a copy lent by its barcode to a member's identifier, and a copy taken back with the
- * condition it is in. A refusal is said on the form, in the reader's language.
+ * condition it is in. A refusal is said on the form, in the reader's language. A copy lent again since the form was shown is
+ * not taken back: the form keeps its barcode, for the staff to check the copy and send it again.
  */
 final readonly class DeskController
 {
@@ -32,6 +35,7 @@ final readonly class DeskController
         private FormFactoryInterface $forms,
         private Loans $loans,
         private TranslatorInterface $translator,
+        private ClockInterface $clock,
         private string $role,
     ) {
     }
@@ -54,7 +58,7 @@ final readonly class DeskController
                 $condition = $data['condition'] ?? null;
                 $note = $data['note'] ?? null;
 
-                return $this->loans->giveBack($this->text($data['barcode'] ?? null), $condition instanceof CopyCondition ? $condition : null, \is_string($note) ? $note : null);
+                return $this->loans->giveBack($this->text($data['barcode'] ?? null), $condition instanceof CopyCondition ? $condition : null, \is_string($note) ? $note : null, $this->moment($data['seen'] ?? null));
             });
         }
 
@@ -65,7 +69,11 @@ final readonly class DeskController
             $return = $this->forms->createNamed('return', ReturnType::class);
         }
 
-        return $this->pages->render('desk', ['lend' => $lend->createView(), 'return' => $return->createView(), 'done' => $done], $failed ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+        $returnView = $return->createView();
+        // Also on a form refused: the staff read why, and sending it again is theirs to decide.
+        $returnView['seen']->vars['value'] = (string) $this->clock->now()->getTimestamp();
+
+        return $this->pages->render('desk', ['lend' => $lend->createView(), 'return' => $returnView, 'done' => $done], $failed ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
     }
 
     /**
@@ -103,6 +111,11 @@ final readonly class DeskController
         }
 
         return $named;
+    }
+
+    private function moment(mixed $value): ?DateTimeImmutable
+    {
+        return \is_string($value) && 1 === preg_match('/^\d{1,11}$/D', $value) ? new DateTimeImmutable('@'.$value) : null;
     }
 
     private function text(mixed $value): string

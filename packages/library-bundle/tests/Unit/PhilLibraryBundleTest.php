@@ -73,7 +73,7 @@ final class PhilLibraryBundleTest extends TestCase
         self::assertSame([[1440], 7, 3], \array_slice($container->getDefinition(Reminders::class)->getArguments(), 3));
         self::assertSame(500, $container->getDefinition(SendRemindersCommand::class)->getArgument(1));
         self::assertSame(25, $container->getDefinition(CatalogueController::class)->getArgument(6));
-        self::assertSame('ROLE_LIBRARIAN', $container->getDefinition(DeskController::class)->getArgument(4));
+        self::assertSame('ROLE_LIBRARIAN', $container->getDefinition(DeskController::class)->getArgument(5));
         self::assertSame('@PhilLibrary/layout.html.twig', $container->getDefinition(Pages::class)->getArgument(1));
         self::assertNull($container->getDefinition(KitComponents::class)->getArgument(0));
         self::assertSame(NoStockLink::class, (string) $container->getAlias(StockLink::class));
@@ -100,7 +100,7 @@ final class PhilLibraryBundleTest extends TestCase
 
         self::assertSame([14, 0, 3, false, 30, 0, 'America/Toronto'], $container->getDefinition(LoanPolicy::class)->getArguments());
         self::assertSame([[2880, 60], 3, 0], \array_slice($container->getDefinition(Reminders::class)->getArguments(), 3));
-        self::assertSame([50, 10, 'ROLE_DESK', 'base.html.twig', 'ui'], [$container->getDefinition(SendRemindersCommand::class)->getArgument(1), $container->getDefinition(CatalogueController::class)->getArgument(6), $container->getDefinition(DeskController::class)->getArgument(4), $container->getDefinition(Pages::class)->getArgument(1), $container->getDefinition(KitComponents::class)->getArgument(0)]);
+        self::assertSame([50, 10, 'ROLE_DESK', 'base.html.twig', 'ui'], [$container->getDefinition(SendRemindersCommand::class)->getArgument(1), $container->getDefinition(CatalogueController::class)->getArgument(6), $container->getDefinition(DeskController::class)->getArgument(5), $container->getDefinition(Pages::class)->getArgument(1), $container->getDefinition(KitComponents::class)->getArgument(0)]);
         self::assertSame(['app.members', 'app.stockroom'], [$container->getParameter(LibraryPass::MEMBER_RESOLVER), $container->getParameter(LibraryPass::STOCKROOM)]);
     }
 
@@ -196,7 +196,7 @@ final class PhilLibraryBundleTest extends TestCase
         $loans = new Reference(Loans::class);
         $catalogue = new Reference(Catalogue::class);
         self::assertEquals([$pages, $forms, new Reference(TitleSearch::class), $catalogue, $loans, $clock, 25], $container->getDefinition(CatalogueController::class)->getArguments());
-        self::assertEquals([$pages, $forms, $loans, new Reference('translator'), 'ROLE_DESK'], $container->getDefinition(DeskController::class)->getArguments());
+        self::assertEquals([$pages, $forms, $loans, new Reference('translator'), new Reference('clock'), 'ROLE_DESK'], $container->getDefinition(DeskController::class)->getArguments());
         self::assertEquals([$pages, $forms, $catalogue, new Reference(DoctrineLoanRepository::class), new Reference('router'), $clock, 'ROLE_ADMIN'], $container->getDefinition(AdminController::class)->getArguments());
         self::assertEquals([$pages, $optional(MemberResolver::class), $loans, $clock], $container->getDefinition(MemberLoansController::class)->getArguments());
 

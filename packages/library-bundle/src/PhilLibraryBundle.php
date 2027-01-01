@@ -214,7 +214,7 @@ final class PhilLibraryBundle extends AbstractBundle
             ->tag('controller.service_arguments')
             ->public();
         $services->set(DeskController::class)
-            ->args([new Reference(Pages::class), new Reference('form.factory'), new Reference(Loans::class), new Reference('translator'), $config['roles']['desk']])
+            ->args([new Reference(Pages::class), new Reference('form.factory'), new Reference(Loans::class), new Reference('translator'), new Reference('clock'), $config['roles']['desk']])
             ->tag('controller.service_arguments')
             ->public();
         $services->set(AdminController::class)

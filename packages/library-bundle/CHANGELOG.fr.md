@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b3d69ec371accce0a3a977cdc5af5bca35eaf55068aca93a1658e3da1cd2416 -->
+<!-- phil-dev source-sha256=e82f84917d3e47f1c4899525131446ed15141422ca97b7342ff2ff0340d7ff83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Un exemplaire qui a changé de mains pendant que le formulaire du comptoir était ouvert n'est plus repris à son nouveau
+  membre : la page dit « Le prêt a changé. Vérifiez l’exemplaire. » et garde ce qui a été saisi. `Loans::giveBack()`
+  prend le moment où le retour a commencé, `$seenAt`, et refuse un prêt plus récent avec la raison `changed`.
 
 ### Corrigé
 

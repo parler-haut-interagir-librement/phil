@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=614827175b9a8bf8a8547fc02808aed94124540879c1f3c9aabc1870487e6f0d -->
+<!-- phil-dev source-sha256=bbc3e9ab7d0167ce5f80fcaf8cb507a9117ab4e4ed674fe3829dd1d027a70c4a -->
 # Prêts
 
 `Loans` prête les exemplaires sur `phil/reservation` : chaque exemplaire est un `Bookable` d'une unité, toujours ouvert,
@@ -42,11 +42,17 @@ au plus. Il est refusé quand un autre prêt a réservé l'exemplaire après lui
 ```php
 $loans->giveBack('G-0042');                                          // the condition kept
 $loans->giveBack('G-0042', CopyCondition::Incomplete, 'Two tiles missing.');
+$loans->giveBack('G-0042', seenAt: $shownAt);                         // refused if it was lent again since
 $loans->lose($loan->id, 'Never came back.');                          // the copy withdrawn
 ```
 
 L'exemplaire qui est sorti revient par son code à barres, avec l'état où il se trouve et une note quand ils ont changé.
 Un exemplaire perdu clôt son prêt et est retiré.
+
+Un exemplaire repris à un autre comptoir peut repartir avec un autre membre pendant que le formulaire est ouvert.
+`$seenAt`, le moment où le retour a commencé, protège ce nouveau prêt : le retour est refusé comme `changed`, et rien
+n'est écrit. La page du comptoir l'envoie, dit que le prêt a changé sans nommer le membre, et garde ce qui a été saisi
+pour que le personnel vérifie l'exemplaire et renvoie le formulaire.
 
 ## Le membre
 
@@ -72,6 +78,7 @@ un code stable et `parameters` les nombres de son message — traduit dans le do
 | `overdue` | Le membre a un exemplaire en retard | |
 | `limit` | Le membre détient autant de prêts que permis | `max` |
 | `renewals` | Le prêt a été renouvelé autant de fois que permis | `max` |
+| `changed` | L'exemplaire a été prêté de nouveau depuis le début du retour | |
 
 Un exemplaire, un prêt ou un titre qui n'existe pas, ou un exemplaire qui n'est pas sorti, lève `NotFound` ; une valeur
 hors de ses bornes ou un changement que l'état du prêt interdit lève `InvalidLibraryData`.
