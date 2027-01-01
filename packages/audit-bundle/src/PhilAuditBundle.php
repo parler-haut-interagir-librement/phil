@@ -445,7 +445,7 @@ final class PhilAuditBundle extends AbstractBundle
                 throw new InvalidConfigurationException(\sprintf('phil_audit.feed.otlp.endpoint: %s', $invalidUrl->getMessage()), $invalidUrl->getCode(), previous: $invalidUrl);
             }
 
-            $services->set(OtlpLogExporter::class)->args([new Reference($feed['otlp']['http_client']), $feed['otlp']['endpoint'], $feed['otlp']['service_name'], $feed['otlp']['headers']]);
+            $services->set(OtlpLogExporter::class)->args([new Reference($feed['otlp']['http_client']), $feed['otlp']['endpoint'], $feed['otlp']['service_name'], $feed['otlp']['headers'], '$logger' => new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
             $exporter = OtlpLogExporter::class;
         }
 

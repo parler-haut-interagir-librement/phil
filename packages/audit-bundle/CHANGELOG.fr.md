@@ -18,6 +18,12 @@ La prochaine version est la 0.4.4-alpha.
 - Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.4.
 
+### Corrigé
+
+- `OtlpLogExporter` lit la réponse du collecteur : les faits qu'il refuse en répondant `200` sont inscrits au journal
+  comme une erreur, avec leur nombre, leur segment et la raison donnée. Ils manquaient au tableau de bord sans que rien
+  ne le dise. Le bundle exige maintenant `psr/log` et `ext-mbstring`.
+
 ## 0.4.3-alpha - 2026-12-29
 
 ### Modifié

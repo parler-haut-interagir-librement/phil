@@ -17,6 +17,12 @@ The next version is 0.4.4-alpha.
 - The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
   0.4.
 
+### Fixed
+
+- `OtlpLogExporter` reads the answer of the collector: the facts it rejects while answering `200` are logged as an
+  error, with their number, their segment and the reason given. They were lost to the dashboard without a word. The
+  bundle now requires `psr/log` and `ext-mbstring`.
+
 ## 0.4.3-alpha - 2026-12-29
 
 ### Changed

@@ -172,14 +172,14 @@ final class PhilAuditBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(OtlpLogExporter::class));
 
         $otlp = $this->load(['dispatch_bus' => 'messenger.bus.audit', 'feed' => ['name' => 'siem', 'batch' => 100, 'checkpoints' => 'app.places', 'otlp' => ['endpoint' => 'https://collector.internal:4318/v1/logs', 'service_name' => 'shop', 'headers' => ['Authorization' => 'Bearer t'], 'http_client' => 'app.http']]]);
-        self::assertEquals([new Reference('app.http'), 'https://collector.internal:4318/v1/logs', 'shop', ['Authorization' => 'Bearer t']], $otlp->getDefinition(OtlpLogExporter::class)->getArguments());
+        self::assertEquals([new Reference('app.http'), 'https://collector.internal:4318/v1/logs', 'shop', ['Authorization' => 'Bearer t'], '$logger' => new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $otlp->getDefinition(OtlpLogExporter::class)->getArguments());
         self::assertEquals([$port, new Reference(OtlpLogExporter::class), new Reference('app.places'), 'siem', 100], $otlp->getDefinition(DashboardFeed::class)->getArguments());
         self::assertFalse($otlp->hasDefinition(DbalFeedCheckpoints::class));
         self::assertEquals([new Reference(DashboardFeed::class)], $otlp->getDefinition(FeedOnRecorded::class)->getArguments());
         self::assertSame([['handles' => AuditRecorded::class]], $otlp->getDefinition(FeedOnRecorded::class)->getTag('messenger.message_handler'));
 
         $defaults = $this->load(['feed' => ['otlp' => ['endpoint' => 'https://collector.internal/v1/logs']]]);
-        self::assertEquals([new Reference('http_client'), 'https://collector.internal/v1/logs', 'symfony', []], $defaults->getDefinition(OtlpLogExporter::class)->getArguments());
+        self::assertEquals([new Reference('http_client'), 'https://collector.internal/v1/logs', 'symfony', [], '$logger' => new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $defaults->getDefinition(OtlpLogExporter::class)->getArguments());
 
         $one = $this->load(['feed' => ['json_lines' => '/var/log/facts.jsonl', 'batch' => 1]]);
         self::assertSame(1, $one->getDefinition(DashboardFeed::class)->getArgument(4));

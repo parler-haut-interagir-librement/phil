@@ -121,6 +121,10 @@ when the row has it. An answer other than 2xx, or none, throws `ExportFailed`. R
 (`max_redirects: 0`): a collector that answers `3xx` fails the batch, so that the facts and the headers, an
 authorization among them, never reach another host. The exporter needs `symfony/http-client` and `phil/url`.
 
+A collector may answer `200` and reject some records: the exporter logs an error with their number, their segment and
+the reason given, and does not send them again, as OTLP asks. The trail still holds them. Once the collector is fixed, a
+feed under another `name` sends everything again.
+
 The endpoint is read by `phil/url` as the container compiles, and a refused one stops it: `http` or `https`, a host
 name of two labels at least, such as `collector.internal`, or `localhost` for a collector beside the application. An
 address with a user name or a password, an IP address, or a single name such as a container's service name is

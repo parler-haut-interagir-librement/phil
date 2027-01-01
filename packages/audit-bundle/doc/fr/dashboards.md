@@ -127,6 +127,10 @@ faits sous `phil.audit.*` : `phil.audit.segment`, `phil.audit.sequence` (un enti
 échouer le lot, de sorte que les faits et les en-têtes, une autorisation comprise, n'atteignent jamais un autre hôte.
 L'exportateur a besoin de `symfony/http-client` et de `phil/url`.
 
+Un collecteur peut répondre `200` et refuser des enregistrements : l'exportateur inscrit une erreur avec leur nombre,
+leur segment et la raison donnée, et ne les renvoie pas, comme le demande OTLP. Le journal d'audit les garde. Une fois
+le collecteur corrigé, une alimentation sous un autre `name` renvoie tout.
+
 Le point de terminaison est lu par `phil/url` pendant la compilation du conteneur, et un point refusé l'arrête :
 `http` ou `https`, un nom d'hôte d'au moins deux étiquettes, comme `collector.internal`, ou `localhost` pour un
 collecteur à côté de l'application. Une adresse avec un nom d'utilisateur ou un mot de passe, une adresse IP, ou un
