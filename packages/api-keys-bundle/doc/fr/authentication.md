@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49a40220435fea3563c30794ae7124f7ac852af0fe985f1cf0e61571784823e8 -->
+<!-- phil-dev source-sha256=cab065c42dfe3b7b62dbcf7278c678469fe8c6d3ab59eb328b7915dd4c91306f -->
 # Authentification et portées
 
 ## Le pare-feu
@@ -123,7 +123,8 @@ $this->denyAccessUnlessGranted(ScopeVoter::ATTRIBUTE, 'projects:write');
 
 Une requête authentifiée autrement que par un jeton personnel (une session, un jeton d'accès d'un autre gestionnaire)
 est refusée, à moins que `other_authentications: true` laisse passer tout utilisateur connecté. Une requête sans
-personne de connecté est toujours refusée.
+personne de connecté est toujours refusée. Le *voter* donne la raison de son vote au profileur ; le visiteur ne la lit
+jamais.
 
 Comme les portées sont dans `oauth2_scope`, l'attribut `OAUTH2_SCOPE(projects:write)` de Symfony fonctionne aussi, avec
 `#[IsGranted]`; son refus reçoit du pare-feu la réponse avec le défi `insufficient_scope`.

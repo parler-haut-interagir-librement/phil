@@ -132,7 +132,7 @@ The template is given `tokens`, `partial` (whether revoked or expired tokens are
 asked for), `revoked`, `now`, `scope_labels` (the label key of each
 scope) and `scope_domain`. The HTML is classless — tables, forms, buttons, `<time>` — with the `isStack`, `isNarrow`,
 `isMuted` and `isVisuallyHidden` classes of phil-ux; the status messages have `role="status"`, the one of a token not created `role="alert"`, and each revoke button
-names its token for screen readers.
+names its token, its creation date and its identifier for screen readers.
 
 ## The translations
 

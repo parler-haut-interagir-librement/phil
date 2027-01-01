@@ -213,6 +213,25 @@ final class ApiKeysBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testTwoTokensOfTheSameNameHaveTwoRevokeButtons(): void
+    {
+        $tokens = self::getContainer()->get(ApiTokens::class);
+        self::assertInstanceOf(ApiTokens::class, $tokens);
+        $ids = [
+            $tokens->create('alice', 'Deploy', ['projects:read'])->token->id(),
+            $tokens->create('alice', 'Deploy', ['projects:read'])->token->id(),
+        ];
+
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
+        $names = $this->client->request('GET', '/account/tokens/')->filter('td button')->each(static fn (Crawler $button): string => $button->text());
+
+        self::assertCount(2, array_unique($names));
+
+        foreach ($names as $name) {
+            self::assertMatchesRegularExpression('/^Révoquer Deploy, créé le \d{4}-\d\d-\d\d \d\d:\d\d, identifiant ('.implode('|', $ids).')$/Du', $name);
+        }
+    }
+
     public function testAnOrganizationsTokenOpensTheApiAsTheOrganization(): void
     {
         $tokens = self::getContainer()->get(ApiTokens::class);

@@ -73,7 +73,7 @@
                                 {%- if token.isActiveAt(now) %}
                                     <form method="post" action="{{ typed_owner|default(false) ? path('phil_api_keys_owner_revoke', {ownerType: owner.type, owner: owner.id, id: token.id}) : path('phil_api_keys_revoke', {id: token.id}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token('phil_api_keys_revoke_' ~ token.id) }}">
-                                        <button type="submit">{{ 'api_keys.list.revoke'|trans }}<span class="isVisuallyHidden"> {{ token.name }}</span></button>
+                                        <button type="submit">{{ 'api_keys.list.revoke'|trans }}<span class="isVisuallyHidden"> {{ 'api_keys.list.revoke_which'|trans({'%name%': token.name, '%date%': token.createdAt|date('Y-m-d H:i'), '%id%': token.id}) }}</span></button>
                                     </form>
                                 {%- endif %}
                             </td>

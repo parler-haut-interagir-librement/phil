@@ -48,11 +48,17 @@ final class ScopeVoter extends Voter
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         if (!$token->hasAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE)) {
-            return $this->otherAuthentications && $token->getUser() instanceof UserInterface;
+            $allowed = $this->otherAuthentications && $token->getUser() instanceof UserInterface;
+            $vote?->addReason($allowed ? 'Another authentication is let through.' : 'The request is not authenticated by an API token.');
+
+            return $allowed;
         }
 
         $scopes = $token->hasAttribute(AccessTokenAuthenticator::SCOPE_ATTRIBUTE) ? $token->getAttribute(AccessTokenAuthenticator::SCOPE_ATTRIBUTE) : null;
 
-        return \is_array($scopes) && \in_array($subject, $scopes, true);
+        $allowed = \is_array($scopes) && \in_array($subject, $scopes, true);
+        $vote?->addReason(\sprintf($allowed ? 'The token holds the scope "%s".' : 'The token does not hold the scope "%s".', $subject));
+
+        return $allowed;
     }
 }

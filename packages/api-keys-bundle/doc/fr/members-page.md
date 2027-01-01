@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8be3a575c85d1d581e638c073bc3ada34a0223189478b6d2907b746ca3832fa4 -->
+<!-- phil-dev source-sha256=497bcb97e53e101f8e3dbd6865f91a924ab5974955bca0e8c4060a03aa58c10a -->
 # La page des membres
 
 Une page où un membre connecté liste ses jetons, en crée un (son texte montré une fois, dans la réponse au formulaire)
@@ -134,7 +134,7 @@ sont les jetons), `typed_owner` (si la page est celle d'un autre propriétaire p
 `revoked`, `now`, `scope_labels` (la clé de libellé de chaque
 portée) et `scope_domain`. Le HTML est sans classe (tableaux, formulaires, boutons, `<time>`), avec les classes
 `isStack`, `isNarrow`, `isMuted` et `isVisuallyHidden` de phil-ux. Les messages d'état portent `role="status"`, celui d'un jeton non créé `role="alert"`, et
-chaque bouton de révocation nomme son jeton pour les lecteurs d'écran.
+chaque bouton de révocation nomme son jeton, sa date de création et son identifiant pour les lecteurs d'écran.
 
 ## Les traductions
 
