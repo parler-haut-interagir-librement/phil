@@ -42,11 +42,14 @@ final class ShownAddress
 
     /**
      * A text, such as the message of a transport error, with each address in it shown so, on one line.
+     *
+     * An apostrophe may belong to an address: it ends one only when another opened it, and no more of the address
+     * follows.
      */
     public static function in(string $text): string
     {
         return (string) preg_replace_callback(
-            '~\b[a-z][a-z0-9+.\-]*+://[^\s"\'<>]++~i',
+            '~(?<quote>(?<=\'))?\b[a-z][a-z0-9+.\-]*+://(?:[^\s"\'<>]|(?(quote)\'(?![\s"<>]|[.,;:!?)\]]*+(?:\s|$))|\'))++~i',
             static fn (array $match): string => self::of($match[0]),
             (string) preg_replace('/[\x00-\x1F\x7F]++/', ' ', $text),
         );

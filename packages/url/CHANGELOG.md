@@ -6,6 +6,15 @@ All notable changes to `phil/url` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Fixed
+
+- `ShownAddress::in()` hides the whole of an address that holds an apostrophe, as `https://example.com/l'agenda?key=…`:
+  it stopped there, and left what followed, a key included, in the message or the log.
+
 ## 0.3.1-alpha - 2026-12-26
 
 ### Changed
