@@ -17,8 +17,8 @@ use SensitiveParameter;
  * usage of the same secret keeps for the same address.
  *
  * No algorithm prefix, unlike the sealed formats (DM-1): a digest is a lookup pseudonym compared for equality, and a
- * new algorithm means recomputing every digest under it, not reading the old ones beside it. A replaced secret is read:
- * the digests under it name entries whose addresses are no longer known in clear to recompute them.
+ * new algorithm means recomputing every digest under it, not reading the old ones beside it. A replaced secret is read
+ * too, until `phil:forms:rekey-addresses` recomputed the digests under it.
  */
 final readonly class HmacEmailDigester implements EmailDigester, PreviousEmailDigests
 {

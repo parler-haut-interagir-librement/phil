@@ -72,6 +72,18 @@ too. Keep an old key as long as the longest retention of your forms. `digest_key
 that secret changes this key too. Without the old key, a request by address finds nothing of what was kept before, and an
 erasure still says it is done.
 
+To drop the old key at once, after a leak for instance, recompute what was kept under it:
+
+```bash
+bin/console phil:forms:rekey-addresses           # counts, writes nothing
+bin/console phil:forms:rekey-addresses --write
+```
+
+Each digest is recomputed from the address the entry holds, sealed or not, and only when the kept digest is that
+address's under a key of the configuration. When the command succeeds, remove `previous_digest_keys`. It fails while an
+entry is left that no key explains, or whose sealed values do not open: keep the old keys until those entries are
+deleted. Deploy the new key everywhere first: a server still on the old one keeps writing under it.
+
 An `EmailDigester` of your own implements `PreviousEmailDigests` as well to do the same.
 
 ## The same page sent twice

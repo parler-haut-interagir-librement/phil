@@ -9,6 +9,7 @@ use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\TokenHasher;
 use Phil\FormLogic\Logic\FormLogic;
+use Phil\FormsBundle\Application\AddressRekeying;
 use Phil\FormsBundle\Application\Contract\LinkRecords;
 use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
@@ -19,6 +20,7 @@ use Phil\FormsBundle\Application\SealedValues;
 use Phil\FormsBundle\Application\SentKeys;
 use Phil\FormsBundle\Application\Submissions;
 use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
+use Phil\FormsBundle\Domain\Contract\AddressDigests;
 use Phil\FormsBundle\Domain\Contract\AttachmentStore;
 use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
@@ -31,6 +33,7 @@ use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
 use Phil\FormsBundle\Infrastructure\AccessLinks\InvitationRecords;
 use Phil\FormsBundle\Infrastructure\AccessLinks\LinkSchemaListener;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
+use Phil\FormsBundle\Infrastructure\Console\RekeyAddressesCommand;
 use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
 use Phil\FormsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineAbandonmentCounts;
@@ -111,6 +114,7 @@ final class FormsServices
         $container->register(HmacEmailDigester::class, HmacEmailDigester::class)->setArguments([$config['digest_key'], $config['previous_digest_keys']]);
         $container->register(SentKeys::class, SentKeys::class)->setArguments([$config['digest_key']]);
         $container->setAlias(SentForms::class, DoctrineFormRepository::class);
+        $container->setAlias(AddressDigests::class, DoctrineFormRepository::class);
         $digester = new Reference(HmacEmailDigester::class);
         $container->register(SealedValues::class, SealedValues::class)->setArguments([$sealer])->setPublic(true);
 
@@ -186,6 +190,7 @@ final class FormsServices
         if (class_exists(Command::class)) {
             $container->register(PurgeEntriesCommand::class, PurgeEntriesCommand::class)->setArguments([new Reference(Retention::class), new Reference(EntryAttachments::class)])->addTag('console.command');
             $container->register(RereadWebhooksCommand::class, RereadWebhooksCommand::class)->setArguments([new Reference(FormRepository::class)])->addTag('console.command');
+            $container->register(RekeyAddressesCommand::class, RekeyAddressesCommand::class)->setArguments([new Definition(AddressRekeying::class, [new Reference(AddressDigests::class), $digester, new Reference(SealedValues::class)])])->addTag('console.command');
         }
     }
 

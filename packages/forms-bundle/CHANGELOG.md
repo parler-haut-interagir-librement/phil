@@ -18,6 +18,9 @@ The next version is 0.6.0-alpha.
 - `previous_digest_keys` keeps the keys `digest_key` replaced, so that access and erasure requests by address still find
   the entries kept under them. `digest_key` is `kernel.secret` by default: changing that secret made those requests find
   nothing, and an erasure said it was done.
+- `phil:forms:rekey-addresses` recomputes under `digest_key` the digests kept under the previous keys, from the address
+  each entry holds: the old key can leave the configuration at once, after a leak for instance. See
+  [Changing the key](doc/entries.md#changing-the-key-of-the-addresses).
 - An access or erasure request whose subject is `guest:` and an address reaches only the entries of visitors, never those
   of an account whose identifier is that address. The default `GuestSubjects` of `phil/privacy-bundle` still gives the
   bare address: see [Entries](doc/entries.md#a-visitor-whose-address-is-an-accounts-identifier).

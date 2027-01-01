@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56d34aa30da3ff859e7969fc192b8b0e1de0ef9f55093ae4dc391d080362855a -->
+<!-- phil-dev source-sha256=7afa7d2ba48a299cbe2c6e1a94f32e2c213222d83f160aaee733c2a45b29015a -->
 # Entrées et conservation
 
 ## Ce qui est conservé
@@ -75,6 +75,19 @@ Les nouvelles entrées sont conservées sous `digest_key` ; les demandes d'accè
 celles conservées sous les clés d'avant. Gardez une ancienne clé aussi longtemps que la plus longue conservation de vos
 formulaires. `digest_key` vaut `kernel.secret` par défaut : changer ce secret change aussi cette clé. Sans l'ancienne
 clé, une demande par adresse ne trouve rien de ce qui était conservé avant, et un effacement se dit quand même fait.
+
+Pour retirer l'ancienne clé tout de suite, après une fuite par exemple, recalculez ce qui était conservé sous elle :
+
+```bash
+bin/console phil:forms:rekey-addresses           # counts, writes nothing
+bin/console phil:forms:rekey-addresses --write
+```
+
+Chaque empreinte est recalculée à partir de l'adresse que porte l'entrée, scellée ou non, et seulement quand l'empreinte
+conservée est celle de cette adresse sous une clé de la configuration. Quand la commande réussit, retirez
+`previous_digest_keys`. Elle échoue tant qu'il reste une entrée qu'aucune clé n'explique, ou dont les valeurs scellées
+ne s'ouvrent pas : gardez les anciennes clés jusqu'à la suppression de ces entrées. Déployez d'abord la nouvelle clé
+partout : un serveur resté à l'ancienne continue d'écrire sous elle.
 
 Un `EmailDigester` à vous implémente aussi `PreviousEmailDigests` pour faire de même.
 

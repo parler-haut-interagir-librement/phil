@@ -14,7 +14,8 @@ What changes from one minor version of `phil/forms-bundle` to the next, and what
    `about(string $subject, string ...$emailDigests): array`. An entry sent without an identifier is found by any of them;
    without a digest, only the identifier is looked up. A call with one digest is unchanged.
 3. **If `kernel.secret` or `digest_key` changed** while entries were kept, put the key before in
-   `previous_digest_keys`: the requests by address find those entries again. See
+   `previous_digest_keys`: the requests by address find those entries again. `phil:forms:rekey-addresses --write` then
+   recomputes their digests, and the old key can leave. See
    [Changing the key](doc/entries.md#changing-the-key-of-the-addresses).
 4. **If your application has its own copy of `_form.html.twig`**, show `replayed`, true when the page was already sent:
 
