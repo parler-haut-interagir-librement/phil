@@ -182,6 +182,11 @@ final class ValueObjectsTest extends TestCase
         new ExpectedTask('a b', 60);
     }
 
+    public function testASummaryKeepsItsNoBreakSpaces(): void
+    {
+        self::assertSame("En retard\u{A0}: a\u{202F}; b", CheckOutcome::up("En  retard\u{A0}:\n a\u{202F}; b ")->summary);
+    }
+
     public function testTheStatusOfATask(): void
     {
         $task = new ExpectedTask('backup', 60);

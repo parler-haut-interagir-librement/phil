@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=707e9db9e0ea4d9701fcc4fc8f4862c8cd5005a488c3aa91169bd4ec632cc51d -->
+<!-- phil-dev source-sha256=e607ed3e977dd474bef21da23ea19528179f2dc7bea53a4869e9a9f9110f3b34 -->
 # Référence
 
 ## Classes
@@ -26,6 +26,7 @@
 | `…\Application\Contract\QueueWaitReader` | Lit l'attente d'un transport : `wait()` |
 | `…\Application\HealthChecker` | Exécute et chronomètre les vérifications : `report()` |
 | `…\Application\IncidentThresholds` | Confirme un résultat d'après la série de sa vérification : `confirm()` |
+| `…\Application\Summaries` | Les résumés des vérifications du bundle dans une langue : `say()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()` : les tâches signalées par une ronde ; `LOCK_PREFIX`, le préfixe du nom du verrou d'une tâche |
 | `…\Application\Maintenance` | `enable()`, `disable()`, `current()` |
@@ -107,4 +108,4 @@ Quand EasyAdminBundle est enregistré, `#[AdminRoute]` ajoute `<dashboard>_queue
 
 | Domaine | Ce qu'il contient |
 |---|---|
-| `phil_monitoring` | Les textes de la page des files d'attente et le libellé de son lien de menu, en anglais et en français |
+| `phil_monitoring` | Les textes de la page des files d'attente, l'étiquette de son lien de menu et les résumés des vérifications de santé, en anglais et en français |

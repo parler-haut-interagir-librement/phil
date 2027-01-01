@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /*
- * The page of the Messenger queues and its link in an EasyAdmin menu, in French.
+ * The page of the Messenger queues, its link in an EasyAdmin menu and the summaries of the health
+ * checks, in French.
  */
 return [
     'menu.queues' => 'Files d’attente Messenger',
@@ -30,4 +31,28 @@ return [
     'failed.actions' => 'Actions',
     'failed.retry' => 'Réessayer',
     'failed.remove' => 'Retirer',
+    'check.answers' => 'Répond.',
+    'check.value_refused' => 'Refuse d’enregistrer une valeur.',
+    'check.value_kept' => 'Garde une valeur.',
+    'check.value_lost' => 'Perd la valeur enregistrée.',
+    'check.file_kept' => 'Garde un fichier.',
+    'check.file_lost' => 'Perd le fichier écrit.',
+    'check.directory_missing' => 'Absent.',
+    'check.directory_read_only' => 'Non accessible en écriture.',
+    'check.directory_writable' => 'Accessible en écriture.',
+    'check.directory_nearly_full' => 'Accessible en écriture, %free% Mo libres, sous le seuil de %threshold%.',
+    'check.directory_free_space' => 'Accessible en écriture, %free% Mo libres.',
+    'check.messages_not_counted' => 'Ne sait pas compter ses messages.',
+    'check.messages_over' => 'Messages en attente : %count%, au-delà de %threshold%.',
+    'check.messages_waiting' => 'Messages en attente : %count%.',
+    'check.wait_none' => 'Aucun message dû.',
+    'check.wait' => 'Plus ancien message envoyé il y a %age% s%too_old%, plus grand retard de %delay% s%too_late%.',
+    'check.wait_over' => ' (plus de %threshold% s)',
+    'check.tasks_late' => 'En retard : %tasks%.',
+    'check.tasks_ahead' => 'En avance sur l’horloge : %tasks%.',
+    'check.tasks_on_time' => 'Tâches déclarées : %count%, aucune en retard.',
+    'check.failed' => 'La vérification a échoué avec %exception%.',
+    'incident.failing' => 'En échec, %count% sur %threshold%',
+    'incident.recovering' => 'Reprise, %count% sur %threshold%',
+    'incident.with_summary' => '%state% : %summary%',
 ];

@@ -7,6 +7,7 @@ namespace Phil\MonitoringBundle\Application\Check;
 use Override;
 use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Phil\MonitoringBundle\Application\Queue\QueueWait;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 
@@ -22,6 +23,7 @@ final readonly class QueueWaitCheck implements HealthCheck
         private string $name,
         private ?int $maxDelay = null,
         private ?int $maxAge = null,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -37,12 +39,12 @@ final readonly class QueueWaitCheck implements HealthCheck
         $wait = $this->reader->wait();
 
         if (!$wait instanceof QueueWait) {
-            return CheckOutcome::up('No message due.');
+            return CheckOutcome::up($this->summaries->say('check.wait_none'));
         }
 
         $tooOld = $this->excess($wait->oldestAge, $this->maxAge);
         $tooLate = $this->excess($wait->longestDelay, $this->maxDelay);
-        $summary = \sprintf('Oldest message sent %d s ago%s, most overdue late by %d s%s.', $wait->oldestAge, $tooOld, $wait->longestDelay, $tooLate);
+        $summary = $this->summaries->say('check.wait', ['%age%' => $wait->oldestAge, '%too_old%' => $tooOld, '%delay%' => $wait->longestDelay, '%too_late%' => $tooLate]);
 
         return '' === $tooOld && '' === $tooLate ? CheckOutcome::up($summary) : CheckOutcome::degraded($summary);
     }
@@ -52,6 +54,6 @@ final readonly class QueueWaitCheck implements HealthCheck
      */
     private function excess(int $seconds, ?int $threshold): string
     {
-        return null !== $threshold && $seconds > $threshold ? \sprintf(', over %d s', $threshold) : '';
+        return null !== $threshold && $seconds > $threshold ? $this->summaries->say('check.wait_over', ['%threshold%' => $threshold]) : '';
     }
 }

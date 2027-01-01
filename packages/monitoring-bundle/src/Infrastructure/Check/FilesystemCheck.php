@@ -6,6 +6,7 @@ namespace Phil\MonitoringBundle\Infrastructure\Check;
 
 use Closure;
 use Override;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 
@@ -25,6 +26,7 @@ final readonly class FilesystemCheck implements HealthCheck
         private string $name,
         private ?int $minFreeMegabytes = null,
         private Closure $freeSpace = disk_free_space(...),
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -40,23 +42,23 @@ final readonly class FilesystemCheck implements HealthCheck
         clearstatcache(true, $this->directory);
 
         if (!is_dir($this->directory)) {
-            return CheckOutcome::down('Missing.');
+            return CheckOutcome::down($this->summaries->say('check.directory_missing'));
         }
 
         if (!is_writable($this->directory)) {
-            return CheckOutcome::down('Not writable.');
+            return CheckOutcome::down($this->summaries->say('check.directory_read_only'));
         }
 
         if (null === $this->minFreeMegabytes) {
-            return CheckOutcome::up('Writable.');
+            return CheckOutcome::up($this->summaries->say('check.directory_writable'));
         }
 
         $free = intdiv((int) ($this->freeSpace)($this->directory), self::MEGABYTE);
 
         if ($free < $this->minFreeMegabytes) {
-            return CheckOutcome::degraded(\sprintf('Writable, %d MB free, under %d.', $free, $this->minFreeMegabytes));
+            return CheckOutcome::degraded($this->summaries->say('check.directory_nearly_full', ['%free%' => $free, '%threshold%' => $this->minFreeMegabytes]));
         }
 
-        return CheckOutcome::up(\sprintf('Writable, %d MB free.', $free));
+        return CheckOutcome::up($this->summaries->say('check.directory_free_space', ['%free%' => $free]));
     }
 }

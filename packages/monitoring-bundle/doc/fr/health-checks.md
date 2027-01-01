@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5338c5a48e372a51b8af9b4221b8eff10ba0d3b12816086960985c426f841921 -->
+<!-- phil-dev source-sha256=e9604c55915ee758d8e92f56146c2c441037d4691a8f4d0c0646b7f778823502 -->
 # Vérifications de santé
 
 ## Les vérifications du bundle
@@ -60,6 +60,10 @@ de son nom : un pool partagé par chaque serveur, et qui n'évince rien. Une sé
 rouvre qu'après autant d'échecs que le seuil. Un pool en panne est journalisé, et la ronde rapportée telle qu'elle s'est
 exécutée. À 1 et 1, les valeurs par défaut, rien n'est gardé et chaque ronde est rapportée telle qu'elle s'est
 exécutée.
+
+Les résumés sont pour les personnes, dans la langue par défaut du site, `kernel.default_locale`, en anglais ou en
+français, et en anglais pour une autre : un moniteur lit `status`, jamais `summary`. Une vérification à vous écrit
+elle-même son résumé ; seuls `Failing` et `Recovering` devant lui sont traduits.
 
 ## Les points de terminaison des moniteurs
 

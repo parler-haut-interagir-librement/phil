@@ -29,6 +29,7 @@ final readonly class HealthChecker
         private ClockInterface $clock,
         private ?LoggerInterface $logger = null,
         private ?IncidentThresholds $thresholds = null,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -53,7 +54,7 @@ final readonly class HealthChecker
             $outcome = $check->check();
         } catch (Throwable $throwable) {
             $this->logger?->error('The health check {check} failed.', ['check' => $check->name(), 'exception' => $throwable]);
-            $outcome = CheckOutcome::down(\sprintf('The check failed with %s.', substr((string) strrchr('\\'.$throwable::class, '\\'), 1)));
+            $outcome = CheckOutcome::down($this->summaries->say('check.failed', ['%exception%' => substr((string) strrchr('\\'.$throwable::class, '\\'), 1)]));
         }
 
         return new CheckResult($check->name(), $outcome, $this->elapsed($start));

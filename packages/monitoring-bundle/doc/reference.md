@@ -25,6 +25,7 @@
 | `…\Application\Contract\QueueWaitReader` | Reads the wait of one transport: `wait()` |
 | `…\Application\HealthChecker` | Runs and times the checks: `report()` |
 | `…\Application\IncidentThresholds` | Confirms a result against the streak of its check: `confirm()` |
+| `…\Application\Summaries` | The summaries of the checks of the bundle in a language: `say()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()`: the tasks alerted by a round; `LOCK_PREFIX`, the prefix of the name of the lock of a task |
 | `…\Application\Maintenance` | `enable()`, `disable()`, `current()` |
@@ -106,4 +107,4 @@ With EasyAdminBundle registered, `#[AdminRoute]` adds `<dashboard>_queues_index`
 
 | Domain | What it holds |
 |---|---|
-| `phil_monitoring` | The texts of the page of the queues and the label of its menu link, in English and French |
+| `phil_monitoring` | The texts of the page of the queues, the label of its menu link and the summaries of the health checks, in English and French |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0ad26ceb23c9f22af871f42ec56076ab791e1f4512291cff51a9d6480f19651 -->
+<!-- phil-dev source-sha256=f3e5b17cce05253e5771bf8bb41cd5f7aa3fcd7e0b2588608ad01acb1298fdb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,9 @@ La prochaine version est la 0.7.0-alpha.
   battement, et `deliveries()` et `markDelivered()` sont nouvelles. Un stockage à vous est à adapter : voir [Points
   d'extension](doc/fr/extension-points.md#le-stockage-des-battements). Un retard déjà signalé au moment de la mise à
   niveau l'est une fois de plus.
+- Les résumés des vérifications de santé, et `Failing` et `Recovering` devant eux, sont écrits dans la langue par
+  défaut du site, en anglais ou en français. Un moniteur qui cherche l'un de ces textes est à adapter ; les états ne
+  changent pas.
 
 ### Corrigé
 

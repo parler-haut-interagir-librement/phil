@@ -6,6 +6,7 @@ namespace Phil\MonitoringBundle\Application\Check;
 
 use Override;
 use Phil\MonitoringBundle\Application\Heartbeats;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\Status\HeartbeatState;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
@@ -20,6 +21,7 @@ final readonly class HeartbeatsCheck implements HealthCheck
 
     public function __construct(
         private Heartbeats $heartbeats,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -45,12 +47,15 @@ final readonly class HeartbeatsCheck implements HealthCheck
             }
         }
 
-        $summary = trim(([] === $late ? '' : \sprintf('Late: %s. ', implode(', ', $late))).([] === $ahead ? '' : \sprintf('Ahead of the clock: %s.', implode(', ', $ahead))));
+        $summaries = [
+            ...([] === $late ? [] : [$this->summaries->say('check.tasks_late', ['%tasks%' => implode(', ', $late)])]),
+            ...([] === $ahead ? [] : [$this->summaries->say('check.tasks_ahead', ['%tasks%' => implode(', ', $ahead)])]),
+        ];
 
-        if ('' !== $summary) {
-            return CheckOutcome::degraded($summary);
+        if ([] !== $summaries) {
+            return CheckOutcome::degraded(implode(' ', $summaries));
         }
 
-        return CheckOutcome::up(\sprintf('%d tasks, none late.', \count($statuses)));
+        return CheckOutcome::up($this->summaries->say('check.tasks_on_time', ['%count%' => \count($statuses)]));
     }
 }

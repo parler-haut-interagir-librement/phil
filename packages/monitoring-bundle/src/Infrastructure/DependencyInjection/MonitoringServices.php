@@ -16,6 +16,7 @@ use Phil\MonitoringBundle\Application\Maintenance;
 use Phil\MonitoringBundle\Application\Message\WatchHeartbeats;
 use Phil\MonitoringBundle\Application\Monitoring;
 use Phil\MonitoringBundle\Application\Queue\Queues;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\CheckStreakStore;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\Contract\HeartbeatStore;
@@ -79,13 +80,16 @@ final class MonitoringServices
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $container->registerForAutoconfiguration(HealthCheck::class)->addTag(self::HEALTH_CHECK_TAG);
 
+        $container->register(Summaries::class, Summaries::class)
+            ->setArguments([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE), '%kernel.default_locale%']);
+
         self::heartbeats($container, $config['heartbeats'], $pool, $clock, $logger);
         self::checks($container, $config['health']);
         self::maintenance($container, $config['maintenance'], $pool, $clock);
         $waitReaders = self::queueWait($container, $config['queue_wait'], $clock);
 
         $container->register(HealthChecker::class, HealthChecker::class)
-            ->setArguments([new TaggedIteratorArgument(self::HEALTH_CHECK_TAG), $clock, $logger, self::thresholds($container, $config['health'], $pool, $logger)]);
+            ->setArguments([new TaggedIteratorArgument(self::HEALTH_CHECK_TAG), $clock, $logger, self::thresholds($container, $config['health'], $pool, $logger), new Reference(Summaries::class)]);
         $container->register(Monitoring::class, Monitoring::class)
             ->setArguments([new Reference(HealthChecker::class), new Reference(Heartbeats::class), new Reference(Maintenance::class)]);
         $container->setAlias(MonitoringStatus::class, Monitoring::class)->setPublic(true);
@@ -144,7 +148,7 @@ final class MonitoringServices
         $container->register(CacheCheckStreakStore::class, CacheCheckStreakStore::class)->setArguments([$pool]);
         $container->setAlias(CheckStreakStore::class, CacheCheckStreakStore::class);
         $container->register(IncidentThresholds::class, IncidentThresholds::class)
-            ->setArguments([new Reference(CheckStreakStore::class), $config['consecutive_failures'], $config['consecutive_successes'], $logger]);
+            ->setArguments([new Reference(CheckStreakStore::class), $config['consecutive_failures'], $config['consecutive_successes'], $logger, new Reference(Summaries::class)]);
 
         return new Reference(IncidentThresholds::class);
     }
@@ -194,7 +198,7 @@ final class MonitoringServices
 
         if ([] !== $tasks) {
             $container->register(HeartbeatsCheck::class, HeartbeatsCheck::class)
-                ->setArguments([new Reference(Heartbeats::class)])
+                ->setArguments([new Reference(Heartbeats::class), new Reference(Summaries::class)])
                 ->addTag(self::HEALTH_CHECK_TAG);
         }
     }
@@ -257,6 +261,7 @@ final class MonitoringServices
     {
         $container->register('phil_monitoring.check.'.$arguments[1], $class)
             ->setArguments($arguments)
+            ->setArgument('$summaries', new Reference(Summaries::class))
             ->addTag(self::HEALTH_CHECK_TAG);
     }
 

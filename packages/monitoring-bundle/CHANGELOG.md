@@ -23,6 +23,9 @@ The next version is 0.7.0-alpha.
   `deliveries()` and `markDelivered()` are new. A store of your own is to be adapted: see [Extension
   points](doc/extension-points.md#the-heartbeat-store). A lateness already alerted when you upgrade is alerted once
   more.
+- The summaries of the health checks, and `Failing` and `Recovering` before them, are written in the default language
+  of the site, in English or French. A monitor that looks for one of these texts is to be adapted; the statuses do not
+  change.
 
 ### Fixed
 

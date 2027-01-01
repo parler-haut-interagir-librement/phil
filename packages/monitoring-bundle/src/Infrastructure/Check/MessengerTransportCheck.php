@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Infrastructure\Check;
 
 use Override;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
@@ -19,6 +20,7 @@ final readonly class MessengerTransportCheck implements HealthCheck
         private object $receiver,
         private string $name,
         private ?int $maxMessages = null,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -32,15 +34,15 @@ final readonly class MessengerTransportCheck implements HealthCheck
     public function check(): CheckOutcome
     {
         if (!$this->receiver instanceof MessageCountAwareInterface) {
-            return CheckOutcome::up('Cannot count its messages.');
+            return CheckOutcome::up($this->summaries->say('check.messages_not_counted'));
         }
 
         $count = $this->receiver->getMessageCount();
 
         if (null !== $this->maxMessages && $count > $this->maxMessages) {
-            return CheckOutcome::degraded(\sprintf('%d messages waiting, over %d.', $count, $this->maxMessages));
+            return CheckOutcome::degraded($this->summaries->say('check.messages_over', ['%count%' => $count, '%threshold%' => $this->maxMessages]));
         }
 
-        return CheckOutcome::up(\sprintf('%d messages waiting.', $count));
+        return CheckOutcome::up($this->summaries->say('check.messages_waiting', ['%count%' => $count]));
     }
 }

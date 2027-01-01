@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Infrastructure\Check;
 
 use Override;
+use Phil\MonitoringBundle\Application\Summaries;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 use Psr\Cache\CacheItemPoolInterface;
@@ -20,6 +21,7 @@ final readonly class CachePoolCheck implements HealthCheck
     public function __construct(
         private CacheItemPoolInterface $pool,
         private string $name,
+        private Summaries $summaries = new Summaries(),
     ) {
     }
 
@@ -36,12 +38,12 @@ final readonly class CachePoolCheck implements HealthCheck
         $key = self::KEY_PREFIX.$token;
 
         if (!$this->pool->save($this->pool->getItem($key)->set($token)->expiresAfter(60))) {
-            return CheckOutcome::down('Refuses to save a value.');
+            return CheckOutcome::down($this->summaries->say('check.value_refused'));
         }
 
         $kept = $this->pool->getItem($key)->get();
         $this->pool->deleteItem($key);
 
-        return $token === $kept ? CheckOutcome::up('Keeps a value.') : CheckOutcome::down('Loses the value it saved.');
+        return $token === $kept ? CheckOutcome::up($this->summaries->say('check.value_kept')) : CheckOutcome::down($this->summaries->say('check.value_lost'));
     }
 }
