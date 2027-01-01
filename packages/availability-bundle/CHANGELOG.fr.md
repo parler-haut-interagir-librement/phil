@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94ed8913e77a66d403273a5f92b53aee20c51f31fd791d9b9d5fc9c983710bee -->
+<!-- phil-dev source-sha256=26bda83327af8991bd538b8c91d530af0d9ee220036ddfca07f66083706eb5a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,15 +6,6 @@
 Tous les changements notables de `phil/availability-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
-
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
-
-### Modifié
-
-- Les exigences de développement acceptent `phil/calendar-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, en plus de 0.5.
 
 ## 0.1.0-alpha - 2027-01-01
 
