@@ -51,6 +51,7 @@ abstract class UpgradeTestCase extends TestCase
         $connection = $manager->getConnection();
         $connection->executeStatement('DROP TABLE phil_directory_listing_dimension');
         $connection->executeStatement('DROP TABLE phil_directory_listing');
+        $connection->executeStatement('DROP TABLE phil_directory_claim');
 
         foreach ($this->statements($this->read(\dirname(__DIR__).'/Fixture/listings-0.4.'.$this->platform().'.sql')) as $statement) {
             $connection->executeStatement($statement);

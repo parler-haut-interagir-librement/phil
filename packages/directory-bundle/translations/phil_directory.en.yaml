@@ -35,3 +35,55 @@ phil_directory:
     closed_mark: (closed)
     closed_since: "Closed since %date%."
     closed_later: "The closing date is still to come."
+    slug_taken: "Another listing already has this address. Choose another one."
+    words_empty: "Write a few words."
+    words_long: "This text is at most %max% characters."
+    words_unreadable: "This text holds characters that cannot be read."
+    refuse: Refuse this version
+    refusal_reason: Why this version is not published
+    refusal_help: The author and the editors of the listing read it on its pages.
+    refused: "This version was not published (%date%)"
+    refused_next: "Edit the listing to propose it again."
+    confirm: Everything is up to date
+    confirmed: "Confirmed on %date%."
+    confirmed_never: "No one has confirmed yet that this listing is up to date."
+    hidden: "The moderation hid this listing: only its author, its editors and the administrators see it."
+    claim: This listing is mine
+    claim_title: "Claim the listing “%name%”"
+    claim_how: "An administrator reads your claim, then answers it here."
+    claim_proof: What shows that this listing is yours
+    claim_proof_help: "Your role, a page of the official site that names you, an address to reach you. This text is deleted as soon as an administrator has answered."
+    claim_send: Send the claim
+    claim_waits: "Your claim of %date% waits for an administrator."
+    claim_withdraw: Withdraw my claim
+    claim_writes: "You already write this listing."
+    claim_too_many: "Several of your claims already wait. Come back once an administrator has answered them."
+    claim_refused: "Claim refused on %date%"
+    claims: Waiting claims
+    claims_none: No claim waits.
+    claim_by: "Claimed by %user% on %date%."
+    claim_role: This person becomes
+    claim_role_editor: An editor of the listing
+    claim_role_owner: The owner of the listing, its current author staying an editor
+    claim_accept: Accept
+    claim_reason: Reason of a refusal, which the person will read
+    claim_refuse: Refuse
+    claim_editors_full: "This listing already has as many editors as it may. Remove one before accepting."
+    claim_decided: "Another administrator already answered this claim."
+    nearby: By distance
+    nearby_title: "%genre% by distance"
+    nearby_city: Near which city
+    nearby_radius: Distance at most
+    nearby_city_notice: "The name of the city is sent to the map service of the site."
+    nearby_search: Search
+    nearby_around: Around me
+    nearby_private: "Your position stays in your browser."
+    nearby_searching: "Finding your position…"
+    nearby_found: "Listings within %radius% km: %count%"
+    nearby_from: "Listings within %radius% km of %city%: %count%"
+    nearby_denied: "Your browser did not give your position. The list stays whole."
+    nearby_city_unknown: "This city cannot be found."
+    nearby_city_failed: "The map service does not answer. Try again later."
+    nearby_cut: "This page shows %max% listings at most."
+    nearby_none: No listing has a position.
+    nearby_all: The whole list

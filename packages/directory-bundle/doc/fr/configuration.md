@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4e115a2c2b226a079c77ad196178498e35fcf18b5f7d62a4220970ae73b1308 -->
+<!-- phil-dev source-sha256=93c014da035cf0663ecb32b1892ef575371315c92d44d2eb9904a8c0bd50cac1 -->
 # Configuration
 
 ```yaml
@@ -12,6 +12,7 @@ phil_directory:
     admin_role: ROLE_ADMIN
     publish_every_change: false
     page_size: 50
+    waiting_claims: 3
     sitemap_locale: '%kernel.default_locale%'
     allow_localhost: false
     words:
@@ -20,15 +21,21 @@ phil_directory:
         editors: editors
         history: history
         publish: publish
+        refuse: refuse
+        confirm: confirm
+        claim: claim
+        claims: claims
+        nearby: nearby
 ```
 
 | Clé | Valeur par défaut | Signification |
 |---|---|---|
-| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`, et peut avoir `fields`, `categories`, `opening_hours`, `list_closed` et `contact_details` : voir [Ce qu'un genre ajoute](#ce-quun-genre-ajoute). |
+| `genres` | aucune | Les genres, par clé : une lettre minuscule suivie d'au plus 63 lettres minuscules, chiffres ou traits de soulignement. Chacun a un `path`, débarrassé de ses barres obliques, et un `title`, et peut avoir `fields`, `categories`, `opening_hours`, `list_closed`, `contact_details`, `claims`, `reports` et `nearby` : voir [Ce qu'un genre ajoute](#ce-quun-genre-ajoute). |
 | `relations` | aucune | Les relations entre genres, par clé — de la même forme que celle d'un genre. Chacune a un genre `from` et un genre `to`, tous deux déclarés, un `title` et un `inverse_title`, et `multiple`, `true` par défaut. Voir plus bas. |
 | `admin_role` | `ROLE_ADMIN` | Le rôle qui administre le répertoire : il publie, modifie toutes les fiches et nomme des rédacteurs sur n'importe laquelle. |
 | `publish_every_change` | `false` | Publie sur-le-champ la modification d'un auteur ou d'un rédacteur au lieu de la conserver comme brouillon pour un administrateur. |
 | `page_size` | `50` | Le nombre de fiches qu'énumère une page d'un genre, de 1 à 500. |
+| `waiting_claims` | `3` | Combien de demandes d'une personne attendent un administrateur à la fois ([Réponses, signalements et demandes](claims-and-reports.md#les-demandes)). |
 | `sitemap_locale` | `%kernel.default_locale%` | La locale dont le plan du site énumère les fiches publiées. |
 | `allow_localhost` | `false` | Si les pages du plan du site peuvent être sur `localhost` ou sous `.localhost`, que `phil/sitemap` refuse autrement : `true` sous `when@dev` et `when@test` seulement. |
 | `words` | anglais | Les mots des adresses : `podcasts/new`, `podcasts/{id}/edit`. Un site en français écrit `ajouter`, `modifier`. |
@@ -64,9 +71,12 @@ phil_directory:
 | `opening_hours` | `false` | Les heures d'ouverture, dans le formulaire et sur la page | `phil/opening-hours-bundle` |
 | `list_closed` | `true` | Si la liste du genre montre les fiches fermées | — |
 | `contact_details` | `false` | Si la page montre à tout le monde l'adresse postale et les moyens de joindre la fiche ([Fiches](listings.md#ladresse-et-la-fiche-de-contact)) | — |
+| `claims` | `false` | Si une personne connectée peut dire qu'une fiche est la sienne, un administrateur décidant ensuite ([Les demandes](claims-and-reports.md#les-demandes)) | — |
+| `reports` | `false` | Si une personne connectée peut signaler qu'une fiche n'est plus à jour ([Les signalements](claims-and-reports.md#les-signalements)) | `phil/moderation-bundle` |
+| `nearby` | `false` | Si le genre a une page de ses fiches par distance ([Les fiches par distance](nearby.md)) | — |
 
-- Les trois premières appartiennent à la version, comme tous les champs : la modification d'un auteur attend comme brouillon, sauf
-  si `publish_every_change` est actif. Toutes les langues les partagent.
+- Les trois premières appartiennent à la version, comme tous les champs : la modification d'un auteur attend comme
+  brouillon, sauf si `publish_every_change` est actif. Toutes les langues les partagent.
 - Le formulaire offre les champs publics du schéma, et la page montre ceux que le visiteur peut voir et qui ont une
   valeur : un champ vide n'est pas montré. Un schéma qui a un champ secret est refusé, car les versions gardent les
   valeurs en clair.

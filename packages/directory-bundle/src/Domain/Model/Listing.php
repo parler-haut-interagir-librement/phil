@@ -24,7 +24,8 @@ use Phil\IndexingConsent\Reader;
  * engines, or reachable only by its address. The choice takes effect at once, without waiting for a publication; it is
  * kept as its value and as whether the site lists the listing, the two fields a query of published rows filters on.
  *
- * What it lists may close: the listing says so, and since when if that is known, at once as well.
+ * What it lists may close: the listing says so, and since when if that is known, at once as well. Whoever writes it says
+ * when they last found it true, and the moderation may hide it.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_directory_listing')]
@@ -64,6 +65,12 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
 
     #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(name: 'hidden', options: ['default' => false])]
+    private bool $hidden = false;
+
+    #[ORM\Column(name: 'confirmed_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $confirmedAt = null;
 
     #[ORM\Column(name: 'import_key', length: 255, nullable: true)]
     private ?string $importKey = null;
@@ -151,6 +158,41 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
         return $this->closedOn;
     }
 
+    /**
+     * Takes the listing away from everyone but those who write it, as the moderation decides. The choice of its author
+     * — who finds it — is left as it is, for when it is shown again.
+     */
+    public function hide(): void
+    {
+        $this->hidden = true;
+    }
+
+    public function unhide(): void
+    {
+        $this->hidden = false;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden;
+    }
+
+    /**
+     * Says that what the listing tells is still true.
+     */
+    public function confirm(DateTimeImmutable $now): void
+    {
+        $this->confirmedAt = $now->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    /**
+     * When its author or an editor last said that it is still true; `null` when none did.
+     */
+    public function confirmedAt(): ?DateTimeImmutable
+    {
+        return $this->confirmedAt;
+    }
+
     #[Override]
     public function indexing(): Indexing
     {
@@ -226,6 +268,21 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     }
 
     /**
+     * Gives the listing to another author; the one before, if any, stays an editor.
+     */
+    public function handOver(string $user): void
+    {
+        $user = $this->user($user);
+        $former = $this->author;
+        $this->removeEditor($user);
+        $this->author = $user;
+
+        if (null !== $former) {
+            $this->addEditor($former);
+        }
+    }
+
+    /**
      * Forgets a user who is erased: no longer the author — the listing then has none, and only the administrators
      * name its editors —, no longer an editor. Whether the listing changed.
      */
@@ -255,11 +312,19 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
         return $genre;
     }
 
-    private function user(string $user): string
+    /**
+     * @throws ListingRefused when a user is not named by 1 to `MAX_USER_BYTES` bytes
+     */
+    public static function checkUser(string $user): void
     {
         if ('' === trim($user) || \strlen($user) > self::MAX_USER_BYTES) {
             throw ListingRefused::because(\sprintf('A user is named by an identifier of 1 to %d bytes.', self::MAX_USER_BYTES));
         }
+    }
+
+    private function user(string $user): string
+    {
+        self::checkUser($user);
 
         return $user;
     }

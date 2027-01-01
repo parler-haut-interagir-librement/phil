@@ -8,7 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.0-alpha. The two tables gain columns: see
+The next version is 0.5.0-alpha. The two tables gain columns, and the claims have a
+table of their own: see
 [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
 
 ### Added
@@ -24,10 +25,24 @@ The next version is 0.5.0-alpha. The two tables gain columns: see
   default: the listings already published may hold details no page showed. The form says which it is.
 - A listing goes online and offline at a set moment with `phil/scheduled-transitions-bundle`, proven on MySQL and
   PostgreSQL and documented, with the background task it needs.
+- An administrator refuses a draft with a reason, `Directory::refuse()`, which its author and its editors read on the
+  pages of the listing until the draft changes.
+- A listing says since when it is up to date: its author and its editors confirm it with a button, and its page shows
+  the date.
+- `reports` of a genre: someone signed in reports a listing as out of date, with `phil/moderation-bundle`, whose
+  moderators hide it and restore it without touching the choice of its author.
+- `claims` of a genre: someone signed in says that a listing is theirs and what proves it; an administrator makes them an
+  editor or the owner, or refuses with a reason. The proof is deleted once the claim is answered.
+- `nearby` of a genre: its listings by distance. The browser sorts them from the visitor's position, which is never
+  sent; with a geocoder, the server sorts them from a city.
+- The events `DraftRefused`, `ListingClaimed` and `ClaimDecided`, for an application to tell people.
 - `Listing::createdAt()`: when a listing was first written, kept from this version on.
 
 ### Fixed
 
+- An address another listing already has is refused on the field of the address, in the reader's language, and by the
+  history when a draft is published too late. The page showed an English message with an internal identifier at its top,
+  and the publication answered with an error 403.
 - The page of a listing taken offline is not found: it answered with an error 500.
 - A listing its author made reachable only by its address is no longer found by the search of `phil/search-bundle`.
 - `ListingVoter` says why it refuses, in the profiler and in the message of an access denied.
@@ -44,8 +59,12 @@ The next version is 0.5.0-alpha. The two tables gain columns: see
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
-- Requires `psr/clock` and `symfony/workflow`.
-- The export of `phil/privacy-bundle` says whether a listing is closed, and since when.
+- Requires `psr/clock`, `psr/event-dispatcher` and `symfony/workflow`.
+- The export of `phil/privacy-bundle` says whether a listing is closed, and since when, whether it is
+  hidden, when it was confirmed, why a version was refused, and the claims of the person. Its erasure deletes the
+  claims.
+- The constructor of `DirectoryRoutes` takes the five new words of the addresses, which `words` names: `refuse`,
+  `confirm`, `claim`, `claims` and `nearby`.
 - The constructor of `Directory` takes a `ContentPublisher` and a clock: an application that builds it by hand, rather
   than from the container, gives them.
 
@@ -196,8 +215,8 @@ The next version is 0.5.0-alpha. The two tables gain columns: see
 
 ### Changed
 
-- Accepts `phil/ddd-bundle` 0.2 as well as 0.1 (`^0.1@dev || ^0.2@dev`), so that it installs beside the typed identifiers in
-  controllers and the Serializer.
+- Accepts `phil/ddd-bundle` 0.2 as well as 0.1 (`^0.1@dev || ^0.2@dev`), so that it installs beside the typed
+  identifiers in controllers and the Serializer.
 
 ## 0.2.1-alpha - 2026-11-25
 

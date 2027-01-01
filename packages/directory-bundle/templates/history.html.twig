@@ -3,6 +3,7 @@
 
 {% block body %}
     <h1>{{ 'phil_directory.history'|trans }}</h1>
+    {{ include('@PhilDirectory/_refusal.html.twig', {refusal: refusal}, with_context: false) }}
     <table class="phil-directory-history">
         <tbody>
         {% for version in versions %}
@@ -17,7 +18,13 @@
     </table>
     {% if is_granted('phil_directory.publish', listing) and versions is not empty and versions|first.publishedAt is null %}
         {{ form_start(publish, {action: path('phil_directory_' ~ genre.key ~ '_publish', {id: id})}) }}
+            {{ form_errors(publish) }}
             <button type="submit">{{ 'phil_directory.publish'|trans }}</button>
         {{ form_end(publish) }}
+        {{ form_start(refuse, {action: path('phil_directory_' ~ genre.key ~ '_refuse', {id: id})}) }}
+            {{ form_errors(refuse) }}
+            {{ form_widget(refuse) }}
+            <button type="submit">{{ 'phil_directory.refuse'|trans }}</button>
+        {{ form_end(refuse) }}
     {% endif %}
 {% endblock %}

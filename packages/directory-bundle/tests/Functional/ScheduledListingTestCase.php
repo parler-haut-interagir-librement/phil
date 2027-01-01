@@ -96,6 +96,9 @@ abstract class ScheduledListingTestCase extends GenreDataTestCase
 
         $this->directory->changeIndexing($museum, Indexing::NotIndexed, new Actor('ada'));
         self::assertCount(1, $this->found('horlogium'), 'The visitors of the site still find it.');
+
+        $this->directory->moderate($museum, hidden: true);
+        self::assertSame([], $this->found('horlogium'), 'The moderation hid it.');
     }
 
     public function testOnlyTheDocumentsOfUnlistedAndLostListingsAreLeftOut(): void

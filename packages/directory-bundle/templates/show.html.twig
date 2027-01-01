@@ -58,6 +58,11 @@
                 </ul>
             </section>
         {% endfor %}
+        {% if listing.confirmedAt %}<p class="phil-directory-confirmed">{{ 'phil_directory.confirmed'|trans({'%date%': listing.confirmedAt|date('Y-m-d')}) }}</p>{% endif %}
+        {% if genre.reports and app.user %}{{ include('@PhilModeration/_report_form.html.twig', {type: 'directory.listing', id: page.reference.resourceId}) }}{% endif %}
+        {% if genre.claims and app.user and not listing.mayEdit(app.user.userIdentifier) %}
+            <a href="{{ path('phil_directory_' ~ genre.key ~ '_claim', {id: page.reference.resourceId}) }}">{{ 'phil_directory.claim'|trans }}</a>
+        {% endif %}
         {% if is_granted('phil_directory.edit', listing) %}
             <a href="{{ path('phil_directory_' ~ genre.key ~ '_edit', {id: page.reference.resourceId}) }}">{{ 'phil_directory.edit'|trans }}</a>
         {% endif %}

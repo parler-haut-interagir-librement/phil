@@ -99,6 +99,7 @@ final readonly class VisibleListings implements DocumentProvider, VisibleDocumen
             ->from(Listing::class, 'listing')
             ->where('listing.id IN (:ids)')
             ->andWhere('listing.siteListed = true')
+            ->andWhere('listing.hidden = false')
             ->setParameter('ids', $values, $type)
             ->getQuery()
             ->getArrayResult();

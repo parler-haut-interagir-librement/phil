@@ -11,6 +11,7 @@ phil_directory:
     admin_role: ROLE_ADMIN
     publish_every_change: false
     page_size: 50
+    waiting_claims: 3
     sitemap_locale: '%kernel.default_locale%'
     allow_localhost: false
     words:
@@ -19,15 +20,21 @@ phil_directory:
         editors: editors
         history: history
         publish: publish
+        refuse: refuse
+        confirm: confirm
+        claim: claim
+        claims: claims
+        nearby: nearby
 ```
 
 | Key | Default | Meaning |
 |---|---|---|
-| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed` and `contact_details`: see [What a genre adds](#what-a-genre-adds). |
+| `genres` | none | The genres, by key: a lowercase letter followed by up to 63 lowercase letters, digits or underscores. Each has a `path`, trimmed of its slashes, and a `title`, and may have `fields`, `categories`, `opening_hours`, `list_closed`, `contact_details`, `claims`, `reports` and `nearby`: see [What a genre adds](#what-a-genre-adds). |
 | `relations` | none | The relations between genres, by key — the same form as a genre's. Each has a `from` and a `to` genre, both declared, a `title` and an `inverse_title`, and `multiple`, `true` by default. See below. |
 | `admin_role` | `ROLE_ADMIN` | The role that administers the directory: it publishes, changes every listing and names editors on any of them. |
 | `publish_every_change` | `false` | Publish the change of an author or an editor at once instead of keeping it as a draft for an administrator. |
 | `page_size` | `50` | How many listings a page of a genre lists, from 1 to 500. |
+| `waiting_claims` | `3` | How many claims of a person wait for an administrator at once ([Answers, reports and claims](claims-and-reports.md#claims)). |
 | `sitemap_locale` | `%kernel.default_locale%` | The locale whose published listings the sitemap lists. |
 | `allow_localhost` | `false` | Whether the pages of the sitemap may be on `localhost` or under `.localhost`, which `phil/sitemap` refuses otherwise: `true` under `when@dev` and `when@test` only. |
 | `words` | English | The words of the addresses: `podcasts/new`, `podcasts/{id}/edit`. A French site writes `ajouter`, `modifier`. |
@@ -63,6 +70,9 @@ phil_directory:
 | `opening_hours` | `false` | The opening hours, in the form and on the page | `phil/opening-hours-bundle` |
 | `list_closed` | `true` | Whether the list of the genre shows the listings that are closed | — |
 | `contact_details` | `false` | Whether the page shows the postal address and how to reach the listing, to everyone ([Listings](listings.md#address-and-contact-card)) | — |
+| `claims` | `false` | Whether someone signed in may say that a listing is theirs, for an administrator to decide ([Claims](claims-and-reports.md#claims)) | — |
+| `reports` | `false` | Whether someone signed in may report a listing as out of date ([Reports](claims-and-reports.md#reports)) | `phil/moderation-bundle` |
+| `nearby` | `false` | Whether the genre has a page of its listings by distance ([Listings by distance](nearby.md)) | — |
 
 - The first three belong to the version, as every field does: an author's change waits as a draft unless
   `publish_every_change` is on. They are shared by every locale.

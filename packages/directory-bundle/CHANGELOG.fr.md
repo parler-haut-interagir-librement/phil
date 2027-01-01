@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37bb3156c1a43256290bad84ae752f03dd5c3e085d1ce7d327cc232e8b50ce33 -->
+<!-- phil-dev source-sha256=95c72d327e4c4655e04511b1e6e5aae1d46daf867a22d89ca22911f2d12366cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes : voir
+La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes, et les demandes ont leur
+propre table : voir
 [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
 
 ### Ajouté
@@ -26,10 +27,24 @@ La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes : 
   qu'il en est.
 - Une fiche est mise en ligne et retirée à un moment choisi avec `phil/scheduled-transitions-bundle`, prouvé sur MySQL et
   PostgreSQL et documenté, avec la tâche de fond nécessaire.
+- Un administrateur refuse un brouillon avec un motif, `Directory::refuse()`, que son auteur et ses rédacteurs lisent sur
+  les pages de la fiche jusqu'à ce que le brouillon change.
+- Une fiche dit depuis quand elle est à jour : son auteur et ses rédacteurs la confirment avec un bouton, et sa page
+  montre la date.
+- `reports` d'un genre : une personne connectée signale qu'une fiche n'est plus à jour, avec `phil/moderation-bundle`, dont
+  les modérateurs la cachent et la rétablissent sans toucher au choix de son auteur.
+- `claims` d'un genre : une personne connectée dit qu'une fiche est la sienne et ce qui le prouve ; un administrateur en
+  fait une rédactrice ou la propriétaire, ou refuse avec un motif. La preuve est effacée dès qu'il y a une réponse.
+- `nearby` d'un genre : ses fiches par distance. Le navigateur les trie depuis la position de la personne, qui n'est jamais
+  envoyée ; avec un géocodeur, le serveur les trie depuis une ville.
+- Les événements `DraftRefused`, `ListingClaimed` et `ClaimDecided`, pour qu'une application prévienne les personnes.
 - `Listing::createdAt()` : quand une fiche a été rédigée, gardé à partir de cette version.
 
 ### Corrigé
 
+- Une adresse qu'une autre fiche a déjà est refusée au champ de l'adresse, dans la langue de la personne, et par
+  l'historique quand un brouillon est publié trop tard. La page montrait en haut un message anglais avec un identifiant
+  interne, et la publication répondait par une erreur 403.
 - La page d'une fiche retirée est introuvable : elle répondait par une erreur 500.
 - Une fiche que son auteur rend joignable seulement par son adresse n'est plus trouvée par la recherche de
   `phil/search-bundle`.
@@ -47,8 +62,12 @@ La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes : 
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
-- Exige `psr/clock` et `symfony/workflow`.
-- L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand.
+- Exige `psr/clock`, `psr/event-dispatcher` et `symfony/workflow`.
+- L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand, si elle est cachée, quand
+  elle a été confirmée, pourquoi une version a été refusée, et les demandes de la personne. Son effacement supprime les
+  demandes.
+- Le constructeur de `DirectoryRoutes` prend les cinq nouveaux mots des adresses, que `words` nomme : `refuse`, `confirm`,
+  `claim`, `claims` et `nearby`.
 - Le constructeur de `Directory` prend un `ContentPublisher` et une horloge : une application qui le construit à la main,
   plutôt que par le conteneur, les donne.
 

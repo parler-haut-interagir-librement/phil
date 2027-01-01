@@ -1,0 +1,24 @@
+{
+    "name": "@phil/directory-bundle",
+    "description": "The Stimulus controller of phil/directory-bundle, which says what the distance filter of phil/geo-bundle found",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/nearby_controller.js",
+    "symfony": {
+        "controllers": {
+            "nearby": {
+                "main": "src/nearby_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

@@ -1,0 +1,8 @@
+{% trans_default_domain 'phil_directory' %}
+{% if refusal %}
+    <section class="phil-directory-refusal" aria-labelledby="phil-directory-refusal">
+        <h2 id="phil-directory-refusal">{{ 'phil_directory.refused'|trans({'%date%': refusal.refusedAt|date('Y-m-d')}) }}</h2>
+        <p>{{ refusal.reason|nl2br }}</p>
+        <p>{{ 'phil_directory.refused_next'|trans }}</p>
+    </section>
+{% endif %}

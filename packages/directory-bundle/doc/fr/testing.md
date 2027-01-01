@@ -1,9 +1,11 @@
-<!-- phil-dev source-sha256=c605dd9bf6615d229acde81113efa0c296d4d25bc098fe829afd82c64a6b1cec -->
+<!-- phil-dev source-sha256=f6eb4f0561cb9fa88d67a5193059fdb5e2096e322b6f65aa24f81261ab33959e -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
 | `Listing` | Le genre et l'auteur fixés une seule fois, les rédacteurs et leurs bornes, qui peut modifier, un utilisateur effacé oublié, fermée puis rouverte, la clé et la date d'une importation |
+| Les demandes, les refus, les signalements | Demandés, retirés, acceptés et refusés une seule fois ; ce que montre une fiche cachée par la modération ; ce qu'une exportation donne et qu'un effacement retire |
+| Les fiches par distance | L'ordre et les bornes, une ville trouvée, inconnue ou en panne ; le contrôleur Stimulus, sous l'exécuteur de tests de Node (`tests/js`) |
 | Les six pipelines | L'association, la fusion et la normalisation du contact, de l'adresse, de la position, des fiches liées, de ce que le genre ajoute et du rédacteur, une demi-position |
 | Les relations | `Relations` par clé et par genre, une relation nommée comme un genre, les titres de `RelatedListings`, la forme de `related` refusée lorsqu'elle n'est pas faite de listes par relation |
 | `BinaryKeysListener` | `genre`, `author`, `import_key` et `edited_by` en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB avec l'écouteur de mappage de content-bundle, la collation par défaut sur SQLite, où des valeurs qui ne diffèrent que par la casse ou l'accent sont quatre lignes, les options qu'un champ a déjà conservées, `editedBy` laissé tel quel lorsqu'il n'est pas mappé, une autre entité laissée telle quelle, et l'écouteur exécuté après l'écouteur de mappage dans le noyau de test |

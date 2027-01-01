@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a560642c68c820a0001d39f5ddaa3e61b5f0064f731da6f5a7f3d7304a573e9 -->
+<!-- phil-dev source-sha256=26bbd5aca77ef8da23bc2b6febeea1b90d6f1c2bdcfd149dc36169ea16a0ccad -->
 # phil/directory-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
@@ -42,6 +42,10 @@ phil/contact-bundle, phil/address-bundle et phil/geo-bundle.
 | Les fiches publiées et retirées à un moment choisi, avec `phil/scheduled-transitions-bundle` | Implémenté et testé |
 | L'adresse et la fiche de contact sur la page, selon le genre | Implémenté et testé |
 | Les fiches fermées, depuis un jour quand il est connu | Implémenté et testé |
+| Les brouillons refusés avec un motif, les fiches confirmées comme à jour | Implémenté et testé |
+| Les fiches signalées, cachées et rétablies, avec `phil/moderation-bundle` | Implémenté et testé |
+| Les demandes sur une fiche, qu'un administrateur tranche | Implémenté et testé |
+| Les fiches par distance, depuis la position de la personne dans le navigateur ou depuis une ville | Implémenté et testé |
 | `ListingImporter` : des fiches créées par lot, avec leurs adresses et leurs dates | Implémenté et testé |
 | Qui trouve une fiche : listée, gardée hors des moteurs de recherche, non listée (phil/indexing-consent) | Implémenté et testé |
 
@@ -52,6 +56,8 @@ phil/contact-bundle, phil/address-bundle et phil/geo-bundle.
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, l'enregistrement, la sécurité que lit le bundle. |
 | [Configuration](doc/fr/configuration.md) | Les genres et ce que chacun ajoute, le rôle d'administrateur, la publication, les mots des adresses. |
 | [Fiches](doc/fr/listings.md) | La rédaction, la modification, les rédacteurs, la publication, l'historique, qui peut faire quoi, qui trouve une fiche, les fiches fermées, et l'effacement d'un utilisateur. |
+| [Réponses, signalements et demandes](doc/fr/claims-and-reports.md) | Refuser un brouillon, confirmer, signaler et demander une fiche. |
+| [Les fiches par distance](doc/fr/nearby.md) | Trier un genre par distance sans envoyer la position de la personne. |
 | [Importer des fiches](doc/fr/import.md) | Amener les tables d'une application dans le répertoire, avec leurs adresses et leurs dates. |
 | [Routes et pages](doc/fr/routes.md) | Les routes de chaque genre, les gabarits, les traductions, le plan du site. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |

@@ -19,6 +19,7 @@ use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
 use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Application\Capability\LocationPipeline;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
+use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Contract\GenreFields;
 use Phil\DirectoryBundle\Application\Contract\GenreHours;
@@ -38,12 +39,14 @@ use Phil\DirectoryBundle\Domain\Capability\EditedByCapable;
 use Phil\DirectoryBundle\Domain\Capability\LocationCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\DependencyInjection\DirectoryServices;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\ContactCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineClaimRepository;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineImportedListings;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
@@ -51,9 +54,14 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\GenreDataCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
+use Phil\DirectoryBundle\Infrastructure\Http\ClaimController;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
+use Phil\DirectoryBundle\Infrastructure\Http\NearbyController;
+use Phil\DirectoryBundle\Infrastructure\Moderation\ListingModerationTarget;
 use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
@@ -64,6 +72,7 @@ use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
 use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
+use Phil\ModerationBundle\Infrastructure\DependencyInjection\ModerationServices;
 use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -114,7 +123,7 @@ final class InfrastructureTest extends TestCase
         $genres = $container->getDefinition(Genres::class)->getArgument(0);
         self::assertIsArray($genres);
         self::assertInstanceOf(Definition::class, $genres[0]);
-        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true, false]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
+        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true, false, false, false, false]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
         self::assertTrue($container->getDefinition(Directory::class)->isAutowired());
         self::assertTrue($container->getDefinition(Directory::class)->isPublic());
         self::assertFalse($container->getDefinition(Directory::class)->getArgument('$publishEveryChange'));
@@ -153,7 +162,7 @@ final class InfrastructureTest extends TestCase
         self::assertTrue($container->getDefinition(ListingType::class)->hasTag('form.type'));
         self::assertTrue($container->getDefinition(EditorsType::class)->hasTag('form.type'));
         self::assertEquals([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(EditorsType::class)->getArguments());
-        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), 50], $container->getDefinition(DirectoryController::class)->getArguments());
+        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), 50, new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DirectoryController::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata', 'priority' => -10]]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineUserErasure::class)->getArguments());
         self::assertSame(DoctrineUserErasure::class, (string) $container->getAlias(UserErasure::class));
@@ -161,8 +170,23 @@ final class InfrastructureTest extends TestCase
         self::assertSame(DoctrineRelatedLookup::class, (string) $container->getAlias(RelatedLookup::class));
         self::assertTrue($container->getDefinition(DirectoryController::class)->isPublic());
         self::assertTrue($container->getDefinition(DirectoryController::class)->hasTag('controller.service_arguments'));
-        self::assertEquals([new Reference(Genres::class), ['new' => 'new', 'edit' => 'edit', 'editors' => 'editors', 'history' => 'history', 'publish' => 'publish']], $container->getDefinition(DirectoryRoutes::class)->getArguments());
+        self::assertEquals([new Reference(Genres::class), ['new' => 'new', 'edit' => 'edit', 'editors' => 'editors', 'history' => 'history', 'publish' => 'publish', 'refuse' => 'refuse', 'confirm' => 'confirm', 'claim' => 'claim', 'claims' => 'claims', 'nearby' => 'nearby']], $container->getDefinition(DirectoryRoutes::class)->getArguments());
         self::assertTrue($container->getDefinition(DirectoryRoutes::class)->hasTag('routing.loader'));
+        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineClaimRepository::class)->getArguments());
+        self::assertSame(DoctrineClaimRepository::class, (string) $container->getAlias(ClaimRepository::class));
+        self::assertSame(3, $container->getDefinition(Claims::class)->getArgument('$maxWaiting'));
+        self::assertTrue($container->getDefinition(Claims::class)->isPublic());
+        self::assertFalse($container->hasDefinition(ListingModerationTarget::class), 'No genre lets its readers report.');
+
+        foreach ([ClaimController::class, NearbyController::class] as $controller) {
+            self::assertTrue($container->getDefinition($controller)->isPublic());
+            self::assertTrue($container->getDefinition($controller)->hasTag('controller.service_arguments'));
+        }
+
+        foreach ([WordsType::class, ClaimDecisionType::class] as $type) {
+            self::assertEquals([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition($type)->getArguments());
+            self::assertTrue($container->getDefinition($type)->hasTag('form.type'));
+        }
         self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), '%kernel.default_locale%', false], $container->getDefinition(DirectoryUrlProvider::class)->getArguments());
         self::assertTrue($container->getDefinition(DirectoryUrlProvider::class)->hasTag('phil_sitemap.url_provider'));
         self::assertEquals([new Reference('doctrine.orm.entity_manager'), new Reference(UserErasure::class), new Reference(ContentNormalizer::class)], $container->getDefinition(DirectoryPrivacy::class)->getArguments());
@@ -246,16 +270,34 @@ final class InfrastructureTest extends TestCase
     #[TestWith([['opening_hours' => true], 'The option "opening_hours" of a genre needs phil/opening-hours-bundle: run "composer require phil/opening-hours-bundle".'])]
     public function testAGenreThatNeedsABundleThatIsNotInstalledSaysWhich(array $option, string $message): void
     {
-        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false];
+        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false];
 
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageIsOrContains($message);
         DirectoryServices::registerGenreData(new ContainerBuilder(), ['shop' => $genre], static fn (string $class): bool => false);
     }
 
+    public function testTheListingsAreModeratedWhenAGenreLetsItsReadersReportThem(): void
+    {
+        $genre = ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true, 'contact_details' => false, 'claims' => false, 'reports' => false, 'nearby' => false];
+        $container = new ContainerBuilder();
+        DirectoryServices::registerReports($container, ['club' => $genre], 'fr', static fn (string $class): bool => false);
+        self::assertFalse($container->hasDefinition(ListingModerationTarget::class));
+
+        $genres = ['club' => $genre, 'shop' => ['reports' => true] + $genre];
+        DirectoryServices::registerReports($container, $genres, 'fr', static fn (string $class): bool => true);
+        $target = $container->getDefinition(ListingModerationTarget::class);
+        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), 'fr'], $target->getArguments());
+        self::assertSame([ModerationServices::TARGET_TAG => [[]]], $target->getTags());
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The option "reports" of a genre needs phil/moderation-bundle: run "composer require phil/moderation-bundle".');
+        DirectoryServices::registerReports(new ContainerBuilder(), $genres, 'fr', static fn (string $class): bool => false);
+    }
+
     public function testABadConfigurationIsRefused(): void
     {
-        foreach ([['genres' => ['podcast' => ['title' => 'x']]], ['genres' => ['podcast' => ['path' => '', 'title' => 'x']]], ['admin_role' => ''], ['words' => ['edit' => '']], ['page_size' => 0], ['page_size' => 501]] as $config) {
+        foreach ([['genres' => ['podcast' => ['title' => 'x']]], ['genres' => ['podcast' => ['path' => '', 'title' => 'x']]], ['admin_role' => ''], ['words' => ['edit' => '']], ['words' => ['claims' => '']], ['waiting_claims' => 0], ['page_size' => 0], ['page_size' => 501]] as $config) {
             try {
                 $this->load($config);
                 self::fail(json_encode($config, \JSON_THROW_ON_ERROR));
@@ -304,13 +346,13 @@ final class InfrastructureTest extends TestCase
 
     public function testTheRoutesOfEachGenre(): void
     {
-        $routes = new DirectoryRoutes(new Genres([new Genre('podcast', 'balados', 'Balados'), new Genre('artist', 'artistes', 'Artistes')]), ['new' => 'ajouter', 'edit' => 'modifier', 'editors' => 'redacteurs', 'history' => 'historique', 'publish' => 'publier']);
+        $routes = new DirectoryRoutes(new Genres([new Genre('podcast', 'balados', 'Balados'), new Genre('artist', 'artistes', 'Artistes', claims: true, nearby: true)]), ['new' => 'ajouter', 'edit' => 'modifier', 'editors' => 'redacteurs', 'history' => 'historique', 'publish' => 'publier', 'refuse' => 'refuser', 'confirm' => 'confirmer', 'claim' => 'demander', 'claims' => 'demandes', 'nearby' => 'proches']);
 
         self::assertTrue($routes->supports('.', 'phil_directory'));
         self::assertFalse($routes->supports('.', 'annotation'));
         self::assertFalse($routes->supports('.'));
         $collection = $routes->load('.', 'phil_directory');
-        self::assertCount(14, $collection);
+        self::assertCount(22, $collection);
         $paths = [];
 
         foreach ($collection->all() as $name => $route) {
@@ -328,7 +370,21 @@ final class InfrastructureTest extends TestCase
             'editors' => ['/balados/{id}/redacteurs', ['GET', 'POST'], [DirectoryController::class, 'editors'], 'podcast', $uuid],
             'history' => ['/balados/{id}/historique', ['GET'], [DirectoryController::class, 'history'], 'podcast', $uuid],
             'publish' => ['/balados/{id}/publier', ['POST'], [DirectoryController::class, 'publish'], 'podcast', $uuid],
+            'refuse' => ['/balados/{id}/refuser', ['POST'], [DirectoryController::class, 'refuse'], 'podcast', $uuid],
+            'confirm' => ['/balados/{id}/confirmer', ['POST'], [DirectoryController::class, 'confirm'], 'podcast', $uuid],
         ], $paths);
+
+        foreach ([
+            'claims' => ['/artistes/demandes', ['GET'], ClaimController::class, []],
+            'decide' => ['/artistes/demandes/{claim}', ['GET', 'POST'], ClaimController::class, ['claim' => Requirement::UUID]],
+            'claim' => ['/artistes/{id}/demander', ['GET', 'POST'], ClaimController::class, $uuid],
+            'nearby' => ['/artistes/proches', ['GET', 'POST'], NearbyController::class, []],
+        ] as $action => [$path, $methods, $controller, $requirements]) {
+            $route = $collection->get('phil_directory_artist_'.$action);
+            self::assertSame([$path, $methods, [$controller, $action], 'artist', $requirements], [$route?->getPath(), $route?->getMethods(), $route?->getDefault('_controller'), $route?->getDefault('genre'), $route?->getRequirements()]);
+            self::assertLessThan(array_search('phil_directory_artist_show', array_keys($collection->all()), true), array_search('phil_directory_artist_'.$action, array_keys($collection->all()), true), 'A word of the addresses is never read as a slug.');
+        }
+
         $edit = (string) $collection->get('phil_directory_podcast_edit')?->compile()->getRegex();
         self::assertSame(
             [true, true, false, false, false],

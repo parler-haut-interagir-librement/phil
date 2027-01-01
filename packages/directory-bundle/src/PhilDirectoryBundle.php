@@ -38,6 +38,9 @@ final class PhilDirectoryBundle extends AbstractBundle
                             ->booleanNode('opening_hours')->info('Whether a listing has opening hours, with phil/opening-hours-bundle.')->defaultFalse()->end()
                             ->booleanNode('list_closed')->info('Whether the list of the genre shows the listings that are closed; their pages stay either way.')->defaultTrue()->end()
                             ->booleanNode('contact_details')->info('Whether the page of a listing shows its address and how to reach it, to everyone. The listings already published may hold details no page showed.')->defaultFalse()->end()
+                            ->booleanNode('claims')->info('Whether someone signed in may claim a listing, for an administrator to decide.')->defaultFalse()->end()
+                            ->booleanNode('reports')->info('Whether the page of a listing offers to report it as out of date, with phil/moderation-bundle.')->defaultFalse()->end()
+                            ->booleanNode('nearby')->info('Whether the genre has a page of its listings by distance.')->defaultFalse()->end()
                         ->end()
                     ->end()
                 ->end()
@@ -57,6 +60,7 @@ final class PhilDirectoryBundle extends AbstractBundle
                 ->scalarNode('admin_role')->info('The role that administers the directory: it publishes, and changes every listing.')->defaultValue('ROLE_ADMIN')->cannotBeEmpty()->end()
                 ->booleanNode('publish_every_change')->info('Publish the change of an author or an editor at once, instead of waiting for an administrator.')->defaultFalse()->end()
                 ->integerNode('page_size')->info('How many listings a page of a genre lists.')->defaultValue(50)->min(1)->max(500)->end()
+                ->integerNode('waiting_claims')->info('How many claims of a person wait for an administrator at once.')->defaultValue(3)->min(1)->end()
                 ->scalarNode('sitemap_locale')->info('The locale whose listings the sitemap lists.')->defaultValue('%kernel.default_locale%')->cannotBeEmpty()->end()
                 ->booleanNode('allow_localhost')->info('Whether the pages of the sitemap may be on localhost or under .localhost: true in development and tests only.')->defaultFalse()->end()
                 ->arrayNode('words')
@@ -68,6 +72,11 @@ final class PhilDirectoryBundle extends AbstractBundle
                         ->scalarNode('editors')->defaultValue('editors')->cannotBeEmpty()->end()
                         ->scalarNode('history')->defaultValue('history')->cannotBeEmpty()->end()
                         ->scalarNode('publish')->defaultValue('publish')->cannotBeEmpty()->end()
+                        ->scalarNode('refuse')->defaultValue('refuse')->cannotBeEmpty()->end()
+                        ->scalarNode('confirm')->defaultValue('confirm')->cannotBeEmpty()->end()
+                        ->scalarNode('claim')->defaultValue('claim')->cannotBeEmpty()->end()
+                        ->scalarNode('claims')->defaultValue('claims')->cannotBeEmpty()->end()
+                        ->scalarNode('nearby')->defaultValue('nearby')->cannotBeEmpty()->end()
                     ->end()
                 ->end()
             ->end()
@@ -122,7 +131,7 @@ final class PhilDirectoryBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}} $config */
+        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool, contact_details: bool, claims: bool, reports: bool, nearby: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, waiting_claims: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string, refuse: string, confirm: string, claim: string, claims: string, nearby: string}} $config */
         DirectoryServices::register($builder, $config);
     }
 }

@@ -22,7 +22,8 @@ of the directory:
 | Name or remove editors | its author, the administrators | `phil_directory.editors` |
 | Decide who finds it | its author, the administrators | `phil_directory.editors` |
 | Say it is closed | its author, the administrators | `phil_directory.editors` |
-| Publish it | the administrators | `phil_directory.publish` |
+| Publish it, or refuse it with a reason | the administrators | `phil_directory.publish` |
+| Say it is still up to date | its author, its editors, the administrators | `phil_directory.edit` |
 | Read it | everyone, once published | — |
 
 A refusal of the voter carries its reason, which names no one.
@@ -40,8 +41,9 @@ $directory->edit($reference, 'fr', ['excerptDescription' => 'Un balado.'], new A
 $directory->publish($reference, 'fr', new Actor('admin', admin: true));
 ```
 
-A refused action throws `ListingRefused`, a `DomainError`; content-bundle's own refusals, such as a slug already
-taken, throw `InvalidContent`. The controller shows both as form errors.
+A refused action throws `ListingRefused`, a `DomainError`; content-bundle's own refusals throw `InvalidContent`, and an
+address another listing already has throws `SlugTaken`. The controller shows them as form errors: an address taken is
+said on the field of the address, in the reader's language.
 
 ## Related listings
 
@@ -238,18 +240,20 @@ The identifiers are kept as long as the listing and its versions are, which is f
 
 With `phil/privacy-bundle` installed, its access and erasure requests cover the directory, as Law 25 and the GDPR
 require: `Infrastructure\Privacy\DirectoryPrivacy`, the module `directory`, exports the listings the person wrote or
-edits, with their role, and every version they signed with what it says, without naming the others; its erasure takes
-their identifier off both. The data subject is the identifier the actor carries, `getUserIdentifier()`: an application
-whose requests name the person otherwise, and one without that bundle, erases the identifier itself:
+edits, with their role, every version they signed with what it says and why it was refused, and their
+[claims](claims-and-reports.md#claims), without naming the others; its erasure takes their identifier off the listings
+and the versions, with the reasons of their refusals, and deletes their claims. The data subject is the identifier the
+actor carries, `getUserIdentifier()`: an application whose requests name the person otherwise, and one without that
+bundle, erases the identifier itself:
 
 ```php
-$directory->eraseUser('ada@example.com');   // how many listings and versions changed
+$directory->eraseUser('ada@example.com');   // how many listings and versions changed, and claims went
 ```
 
 `eraseUser()` takes the identifier off the listings it wrote — they keep no author, and the administrators name their
-editors — and off those it edits, and empties the `editedBy` of every version it wrote, draft and published, in one
-transaction (`UserErasure`, whose Doctrine adapter is `DoctrineUserErasure`). The listings and their versions stay,
-with what they say.
+editors — and off those it edits, and empties the `editedBy` of every version it wrote, draft and published, and deletes
+its claims, in one transaction (`UserErasure`, whose Doctrine adapter is `DoctrineUserErasure`). The listings and their
+versions stay, with what they say.
 
 `DoctrineUserErasure` flushes every 500 listings and versions it walks (`DoctrineUserErasure::BATCH`) and detaches
 those it loaded, so that its unit of work stays within one batch however large the directory is. A listing or a version

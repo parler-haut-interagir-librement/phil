@@ -28,6 +28,12 @@ final readonly class Genre
         public bool $listClosed = true,
         /** Whether the page of a listing shows its address and its contact card. */
         public bool $contactDetails = false,
+        /** Whether someone signed in may claim a listing of the genre. */
+        public bool $claims = false,
+        /** Whether the page of a listing offers to report it, with `phil/moderation-bundle`. */
+        public bool $reports = false,
+        /** Whether the genre has a page of its listings by distance. */
+        public bool $nearby = false,
     ) {
         $this->key = Listing::genreKey($key);
         $this->path = trim($path, '/');

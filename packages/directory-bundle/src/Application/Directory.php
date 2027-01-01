@@ -26,17 +26,22 @@ use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Domain\ValueObject\PublishedRowQuery;
 use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
+use Phil\DirectoryBundle\Application\Event\DraftRefused;
 use Phil\DirectoryBundle\Application\Import\ImportedListing;
 use Phil\DirectoryBundle\Domain\Capability\EditedByCapable;
 use Phil\DirectoryBundle\Domain\Capability\GenreDataCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\Words;
+use Phil\Geo\Coordinates;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\Reader;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Version;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * The directory: listings written by their author and editors, each change a version of the content that holds it.
@@ -70,6 +75,7 @@ final readonly class Directory
         private bool $publishEveryChange = false,
         private Relations $relations = new Relations(),
         private GenreData $genreData = new GenreData(),
+        private ?EventDispatcherInterface $events = null,
     ) {
     }
 
@@ -152,6 +158,8 @@ final readonly class Directory
 
         $this->transaction->run(function () use ($reference, $locale, $data, $actor): void {
             $this->contents->edit($reference, $locale, ['editedBy' => $actor->user] + $data);
+            // What was refused has changed.
+            $this->waitingDraft($reference, $locale)?->forgetRefusal();
             $this->publishFor($reference, $locale, $actor);
         });
     }
@@ -164,7 +172,114 @@ final readonly class Directory
             throw ListingRefused::because('Only an administrator publishes a listing.');
         }
 
-        $this->contents->publish($reference, $locale);
+        $this->transaction->run(function () use ($reference, $locale): void {
+            $this->waitingDraft($reference, $locale)?->forgetRefusal();
+            $this->contents->publish($reference, $locale);
+        });
+    }
+
+    /**
+     * Answers the draft of a listing with why it is not published: its author and its editors read it on its pages
+     * until they change the draft. What is online stays.
+     *
+     * @throws ListingRefused when no draft waits, or the reason is not accepted
+     */
+    public function refuse(ContentReference $reference, string $locale, string $reason, Actor $actor): void
+    {
+        $this->listing($reference);
+
+        if (!$actor->admin) {
+            throw ListingRefused::because('Only an administrator refuses the draft of a listing.');
+        }
+
+        $reason = Words::of($reason);
+        $this->transaction->run(function () use ($reference, $locale, $reason): void {
+            $draft = $this->waitingDraft($reference, $locale) ?? throw ListingRefused::because('No draft of this listing waits for an administrator.');
+            $draft->refuse($reason, $this->clock->now());
+        });
+        $this->events?->dispatch(new DraftRefused($reference, $locale));
+    }
+
+    /**
+     * Why the draft that waits in a locale was refused; `null` when it was not, or when none waits.
+     */
+    public function refusal(ContentReference $reference, string $locale): ?DraftRefusal
+    {
+        $draft = $this->waitingDraft($reference, $locale);
+
+        return $draft instanceof ListingDimension ? DraftRefusal::of($draft) : null;
+    }
+
+    /**
+     * Says that what a listing tells is still true, for its page to show since when: its author, its editors or an
+     * administrator.
+     */
+    public function confirm(ContentReference $reference, Actor $actor): void
+    {
+        $listing = $this->listing($reference);
+
+        if (!$this->mayEdit($listing, $actor)) {
+            throw ListingRefused::because('Only the author of a listing, its editors and the administrators say that it is still true.');
+        }
+
+        $this->transaction->run(fn () => $listing->confirm($this->clock->now()));
+    }
+
+    /**
+     * Whether visitors are served the page of a listing in a locale.
+     */
+    public function isOnline(ContentReference $reference, string $locale): bool
+    {
+        return null !== $this->served($reference, $locale) && !$this->listing($reference)->isHidden();
+    }
+
+    /**
+     * What is published of a listing in a locale, along its fallback chain, even when the moderation hid it; `null`
+     * when nothing is, or when the directory has no such listing.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function served(ContentReference $reference, string $locale): ?array
+    {
+        try {
+            $this->listing($reference);
+
+            return $this->contents->live($reference, $locale);
+        } catch (DomainError) {
+            return null;
+        }
+    }
+
+    /**
+     * The name of a listing in a locale: the one published, or that of its draft; `null` when it has none.
+     */
+    public function title(ContentReference $reference, string $locale): ?string
+    {
+        $data = $this->served($reference, $locale);
+
+        if (null === $data) {
+            try {
+                $data = $this->draft($reference, $locale);
+            } catch (DomainError) {
+                return null;
+            }
+        }
+
+        $title = $data['excerptTitle'] ?? null;
+
+        return \is_string($title) ? $title : null;
+    }
+
+    /**
+     * Hides a listing from everyone but those who write it, or shows it again: what the moderation of the application
+     * decided, whoever ran it. Its author's choices stay.
+     */
+    public function moderate(ContentReference $reference, bool $hidden): void
+    {
+        $listing = $this->listing($reference);
+        $this->transaction->run(static function () use ($listing, $hidden): void {
+            $hidden ? $listing->hide() : $listing->unhide();
+        });
     }
 
     /**
@@ -221,10 +336,10 @@ final readonly class Directory
 
     /**
      * Erases a user from the directory, when its account is erased: its identifier leaves the listings it wrote or
-     * edits and every version it wrote. The listings and their versions stay; a listing it wrote has no author left,
-     * and the administrators name its editors. What the application calls from its own erasure of an account.
+     * edits and every version it wrote, and its claims are deleted. The listings and their versions stay; a listing it
+     * wrote has no author left, and the administrators name its editors. What the application calls from its own erasure of an account.
      *
-     * @return int how many listings and versions changed
+     * @return int how many listings and versions changed, and claims went
      */
     public function eraseUser(string $user): int
     {
@@ -293,15 +408,26 @@ final readonly class Directory
     }
 
     /**
+     * The listings of a genre that have a position, as its list shows them, at most `$limit`. From an origin, the
+     * nearest first, each with its distance; without one, in the order of the list.
+     *
+     * @return list<NearbyListing>
+     */
+    public function nearby(string $genre, string $locale, ?Coordinates $origin, int $limit, bool $withClosed = true): array
+    {
+        return \array_slice(NearbyListing::among($this->published($genre, $locale, withClosed: $withClosed), $origin), 0, $limit);
+    }
+
+    /**
      * The listing of a genre at a slug, along the fallback chain of the locale: what readers are served, or the slug
-     * an old one moved to; null when the genre has none there, or when it was taken offline.
+     * an old one moved to; null when the genre has none there, or when it was taken offline or hidden.
      */
     public function find(string $genre, string $slug, string $locale): ?ListingPage
     {
         $match = $this->routes->resolve(self::RESOURCE_KEY, DimensionLocales::chain($this->locales, DimensionLocales::parse($locale)), $slug);
         $listing = $match instanceof RouteMatch ? $this->listing($match->route->content()) : null;
 
-        if (!$match instanceof RouteMatch || !$listing instanceof Listing || $listing->genre() !== $this->genres->get($genre)->key) {
+        if (!$match instanceof RouteMatch || !$listing instanceof Listing || $listing->genre() !== $this->genres->get($genre)->key || $listing->isHidden()) {
             return null;
         }
 
@@ -368,13 +494,13 @@ final readonly class Directory
 
     /**
      * The fields of a listing a query keeps for a reader: its choice when only listed listings are allowed, else
-     * whether the site lists it.
+     * whether the site lists it; never one the moderation hid.
      *
      * @return array<string, bool|string>
      */
     private function reach(Reader $reader): array
     {
-        return [Indexing::Listed] === Indexing::allowing($reader) ? ['indexing' => Indexing::Listed->value] : ['siteListed' => true];
+        return ['hidden' => false] + ([Indexing::Listed] === Indexing::allowing($reader) ? ['indexing' => Indexing::Listed->value] : ['siteListed' => true]);
     }
 
     /**
@@ -605,6 +731,19 @@ final readonly class Directory
                 }
             }
         }
+    }
+
+    /**
+     * The latest draft of a listing in a locale, when it waits to be published.
+     */
+    private function waitingDraft(ContentReference $reference, string $locale): ?ListingDimension
+    {
+        $listing = $this->listing($reference);
+        $locale = DimensionLocales::parse($locale);
+        $version = $this->rows->latestLocalizedVersion($listing, Stage::Draft, $locale);
+        $draft = $version instanceof Version ? $this->rows->find($listing, DimensionKey::localized($locale, Stage::Draft, $version)) : null;
+
+        return $draft instanceof ListingDimension && !$draft->getWorkflowPublished() instanceof DateTimeImmutable ? $draft : null;
     }
 
     private function publishFor(ContentReference $reference, string $locale, Actor $actor): void

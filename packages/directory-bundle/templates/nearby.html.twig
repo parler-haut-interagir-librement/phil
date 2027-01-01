@@ -1,0 +1,43 @@
+{% extends '@PhilDirectory/layout.html.twig' %}
+{% trans_default_domain 'phil_directory' %}
+{% set sort = 'phil--geo-bundle--distance-sort' %}
+{% set here = 'phil--directory-bundle--nearby' %}
+
+{% block title %}{{ 'phil_directory.nearby_title'|trans({'%genre%': genre.title}) }}{% endblock %}
+
+{#
+    The controller `distance-sort` of phil/geo-bundle sorts and filters the list from the visitor's position, in the
+    browser; `nearby`, of this bundle, gives it the distance chosen and says what it found. The button shows once the
+    script runs: without it, the page is the whole list, or the one the server sorted from a city.
+#}
+{% block body %}
+    <h1>{{ 'phil_directory.nearby_title'|trans({'%genre%': genre.title}) }}</h1>
+    <div data-controller="{{ sort }} {{ here }}"
+         data-{{ sort }}-locale-value="{{ app.request.locale }}"
+         data-action="{{ sort }}:sorted->{{ here }}#sorted {{ sort }}:denied->{{ here }}#denied"
+         data-{{ here }}-found-value="{{ 'phil_directory.nearby_found'|trans }}"
+         data-{{ here }}-searching-value="{{ 'phil_directory.nearby_searching'|trans }}"
+         data-{{ here }}-denied-value="{{ 'phil_directory.nearby_denied'|trans }}">
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_widget(form) }}
+            {% if form.city is defined %}
+                <p>{{ 'phil_directory.nearby_city_notice'|trans }}</p>
+                <button type="submit">{{ 'phil_directory.nearby_search'|trans }}</button>
+            {% endif %}
+        {{ form_end(form) }}
+        <p data-{{ here }}-target="around" hidden>
+            <button type="button" data-action="{{ here }}#locate">{{ 'phil_directory.nearby_around'|trans }}</button>
+            {{ 'phil_directory.nearby_private'|trans }}
+        </p>
+        <p role="status" data-{{ here }}-target="status">{% if city %}{{ 'phil_directory.nearby_from'|trans({'%count%': within, '%radius%': radius, '%city%': city}) }}{% endif %}</p>
+        {% if cut %}<p>{{ 'phil_directory.nearby_cut'|trans({'%max%': max}) }}</p>{% endif %}
+        <ul class="phil-directory">
+            {% for near in listings %}
+                <li {{ geo_attributes(near.position) }}{% if not near.isWithin(reach) %} hidden{% endif %}><a href="{{ path('phil_directory_' ~ genre.key ~ '_show', {slug: near.listing.content.slug.value}) }}">{{ near.listing.title }}</a>{% if near.listing.content.root.closed %} <em class="phil-directory-closed">{{ 'phil_directory.closed_mark'|trans }}</em>{% endif %} <span data-distance>{{ near.distance|format_distance(app.request.locale) }}</span></li>
+            {% endfor %}
+        </ul>
+        {% if listings is empty %}<p>{{ 'phil_directory.nearby_none'|trans }}</p>{% endif %}
+    </div>
+    <p><a href="{{ path('phil_directory_' ~ genre.key ~ '_index') }}">{{ 'phil_directory.nearby_all'|trans }}</a></p>
+{% endblock %}

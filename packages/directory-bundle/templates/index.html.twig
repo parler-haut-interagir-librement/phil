@@ -26,5 +26,6 @@
             {% if next %}<a rel="next" href="{{ path('phil_directory_' ~ genre.key ~ '_index', {page: page + 1}|merge(filter)) }}">{{ 'phil_directory.next'|trans }}</a>{% endif %}
         </nav>
     {% endif %}
+    {% if genre.nearby %}<a href="{{ path('phil_directory_' ~ genre.key ~ '_nearby') }}">{{ 'phil_directory.nearby'|trans }}</a>{% endif %}
     {% if app.user %}<a href="{{ path('phil_directory_' ~ genre.key ~ '_new') }}">{{ 'phil_directory.add'|trans }}</a>{% endif %}
 {% endblock %}

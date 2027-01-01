@@ -17,7 +17,7 @@ return [
             ],
         ],
     ],
-    'docs' => ['public' => true, 'words' => ['larp', 'larps', 'noarchive']],
+    'docs' => ['public' => true, 'words' => ['flushe', 'fusionneurs', 'geocoder', 'geocoders', 'géocodeur', 'géocodeurs', 'ipstack', 'larp', 'larps', 'noarchive', 'normaliseurs', 'RGPD']],
     'phpstan' => [
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
@@ -27,6 +27,11 @@ return [
                 'identifier' => 'doctrine.columnType',
                 'path' => 'src/Domain/Model/Listing.php',
                 'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'src/Domain/Model/ListingClaim.php',
+                'count' => 4,
             ],
             // à corriger : API interne de PHPUnit à remplacer par une API publique.
             [
@@ -93,6 +98,8 @@ return [
                 'PhilGeoBundle',
                 'PhilIndexingConsent',
                 'PhilLocaleDimensions',
+                'PhilModerationBundleDomain',
+                'PhilModerationBundleApplication',
                 'PhilOpeningHours',
                 'PhilOpeningHoursBundleInfrastructure',
                 'PhilPrivacyBundleDomain',
