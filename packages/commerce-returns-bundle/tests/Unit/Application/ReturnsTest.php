@@ -285,6 +285,23 @@ final class ReturnsTest extends TestCase
         self::assertSame(1_670, array_sum($values));
     }
 
+    /**
+     * 16.70 for 3: a return cancelled between two others leaves its unit, worth 5.57, to the next.
+     */
+    public function testAReturnAfterACancellationTakesTheUnitItLeft(): void
+    {
+        $order = $this->order();
+        $asked = [['line' => 'product:TEA', 'quantity' => 1, 'reason' => ReturnReason::Defective]];
+        $first = $this->service()->request($order, $asked, $this->at);
+        $second = $this->service()->request($order, $asked, $this->at);
+        $this->service()->cancel($first->id, $this->at);
+        $third = $this->service()->request($order, $asked, $this->at);
+        $fourth = $this->service()->request($order, $asked, $this->at);
+
+        self::assertSame([[[1, 1]], [[0, 1]], [[2, 1]]], array_map(static fn (ReturnRequest $return): array => $return->lines()[0]->units, [$second, $third, $fourth]));
+        self::assertSame([556, 557, 557], array_map(static fn (ReturnRequest $return): int => $return->value()->minorUnits, [$second, $third, $fourth]));
+    }
+
     public function testAReturnWhoseOrderIsGoneRefundsNothing(): void
     {
         $return = $this->received();

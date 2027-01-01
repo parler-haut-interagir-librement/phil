@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c48342e3e8599e9ada7779b5929305787ffd88e63535034187ca17de6c17ee0 -->
+<!-- phil-dev source-sha256=389e0b511597a3e058f9c146336e47699295cdf351ca4826de2577295a2e38c8 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -60,8 +60,9 @@ Le dernier moment du délai est compris.
 Chaque unité vaut sa part de ce qu'a coûté sa ligne de commande : le sous-total de la ligne, ses promotions et ses
 taxes — sauf les ajustements neutres, déjà compris dans le prix —, divisé entre ses unités à l'unité mineure la plus
 proche. Une ligne retournée en plusieurs retours est partagée de sorte que les parts s'additionnent pour donner la
-ligne : chaque retour vaut la part des unités jusqu'aux siennes comprises, moins la part des unités que gardent encore
-les retours précédents. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. Les
+ligne : ses unités sont numérotées, chacune a sa part, et un retour prend les premiers numéros qu'aucun autre retour ne
+garde. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. Un retour annulé ou
+refusé laisse ses numéros au suivant, avec leurs cents. Les
 pourboires et tout ce qui n'est sur aucune ligne ne sont pas rendus ; la livraison suit [sa propre
 règle](#la-livraison).
 
