@@ -28,9 +28,9 @@ use Twig\Source;
 /**
  * Renders the sources of a template with a Twig environment of its own, sandboxed in strict mode by `SandboxRules`: the
  * application's own Twig, its globals, its extensions and its templates are out of reach. Variables are strict — a
- * name the context lacks is an error —, a body is escaped as HTML, a subject, a preheader and a plain-text part are
- * not escaped and are rendered as text. A Markdown body is turned into HTML once its variables are in, its components
- * kept aside meanwhile.
+ * name the context lacks is an error —, a body is escaped as HTML, and as Markdown too when it is written in it, a
+ * subject, a preheader and a plain-text part are not escaped and are rendered as text. A Markdown body is turned into
+ * HTML once its variables are in, its components kept aside meanwhile. `RenderBudget` bounds what each source spends.
  *
  * The compiled templates are cached under `cacheDirectory` when one is given, named by the hash of their source. The
  * environment holds nothing of a render; `reset()` builds it again, between two requests of a worker.
@@ -49,6 +49,8 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
     private ?SourceLoader $loader = null;
 
     private ?LimitsVisitor $limits = null;
+
+    private ?RenderBudget $budget = null;
 
     /**
      * @param iterable<ExtensionInterface> $extensions     extensions the application gives the sandbox, whose filters and
@@ -84,7 +86,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $html = $this->source('body', $definition->body, true, $markdown ? RenderMode::Markdown : RenderMode::Html, $stash, $values);
 
         if ($markdown) {
-            $html = $stash->restore($this->markdown?->toHtml($html) ?? $html);
+            $html = $stash->markdown($html);
         }
 
         $text = null === $definition->text ? null : trim($this->source('text', $definition->text, false, RenderMode::Text, $stash, $values))."\n";
@@ -133,6 +135,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $this->policy = null;
         $this->loader = null;
         $this->limits = null;
+        $this->budget = null;
     }
 
     /**
@@ -147,6 +150,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $this->environment();
         $sandbox = $this->sandbox ?? throw RenderingFailed::because('The sandbox is not built.');
         $stash->mode = $mode;
+        $this->budget?->start();
 
         try {
             $output = $sandbox->render($this->loader()->add($source, $html), $values);
@@ -181,6 +185,8 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $environment->addExtension(new AttributeExtension(EmailComponents::class));
         $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme, $allowLocalhost)]));
         $environment->addNodeVisitor($this->limits);
+        $environment->addExtension($this->budget = RenderBudget::forBodiesOf($this->maxBytes));
+        $environment->addExtension(new MarkdownEscaper());
 
         if (class_exists(IntlExtension::class)) {
             $environment->addExtension(new IntlExtension());

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f734d031f8a1ead92f4499701e31702c44dd9260ff61f9fb80f6739ff84ff02 -->
+<!-- phil-dev source-sha256=f74ff40aa0f956c35fb8a2038b3bc030d36c17d9fea1df6f2cbaeeedc61d408a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,6 +48,16 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Sécurité
 
+- **Rupture.** Dans un corps en Markdown, une valeur est échappée comme du Markdown en plus du HTML : un nom donné par
+  un visiteur pouvait ajouter un lien ou une image à un courriel. Un gabarit qui écrivait `<{{ url }}>`, ou du Markdown
+  dans une variable ou une expression, l'écrit plutôt dans sa source : voir [Markdown](doc/fr/sandbox.md#markdown).
+- **Rupture.** Depuis un site, les gabarits que tous les sites partagent demandent `admin.shared_role`, en plus de
+  `admin.role` : l'administrateur d'un seul site pouvait changer les courriels de tous les autres. Sans lui, personne ne
+  les ouvre de là ; nommer un rôle pour les garder. Rien ne change pour une application d'un seul site, sans `site` ni
+  locataire.
+- Un gabarit ne peut plus épuiser la mémoire du serveur avec `format`, `split`, `replace`, `join`, `number_format` ou un
+  texte doublé encore et encore : ce qu'une source calcule est borné pendant le rendu, et non plus mesuré une fois
+  celui-ci fini. Voir [les limites](doc/fr/sandbox.md#les-limites).
 - Exige `phil/content-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
 

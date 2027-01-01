@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a8e4b4fa66fac03360d9e8ca00098ad17b0e89bbe5aa019db4aed4b755f3dd6 -->
+<!-- phil-dev source-sha256=5097fa2750a155fe8f5f13a07a240c47a730417ea6fb5e68860b3bce1709e7bd -->
 # Le bac à sable et les composants
 
 ## Ce qu'un gabarit peut écrire
@@ -35,8 +35,11 @@ argument : `{{ total|format_currency('CAD', locale=email.locale) }}`.
 
 | Limite | Valeur |
 |---|---|
-| Boucles imbriquées | 2 niveaux — une liste contient au plus 1000 valeurs, si bien qu'un gabarit en parcourt au plus un million |
+| Boucles imbriquées | 2 niveaux — une liste contient au plus 1000 valeurs, si bien qu'un gabarit en parcourt au plus un million, 100 000 éléments en tout par source |
 | Sortie d'une source | `max_html_bytes`, 1 Mio par défaut |
+| Une valeur qu'une source calcule — une concaténation, le résultat d'un filtre, un bloc capturé | 1 Mio, ou `max_html_bytes` s'il est plus grand |
+| Toutes les valeurs qu'une source calcule | 16 Mio ensemble, ou quatre fois `max_html_bytes` si c'est plus grand |
+| `number_format`, `format` | 100 décimales ; un remplissage de 1000 caractères, écrit dans le format et jamais `*` |
 | Le document entier | `max_html_bytes` |
 | Une source | 2000 caractères pour l'objet et le pré-en-tête, 256 Kio pour le corps et le texte brut |
 
@@ -64,11 +67,17 @@ pré-en-tête et la partie en texte brut, ils écrivent du texte à la place.
 
 ## Markdown
 
-Un corps en Markdown est d'abord rendu par Twig, ses variables échappées comme du HTML, puis lu par `phil/markup` —
-CommonMark et les extensions de GitHub — et purifié à son niveau `all` : titres, emphase, liens, listes, citations,
-tables et images, rien de ce qu'un assainisseur juge dangereux. Le bundle emploie `phil/markup` plutôt que le
+Un corps en Markdown est d'abord rendu par Twig, ses variables échappées comme du HTML et comme du Markdown, puis lu par
+`phil/markup` — CommonMark et les extensions de GitHub — et purifié à son niveau `all` : titres, emphase, liens, listes,
+citations, tables et images, rien de ce qu'un assainisseur juge dangereux. Le bundle emploie `phil/markup` plutôt que le
 `markdown_to_html` de Twig, qui exige une bibliothèque Markdown à part, et pour que la purification soit celle que
 chaque paquet PHIL applique.
+
+Une valeur est du texte, jamais du Markdown : `[Payez ici](https://…)` comme nom d'un visiteur s'écrit tel quel, et une
+adresse nue dans une valeur ne devient pas un lien. Pour mener à une adresse donnée par une variable, écrire le lien
+dans le gabarit, avec `[Voir la commande]({{ order_url }})` ou `button()` ; entre chevrons, `<{{ order_url }}>` n'est
+pas un lien. Il en va de même de ce qu'une expression calcule : écrire `**{{ name }}**` plutôt que `{{ '**' ~ name ~
+'**' }}`.
 
 Pendant la lecture du Markdown, chaque composant est mis de côté derrière un substitut fait de lettres et de chiffres,
 que le Markdown laisse intact, puis remis en place tel quel une fois le Markdown devenu du HTML : un bouton, une table,

@@ -44,6 +44,15 @@ The next version is 0.5.0-alpha.
 
 ### Security
 
+- **Break.** In a Markdown body, a value is escaped as Markdown as well as HTML: a name given by a visitor could add a
+  link or an image to an email. A template that wrote `<{{ url }}>`, or Markdown in a variable or an expression, writes
+  it in its source instead: see [Markdown](doc/sandbox.md#markdown).
+- **Break.** From a site, the templates every site shares ask `admin.shared_role`, in addition to `admin.role`: the
+  administrator of one site could change the emails of all the others. Without it, nobody opens them there; name a role
+  to keep them. An application of one site, without `site` nor tenant, changes nothing.
+- A template can no longer exhaust the memory of the server with `format`, `split`, `replace`, `join`, `number_format`
+  or a text doubled again and again: what a source computes is bounded while it renders, and no longer measured once it
+  is done. See [the limits](doc/sandbox.md#the-limits).
 - Requires `phil/content-bundle` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-12-29

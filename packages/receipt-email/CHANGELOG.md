@@ -17,6 +17,11 @@ The next version is 0.3.3-alpha.
 - The development requirements accept `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as
   0.8.
 
+### Security
+
+- Refuses `phil/email-templates-bundle` before 0.5.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
+
 ## 0.3.2-alpha - 2026-12-29
 
 ### Security

@@ -75,7 +75,7 @@ use Twig\Loader\FilesystemLoader;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, locale_fallbacks: array<string, list<string>>, allow_localhost: bool, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, locale_fallbacks: array<string, list<string>>, allow_localhost: bool, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, shared_role: ?string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
  */
 final readonly class EmailTemplatesServices
 {
@@ -373,6 +373,7 @@ final readonly class EmailTemplatesServices
                 new Reference('router'),
                 $config['admin']['role'],
                 $config['admin']['layout'],
+                $config['admin']['shared_role'],
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

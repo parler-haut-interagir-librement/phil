@@ -64,7 +64,7 @@ final class RenderStash
             return $source;
         }
 
-        return $this->restore($this->markdown->toHtml($source));
+        return $this->restore(MarkdownEscaper::inCode($this->markdown->toHtml($source)));
     }
 
     /**

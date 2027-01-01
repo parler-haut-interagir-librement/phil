@@ -23,7 +23,7 @@
     "require-dev": {
         "ext-zlib": "*",
         "phil/commerce-bundle": "^0.8@dev || ^0.9@dev",
-        "phil/email-templates-bundle": "^0.4@dev || ^0.5@dev",
+        "phil/email-templates-bundle": "^0.5@dev",
         "phil/paged-media": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/dependency-injection": "^8.2",
@@ -34,7 +34,7 @@
     },
     "conflict": {
         "phil/commerce-bundle": "<0.8",
-        "phil/email-templates-bundle": "<0.4",
+        "phil/email-templates-bundle": "<0.5",
         "symfony/mailer": "<8.2.2"
     },
     "suggest": {

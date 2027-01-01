@@ -129,6 +129,7 @@ final class TestKernel extends Kernel
             'password_hashers' => [InMemoryUser::class => 'plaintext'],
             'providers' => ['users' => ['memory' => ['users' => [
                 'editor-1' => ['password' => 'x', 'roles' => ['ROLE_MAIL']],
+                'keeper' => ['password' => 'x', 'roles' => ['ROLE_MAIL', 'ROLE_SHARED_MAIL']],
                 'reader' => ['password' => 'x', 'roles' => ['ROLE_USER']],
             ]]]],
             'firewalls' => ['main' => ['lazy' => true, 'provider' => 'users']],
@@ -142,7 +143,7 @@ final class TestKernel extends Kernel
             'brand' => ['name' => 'Test shop'],
             'from' => 'Test shop <shop@example.com>',
             'sandbox' => ['filters' => ['shout'], 'cache' => true],
-            'admin' => ['enabled' => true, 'role' => 'ROLE_MAIL'],
+            'admin' => ['enabled' => true, 'role' => 'ROLE_MAIL', 'shared_role' => 'ROLE_SHARED_MAIL'],
             'messenger' => ['delivery_resolver' => Deliveries::class],
         ]);
 
