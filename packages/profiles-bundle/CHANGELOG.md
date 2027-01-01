@@ -15,6 +15,12 @@ The next version is 0.5.0-alpha.
 - An erasure that fails halfway leaves the profile whole instead of keeping the former names alone: the next one removes
   everything and dispatches `ProfileErased`.
 
+### Changed
+
+- **Break.** The pronouns, the bio, the links and the fields of a new profile start at `only_me` instead of `members`,
+  the default of `default_audience` too, and a change without an audience keeps the one the part has. The profiles
+  already there do not change. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+
 ### Fixed
 
 - A field emptied then filled again keeps the audience its member chose, instead of taking the default one. The emptied

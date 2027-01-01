@@ -33,7 +33,7 @@ phil_profiles:
 | `fields.*.max_length` | `120` | The longest value: characters for a line, bytes for a text, up to 255 for a line and 5,000 for a text. An address holds 255 characters at most whatever this says; a choice ignores it. |
 | `fields.*.choices` | `[]` | The values of a choice, each a lowercase name, 100 at most; a choice lists one at least. |
 | `fields.*.filterable` | `false` | Whether the directory filters on the field; a line or a choice only. |
-| `fields.*.default_audience` | `members` | Who sees a value its member gives no audience: `public`, `members` or `only_me`. |
+| `fields.*.default_audience` | `only_me` | Who sees a value its member gives no audience: `public`, `members` or `only_me`. |
 | `access` | `null` | A service implementing `ProfileAccessInterface` that keeps a profile from a viewer beyond its audience; it replaces `user_blocks`. |
 | `user_blocks` | `null` | A `Phil\UserBlocks\UserBlocks` service whose blocks keep a profile from the members blocked; without it and without `access`, no profile is kept beyond its audience. |
 | `link_verification.enabled` | `false` | Registers `LinkVerifier`. |

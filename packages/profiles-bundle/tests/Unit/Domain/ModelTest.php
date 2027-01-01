@@ -33,11 +33,11 @@ final class ModelTest extends TestCase
         self::assertSame(Audience::Members, $profile->audience());
         self::assertFalse($profile->isListed());
         self::assertNull($profile->pronouns());
-        self::assertSame(Audience::Members, $profile->pronounsAudience());
+        self::assertSame(Audience::OnlyMe, $profile->pronounsAudience());
         self::assertNull($profile->bio());
-        self::assertSame(Audience::Members, $profile->bioAudience());
+        self::assertSame(Audience::OnlyMe, $profile->bioAudience());
         self::assertSame([], $profile->links());
-        self::assertSame(Audience::Members, $profile->linksAudience());
+        self::assertSame(Audience::OnlyMe, $profile->linksAudience());
         self::assertSame($at, $profile->createdAt());
         self::assertSame($at, $profile->updatedAt());
         self::assertSame(Audience::Public, new Profile('bo', 'Bo', $at, Audience::Public)->audience());

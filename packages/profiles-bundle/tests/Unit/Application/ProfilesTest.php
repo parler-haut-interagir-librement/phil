@@ -139,20 +139,30 @@ final class ProfilesTest extends TestCase
         self::assertEquals(array_fill(0, 5, new ProfileUpdated('ana')), $this->world->events->all());
     }
 
-    public function testThePartsDefaultToTheMembers(): void
+    public function testThePartsStartAtTheMemberAloneAndKeepTheAudienceChosen(): void
     {
         $this->world->profiles->create('ana', 'Ana');
         $profiles = $this->world->profiles;
+        $audiences = function (): array {
+            $profile = $this->world->repository->find('ana');
 
-        $profiles->changePronouns('ana', 'she/her', Audience::Public);
-        $profiles->changeBio('ana', 'Teacher.', Audience::Public);
-        $profiles->changeLinks('ana', [], Audience::Public);
-        $profiles->changePronouns('ana', 'she/her');
-        $profiles->changeBio('ana', 'Teacher.');
-        $profiles->changeLinks('ana', []);
+            return [$profile?->pronounsAudience(), $profile?->bioAudience(), $profile?->linksAudience()];
+        };
+        $change = static function (?Audience $audience = null) use ($profiles): void {
+            $profiles->changePronouns('ana', 'she/her', $audience);
+            $profiles->changeBio('ana', 'Teacher.', $audience);
+            $profiles->changeLinks('ana', ['https://example.org'], $audience);
+        };
 
-        $profile = $this->world->repository->find('ana');
-        self::assertSame([Audience::Members, Audience::Members, Audience::Members], [$profile?->pronounsAudience(), $profile?->bioAudience(), $profile?->linksAudience()]);
+        $change();
+        $profiles->changeField('ana', 'city', 'Laval');
+        self::assertSame([Audience::OnlyMe, Audience::OnlyMe, Audience::OnlyMe], $audiences());
+        $view = $this->world->pages->view('ana', Viewer::member('bo'));
+        self::assertSame(['Ana', null, null, [], []], [$view?->displayName, $view?->pronouns, $view?->bio, $view?->links, $view?->fields]);
+
+        $change(Audience::Public);
+        $change();
+        self::assertSame([Audience::Public, Audience::Public, Audience::Public], $audiences());
     }
 
     public function testAnUnknownMember(): void
@@ -185,7 +195,7 @@ final class ProfilesTest extends TestCase
         $field = $this->world->repository->field('ana', 'city');
         self::assertNotNull($field);
         self::assertSame('Laval', $field->value());
-        self::assertSame(Audience::Members, $field->audience());
+        self::assertSame(Audience::OnlyMe, $field->audience());
         self::assertEquals($this->world->clock->now(), $this->world->repository->find('ana')?->updatedAt());
 
         $this->world->profiles->changeField('ana', 'website', 'https://example.org');

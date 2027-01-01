@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=feb82c4ecc9775ba9ab5f638706004ce2ffa4ed59615588b0be71bbefca48393 -->
+<!-- phil-dev source-sha256=8068def106bc4966041169afc69423a98e14019571ce572c54637cc6930b436c -->
 # Profils
 
 Un membre a un seul profil. `Profiles` le modifie ; `ProfilePages` le lit pour un lecteur. L'application vérifie que le
@@ -15,7 +15,8 @@ La page et chacune de ses parties — les pronoms, la bio, les liens, chaque cha
 | `only_me` | Le membre seul. |
 
 Une partie est montrée quand la page et la partie admettent toutes deux le lecteur. La page d'un nouveau profil est
-`members`, sauf si `create()` reçoit une autre audience ; ses parties commencent aussi à `members`.
+`members`, sauf si `create()` reçoit une autre audience ; ses parties commencent à `only_me`, et le membre ouvre celles
+qu'il veut. Un changement sans audience garde celle de la partie.
 
 Un lecteur est un `Viewer`, construit par l'application à partir de sa propre sécurité :
 

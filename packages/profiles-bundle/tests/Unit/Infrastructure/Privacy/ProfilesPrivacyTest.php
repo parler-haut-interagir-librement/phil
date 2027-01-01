@@ -50,7 +50,7 @@ final class ProfilesPrivacyTest extends TestCase
                     ['url' => 'https://blog.example/', 'verified_at' => '2026-12-02T11:00:00+00:00'],
                     ['url' => 'https://site.example/', 'verified_at' => null],
                 ],
-                'links_audience' => 'members',
+                'links_audience' => 'only_me',
                 'created_at' => '2026-12-02T10:00:00+00:00',
                 'updated_at' => '2026-12-02T11:00:00+00:00',
             ],

@@ -44,6 +44,12 @@ On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `ut
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
 columns keep the default.
 
+### Upgrading from 0.4
+
+The parts of a new profile start at `only_me`. An application whose members expect their profile to be read asks for the
+audience in its form and passes it to `changePronouns()`, `changeBio()`, `changeLinks()` and `changeField()`; to keep
+the former start of a field, set its `default_audience` to `members`. The rows already there keep their audience.
+
 ### Upgrading from 0.3
 
 Until 0.4, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`

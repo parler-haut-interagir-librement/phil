@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48e32935bb4f0f6b508d0d92b3ea5db321ef78188caf705fbcce7f5048163f55 -->
+<!-- phil-dev source-sha256=b63840206ff4389b00fa9bb9d5fd178f79813df90377eb2ab5a847644fc5ab28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.5.0-alpha.
 
 - Un effacement qui échoue en chemin laisse le profil entier, au lieu de garder seulement les anciens noms : le suivant
   retire tout et émet `ProfileErased`.
+
+### Modifié
+
+- **Rupture.** Les pronoms, la bio, les liens et les champs d'un nouveau profil commencent à `only_me` au lieu de
+  `members`, comme le défaut de `default_audience`, et un changement sans audience garde celle de la partie. Les profils
+  déjà là ne changent pas. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
 
 ### Corrigé
 

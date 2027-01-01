@@ -28,7 +28,7 @@ final class FieldDefinitionTest extends TestCase
         self::assertSame(120, $field->maxLength);
         self::assertSame([], $field->choices);
         self::assertFalse($field->filterable);
-        self::assertSame(Audience::Members, $field->defaultAudience);
+        self::assertSame(Audience::OnlyMe, $field->defaultAudience);
     }
 
     public function testAName(): void

@@ -113,7 +113,7 @@ final class PhilProfilesBundle extends AbstractBundle
                             ->enumNode('default_audience')
                                 ->info('Who sees a value its member gives no audience: "public", "members" or "only_me".')
                                 ->values(array_map(static fn (Audience $audience): string => $audience->value, Audience::cases()))
-                                ->defaultValue(Audience::Members->value)
+                                ->defaultValue(Audience::OnlyMe->value)
                             ->end()
                         ->end()
                     ->end()

@@ -76,9 +76,9 @@ final class Profile
         $this->displayName = $this->checkedName($displayName);
         $this->sortKey = Identifier::key($this->displayName);
         $this->audience = $audience->value;
-        $this->pronounsAudience = Audience::Members->value;
-        $this->bioAudience = Audience::Members->value;
-        $this->linksAudience = Audience::Members->value;
+        $this->pronounsAudience = Audience::OnlyMe->value;
+        $this->bioAudience = Audience::OnlyMe->value;
+        $this->linksAudience = Audience::OnlyMe->value;
         $this->updatedAt = $createdAt;
     }
 

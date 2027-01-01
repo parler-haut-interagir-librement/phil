@@ -14,7 +14,8 @@ The page and each of its parts — the pronouns, the bio, the links, each field 
 | `only_me` | The member alone. |
 
 A part is shown when both the page and the part admit the viewer. The page of a new profile is `members` unless
-`create()` is given another audience; its parts start at `members` too.
+`create()` is given another audience; its parts start at `only_me`, and the member opens those they want. A change
+without an audience keeps the one the part has.
 
 A viewer is a `Viewer`, built by the application from its own security:
 

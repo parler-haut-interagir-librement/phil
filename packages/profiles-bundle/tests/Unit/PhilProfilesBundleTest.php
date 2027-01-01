@@ -244,7 +244,7 @@ final class PhilProfilesBundleTest extends TestCase
 
     public function testTheServicesWorkOverMemory(): void
     {
-        $container = $this->load([['store' => 'memory', 'user_blocks' => 'app.user_blocks', 'fields' => ['city' => []], 'link_verification' => ['checker' => 'app.checker']]]);
+        $container = $this->load([['store' => 'memory', 'user_blocks' => 'app.user_blocks', 'fields' => ['city' => ['default_audience' => 'members']], 'link_verification' => ['checker' => 'app.checker']]]);
         $userBlocks = new UserBlocks(new InMemoryUserBlocksStore(), new MockClock());
         $userBlocks->block('ana', 'bo');
 

@@ -104,34 +104,37 @@ final readonly class Profiles
     }
 
     /**
-     * The pronouns, in a part of their own, and who sees them; null or blank removes them.
+     * The pronouns, in a part of their own, and who sees them: the audience given, or the one they have, the member
+     * alone at first. Null or blank removes them.
      */
-    public function changePronouns(string $member, ?string $pronouns, Audience $audience = Audience::Members): void
+    public function changePronouns(string $member, ?string $pronouns, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changePronouns($pronouns, $audience, $this->clock->now());
+        $profile->changePronouns($pronouns, $audience ?? $profile->pronounsAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
     /**
-     * The bio, as plain text, and who sees it; null or blank removes it.
+     * The bio, as plain text, and who sees it: the audience given, or the one it has, the member alone at first. Null or
+     * blank removes it.
      */
-    public function changeBio(string $member, ?string $bio, Audience $audience = Audience::Members): void
+    public function changeBio(string $member, ?string $bio, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changeBio($bio, $audience, $this->clock->now());
+        $profile->changeBio($bio, $audience ?? $profile->bioAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
     /**
-     * The links, in the member's order, and who sees them. A link kept keeps its verification.
+     * The links, in the member's order, and who sees them: the audience given, or the one they have, the member alone at
+     * first. A link kept keeps its verification.
      *
      * @param list<string> $urls
      */
-    public function changeLinks(string $member, array $urls, Audience $audience = Audience::Members): void
+    public function changeLinks(string $member, array $urls, ?Audience $audience = null): void
     {
         $profile = $this->profile($member);
-        $profile->changeLinks($urls, $audience, $this->clock->now());
+        $profile->changeLinks($urls, $audience ?? $profile->linksAudience(), $this->clock->now());
         $this->saved($profile);
     }
 
@@ -147,9 +150,13 @@ final readonly class Profiles
         $field = $this->repository->field($profile->member(), $definition->name);
 
         if (null === $value || '' === trim($value)) {
-            $kept = $audience ?? $field?->audience();
+            if (!$field instanceof ProfileField) {
+                return;
+            }
 
-            if (!$field instanceof ProfileField || null === $kept || ($field->isEmpty() && $kept === $field->audience())) {
+            $kept = $audience ?? $field->audience();
+
+            if ($field->isEmpty() && $kept === $field->audience()) {
                 return;
             }
 

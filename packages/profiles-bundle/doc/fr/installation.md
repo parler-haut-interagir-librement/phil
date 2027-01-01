@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b043d0aed95877762b1368801e857416cf58f9ea883806cc23da1bdb53f2759 -->
+<!-- phil-dev source-sha256=b67f1f3032ac7e768987d06e634f9de05f097ef705c079b8b02e2df4b6740d4c -->
 # Installation
 
 ```sh
@@ -44,6 +44,13 @@ métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur tou
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
 octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.4
+
+Les parties d'un nouveau profil commencent à `only_me`. Une application dont les membres s'attendent à ce que leur
+profil soit lu demande l'audience dans son formulaire et la passe à `changePronouns()`, `changeBio()`, `changeLinks()`
+et `changeField()` ; pour garder l'ancien départ d'un champ, mettez son `default_audience` à `members`. Les lignes déjà
+là gardent leur audience.
 
 ### Mise à niveau depuis 0.3
 
