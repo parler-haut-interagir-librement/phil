@@ -66,6 +66,8 @@ description and canonical URL, the text's format and the text, and the three SEO
 
 - **A refusal shows its reason** and keeps what was typed, answered 422: a slug taken, a value refused, a publication
   that loses content.
+- **Only the fields that were changed are written**, when the page is saved or published and when a working copy is used: a
+  value the locales share is not copied onto the locale, which keeps following it, and a flag nobody set stays unset.
 - **Two people on one draft**: each form carries the `revision` of the draft it shows. When someone else changed the
   draft since, to save, publish, discard the changes, use a named draft or restore an autosave is refused, answered 422,
   and nothing is written. The page keeps what was typed, lists each field whose draft says something else, and takes the
@@ -74,6 +76,8 @@ description and canonical URL, the text's format and the text, and the three SEO
 - **What is scheduled** is listed for whoever may save or publish the content. A draft changed after its publication was
   scheduled is not put online: the list says so, and someone who may publish schedules it again
   ([publication.md](publication.md#scheduled-publication)).
+- **A moment in the hour that repeats**, when the clocks go back, is its first passage, in every time zone; one in the hour
+  the clocks skip is refused.
 - **Every form carries a CSRF token** of the id `phil_content_admin`; a form without it is answered 400.
 - **Every page is answered `no-store`.**
 - **The author** is the user identifier of the security token; a request without a signed-in user is refused.

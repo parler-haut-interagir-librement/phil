@@ -60,6 +60,17 @@ final class BodyTraitTest extends TestCase
         self::assertFalse(new ReflectionProperty($row, 'bodyRawHtml')->getValue($row), 'cleared with the body');
     }
 
+    /**
+     * The data mapper never stores one: it comes from a write outside the bundle.
+     */
+    public function testASourceOfWhitespaceIsNoBody(): void
+    {
+        $row = $this->row();
+        new ReflectionProperty($row, 'bodySource')->setValue($row, " \n ");
+
+        self::assertNull($row->getBody());
+    }
+
     public function testTheBodyIsReplacedAndCleared(): void
     {
         $row = $this->row();

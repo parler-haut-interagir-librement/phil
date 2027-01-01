@@ -27,6 +27,14 @@ The next version is 0.7.0-alpha.
   leads there, in the locale of the address otherwise. It could lead to another content, or to a page not found.
 - The permanent redirect of an old slug is revalidated (`Cache-Control: no-cache`): a slug put back no longer loops in
   a browser that kept the redirect.
+- A row whose body source holds only whitespace, written outside the bundle, reads as a row without a body. It failed
+  its page, and the lists and the sitemap with it.
+- A moment typed in the hour that repeats when the clocks go back is its first passage, in every time zone. In Paris
+  or London, the publication left an hour late.
+- A content whose canonical address is on another host is left out of the sitemap, and of the alternates of its
+  translations.
+- Saving the editing page writes the fields that were changed only. A value shared by the locales is no longer copied
+  onto the locale, nor a flag nobody set written as `false`.
 
 ## 0.6.0-alpha - 2026-12-29
 

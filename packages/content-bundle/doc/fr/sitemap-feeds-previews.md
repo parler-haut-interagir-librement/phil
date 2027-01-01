@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89f35010727bd120ab29581386983d4d9bdfccf96a6bba30197cd13c7f552982 -->
+<!-- phil-dev source-sha256=a5b979dc1006308cb299665c49a0be895603bf4a17eee80f00631182f1a1446e -->
 # Plan du site, flux et aperçus
 
 Deux points de terminaison lisent ce qui est publié, un autre ce qui ne l'est pas encore, et un fournisseur donne ses
@@ -46,8 +46,9 @@ un trait de soulignement et des chiffres, comme `news_2026`, devient la section 
 (`Sitemap::sectionNamed()`), puisque cette terminaison nomme les parties numérotées d'une section. Chaque contenu y
 figure dans chaque locale servie à son URL absolue (`ContentUrlGenerator`), avec le moment de sa dernière publication
 comme `lastmod`. Quand le même contenu est publié dans d'autres locales, chaque locale figure comme variante —
-`fr_CA` s'écrit `fr-CA`. Un contenu caché des plans du site, ou sans URL dans la locale, est omis. Chaque locale est
-lue par morceaux, et les URL d'un morceau en une seule recherche de routes (`ContentUrlGenerator::generateAll()`). Sans
+`fr_CA` s'écrit `fr-CA`. Un contenu caché des plans du site, ou sans URL dans la locale, est omis, de même que
+celui dont l'adresse canonique est sur un autre hôte : un plan du site liste les pages canoniques, et les variantes de
+ses traductions s'en passent. Chaque locale est lue par morceaux, et les URL d'un morceau en une seule recherche de routes (`ContentUrlGenerator::generateAll()`). Sans
 `phil/sitemap-bundle`, le fournisseur est enregistré et rien ne l'interroge. `phil_content.sitemap: false` le laisse de
 côté, quand un `UrlProvider` de l'application donne lui-même ces pages.
 

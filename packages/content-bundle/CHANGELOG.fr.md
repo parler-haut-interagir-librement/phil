@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c2d1e225ebc4e29b7a7b45a35909b2fb022112d40702cb2fc5f6436421fe32f -->
+<!-- phil-dev source-sha256=61fb1c77bc11af4e3d76e49d269eb2f0584295cf4442668bab664a622dc5f660 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,13 @@ La prochaine version est la 0.7.0-alpha.
   introuvable.
 - La redirection permanente d'un ancien slug est revérifiée (`Cache-Control: no-cache`) : un slug remis en place ne
   tourne plus en boucle dans un navigateur qui avait gardé la redirection.
+- Une ligne dont la source du texte n'a que des espaces, écrite hors du bundle, se lit comme une ligne sans texte.
+  Elle faisait échouer sa page, les listes et le plan du site.
+- Un moment tapé dans l'heure qui se répète, quand on recule l'heure, est son premier passage, dans tous les fuseaux.
+  À Paris ou à Londres, la publication partait une heure trop tard.
+- Un contenu dont l'adresse canonique est sur un autre hôte sort du plan du site, et des adresses de ses traductions.
+- Enregistrer la page de modification n'écrit que les champs changés. Une valeur commune aux langues n'est plus
+  recopiée sur la langue, et une case que personne n'a réglée n'est plus écrite `false`.
 
 ## 0.6.0-alpha - 2026-12-29
 

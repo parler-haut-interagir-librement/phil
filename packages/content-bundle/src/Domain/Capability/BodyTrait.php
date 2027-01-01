@@ -26,7 +26,8 @@ trait BodyTrait
 
     public function getBody(): ?Body
     {
-        if (null === $this->bodySource) {
+        // A blank source, which only a write outside the bundle leaves, is a field left empty, as `SubmittedData` reads it.
+        if (null === $this->bodySource || '' === trim($this->bodySource)) {
             return null;
         }
 

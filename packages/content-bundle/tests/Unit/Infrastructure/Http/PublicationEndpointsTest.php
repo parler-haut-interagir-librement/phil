@@ -150,6 +150,26 @@ final class PublicationEndpointsTest extends TestCase
             XML, XmlWriter::urlset($sitemap->sections()['example']));
     }
 
+    /**
+     * Two locales of one content: the English page is the copy of a page of another site, and the alternates of the French
+     * one leave it out with it.
+     */
+    public function testAPageWhoseCanonicalAddressIsOnAnotherHostIsLeftOut(): void
+    {
+        $page = $this->manager->create('example', 'fr', ['slug' => 'bonjour', 'seoCanonicalUrl' => 'https://EXAMPLE.com/fr/example/bonjour']);
+        $this->manager->edit($page, 'en', ['slug' => 'hello', 'seoCanonicalUrl' => 'https://elsewhere.example/hello']);
+        $this->manager->publish($page, 'fr');
+        $this->manager->publish($page, 'en');
+        $sitemap = new Sitemap();
+
+        new ContentUrlProvider($this->contents->locales, $this->resourceRoutes, $this->published, $this->urls)->provide($sitemap, null);
+
+        $xml = XmlWriter::urlset($sitemap->sections()['example']);
+        self::assertStringContainsString('<loc>https://example.com/fr/example/bonjour</loc>', $xml);
+        self::assertStringNotContainsString('hello', $xml);
+        self::assertStringNotContainsString('hreflang', $xml);
+    }
+
     public function testAFeedListsTheLatestEntriesOfALocale(): void
     {
         foreach (['un' => '2026-11-01', 'deux' => '2026-11-03', 'trois' => '2026-11-02'] as $slug => $day) {
