@@ -16,10 +16,11 @@ Every public type of the package, with its role.
 | `Conflict` | Nothing is written: the application's vCard and the server's version, for review. |
 | `DeleteOutcome` | What became of a card deleted: `Deleted`, `AlreadyGone` or `Conflict`. |
 | `VCardReader` | Reads one vCard into a card, keeping the lines the card does not map. |
-| `VCardReading` | A vCard read: the card, the kept lines and the notices; writes the card back with its kept lines. |
+| `VCardReading` | A vCard read: the card, the kept lines, the notices and the groups of the lines; writes the card back with its kept lines. |
 | `Exception\ContactSyncException` | What every exception of the package implements. |
 | `Exception\CardDavError` | The server is not reached, refuses, or answers with what cannot be read; names the operation and the status. |
 | `Exception\InvalidSyncToken` | The server no longer knows the token: pull again without one. |
+| `Exception\WeakEntityTag` | A card cannot be written nor deleted over a weak entity tag: nothing was sent. |
 | `Exception\UnreadableVCard` | A vCard that cannot be read. |
 
 `Multistatus` is internal: the client's reading of the server's answers.

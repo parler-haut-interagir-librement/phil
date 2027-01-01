@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b48af66acbfac4e659a8f8c26cef913e5f38f1e9dc3bdca021c6a054fa2151ea -->
+<!-- phil-dev source-sha256=4cd1ad10de0f809d051eb35412e490f831af6fdd7f20379c12d3c1ecd98d0e04 -->
 # La page
 
 `ContactFormController` affiche le formulaire et, une fois qu'un message est valide et envoyé, redirige vers la même
@@ -6,9 +6,9 @@ page avec `?sent=1` — `303 See Other` — afin que recharger la page n'envoie 
 
 | Réponse | Quand |
 |---|---|
-| `200` | La page, ou la page après le départ d'un message (`sent` est vrai) |
+| `200` | La page, ou la page après le départ d'un message (`sent` est vrai, jusqu'au prochain envoi du formulaire) |
 | `303` | Le message est parti |
-| `422` | Un champ manque ou est incorrect, ou la protection a retenu la soumission |
+| `422` | Un champ manque ou est incorrect, le texte du consentement a changé depuis l'affichage de la page, ou la protection a retenu la soumission |
 | `503` | Le transport de courriel a refusé le message, ou a dépassé la limite de son propre limiteur de débit, avec un `Retry-After` du nombre de secondes jusqu'à ce que le limiteur en permette un autre : le formulaire reste rempli et invite à réessayer ; le refus est journalisé, jamais le message |
 
 ## Le formulaire
@@ -46,6 +46,10 @@ contact.offers: 'I agree to receive the offers of Example Inc., 1 Main Street, M
 La case n'est ni cochée d'avance ni obligatoire : un message part sans elle. Le texte dit qui demande, à quelle adresse
 postale et par quel moyen le joindre, pour quoi, et que le consentement se retire, comme le demande la loi canadienne
 anti-pourriel (LCAP, art. 10). Il est échappé : ce n'est pas du HTML.
+
+La valeur de la case est l'empreinte de son texte et de sa version. Si l'un des deux a changé depuis l'affichage, le
+formulaire redemande. Rendez la case avec le formulaire : une case écrite à la main avec `value="1"` est refusée, et un
+test fonctionnel lit la valeur dans la page.
 
 La case cochée laisse une `ConsentProof` dans `ContactMessage::$consent` : le texte montré, dans la langue du visiteur,
 la version du formulaire, l'adresse de la page sans ses paramètres et l'instant. Le courriel la porte aux destinataires.

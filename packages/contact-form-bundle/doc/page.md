@@ -5,9 +5,9 @@
 
 | Response | When |
 |---|---|
-| `200` | The page, or the page after a message left (`sent` is true) |
+| `200` | The page, or the page after a message left (`sent` is true, until the form is sent again) |
 | `303` | The message left |
-| `422` | A field is missing or wrong, or the protection held the submission |
+| `422` | A field is missing or wrong, the text of the consent changed since the page was shown, or the protection held the submission |
 | `503` | The mail transport refused the message, or is past the limit of its own rate limiter, with a `Retry-After` of the seconds until the limiter allows another: the form stays filled and asks to try again; the refusal is logged, never the message |
 
 ## The form
@@ -43,6 +43,10 @@ contact.offers: 'I agree to receive the offers of Example Inc., 1 Main Street, M
 The box is neither ticked in advance nor required: a message leaves without it. The text says who asks, at which mailing
 address and by what means to reach them, for what, and that the consent may be withdrawn, as Canada's anti-spam law asks
 (CASL, s. 10). It is escaped: it is no HTML.
+
+The value of the box is the fingerprint of its text and version. When either changed since the page was shown, the form
+asks again. Render the box with the form: one written by hand with `value="1"` is refused, and a functional test reads
+the value in the page.
 
 A ticked box leaves a `ConsentProof` in `ContactMessage::$consent`: the text shown, in the visitor's language, the
 version of the form, the address of the page without its query, and the instant. The email carries it to the recipients.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30070f7cbba230869aaef46f061281a81a6d190ffbfa8c2ddbba4cc2e4d8f681 -->
+<!-- phil-dev source-sha256=a0b34ead83dccfe7ecbe570b84411202ca4a59e58d9d14a166fe202835409445 -->
 # Formules
 
 Un champ à formule calcule sa valeur à partir d'autres champs du même enregistrement et d'agrégats d'enregistrements
@@ -43,6 +43,11 @@ ou un résultat trop grand pour être fini donne `null`, et `null` se propage da
 - `min` et `max` ignorent les valeurs `null` et donnent `null` quand un booléen s'y trouve ou qu'aucun nombre ne
   reste ;
 - `round(x, n)` accepte `n` de 0 à 10.
+
+**Montants d'argent.** Les formules calculent en nombres flottants binaires : un résultat qui tombe sur un demi-cent
+peut être arrondi au cent inférieur, `7.5 * 83.71` donnant `627.82` au lieu de `627.83`. Tant que les formules ne
+calculent pas en décimaux exacts, ne facturez pas à partir de l'une d'elles : calculez le montant en cents entiers dans
+l'application.
 
 ## Enregistrements liés
 

@@ -30,6 +30,22 @@ final readonly class ConsentRequest
         return $this->translator->trans($this->text);
     }
 
+    /**
+     * What the box sends once ticked: which text, in which version, the page showed.
+     */
+    public function fingerprint(): string
+    {
+        return hash('sha256', $this->version."\0".$this->text());
+    }
+
+    /**
+     * What the form says when the box ticked carried another text than the one in force.
+     */
+    public function changed(): string
+    {
+        return $this->translator->trans('contact_form.consent_changed', [], 'phil_contact_form');
+    }
+
     public function given(): ConsentProof
     {
         $request = $this->requests->getCurrentRequest();

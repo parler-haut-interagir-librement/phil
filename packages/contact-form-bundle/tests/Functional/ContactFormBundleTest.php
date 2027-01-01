@@ -56,7 +56,7 @@ final class ContactFormBundleTest extends KernelTestCase
 
     public function testAMessageIsSentAndThePageSaysSo(): void
     {
-        [$response, $email] = $this->send(['consent' => '1']);
+        [$response, $email] = $this->send(['consent' => $this->attribute((string) $this->handle(Request::create('/contact/'))->getContent(), 'name="contact_form[consent]"', 'value')]);
 
         self::assertSame(303, $response->getStatusCode(), (string) $response->getContent());
         self::assertSame('/contact/?sent=1', $response->headers->get('Location'));
@@ -71,6 +71,28 @@ final class ContactFormBundleTest extends KernelTestCase
         self::assertQueuedMessageCount(0, 'async', message: 'nothing of the message waits in a Messenger queue');
 
         self::assertStringContainsString('Merci : votre message a été envoyé.', (string) $this->handle(Request::create('/contact/?sent=1'))->getContent());
+    }
+
+    public function testAConsentToAnotherTextIsAskedForAgainInFrench(): void
+    {
+        $response = $this->handle(Request::create('/contact/', 'POST', ['contact_form' => ['consent' => '1']]));
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('Le texte de ce choix a changé. Relisez-le, puis cochez la case si vous êtes d’accord.', (string) $response->getContent());
+        self::assertStringNotContainsString('checked', (string) $response->getContent());
+    }
+
+    public function testASubjectOfZeroIsInTheBody(): void
+    {
+        [, $email] = $this->send(['subject' => '0']);
+        self::assertStringContainsString("\nObjet : 0\n", (string) $email->getTextBody());
+        self::assertStringContainsString('<p>Objet : 0</p>', (string) $email->getHtmlBody());
+    }
+
+    public function testAnEmptySubjectHasNoLineInTheBody(): void
+    {
+        [, $email] = $this->send(['subject' => '']);
+        self::assertStringNotContainsString('Objet', $email->getTextBody().$email->getHtmlBody());
     }
 
     public function testAnUntickedConsentIsNotClaimed(): void

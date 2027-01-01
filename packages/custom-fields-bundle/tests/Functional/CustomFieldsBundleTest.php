@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Phil\CustomFieldsBundle\Tests\Functional;
 
 use Override;
+use Phil\CustomFields\Field;
+use Phil\CustomFields\FieldType;
 use Phil\CustomFields\Record;
 use Phil\CustomFieldsBundle\Application\Schemas;
+use Phil\CustomFieldsBundle\Application\ShownValue;
 use Phil\CustomFieldsBundle\Infrastructure\Form\CustomFieldsType;
 use Phil\CustomFieldsBundle\PhilCustomFieldsBundle;
 use Phil\CustomFieldsBundle\Tests\Functional\App\TestKernel;
@@ -55,6 +58,15 @@ final class CustomFieldsBundleTest extends KernelTestCase
         self::assertSame(['Heures de formation', 'En ligne', 'Sujets', 'Coût horaire', 'Coût', 'Certificat valide jusqu’au'], $crawler->filter('dl dt')->each(static fn (Crawler $term): string => $term->text()));
         self::assertSame(['7.5', 'Oui', 'Santé', '80.00', '600', '2027-03-01'], $crawler->filter('dl dd')->each(static fn (Crawler $value): string => $value->text()));
         self::assertSame(['Budget', 'Sécurité'], $crawler->filter('.custom-fields h3')->each(static fn (Crawler $heading): string => $heading->text()));
+    }
+
+    public function testASectionNamedByANumberKeepsItsNameAndItsValuesTogether(): void
+    {
+        $crawler = new Crawler($this->values('2026', null, '2026', '0', '01', '1', 'Budget'));
+
+        self::assertSame(['2026', '0', '01', '1', 'Budget'], $crawler->filter('.custom-fields h3')->each(static fn (Crawler $heading): string => $heading->text()));
+        self::assertSame([['v0', 'v2'], ['v1'], ['v3'], ['v4'], ['v5'], ['v6']], $crawler->filter('.custom-fields')->each(static fn (Crawler $group): array => $group->filter('dd')->each(static fn (Crawler $value): string => $value->text())));
+        self::assertCount(0, $crawler->filter('.custom-fields')->eq(1)->filter('h3'));
     }
 
     public function testThePublicSeesNeitherTheInternalFieldsNorTheirValues(): void
@@ -110,6 +122,22 @@ final class CustomFieldsBundleTest extends KernelTestCase
         self::assertInstanceOf(FormFactoryInterface::class, $forms);
 
         return $forms->createNamed('course', CustomFieldsType::class, $stored, ['schema' => 'course', 'categories' => ['safety'], 'audience' => $audience]);
+    }
+
+    /**
+     * The values of one text field per section given, in order: `v0`, `v1`, and so on.
+     */
+    private function values(?string ...$sections): string
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $values = [];
+
+        foreach (array_values($sections) as $index => $section) {
+            $values[] = new ShownValue(new Field('f'.$index, FieldType::Text, 'F'.$index, section: $section), 'v'.$index);
+        }
+
+        return $twig->render('@PhilCustomFields/values.html.twig', ['values' => $values]);
     }
 
     /**

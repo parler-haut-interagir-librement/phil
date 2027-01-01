@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a45a0d427c447667dbb62e3f9138ac0c40f0113ff33a40fe0dccca76c471cbf -->
+<!-- phil-dev source-sha256=9c6b6c06b8768cc235cd7d5ccd21e27e57a9e5a3f43e745da9c5a3f1eebd6b4e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,10 +17,11 @@ Chaque type public du paquet, avec son rôle.
 | `Conflict` | Rien n'est écrit : la vCard de l'application et la version du serveur, pour revue. |
 | `DeleteOutcome` | Ce qu'il est advenu d'une fiche supprimée : `Deleted`, `AlreadyGone` ou `Conflict`. |
 | `VCardReader` | Lit une vCard en fiche, en gardant les lignes que la fiche ne reprend pas. |
-| `VCardReading` | Une vCard lue : la fiche, les lignes gardées et les notices ; réécrit la fiche avec ses lignes gardées. |
+| `VCardReading` | Une vCard lue : la fiche, les lignes gardées, les notices et les groupes des lignes ; réécrit la fiche avec ses lignes gardées. |
 | `Exception\ContactSyncException` | Ce qu'implémente chaque exception du paquet. |
 | `Exception\CardDavError` | Le serveur n'est pas joint, refuse, ou répond par ce qui ne se lit pas ; nomme l'opération et le statut. |
 | `Exception\InvalidSyncToken` | Le serveur ne connaît plus le jeton : tirez de nouveau sans jeton. |
+| `Exception\WeakEntityTag` | Une fiche ne s'écrit ni ne s'efface sur une étiquette d'entité faible : rien n'a été envoyé. |
 | `Exception\UnreadableVCard` | Une vCard qui ne se lit pas. |
 
 `Multistatus` est interne : la lecture des réponses du serveur par le client.

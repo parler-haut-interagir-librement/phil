@@ -88,7 +88,7 @@ final class PhilFormsBundle extends AbstractBundle
                     ->cannotBeEmpty()
                 ->end()
                 ->arrayNode('previous_digest_keys')
-                    ->info(\sprintf('The keys "digest_key" replaced, newest first: access and erasure requests by address still find the entries kept under them. Drop one once the longest retention of your forms has passed; %d at most.', HmacEmailDigester::MAX_PREVIOUS))
+                    ->info(\sprintf('The keys "digest_key" replaced, newest first: access and erasure requests by address still find the entries kept under them. Drop one once the longest retention of your forms has passed, or once phil:forms:rekey-addresses recomputed them; %d at most.', HmacEmailDigester::MAX_PREVIOUS))
                     ->scalarPrototype()->cannotBeEmpty()->end()
                     ->validate()
                         ->ifTrue(static fn (array $keys): bool => \count($keys) > HmacEmailDigester::MAX_PREVIOUS)

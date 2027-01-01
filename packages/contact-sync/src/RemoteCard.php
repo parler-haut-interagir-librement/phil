@@ -16,4 +16,13 @@ final readonly class RemoteCard
         public string $vcard,
     ) {
     }
+
+    /**
+     * Whether the card can be written and deleted: a weak entity tag, `W/"…"`, still tells that a card changed, but
+     * satisfies no `If-Match`. Show such a card as read-only.
+     */
+    public function hasStrongEtag(): bool
+    {
+        return !str_starts_with($this->etag, 'W/');
+    }
 }

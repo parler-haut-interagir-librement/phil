@@ -6,6 +6,26 @@ All notable changes to `phil/contact-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `VCardReader::read()` takes the country of the numbers written without their country code, `read($vcard, 'CA')`. A
+  number that is not in the plan of that country is kept as written, as before.
+
+### Fixed
+
+- `VCardReader` reads the second family name and the generation of RFC 9554, which `VCard` of `phil/contact` writes:
+  such a name was refused, and lost its parts on the way back.
+- A card written back keeps the group of its lines, `item1.EMAIL`: without it, the label a person gave to an email
+  address or a phone number, `item1.X-ABLabel`, no longer named anything. `VCardReading::$groups` holds them: store it
+  beside `kept`. A card already written back without its groups is not repaired by itself.
+- A weak entity tag, `W/"…"`, is no longer sent in `If-Match`, which it can never satisfy: `save()` and `delete()` throw
+  `WeakEntityTag` before any request, instead of a conflict without end. `RemoteCard::hasStrongEtag()` tells such a card,
+  which is read but not written.
+
 ## 0.1.4-alpha - 2026-12-29
 
 ### Fixed

@@ -11,6 +11,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\FormsBundle\Domain\Contract\AddressDigests;
 use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\SentForms;
 use Phil\FormsBundle\Domain\Exception\AlreadySent;
@@ -25,8 +26,11 @@ use Phil\FormsBundle\Domain\Repository\FormRepository;
  * `taken = taken + 1` under the capacity, so that the database settles two entries sent at once; an entry removed
  * gives its places back.
  */
-final readonly class DoctrineFormRepository implements FormRepository, ChoicePlaces, SentForms
+final readonly class DoctrineFormRepository implements FormRepository, ChoicePlaces, SentForms, AddressDigests
 {
+    /** How many entries `entriesWithDigest()` holds in memory at once. */
+    private const int BATCH = 100;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ?DoctrineAttachments $attachments = null,
@@ -222,5 +226,38 @@ final readonly class DoctrineFormRepository implements FormRepository, ChoicePla
 
         /** @var list<Entry> */
         return $query->getQuery()->getResult();
+    }
+
+    #[Override]
+    public function entriesWithDigest(): iterable
+    {
+        $after = '';
+
+        do {
+            /** @var list<Entry> $entries */
+            $entries = $this->entityManager->createQueryBuilder()
+                ->select('entry')
+                ->from(Entry::class, 'entry')
+                ->where('entry.emailDigest IS NOT NULL AND entry.id > :after')
+                ->setParameter('after', $after)
+                ->orderBy('entry.id', 'ASC')
+                ->setMaxResults(self::BATCH)
+                ->getQuery()
+                ->getResult();
+
+            foreach ($entries as $entry) {
+                $after = $entry->id;
+
+                yield $entry;
+
+                $this->entityManager->detach($entry);
+            }
+        } while (self::BATCH === \count($entries));
+    }
+
+    #[Override]
+    public function replaceDigest(Entry $entry, string $digest): void
+    {
+        $this->entityManager->getConnection()->update($this->table(Entry::class), ['email_digest' => $digest], ['id' => $entry->id, 'email_digest' => $entry->emailDigest]);
     }
 }

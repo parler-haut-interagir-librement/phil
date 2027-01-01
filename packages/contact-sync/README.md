@@ -68,7 +68,7 @@ $pull = $client->pull($book, $storedToken);   // null the first time: every card
 
 foreach ($pull->cards as $remote) {
     $reading = VCardReader::read($remote->vcard);
-    // Store $reading->card, $reading->kept, $remote->href and $remote->etag.
+    // Store $reading->card, $reading->kept, $reading->groups, $remote->href and $remote->etag.
 }
 
 // Remove the cards at $pull->removed, then store $pull->token for the next pull.

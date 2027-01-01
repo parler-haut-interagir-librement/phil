@@ -15,8 +15,8 @@ use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\RateLimiter\RateLimit;
 
 /**
- * A Mailer transport that keeps what it is given, or refuses it as a transport that is down, or as one past the limit
- * of its rate limiter until `limitedUntil`.
+ * A Mailer transport that keeps what it is given, or refuses it with the answer `refusal` of a mail server, or as one past
+ * the limit of its rate limiter until `limitedUntil`.
  */
 final class RecordingMailer implements TransportInterface
 {
@@ -24,7 +24,7 @@ final class RecordingMailer implements TransportInterface
     public array $sent = [];
 
     public function __construct(
-        private readonly bool $down = false,
+        private readonly ?string $refusal = null,
         private readonly ?DateTimeImmutable $limitedUntil = null,
     ) {
     }
@@ -36,8 +36,8 @@ final class RecordingMailer implements TransportInterface
             throw new RateLimitExceededException(new RateLimit(0, $this->limitedUntil, false, 10));
         }
 
-        if ($this->down) {
-            throw new TransportException('Connection refused.');
+        if (null !== $this->refusal) {
+            throw new TransportException($this->refusal, 550);
         }
 
         $this->sent[] = $message;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b88a450b871a7ec24f3a26a326ebff6052e131d4b0b39694f3c97b4773f35a04 -->
+<!-- phil-dev source-sha256=64d5559b3326a3e2a391f75ff499a9f45fa0614c3055df9332c103063b2f4181 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/contact-form-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À faire à la mise à niveau** : une case de consentement écrite à la main, avec `value="1"`, est refusée : rendez-la
+avec le formulaire. Voir [Demander un consentement](doc/fr/page.md#demander-un-consentement).
+
+### Sécurité
+
+- La preuve d'un consentement cite le texte que la page a montré. Elle prenait le texte et la version en vigueur à
+  l'envoi : changés entre-temps, la preuve citait un texte que le visiteur n'avait jamais lu. La case envoie maintenant
+  l'empreinte de son texte ; si elle diffère, la page répond `422`, garde le message, vide la case et montre le nouveau
+  texte. Une page ouverte avant le déploiement redemande le consentement une fois.
+- Le journal d'un message refusé porte la classe et le code de l'échec, et non plus le texte du serveur de courriel, qui
+  peut citer l'adresse du visiteur et celle du site. Les lignes déjà écrites ne sont pas nettoyées. Une alerte qui lit
+  `reason` dans le contexte lit maintenant `error` et `code`.
+
+### Corrigé
+
+- Un second message refusé depuis la page qui remercie du premier n'affiche plus le merci à côté de l'erreur.
+- Un objet `0` est aussi dans le corps du courriel, et non plus seulement dans son en-tête.
 
 ## 0.3.0-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ece2e3bad80736353df0fc63c77b701da21f9e41428b051e35f8ed50413e3d4 -->
+<!-- phil-dev source-sha256=c1070fc3e6a9f4e81f624118bed944582ceb7c67f62d2b89df28a47ce644dd57 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -13,7 +13,7 @@
 | `symfony/dependency-injection`, `symfony/config`, `symfony/uid` | ^8.2 | Le bundle ; les identifiants |
 | `psr/clock` | ^1.0 | La réception et l'expiration d'une entrée, et l'horodatage du webhook ; le service `clock` du conteneur, que FrameworkBundle enregistre une fois `symfony/clock` installé |
 | `twig/twig` | ^3.21 | La page et le courriel |
-| `symfony/mailer`, `symfony/http-client`, `symfony/console` | facultatif | Le courriel ; le webhook ; `phil:forms:purge` et `phil:forms:reread-webhooks` |
+| `symfony/mailer`, `symfony/http-client`, `symfony/console` | facultatif | Le courriel ; le webhook ; `phil:forms:purge`, `phil:forms:reread-webhooks` et `phil:forms:rekey-addresses` |
 | `symfony/routing` | facultatif | L'importation de `config/routes.php` |
 | `phil/privacy-bundle` | facultatif | Les demandes d'accès et d'effacement trouvent les entrées qui concernent une personne |
 | `symfony/security-core` | facultatif | La personne connectée est conservée avec ses entrées |

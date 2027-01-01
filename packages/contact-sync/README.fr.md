@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef3c4879d6dc3743e7ef14141fb3773887f360a0603f140ea44d1abb4cc7162a -->
+<!-- phil-dev source-sha256=e637731541a16e6479e278a377782b0335176603535a031e9efed4d25fe07f31 -->
 # phil/contact-sync
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/contact-sync/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/contact-sync)
@@ -69,7 +69,7 @@ $pull = $client->pull($book, $storedToken);   // null the first time: every card
 
 foreach ($pull->cards as $remote) {
     $reading = VCardReader::read($remote->vcard);
-    // Store $reading->card, $reading->kept, $remote->href and $remote->etag.
+    // Store $reading->card, $reading->kept, $reading->groups, $remote->href and $remote->etag.
 }
 
 // Remove the cards at $pull->removed, then store $pull->token for the next pull.

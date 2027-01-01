@@ -42,6 +42,10 @@ to be finite gives `null`, and `null` carries through the arithmetic and the com
 - `min` and `max` skip `null` values and give `null` when a boolean is among them or no number is left;
 - `round(x, n)` takes `n` from 0 to 10.
 
+**Amounts of money.** Formulas compute with binary floating-point numbers: a result that falls on half a cent may be
+rounded to the cent below, `7.5 * 83.71` giving `627.82` instead of `627.83`. Until formulas compute in exact decimals,
+do not invoice from one: compute the amount in whole cents in the application.
+
 ## Related records
 
 A field set declares its relations — the lessons of a course, the lines of an order — with the field set of the

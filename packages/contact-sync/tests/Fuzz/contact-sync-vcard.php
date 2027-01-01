@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * The reading of vCards nobody wrote: each input gives a reading or UnreadableVCard, never another exception nor a
- * warning. A reading written back and read again keeps the same lines, so that sending a card to the server loses
+ * warning. A reading written back and read again keeps the same lines and the same groups, so that sending a card to the server loses
  * nothing the card does not map.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
@@ -32,6 +32,11 @@ $config->setTarget(static function (string $input): void {
 
     if ($again->kept !== $reading->kept) {
         throw new LogicException('A card written back lost or changed a line it kept.');
+    }
+
+    // Not in the same order: the card writes its lines in its own.
+    if ($again->groups !== $reading->groups) {
+        throw new LogicException('A card written back lost or changed the group of a line.');
     }
 });
 $config->setMaxLen(4096);

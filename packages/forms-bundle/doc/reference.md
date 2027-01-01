@@ -10,6 +10,7 @@
 | `Domain\Model\Attachment`, `AbandonmentCount` | entities | A file attached to an entry; the times a form was left after a field, for the schema |
 | `Domain\Contract\ConditionEvaluator`, `FieldSealer`, `ChoicePlaces` | interfaces | Conditions; sealing sensitive values; places in choices |
 | `Domain\Contract\AttachmentStore`, `EntryAttachments`, `AbandonmentCounts` | interfaces | Deleting an attached file; the files of entries; the times a form was left |
+| `Domain\Contract\AddressDigests` | interface | The digests of addresses the entries are kept with, replaced after a change of key |
 | `Domain\Contract\SentForms` | interface | Whether the same page was already sent |
 | `Domain\Logic\BasicConditions` | `final readonly class` | The conditions `==`, `!=` and `in` on one field |
 | `Domain\Field\FieldType` | enum | What a field takes |
@@ -18,6 +19,7 @@
 | `Domain\Exception\FormsException`, `InvalidForm`, `InvalidEntry`, `UnreadableValue`, `UnsealedSensitiveField` | exceptions | Everything the bundle throws; `UnsealedSensitiveField` for a form with a sensitive field and no sealer |
 | `Domain\Exception\InvalidAttachment` | exception | A file that cannot be attached |
 | `Domain\Exception\AlreadySent` | exception | The same page sent twice at once, its entry already kept |
+| `Application\AddressRekeying` | `final readonly class` | Recomputes the digests of addresses kept under a replaced key |
 | `Application\Submissions` | `final readonly class` | Takes an entry and its places, tells the notifiers |
 | `Application\SealedValues` | `final readonly class` | The values of an entry, sealed ones opened |
 | `Application\Retention` | `final readonly class` | Deletes what has expired |
@@ -41,5 +43,6 @@
 | `Infrastructure\Webhook\WebhookNotifier` | notifier | A signed webhook |
 | `Infrastructure\Console\PurgeEntriesCommand` | console command | `phil:forms:purge` |
 | `Infrastructure\Console\RereadWebhooksCommand` | console command | `phil:forms:reread-webhooks` |
+| `Infrastructure\Console\RekeyAddressesCommand` | console command | `phil:forms:rekey-addresses` |
 | `Infrastructure\Security\TokenCurrentSubject` | adapter | The user signed in through Symfony Security |
 | `Infrastructure\Privacy\FormEntriesPrivacy` | `phil/privacy-bundle` module | Exports and erases the entries about a person |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68c417f1e921566c2692279cfa12e21b2884e9c9b039728af6a5fca1d2ff3a0b -->
+<!-- phil-dev source-sha256=af84efe2246432f9b8653147087ee3a8cb1e495639a395d53653d3c14be82df5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `phil/contact-sync` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `VCardReader::read()` prend le pays des numéros écrits sans leur indicatif, `read($vcard, 'CA')`. Un numéro absent du
+  plan de ce pays est gardé tel quel, comme avant.
+
+### Corrigé
+
+- `VCardReader` lit le second nom de famille et la génération de la RFC 9554, que `VCard` de `phil/contact` écrit : un
+  tel nom était refusé, et perdait ses parties au retour.
+- Une fiche réécrite garde le groupe de ses lignes, `item1.EMAIL` : sans lui, le libellé qu'une personne a donné à un
+  courriel ou à un téléphone, `item1.X-ABLabel`, ne nommait plus rien. `VCardReading::$groups` les porte : rangez-le
+  avec `kept`. Une fiche déjà réécrite sans ses groupes ne se répare pas seule.
+- Une étiquette d'entité faible, `W/"…"`, n'est plus envoyée dans `If-Match`, qu'elle ne peut jamais satisfaire :
+  `save()` et `delete()` lancent `WeakEntityTag` avant toute requête, au lieu d'un conflit sans fin.
+  `RemoteCard::hasStrongEtag()` reconnaît une telle fiche, qui se lit mais ne s'écrit pas.
 
 ## 0.1.4-alpha - 2026-12-29
 

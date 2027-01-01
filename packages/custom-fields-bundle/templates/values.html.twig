@@ -3,10 +3,12 @@
     with the section as its heading. `heading_level` sets the level of those headings, 3 by default.
 #}
 {%- set heading_level = heading_level ?? 3 -%}
-{%- set groups = values|reduce((groups, shown) => groups|merge({(shown.field.section ?? ''): (groups[shown.field.section ?? ''] ?? [])|merge([shown])}), {}) -%}
-{%- for section, shown_values in groups %}
+{#- The `_` keeps a section named `2026` a text key: `merge` renumbers the integer ones. -#}
+{%- set groups = values|reduce((groups, shown) => groups|merge({('_' ~ shown.field.section): (groups['_' ~ shown.field.section] ?? [])|merge([shown])}), {}) -%}
+{%- for shown_values in groups %}
+    {%- set section = shown_values[0].field.section %}
     <div class="custom-fields">
-        {%- if section is not same as('') %}
+        {%- if section is not null %}
             <h{{ heading_level }}>{{ section }}</h{{ heading_level }}>
         {%- endif %}
         <dl>

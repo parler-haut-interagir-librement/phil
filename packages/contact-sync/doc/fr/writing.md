@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b272e29a1d8c22dc1bd6c7acffca2a41aa6b0885be61b9957eba67015b222601 -->
+<!-- phil-dev source-sha256=672663431903d8661cf6422d5d7360b87b0bf0781ef27824d2a6c164a0e86d3c -->
 # Écrire et supprimer
 
 ## Écrire une fiche
@@ -24,6 +24,10 @@ Le client ne tranche jamais un conflit : les deux versions sont gardées, et la 
 l'application, choisit. Réécrire la version choisie avec `theirs->etag` réussit alors, sauf si la fiche a changé une
 fois de plus. Quand le serveur échoue à donner sa version, `save()` lance `CardDavError` : rien n'a été écrit, et
 `theirs` n'est null que si le serveur n'a plus la fiche.
+
+Certains serveurs donnent des étiquettes faibles, `W/"…"`, auxquelles aucune écriture ne peut être conditionnée. Leurs
+fiches se lisent, mais ne s'écrivent pas : montrez-les en lecture seule quand `RemoteCard::hasStrongEtag()` est faux.
+`save()` et `delete()` lancent `WeakEntityTag` pour une telle étiquette, avant toute requête.
 
 ## Réécrire ce qui a été lu
 
