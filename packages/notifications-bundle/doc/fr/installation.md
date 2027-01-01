@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c62df14f5bd8b3fc9c98e55e6238f114ea403a51ba0401248950862fd2382eb3 -->
+<!-- phil-dev source-sha256=74e8893ac860961e38aa0812432785c22c253cc16275ae0c5e89c53c5592a3c8 -->
 # Installation
 
 ## Prérequis
@@ -70,6 +70,12 @@ Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de
 `doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
 brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
 écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+
+## Mise à niveau depuis 0.9
+
+- `NotificationRepository` gagne `delete()` : un stockage de l'application retire la notification de ce destinataire et
+  dit si elle était là.
+- `DeliveryStatus` gagne `Withdrawn` : un `match` de votre code sur ses cas en prend un de plus.
 
 ## Mise à niveau depuis 0.8
 

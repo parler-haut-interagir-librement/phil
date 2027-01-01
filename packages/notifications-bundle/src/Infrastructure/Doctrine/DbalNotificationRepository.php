@@ -133,6 +133,12 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     }
 
     #[Override]
+    public function delete(string $recipient, string $id): bool
+    {
+        return 0 < $this->connection->delete(self::TABLE, ['recipient' => $recipient, 'id' => $id]);
+    }
+
+    #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
         return $this->hydrate($this->awaitingOf($this->select(), $recipient, $since, $types)

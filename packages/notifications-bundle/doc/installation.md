@@ -68,6 +68,12 @@ migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:
 makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
 stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
 
+## Upgrading from 0.9
+
+- `NotificationRepository` gains `delete()`: a store of the application's removes the notification of this recipient and
+  returns whether it was there.
+- `DeliveryStatus` gains `Withdrawn`: a `match` of yours over its cases takes one more.
+
 ## Upgrading from 0.8
 
 - With `phil/sms-bundle`, a member who answered STOP gets no more texts from the notifications. When your directory gives
