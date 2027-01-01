@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\GalleryBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -72,26 +73,10 @@ final class CaptureDate
     private static function firstPass(DateTimeImmutable $moment): DateTimeImmutable
     {
         $zone = $moment->getTimezone();
+        $before = $moment->sub(new DateInterval('PT24H'))->getOffset();
+        // Not setTimestamp(), which falls back on the second moment in Dublin.
+        $first = new DateTimeImmutable('@'.($moment->getTimestamp() + $moment->getOffset() - $before))->setTimezone($zone);
 
-        // An offset such as +02:00 has no location, and getTransitions() would return false.
-        if (false === $zone->getLocation()) {
-            return $moment;
-        }
-
-        $wall = $moment->getTimestamp() + $moment->getOffset();
-        $first = $moment;
-
-        // A day and a half on each side covers every offset.
-        foreach ($zone->getTransitions($wall - 129_600, $wall + 129_600) as $change) {
-            $time = $wall - $change['offset'];
-            // Not setTimestamp(), which falls back on the second moment in Dublin.
-            $read = new DateTimeImmutable('@'.$time)->setTimezone($zone);
-
-            if ($time < $first->getTimestamp() && $read->getOffset() === $change['offset']) {
-                $first = $read;
-            }
-        }
-
-        return $first;
+        return $first->getOffset() === $before ? $first : $moment;
     }
 }
