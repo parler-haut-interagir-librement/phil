@@ -84,9 +84,10 @@ final class VCardReader
         $notices = [];
         $kind = null;
         $taken = [];
+        $groups = [];
 
         foreach (\array_slice($lines, 1, -1) as $index => $line) {
-            [$name, $parameters, $value] = self::property($line);
+            [$group, $name, $parameters, $value] = self::property($line);
 
             if (\in_array($name, ['BEGIN', 'END'], true)) {
                 throw UnreadableVCard::because('it holds more than one vCard.');
@@ -111,6 +112,7 @@ final class VCardReader
             }
 
             $taken[$name] = [$index, $line];
+            self::group($group, $name, $emails, $phones, $groups);
 
             if ([] !== array_diff(array_keys($parameters), ['VALUE', ...self::READ[$name] ?? []])) {
                 $notices[$index] = $name.': the parameters of the line are not kept.';
@@ -119,7 +121,7 @@ final class VCardReader
 
         // Decided once every line is read: KIND may come after the lines it gives their meaning to.
         if ('org' === $kind) {
-            self::nameOrganization($texts, $structured, $taken, $kept, $notices);
+            self::nameOrganization($texts, $structured, $taken, $kept, $notices, $groups);
         }
 
         try {
@@ -128,7 +130,7 @@ final class VCardReader
             throw UnreadableVCard::because($invalidContact->getMessage(), $invalidContact);
         }
 
-        return new VCardReading($card, array_values($kept), array_values($notices));
+        return new VCardReading($card, array_values($kept), array_values($notices), $groups);
     }
 
     /**
@@ -139,8 +141,9 @@ final class VCardReader
      * @param array<string, array{int, string}> $taken   the last line mapped for each property, with its position
      * @param array<int, string>                $kept    by position
      * @param array<int, string>                $notices by position
+     * @param array<string, string>             $groups
      */
-    private static function nameOrganization(array &$texts, ?PersonName &$structured, array $taken, array &$kept, array &$notices): void
+    private static function nameOrganization(array &$texts, ?PersonName &$structured, array $taken, array &$kept, array &$notices, array &$groups): void
     {
         $organization = $texts['FN'] ?? $texts['ORG'] ?? null;
 
@@ -153,12 +156,35 @@ final class VCardReader
         foreach (array_intersect_key($taken, array_flip($given)) as $name => [$index, $line]) {
             $kept[$index] = $line;
             $notices[$index] = self::refused($name);
+            unset($groups[$name]);
         }
 
         ksort($kept);
         ksort($notices);
         $texts = [...$texts, 'FN' => null, 'ORG' => $organization];
         $structured = null;
+    }
+
+    /**
+     * Keeps the group of the line just mapped, under what `VCardReading::$groups` names that line by.
+     *
+     * @param list<Email>           $emails
+     * @param list<PhoneLine>       $phones
+     * @param array<string, string> $groups
+     */
+    private static function group(?string $group, string $name, array $emails, array $phones, array &$groups): void
+    {
+        if (null === $group) {
+            return;
+        }
+
+        $lines = match ($name) {
+            'EMAIL' => VCardLines::of(ContactCard::of(emails: \array_slice($emails, -1))),
+            'TEL' => VCardLines::of(ContactCard::of(phones: \array_slice($phones, -1))),
+            default => [],
+        };
+
+        $groups[array_find($lines, static fn (string $line): bool => str_starts_with($line, $name)) ?? $name] ??= $group;
     }
 
     private static function refused(string $name): string
@@ -313,14 +339,14 @@ final class VCardReader
     }
 
     /**
-     * The name, the parameters and the value of a line: the name ends at the first semicolon or colon, the parameters
+     * The group, the name, the parameters and the value of a line: the name ends at the first semicolon or colon, the parameters
      * at the first colon outside double quotes.
      *
-     * @return array{string, array<string, list<string>>, string}
+     * @return array{?string, string, array<string, list<string>>, string}
      */
     private static function property(string $line): array
     {
-        if (1 !== preg_match('/^((?:[A-Za-z0-9\-]+\.)?([A-Za-z0-9\-]+))((?:;[^:";]*(?:"[^"]*"[^:";]*)*)*):(.*)/', $line, $match)) {
+        if (1 !== preg_match('/^(?:([A-Za-z0-9\-]+)\.)?([A-Za-z0-9\-]+)((?:;[^:";]*(?:"[^"]*"[^:";]*)*)*):(.*)/', $line, $match)) {
             throw UnreadableVCard::because('a line has no value.');
         }
 
@@ -333,7 +359,7 @@ final class VCardReader
             $parameters[$key] = [...$parameters[$key] ?? [], ...$values[1]];
         }
 
-        return [strtoupper($match[2]), $parameters, $match[4]];
+        return ['' === $match[1] ? null : $match[1], strtoupper($match[2]), $parameters, $match[4]];
     }
 
     /**

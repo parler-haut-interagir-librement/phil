@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c759711d2d01e954c7249b60d7159daaf27ee4b859edb98246c08f0a29dbb8e -->
+<!-- phil-dev source-sha256=2c5fe8f52108b3abaf54fe256b7880ffcd1adf27dbdcf23bfa38066ad229ebff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,9 @@ La prochaine version est la 0.2.0-alpha.
 
 - `VCardReader` lit le second nom de famille et la génération de la RFC 9554, que `VCard` de `phil/contact` écrit : un
   tel nom était refusé, et perdait ses parties au retour.
+- Une fiche réécrite garde le groupe de ses lignes, `item1.EMAIL` : sans lui, le libellé qu'une personne a donné à un
+  courriel ou à un téléphone, `item1.X-ABLabel`, ne nommait plus rien. `VCardReading::$groups` les porte : rangez-le
+  avec `kept`. Une fiche déjà réécrite sans ses groupes ne se répare pas seule.
 
 ## 0.1.4-alpha - 2026-12-29
 

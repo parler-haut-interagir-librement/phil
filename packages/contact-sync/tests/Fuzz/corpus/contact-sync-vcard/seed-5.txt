@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+item3.FN:Ana García
+item4.N:García,Márquez;Ana;;;Jr.;Márquez;Jr.
+item1.EMAIL;TYPE=home:ana@example.com
+item1.X-ABLabel:Maman
+item2.TEL;TYPE=cell:+1 514 555 0123
+item2.X-ABLabel:Chalet
+END:VCARD

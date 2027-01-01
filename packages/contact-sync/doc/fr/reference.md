@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a45a0d427c447667dbb62e3f9138ac0c40f0113ff33a40fe0dccca76c471cbf -->
+<!-- phil-dev source-sha256=545b8fff63054fcd6c66a4c54fd3de40b9c4d78cd75666413b1feffcb1dccd53 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,7 +17,7 @@ Chaque type public du paquet, avec son rôle.
 | `Conflict` | Rien n'est écrit : la vCard de l'application et la version du serveur, pour revue. |
 | `DeleteOutcome` | Ce qu'il est advenu d'une fiche supprimée : `Deleted`, `AlreadyGone` ou `Conflict`. |
 | `VCardReader` | Lit une vCard en fiche, en gardant les lignes que la fiche ne reprend pas. |
-| `VCardReading` | Une vCard lue : la fiche, les lignes gardées et les notices ; réécrit la fiche avec ses lignes gardées. |
+| `VCardReading` | Une vCard lue : la fiche, les lignes gardées, les notices et les groupes des lignes ; réécrit la fiche avec ses lignes gardées. |
 | `Exception\ContactSyncException` | Ce qu'implémente chaque exception du paquet. |
 | `Exception\CardDavError` | Le serveur n'est pas joint, refuse, ou répond par ce qui ne se lit pas ; nomme l'opération et le statut. |
 | `Exception\InvalidSyncToken` | Le serveur ne connaît plus le jeton : tirez de nouveau sans jeton. |

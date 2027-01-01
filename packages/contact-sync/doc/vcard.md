@@ -10,6 +10,7 @@ $reading = VCardReader::read($remote->vcard);
 $reading->card;     // ContactCard
 $reading->kept;     // list<string>: the lines the card does not map, as written
 $reading->notices;  // list<string>: what was read without being kept
+$reading->groups;   // array<string, string>: the group of each line that had one
 ```
 
 | vCard | Card |
@@ -61,6 +62,11 @@ same kept lines:
 $vcard = $reading->toVCard($changedCard);
 $client->save($book, $remote->href, $vcard, $remote->etag);
 ```
+
+The group of a line, `item1.` in `item1.EMAIL`, is written back as long as the card still has that address or number:
+the label a person gave it, `item1.X-ABLabel:Mum`, names it by that group. One the application changed is written
+without it, and its label stays among the kept lines. Store `groups` beside `kept`, and give both back to
+`VCardReading`.
 
 Read again, the written card gives the same kept lines. A line kept from a vCard 3.0 is written as it was, inside a
 4.0 card: servers accept it, the formats sharing these properties.

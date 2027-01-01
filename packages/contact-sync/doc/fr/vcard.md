@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15773014da7c1358f5a44918137f06c6dc48d34d192b1f746d76a580a7487c88 -->
+<!-- phil-dev source-sha256=8b5bebce57c7447e63babe9379d55e1fc470fedfa103e713544bbea319ca4917 -->
 # vCards
 
 ## Lire une fiche
@@ -11,6 +11,7 @@ $reading = VCardReader::read($remote->vcard);
 $reading->card;     // ContactCard
 $reading->kept;     // list<string>: the lines the card does not map, as written
 $reading->notices;  // list<string>: what was read without being kept
+$reading->groups;   // array<string, string>: the group of each line that had one
 ```
 
 | vCard | Fiche |
@@ -63,6 +64,11 @@ avec les mêmes lignes gardées :
 $vcard = $reading->toVCard($changedCard);
 $client->save($book, $remote->href, $vcard, $remote->etag);
 ```
+
+Le groupe d'une ligne, `item1.` dans `item1.EMAIL`, est réécrit tant que la fiche a encore cette adresse ou ce numéro :
+le libellé qu'une personne lui a donné, `item1.X-ABLabel:Maman`, le désigne par ce groupe. Celui que l'application a
+changé est écrit sans groupe, et son libellé reste parmi les lignes gardées. Rangez `groups` avec `kept`, et rendez les
+deux à `VCardReading`.
 
 Relue, la fiche écrite donne les mêmes lignes gardées. Une ligne gardée d'une vCard 3.0 est écrite telle quelle, dans
 une fiche 4.0 : les serveurs l'acceptent, les formats partageant ces propriétés.

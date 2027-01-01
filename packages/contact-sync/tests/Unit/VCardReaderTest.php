@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContactSync\Tests\Unit;
 
 use Phil\Contact\ContactCard;
+use Phil\Contact\Email;
 use Phil\Contact\PersonName;
 use Phil\Contact\PhoneLine;
 use Phil\Contact\PhoneRole;
@@ -416,6 +417,85 @@ final class VCardReaderTest extends TestCase
         $vcard = VCardReader::read(self::card('FN:Ada', 'NOTE:'.str_repeat('a', 200)))->toVCard();
 
         self::assertStringContainsString('NOTE:'.str_repeat('a', 70)."\r\n ".str_repeat('a', 74)."\r\n ".str_repeat('a', 56)."\r\nEND:VCARD\r\n", $vcard);
+    }
+
+    public function testACardWrittenBackKeepsTheGroupsThatNameItsLabels(): void
+    {
+        $reading = VCardReader::read(self::card(
+            'item3.FN:Ada',
+            'item4.N:Lovelace;Ada;;;',
+            'item5.ORG:Engines',
+            'item6.TITLE:Countess',
+            'item1.EMAIL;TYPE=home:ada@example.com',
+            'item1.X-ABLabel:Maman',
+            'EMAIL:work@example.com',
+            'Item2.TEL;TYPE=cell:+1 514 555 0123',
+            'Item2.X-ABLabel:Chalet',
+        ));
+
+        self::assertSame([
+            'FN' => 'item3',
+            'N' => 'item4',
+            'ORG' => 'item5',
+            'TITLE' => 'item6',
+            'EMAIL:ada@example.com' => 'item1',
+            'TEL;VALUE=uri;TYPE=cell:tel:+1-514-555-0123' => 'Item2',
+        ], $reading->groups);
+
+        $vcard = $reading->toVCard();
+
+        foreach (['item3.FN:Ada', 'item4.N:Lovelace;Ada;;;', 'item5.ORG:Engines', 'item6.TITLE:Countess', 'item1.EMAIL:ada@example.com', 'EMAIL:work@example.com', 'Item2.TEL;VALUE=uri;TYPE=cell:tel:+1-514-555-0123', 'item1.X-ABLabel:Maman', 'Item2.X-ABLabel:Chalet'] as $line) {
+            self::assertStringContainsString("\r\n".$line."\r\n", $vcard);
+        }
+
+        self::assertEquals($reading->groups, VCardReader::read($vcard)->groups);
+    }
+
+    public function testAGroupDoesNotFollowAnAddressTheApplicationChanged(): void
+    {
+        $reading = VCardReader::read(self::card('FN:Ada', 'item1.EMAIL:old@example.com', 'item1.X-ABLabel:Maman', 'item2.EMAIL:ada@example.com', 'item2.X-ABLabel:École'));
+        $vcard = $reading->toVCard(ContactCard::of('Ada', emails: [Email::of('new@example.com'), Email::of('ada@example.com')]));
+
+        self::assertStringContainsString("\r\nEMAIL:new@example.com\r\nitem2.EMAIL:ada@example.com\r\n", $vcard);
+        self::assertStringContainsString("\r\nitem1.X-ABLabel:Maman\r\n", $vcard);
+    }
+
+    public function testTheFirstGroupOfAnAddressWrittenTwiceIsKept(): void
+    {
+        self::assertSame(['EMAIL:ada@example.com' => 'a'], VCardReader::read(self::card('a.EMAIL:ada@example.com', 'b.EMAIL:ada@example.com'))->groups);
+    }
+
+    public function testTheGroupOfALineThatIsKeptStaysOnThatLine(): void
+    {
+        $same = VCardReader::read(self::card('KIND:org', 'a.FN:Club', 'b.ORG:Club', 'c.N:Club;;;;'));
+        self::assertSame(['FN' => 'a', 'ORG' => 'b'], $same->groups);
+        self::assertSame(['c.N:Club;;;;'], $same->kept);
+
+        $other = VCardReader::read(self::card('KIND:org', 'a.FN:Club', 'b.ORG:Club inc.', 'c.EMAIL:not-an-address'));
+        self::assertSame(['FN' => 'a'], $other->groups);
+        self::assertStringContainsString("\r\na.FN:Club\r\nORG:Club\r\nb.ORG:Club inc.\r\nc.EMAIL:not-an-address\r\n", $other->toVCard());
+    }
+
+    public function testALineWithItsGroupIsFoldedWithinItsCharacters(): void
+    {
+        $title = str_repeat('é', 60);
+        $reading = VCardReader::read(self::card('FN:Ada', 'item1.TITLE:'.$title));
+        $vcard = $reading->toVCard();
+
+        foreach (explode("\r\n", $vcard) as $part) {
+            self::assertLessThanOrEqual(75, \strlen($part));
+            self::assertTrue(mb_check_encoding($part, 'UTF-8'));
+        }
+
+        self::assertStringContainsString('item1.TITLE:', $vcard);
+        self::assertSame($title, VCardReader::read($vcard)->card->title);
+    }
+
+    public function testACardWithoutGroupsIsWrittenAsVCardWritesIt(): void
+    {
+        $card = ContactCard::of('Ada '.str_repeat('é', 60), emails: [Email::of('ada@example.com')]);
+
+        self::assertSame(VCard::of($card), new VCardReading($card, [], [])->toVCard());
     }
 
     private static function card(string ...$lines): string
