@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df779bf7cce18b3848ac6d4fe9e30406e5d20fe9dba7988ea5570e6626d6e0b8 -->
+<!-- phil-dev source-sha256=dbeec0e8a149ae0885fb7d05d40017cb9b882fc5ad78bd2fb0c2a28c2afe0810 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.4.2-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- La documentation dit ce que garde le bundle : des références de locataires, et aucune donnée personnelle.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0846e930543e3dde4e20238b7d78c0cae20e9e0b2a7bbbcc32523bb9129bbcbc -->
+<!-- phil-dev source-sha256=18de85da8a01e25cda5554d03c1d649f9986138e824ca63846db11d7ddfecd12 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -109,3 +109,12 @@ Chaque type public du bundle, par couche.
 | Un adaptateur de locataires atteignables | Sa source (revendications, table d'appartenance, API) appartient à l'application ([extension-points.md](extension-points.md)) |
 | La page de sélection | Son rendu, et toute nouvelle authentification, appartiennent à l'application ([resolution.md](resolution.md)) |
 | Catalogues, paniers et commandes | Ceux d'un bundle de commerce ; il lit le réseau de boutiques ([hosts-and-shops.md](hosts-and-shops.md)) |
+
+## Données personnelles
+
+Le bundle ne garde aucun compte ni aucune donnée personnelle : il n'a ni exporteur ni effaceur, car il n'aurait rien à
+donner. Il écrit la référence d'un locataire, et rien d'autre, dans la session, dans le témoin « se souvenir de moi »
+d'un pare-feu cloisonné et dans le timbre d'un message. Ne composez pas cette référence avec un nom ou une adresse
+courriel. Les lignes de vos entités `#[TenantScoped]` sont à votre application : exportez-les et effacez-les là, dans le
+locataire de la personne. Les expéditeurs sous `mailer.tenants` sont dans votre configuration : retirez-les là. Pour un
+locataire qui part, voyez les [clés de données par locataire](tenant-keys.md).

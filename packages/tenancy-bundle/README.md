@@ -84,7 +84,8 @@ the `ReachableTenantsProvider` port, and the store of the choice is a port as we
   them, their invariants and example adapters.
 - [Testing](doc/testing.md): how the bundle is tested, how to run its tests, and how an application tests its
   adapters and its isolation.
-- [Reference](doc/reference.md): the public API by layer, one line per type, with its state.
+- [Reference](doc/reference.md): the public API by layer, one line per type, with its state; the
+  [personal data](doc/reference.md#personal-data) it keeps, none.
 - [Upgrading](doc/upgrading.md): from 0.1 to 0.2, flushing before a change of tenant, entities loaded again after
   `within()`, and `CrossTenantWrite`.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cf55ece11b398c73e2158e232c46e9d43ff43be70b755ff55f4dd323ab52a17 -->
+<!-- phil-dev source-sha256=f4f694d19cdd1cb6c6e360e25197c1f18defbc350a03bb79b39a59a53533ac4b -->
 # phil/tenancy-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
@@ -93,7 +93,8 @@ choix est lui aussi un port.
   locataire parmi eux, leurs invariants et des exemples d'adaptateurs.
 - [Tests](doc/fr/testing.md) : comment le bundle est testé, comment lancer ses tests, et comment une application teste
   ses adaptateurs et son isolement.
-- [Référence](doc/fr/reference.md) : l'API publique par couche, une ligne par type, avec son état.
+- [Référence](doc/fr/reference.md) : l'API publique par couche, une ligne par type, avec son état ; les
+  [données personnelles](doc/fr/reference.md#données-personnelles) qu'il garde, aucune.
 - [Mise à niveau](doc/fr/upgrading.md) : de la 0.1 à la 0.2, `flush()` avant un changement de locataire, les entités
   relues après `within()`, et `CrossTenantWrite`.
 

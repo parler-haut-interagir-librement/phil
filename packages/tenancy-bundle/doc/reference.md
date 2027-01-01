@@ -108,3 +108,12 @@ Every public type of the bundle, by layer.
 | A reachable-tenants adapter | Its source — claims, a membership table, an API — is the application's ([extension-points.md](extension-points.md)) |
 | The selector page | Its rendering, and any fresh authentication, are the application's ([resolution.md](resolution.md)) |
 | Catalogues, carts and orders | A commerce bundle's; it reads the shop network ([hosts-and-shops.md](hosts-and-shops.md)) |
+
+## Personal data
+
+The bundle keeps no account and no personal data: it has no exporter and no eraser because it would have nothing to
+give. It writes the reference of a tenant, and nothing else, in the session, in the "remember me" cookie of a scoped
+firewall and in the stamp of a message. Do not build that reference from a name or an email address. The rows of your
+`#[TenantScoped]` entities are your application's: export and erase them there, in the tenant of the person. The senders
+under `mailer.tenants` are in your configuration: remove them there. For a tenant that leaves, see
+[data keys per tenant](tenant-keys.md).

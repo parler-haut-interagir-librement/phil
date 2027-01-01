@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81e327d22027531a6a0cba1c35e5bd40f932b6049b23bb068219fb55ea9c195b -->
+<!-- phil-dev source-sha256=f704cb74705934914a8a71f309af1732e67ce8ecca4b495b777327e7cccbe349 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
