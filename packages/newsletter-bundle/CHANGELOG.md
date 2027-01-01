@@ -41,6 +41,9 @@ The next version is 0.11.0-alpha.
   argument.
 - **Breaking** for a repository of your own: `DeliveryRepository::claim()` takes the moment as its second argument, and
   `interrupt()` and `requeueInterrupted()` are new. A `match` over `DeliveryStatus` needs the case `Interrupted`.
+- Each proof of consent keeps the name its list had at that time, which the export gives as `list`; `list_name_now` is
+  the present one. Proofs written before have none. The table of the proofs gains the column `list_name`: see
+  [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
 
 ### Fixed
 

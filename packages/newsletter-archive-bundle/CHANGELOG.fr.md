@@ -14,7 +14,7 @@ La prochaine version est la 0.1.7-alpha.
 ### Sécurité
 
 - Exige `phil/newsletter-bundle` 0.11.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées. Exécutez sa migration, qui ajoute trois index.
+  acceptées. Exécutez sa migration, qui ajoute des colonnes et des index.
 
 ### Corrigé
 

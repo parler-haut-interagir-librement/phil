@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf29f7639a68293539058f98993944b7203938fdcc83b1a65474568c43ed3230 -->
+<!-- phil-dev source-sha256=df220e5433c91bcade2490d0ff7d1dc6ef6d83f242cc23a75e9df69a3120b794 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,9 @@ La prochaine version est la 0.11.0-alpha.
   argument.
 - **Rupture** pour un dépôt à vous : `DeliveryRepository::claim()` prend l'instant en deuxième argument, et
   `interrupt()` et `requeueInterrupted()` sont nouveaux. Un `match` sur `DeliveryStatus` a besoin du cas `Interrupted`.
+- Chaque preuve de consentement garde le nom que sa liste avait à ce moment, donné par l'export dans `list` ;
+  `list_name_now` est le nom actuel. Les preuves déjà écrites n'en ont pas. La table des preuves gagne la colonne
+  `list_name` : voir [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
 
 ### Corrigé
 

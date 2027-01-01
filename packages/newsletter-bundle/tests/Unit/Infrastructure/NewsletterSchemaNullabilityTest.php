@@ -26,7 +26,7 @@ final class NewsletterSchemaNullabilityTest extends TestCase
             NewsletterSchema::DELIVERIES => ['campaign_id', 'claimed_at', 'run_id', 'sent_at', 'template'],
             NewsletterSchema::MEMBERSHIPS => ['confirmation_sent_at', 'pending_external_id'],
             NewsletterSchema::SEND_RUNS => ['asked_at', 'ended_at', 'layout', 'pause_reason', 'paused_at', 'queued_at', 'sender_profile'],
-            NewsletterSchema::CONSENTS => ['form_version', 'implied', 'wording'],
+            NewsletterSchema::CONSENTS => ['form_version', 'implied', 'list_name', 'wording'],
         ];
         ksort($expected);
 

@@ -13,7 +13,7 @@ The next version is 0.1.7-alpha.
 ### Security
 
 - Requires `phil/newsletter-bundle` 0.11.0-alpha, its latest security release; earlier versions are no longer accepted.
-  Run its migration, which adds three indexes.
+  Run its migration, which adds columns and indexes.
 
 ### Fixed
 

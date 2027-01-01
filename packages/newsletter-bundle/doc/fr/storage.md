@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a120a78a12401de0f71b295d2c6921782131037d183e75e58c46ed55b915d0a8 -->
+<!-- phil-dev source-sha256=7300a9349349f15855d8b4a51067c72ed7faf9e49c2d7b27cc31096ce37a7e0b -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -77,8 +77,10 @@ les octets : leurs colonnes gardent la valeur par défaut.
 Les tables `phil_newsletter_membership`, `phil_newsletter_delivery` et `phil_newsletter_recipient_click` gagnent chacune
 un index, par lequel se trouve ce qui expire. `phil_newsletter_delivery` gagne aussi la colonne `claimed_at`, le moment où
 un *worker* a pris le message, et l'index `phil_newsletter_delivery_i4` (`status`, `claimed_at`).
+`phil_newsletter_consent` gagne `list_name`, le nom de la liste au moment de chaque preuve, null pour les preuves déjà
+là.
 `doctrine:migrations:diff` écrit la migration ; aucune ligne ne change. **Migrez avant que les *workers* prennent la
-nouvelle version** : ils écrivent la nouvelle colonne. Un envoi laissé à `sending` par un ancien *worker* est clos un jour
+nouvelle version** : ils écrivent les nouvelles colonnes. Un envoi laissé à `sending` par un ancien *worker* est clos un jour
 après sa création. Sur une grande table de PostgreSQL,
 `CREATE INDEX` retient les écritures : choisissez un moment calme, ou écrivez-le avec `CONCURRENTLY`, hors transaction.
 

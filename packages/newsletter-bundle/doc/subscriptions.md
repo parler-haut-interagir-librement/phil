@@ -144,6 +144,7 @@ in the table `phil_newsletter_consent`:
 | Element | What is kept |
 |---|---|
 | What | `requested` while a double opt-in waits, `given` or `withdrawn` |
+| List | Its name at that time, since version 0.11 |
 | Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, or `expiry` for a request nobody confirmed |
 | Text | What the page showed, in the visitor's language, with the identity of the sender |
 | Reason | Why the consent is implied, where no text was shown |
@@ -169,6 +170,7 @@ foreach ($consents->history($site, 'ada@example.com') as $record) {
     $record->evidence->formVersion;     // 2026-12
     $record->evidence->implied;         // ImpliedConsent, or null
     $record->at;
+    $record->listName;                  // the name of the list at that time, or null
 }
 ```
 

@@ -799,7 +799,7 @@ abstract class RepositoriesTestCase extends TestCase
     {
         $consents = $this->newsletter->consents;
         $now = $this->newsletter->clock->now();
-        $requested = new ConsentRecord('l1', ConsentAct::Requested, new ConsentEvidence(ConsentSource::Form, 'Je veux recevoir « Nouvelles ».', '2026-12'), $now);
+        $requested = new ConsentRecord('l1', ConsentAct::Requested, new ConsentEvidence(ConsentSource::Form, 'Je veux recevoir « Nouvelles ».', '2026-12'), $now, 'Nouvelles');
         $given = new ConsentRecord('l1', ConsentAct::Given, new ConsentEvidence(ConsentSource::Confirmation), $now);
         $earlier = new ConsentRecord('l2', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::NonBusinessRelationship), $now->modify('-1 day'));
 

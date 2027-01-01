@@ -420,7 +420,7 @@ final readonly class Subscriptions
 
     private function prove(Subscriber $subscriber, string $listId, ConsentAct $act, ConsentEvidence $evidence, DateTimeImmutable $now): void
     {
-        $this->consents->add($subscriber->site, $subscriber->emailKey(), new ConsentRecord($listId, $act, $evidence, $now));
+        $this->consents->add($subscriber->site, $subscriber->emailKey(), new ConsentRecord($listId, $act, $evidence, $now, $this->lists->get($listId)?->name));
     }
 
     private function validated(string $email): string
