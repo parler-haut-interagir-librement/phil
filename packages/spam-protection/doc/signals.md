@@ -51,9 +51,9 @@ starts with `difficulty` zero bits; the server checks it with one hash. A soluti
 - **length** is counted in characters; a text longer than `maximumLength` raises `TooLong`, and only its first
   `maximumLength` characters are read for links, terms and gibberish, so the cost of an inspection is bounded
   whatever is submitted; the default is `ContentRules::DEFAULT_MAXIMUM_LENGTH`, 20,000, and `null` sets no bound;
-- **links** are `http://`, `https://` and `www.` addresses, each counted once: an address starts where no letter,
-  digit, dot or slash comes before it, so `https://www.a.example` is one link and `https://a.example,https://b.example`
-  is two; `null` counts none;
+- **links** are `http://`, `https://` and `www.` addresses. Every occurrence counts: the same address written twice is two
+  links. An address starts where no letter, digit, dot or slash comes before it, so `https://www.a.example` is one link
+  and `https://a.example,https://b.example` is two; `null` counts none;
 - **terms** match as whole words, or whole sequences of words, without regard to case, accents or what separates the
   words: `casino` matches `Casino` and `CASÍNO`, not `casinos`; `free money` matches `free money` and `Free, money!`,
   not `free moneys`; a term is stored as its words joined by one space (`free-money` becomes `free money`), and a

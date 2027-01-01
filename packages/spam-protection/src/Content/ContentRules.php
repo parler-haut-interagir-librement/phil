@@ -17,8 +17,8 @@ use Symfony\Component\String\UnicodeString;
  *   bad sequence replaced as `mb_scrub()` replaces it, so that the other signals are raised too.
  * - **Length** bounds the work: a text longer than `maximumLength` characters raises `TooLong`, and only its first
  *   `maximumLength` characters are read for terms and gibberish, so a huge submission costs no more than a long one.
- * - **Links** are the `http://`, `https://` and `www.` addresses of the text, each counted once: `https://www.a.example`
- *   is one link.
+ * - **Links** are the `http://`, `https://` and `www.` addresses of the text. Every occurrence counts, the same address
+ *   written twice as two links; `https://www.a.example` is one.
  * - **Terms** are matched as whole words, or whole sequences of words, without regard to case, accents or the
  *   punctuation between words: `casino` matches `Casino` and `CASINÓ`, not `casinos`; `free money` matches
  *   `Free, money!`, not `free moneys`.

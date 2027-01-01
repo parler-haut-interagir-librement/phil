@@ -153,6 +153,7 @@ final class PoliciesTest extends TestCase
         self::assertSame([], $rules->inspect('http://WWW.a.example/www.b'));
         self::assertSame([Signal::TooManyLinks], $rules->inspect('https://www.a.example www.b.example http://c.example'));
         self::assertSame([Signal::TooManyLinks], $rules->inspect('https://a.example,https://b.example,"www.c.example"'), 'addresses glued together are each counted');
+        self::assertSame([Signal::TooManyLinks], new ContentRules(1)->inspect('https://a.example https://a.example'), 'an address written twice is two links');
         self::assertSame([], $rules->inspect('xhttps://a.example mywww.b.example https://c.example'));
     }
 
