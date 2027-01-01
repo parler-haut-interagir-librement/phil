@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=098954e6968589647ad05c66b9b26552cc97f1a8ad1a693e6ae10bcf1062bab2 -->
+<!-- phil-dev source-sha256=3402fe6c5df12b6dd400e5b0f9af50020920e74e36bed68154cc9b1d923778ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,13 @@ La prochaine version est la 0.6.0-alpha.
 
 - L'option `privacy.account_kind`, `user` par défaut, pour une application dont les personnes concernées sont de simples
   identifiants, et les ports `VoterRecords` et `CreatorPolls`, que les deux stockages implémentent.
+- **Rupture.** `PollRepository` gagne `isInTransaction()`, qu'un magasin de l'application implémente : voir [Mise à
+  niveau depuis 0.5](doc/fr/installation.md#mise-à-niveau-depuis-05).
+
+### Corrigé
+
+- Un dépouillement lu dans une transaction n'est plus gardé dans le cache : après une annulation, il était servi pour le
+  bulletin suivant, et sur MySQL et MariaDB il pouvait oublier les bulletins des autres.
 
 ## 0.5.1-alpha - 2026-12-26
 

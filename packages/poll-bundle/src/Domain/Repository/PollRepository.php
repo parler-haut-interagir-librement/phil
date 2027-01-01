@@ -35,6 +35,12 @@ interface PollRepository
     public function revision(string $id): int;
 
     /**
+     * Whether what the store reads now may still be undone, or miss what others wrote: a count made meanwhile is not
+     * kept. A store without transactions answers `false`.
+     */
+    public function isInTransaction(): bool;
+
+    /**
      * Raises the revision of the poll's ballots by one, at once in the store, so that two ballots cast together each
      * raise it.
      */

@@ -87,6 +87,12 @@ final readonly class DoctrinePollRepository implements PollRepository, CreatorPo
     }
 
     #[Override]
+    public function isInTransaction(): bool
+    {
+        return $this->entityManager->getConnection()->isTransactionActive();
+    }
+
+    #[Override]
     public function raiseRevision(string $id): void
     {
         $this->entityManager->getConnection()->executeStatement('UPDATE '.Poll::TABLE.' SET revision = revision + 1 WHERE id = ?', [$id]);

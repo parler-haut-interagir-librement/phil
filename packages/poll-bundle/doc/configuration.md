@@ -57,3 +57,6 @@ revision is read from the table, not from the poll the entity manager holds. A c
 arrived is kept under a revision nobody asks for any more, and expires with its lifetime. Deleting a poll removes the
 counts of its current revision from the pool. The pool holds the counts only — which options won, by how much, the sum
 of the marks of a scale —, never a voter, a receipt or its hash, anonymous poll or not.
+
+Inside a transaction of the application, every count reads the ballots and nothing is kept: rolled back, it would be
+served for the next ballot.

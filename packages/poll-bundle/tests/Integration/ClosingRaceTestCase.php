@@ -25,6 +25,7 @@ use Phil\PollBundle\Tests\Unit\Fixture\Policy;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * A ballot and a closing on two connections, interleaved: the voter's request reads the poll open, the manager's
@@ -139,7 +140,7 @@ abstract class ClosingRaceTestCase extends TestCase
      *
      * @return array{Polls, Polls, Policy, callable(): Polls}
      */
-    private function requests(): array
+    protected function requests(?CacheInterface $cache = null): array
     {
         $voterConnection = $this->connections[] = $this->connect();
         $managerConnection = $this->connections[] = $this->connect();
@@ -153,7 +154,7 @@ abstract class ClosingRaceTestCase extends TestCase
 
         $clock = new MockClock('2026-11-08 10:00:00 UTC');
         $policy = new Policy();
-        $voter = new Polls(new DoctrinePollRepository($voterEntityManager), new DoctrineVoteRepository($voterEntityManager), $clock, $policy, CountingMethods::defaults());
+        $voter = new Polls(new DoctrinePollRepository($voterEntityManager), new DoctrineVoteRepository($voterEntityManager), $clock, $policy, CountingMethods::defaults(), cache: $cache);
         $manager = new Polls(new DoctrinePollRepository($managerEntityManager), new DoctrineVoteRepository($managerEntityManager), $clock, new Policy(), CountingMethods::defaults());
 
         return [$voter, $manager, $policy, static function () use ($managerEntityManager, $manager): Polls {
@@ -161,6 +162,14 @@ abstract class ClosingRaceTestCase extends TestCase
 
             return $manager;
         }];
+    }
+
+    /**
+     * The connection of the voter's request, the first one opened.
+     */
+    protected function voterConnection(): Connection
+    {
+        return $this->connections[0] ?? self::fail('No request was opened.');
     }
 
     private function entityManager(Connection $connection): EntityManager
@@ -184,7 +193,7 @@ abstract class ClosingRaceTestCase extends TestCase
         }
     }
 
-    private function draft(bool $anonymous): PollDraft
+    protected function draft(bool $anonymous): PollDraft
     {
         $options = [];
 
@@ -195,12 +204,12 @@ abstract class ClosingRaceTestCase extends TestCase
         return new PollDraft('Q', $options, BallotKind::Single, anonymous: $anonymous);
     }
 
-    private static function boss(): ResourceReference
+    protected static function boss(): ResourceReference
     {
         return ResourceReference::of('user', 'boss');
     }
 
-    private static function bob(): ResourceReference
+    protected static function bob(): ResourceReference
     {
         return ResourceReference::of('user', 'bob');
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64a7f1d4aeef0ff77513caf3e76fc8740c1c20c1769eb7344c8469f54ddab982 -->
+<!-- phil-dev source-sha256=1a148a97a816800fc9275f792fcae5ce45bac24d3bdc7605f9330ec2b1ee9a72 -->
 # Installation
 
 ## Prérequis
@@ -85,6 +85,13 @@ Les tables d'une installation 0.3 sur MySQL ou MariaDB gardaient la collation de
 `doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
 brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
 écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+
+## Mise à niveau depuis 0.5
+
+- **Un magasin de l'application** ajoute `PollRepository::isInTransaction()` : si une transaction est ouverte sur sa
+  connexion, `false` pour un magasin sans transactions.
+- **Le cache des dépouillements**, s'il y en a un, se vide une fois : un dépouillement gardé dans une transaction peut
+  encore s'y trouver.
 
 ## Un premier sondage
 

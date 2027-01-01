@@ -398,7 +398,8 @@ final readonly class Polls
     }
 
     /**
-     * The count, from the cache when it holds the one of the poll's current revision.
+     * The count, from the cache when it holds the one of the poll's current revision. Inside a transaction, what is read
+     * may be undone or miss the ballots of others: it is counted and not kept.
      *
      * @template T of Result|Election
      *
@@ -408,7 +409,7 @@ final readonly class Polls
      */
     private function kept(string $what, Poll $poll, callable $count): Result|Election
     {
-        if (!$this->cache instanceof CacheInterface) {
+        if (!$this->cache instanceof CacheInterface || $this->polls->isInTransaction()) {
             return $count();
         }
 

@@ -145,6 +145,27 @@ final class ResultsCacheOnDoctrineTest extends TestCase
         self::assertSame($poll, $polls->get($poll->id), 'The poll is still the one the entity manager holds.');
     }
 
+    /**
+     * Rolled back, the revision goes back with the ballots: the next ballot takes the number of the count kept.
+     */
+    public function testACountReadInsideATransactionIsNotKept(): void
+    {
+        $polls = $this->polls(new ArrayAdapter());
+        $poll = $polls->create(new PollDraft('Q', [PollOption::of('a', 'A'), PollOption::of('b', 'B'), PollOption::of('c', 'C')], BallotKind::Ranked, counting: MeekStv::NAME, seats: 2), ResourceReference::of('user', 'boss'));
+        $connection = $this->entityManager->getConnection();
+
+        $connection->beginTransaction();
+        $polls->cast($poll->id, ResourceReference::of('user', 'bob'), ['a', 'b']);
+        self::assertSame(['a', 'b'], $polls->election($poll->id)->elected);
+        self::assertSame(['a', 'b'], $polls->results($poll->id)->winners());
+        $connection->rollBack();
+        $this->entityManager->clear();
+
+        $polls->cast($poll->id, ResourceReference::of('user', 'bob'), ['c', 'b']);
+        self::assertSame(['b', 'c'], $this->sorted($polls->election($poll->id)->elected));
+        self::assertSame(['b', 'c'], $this->sorted($polls->results($poll->id)->winners()));
+    }
+
     public function testAnElectionIsRemovedWithItsPoll(): void
     {
         $cache = new FilesystemAdapter('polls', 0, $this->directory);
@@ -223,6 +244,18 @@ final class ResultsCacheOnDoctrineTest extends TestCase
             self::assertStringNotContainsString($receipt, $kept);
             self::assertStringNotContainsString(hash('sha256', $receipt), $kept);
         }
+    }
+
+    /**
+     * @param list<string> $options
+     *
+     * @return list<string>
+     */
+    private function sorted(array $options): array
+    {
+        sort($options);
+
+        return $options;
     }
 
     private function polls(CacheInterface $cache, int $lifetime = 3600): Polls
