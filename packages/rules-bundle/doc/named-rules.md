@@ -37,7 +37,7 @@ description.
 use Phil\RulesBundle\Application\RuleBook;
 
 $rule = $rules->define('free-shipping', 'commerce.price', $json, label: 'Free shipping over 50 CAD');
-$rule->revision();    // 482913077, for example
+$rule->revision();    // 482913077
 $rule->fingerprint(); // the SHA-256 of the canonical JSON form
 ```
 

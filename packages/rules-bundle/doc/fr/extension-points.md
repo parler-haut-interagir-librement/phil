@@ -17,9 +17,11 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 ## Écrire un stockage
 
 Un stockage implémente `NamedRuleRepositoryInterface`. Il garde une règle ajoutée à la révision qu'elle porte, qui n'est
-pas 1 : avec Doctrine, écrivez-la après l'insertion, où une colonne de version prend sa valeur par défaut. Il refuse avec `StaleRule` une règle ajoutée sous un nom qu'une
-autre requête a pris en premier, ainsi qu'une sauvegarde ou un retrait dont la révision conservée n'est plus celle à
-laquelle la règle a été lue ; il augmente la révision à chaque sauvegarde. Il renvoie ses pages par ordre de nom, après
+pas 1 : avec Doctrine, écrivez-la après l'insertion, où une colonne de version prend sa valeur par défaut.
+
+Il refuse avec `StaleRule` une règle ajoutée sous un nom qu'une autre requête a pris en premier, ainsi qu'une sauvegarde
+ou un retrait dont la révision conservée n'est plus celle à laquelle la règle a été lue ; il augmente la révision à
+chaque sauvegarde. Il renvoie ses pages par ordre de nom, après
 le nom donné, dans la limite de `MAX_PAGE` règles.
 
 ## Mode worker

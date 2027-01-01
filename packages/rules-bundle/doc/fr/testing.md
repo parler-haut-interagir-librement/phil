@@ -20,8 +20,8 @@ une révision périmée, les pages du stockage, les événements, le voter avec 
 les commandes.
 
 La suite d'intégration, sous `tests/Integration`, définit, révise, retire et redéfinit une règle sur MySQL, MariaDB et
-PostgreSQL, chacun lu de sa variable : `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL`, `PHIL_TEST_POSTGRESQL_URL`. Sans la
-variable, l'essai est sauté.
+PostgreSQL, chacun lu de sa variable : `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL`, `PHIL_TEST_POSTGRESQL_URL`. Sans
+la variable, l'essai est sauté.
 
 Le banc d'essai, `tests/Benchmark/NamedRuleBench.php`, décide d'une centaine de cours pour une personne, chacun derrière
 sa propre règle nommée de prérequis : d'abord en lisant et en compilant chaque règle, comme le fait la première page

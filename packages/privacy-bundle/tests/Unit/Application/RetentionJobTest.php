@@ -176,8 +176,8 @@ final class RetentionJobTest extends TestCase
         try {
             $job->run();
             self::fail('The failure of a purger reaches the caller.');
-        } catch (RuntimeException $caught) {
-            self::assertSame($failure, $caught);
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
         }
 
         self::assertSame([
