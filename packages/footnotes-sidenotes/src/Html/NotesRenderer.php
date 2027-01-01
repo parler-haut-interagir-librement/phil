@@ -20,8 +20,9 @@ use Phil\Ujo\Html\InlineSanitizer;
  * drawn as usual, the note blocks are left where they are not shown, and each reference becomes a link and a backlink
  * pair, a margin note, or a note floated to the foot of the page.
  *
- * Identifiers start with a prefix, so several documents can share a page: `$idPrefix`, or one derived from the blocks
- * of the document. The same document shown twice on a page needs two prefixes.
+ * The identifiers of the notes start with a prefix, so the notes of several documents can share a page: `$idPrefix`, or
+ * one derived from the identifiers of the blocks. The same document shown twice on a page, or beside a translation or a
+ * copy that keeps the identifiers of its blocks, needs two prefixes. Headings keep their own identifiers.
  */
 final readonly class NotesRenderer
 {
@@ -45,7 +46,7 @@ final readonly class NotesRenderer
     }
 
     /**
-     * @param ?string $idPrefix     the start of every identifier: a letter, then up to 31 letters, digits, `_` or `-`
+     * @param ?string $idPrefix     the start of the identifiers of the notes: a letter, then up to 31 letters, digits, `_` or `-`
      * @param int     $sectionLevel for `EndOfSection`, the deepest level of a top-level `header` that starts a section, 1 to 6
      * @param int     $headingLevel the level of the title of a notes region, 1 to 6
      *

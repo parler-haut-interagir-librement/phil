@@ -9,7 +9,7 @@ $renderer->render($document, $notes, Placement::EndOfSection, idPrefix: 'part-2'
 | Argument | Meaning |
 |---|---|
 | `$placement` | Where the notes go, `EndOfDocument` by default |
-| `$idPrefix` | The start of every identifier; derived from the blocks by default |
+| `$idPrefix` | The start of the identifiers of the notes, not of the headings; derived from the identifiers of the blocks by default |
 | `$sectionLevel` | For `EndOfSection`, the deepest level of a top-level `header` that starts a section, 2 by default |
 | `$headingLevel` | The level of the title of a notes region, 2 by default |
 

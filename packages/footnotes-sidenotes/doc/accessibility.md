@@ -11,7 +11,7 @@
 | Without a script | Everything works: a link, a checkbox and CSS |
 | Reduced motion | The one animation of the sheet, the opening of a note, runs only under `prefers-reduced-motion: no-preference` |
 | A link opened on a note | `:target` shows a note folded on a narrow viewport and marks it with the focus ring |
-| Several documents on a page | Every identifier starts with a prefix; give two when one document is shown twice |
+| Several documents on a page | The identifiers of the notes start with a prefix; give two when a document is shown twice, or beside a translation or a copy that keeps the identifiers of its blocks. Headings and anchors keep their own: two documents that share one give it twice |
 
 ## Labels
 
