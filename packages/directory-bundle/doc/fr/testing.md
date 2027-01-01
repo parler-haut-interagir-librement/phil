@@ -4,7 +4,7 @@
 | Domaine | Ce qui est couvert |
 |---|---|
 | `Listing` | Le genre et l'auteur fixés une seule fois, les rédacteurs et leurs bornes, qui peut modifier, un utilisateur effacé oublié, fermée puis rouverte, la clé et la date d'une importation |
-| Les demandes, les refus, les signalements | Demandés, retirés, acceptés et refusés une seule fois ; ce que montre une fiche cachée par la modération ; ce qu'une exportation donne et qu'un effacement retire |
+| Les demandes, les refus, les signalements | Demandés, retirés, acceptés et refusés une seule fois ; ce que devient l'auteur précédent ; une preuve gardée jusqu'au jour où sa durée finit, puis effacée ; ce que montre une fiche cachée par la modération ; ce qu'une exportation donne et qu'un effacement retire |
 | Les fiches par distance | L'ordre et les bornes, une ville trouvée, inconnue ou en panne ; le contrôleur Stimulus, sous l'exécuteur de tests de Node (`tests/js`) |
 | Les six pipelines | L'association, la fusion et la normalisation du contact, de l'adresse, de la position, des fiches liées, de ce que le genre ajoute et du rédacteur, une demi-position |
 | Les relations | `Relations` par clé et par genre, une relation nommée comme un genre, les titres de `RelatedListings`, la forme de `related` refusée lorsqu'elle n'est pas faite de listes par relation |

@@ -16,10 +16,10 @@
     {% elseif obstacle == 'too_many' %}
         <p>{{ 'phil_directory.claim_too_many'|trans }}</p>
     {% else %}
-        {% if claim and claim.reason %}
+        {% if claim and claim.status.value == 'refused' %}
             <section class="phil-directory-refusal" aria-labelledby="phil-directory-claim-refused">
                 <h2 id="phil-directory-claim-refused">{{ 'phil_directory.claim_refused'|trans({'%date%': claim.decidedAt|date('Y-m-d')}) }}</h2>
-                <p>{{ claim.reason|nl2br }}</p>
+                {% if claim.reason %}<p>{{ claim.reason|nl2br }}</p>{% endif %}
             </section>
         {% endif %}
         <p>{{ 'phil_directory.claim_how'|trans }}</p>

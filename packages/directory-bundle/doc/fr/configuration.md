@@ -13,6 +13,7 @@ phil_directory:
     publish_every_change: false
     page_size: 50
     waiting_claims: 3
+    claim_proof_months: 6
     sitemap_locale: '%kernel.default_locale%'
     allow_localhost: false
     words:
@@ -36,6 +37,7 @@ phil_directory:
 | `publish_every_change` | `false` | Publie sur-le-champ la modification d'un auteur ou d'un rédacteur au lieu de la conserver comme brouillon pour un administrateur. |
 | `page_size` | `50` | Le nombre de fiches qu'énumère une page d'un genre, de 1 à 500. |
 | `waiting_claims` | `3` | Combien de demandes d'une personne attendent un administrateur à la fois ([Réponses, signalements et demandes](claims-and-reports.md#les-demandes)). |
+| `claim_proof_months` | `6` | Combien de mois la preuve d'une demande et le motif d'un refus restent après la réponse, de 1 à 120 ; `phil:directory:purge-claims` les efface ensuite ([Ce qu'une demande garde](claims-and-reports.md#ce-quune-demande-garde)). |
 | `sitemap_locale` | `%kernel.default_locale%` | La locale dont le plan du site énumère les fiches publiées. |
 | `allow_localhost` | `false` | Si les pages du plan du site peuvent être sur `localhost` ou sous `.localhost`, que `phil/sitemap` refuse autrement : `true` sous `when@dev` et `when@test` seulement. |
 | `words` | anglais | Les mots des adresses : `podcasts/new`, `podcasts/{id}/edit`. Un site en français écrit `ajouter`, `modifier`. |

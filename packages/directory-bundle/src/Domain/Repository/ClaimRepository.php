@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Domain\Repository;
 
+use DateTimeImmutable;
 use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
@@ -16,7 +17,7 @@ interface ClaimRepository
     public function find(ClaimId $id): ?ListingClaim;
 
     /**
-     * The claim of a person on a listing, whatever became of it.
+     * The latest claim of a person on a listing, whatever became of it.
      */
     public function of(ListingId $listing, string $claimant): ?ListingClaim;
 
@@ -26,6 +27,20 @@ interface ClaimRepository
      * @return list<ListingClaim>
      */
     public function waiting(string $genre, int $limit): array;
+
+    /**
+     * The claims on the listings of a genre answered after a moment, the latest answer first.
+     *
+     * @return list<ListingClaim>
+     */
+    public function answered(string $genre, DateTimeImmutable $after, int $limit): array;
+
+    /**
+     * Deletes the proof and the reason of the claims answered at a moment or before; the answer and its date stay.
+     *
+     * @return int how many claims changed
+     */
+    public function forgetAnswered(DateTimeImmutable $until): int;
 
     /**
      * How many claims of a person wait, on any listing.

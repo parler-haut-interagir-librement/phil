@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Integration;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\DirectoryBundle\Application\Actor;
+use Phil\DirectoryBundle\Application\Claim\Claims;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Tests\Fixture\ServerDatabase;
@@ -110,6 +113,40 @@ abstract class UpgradeTestCase extends TestCase
         self::assertCount(2, $directory->history($site->reference, 'fr'));
         self::assertCount(2, (array) $directory->draft($site->reference, 'fr')['contacts']);
         self::assertCount(1, (array) $directory->find('larp_site', 'le-bois', 'fr')->data['contacts']);
+    }
+
+    /**
+     * The unique index holds one claim that waits per person, and lets those answered be as many as they are.
+     */
+    public function testAPersonClaimsAgainAndTheProofsOfTheAnsweredClaimsGo(): void
+    {
+        $this->upgrade();
+        $container = $this->kernel->getContainer();
+        $directory = $container->get(Directory::class);
+        $claims = $container->get(Claims::class);
+        self::assertInstanceOf(Directory::class, $directory);
+        self::assertInstanceOf(Claims::class, $claims);
+        $admin = new Actor('admin', admin: true);
+        $listing = $directory->create('podcast', 'fr', ['excerptTitle' => 'Zebre', 'slug' => 'zebre'], new Actor('ada'));
+        $directory->publish($listing, 'fr', $admin);
+
+        foreach (['Une', 'Deux'] as $proof) {
+            $claims->ask($listing, 'fr', $proof, new Actor('grace'));
+            $claims->refuse($claims->waiting('podcast')[0]->id(), 'Non.', $admin);
+        }
+
+        $claims->ask($listing, 'fr', 'Trois', new Actor('grace'));
+        self::assertSame('Trois', $claims->of($listing, new Actor('grace'))?->proof());
+        self::assertCount(2, $claims->answered('podcast'));
+        self::assertSame(0, $claims->forgetAnswered());
+
+        $connection = $this->manager->getConnection();
+        $connection->executeStatement("UPDATE phil_directory_claim SET decided_at = '2020-01-01 00:00:00' WHERE proof = 'Une'");
+        self::assertSame(1, $claims->forgetAnswered());
+        self::assertSame(['Deux', 'Trois'], $connection->fetchFirstColumn('SELECT proof FROM phil_directory_claim WHERE proof IS NOT NULL ORDER BY proof'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $connection->executeStatement('UPDATE phil_directory_claim SET waiting = ?', [true], [ParameterType::BOOLEAN]);
     }
 
     private function listing(Directory $directory, ContentReference $reference): Listing

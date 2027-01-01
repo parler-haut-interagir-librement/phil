@@ -13,6 +13,7 @@
 | `symfony/form`, `symfony/routing`, `symfony/http-kernel` | ^8.2 | Les formulaires, les routes et le contrôleur |
 | `symfony/translation-contracts` | ^3.8 | Les erreurs que les formulaires ajoutent, dans la langue de la personne |
 | `symfony/security-core` | ^8.2 | La personne connectée, et le *voter* |
+| `symfony/console` | ^8.2 | La commande qui efface les vieilles preuves des demandes ([Les demandes](claims-and-reports.md#ce-quune-demande-garde)) |
 | `symfony/workflow`, `psr/clock`, `psr/event-dispatcher` | ^8.2.2, ^1.0, ^1.0 | La publication que suivent les catégories ; la date d'une nouvelle fiche ; les événements qu'une application écoute |
 | `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | facultatifs : ^0.2, ^0.2.2, ^0.2.2 | Ce qu'un genre ajoute : champs, catégories, heures d'ouverture ([Configuration](configuration.md#ce-quun-genre-ajoute)) |
 | `phil/money-bundle` | facultatif : ^0.2.3 | Les prix d'un genre ([Fiches](listings.md#les-prix)) |
@@ -145,15 +146,17 @@ CREATE TABLE phil_directory_claim (
     listing_id BINARY(16) NOT NULL,
     claimant VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     status VARCHAR(16) NOT NULL,
+    waiting TINYINT DEFAULT NULL,
     proof LONGTEXT DEFAULT NULL,
     reason LONGTEXT DEFAULT NULL,
     asked_at DATETIME NOT NULL,
     decided_at DATETIME DEFAULT NULL,
     PRIMARY KEY (id)
 );
-CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant);
+CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant, waiting);
 CREATE INDEX phil_directory_claim_claimant ON phil_directory_claim (claimant);
 CREATE INDEX phil_directory_claim_waiting ON phil_directory_claim (status, asked_at);
+CREATE INDEX phil_directory_claim_decided ON phil_directory_claim (decided_at);
 
 -- PostgreSQL
 ALTER TABLE phil_directory_listing
@@ -177,15 +180,17 @@ CREATE TABLE phil_directory_claim (
     listing_id UUID NOT NULL,
     claimant VARCHAR(255) NOT NULL,
     status VARCHAR(16) NOT NULL,
+    waiting BOOLEAN DEFAULT NULL,
     proof TEXT DEFAULT NULL,
     reason TEXT DEFAULT NULL,
     asked_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL,
     decided_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL,
     PRIMARY KEY (id)
 );
-CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant);
+CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant, waiting);
 CREATE INDEX phil_directory_claim_claimant ON phil_directory_claim (claimant);
 CREATE INDEX phil_directory_claim_waiting ON phil_directory_claim (status, asked_at);
+CREATE INDEX phil_directory_claim_decided ON phil_directory_claim (decided_at);
 
 -- SQLite
 ALTER TABLE phil_directory_listing ADD COLUMN closed BOOLEAN DEFAULT 0 NOT NULL;
@@ -202,10 +207,11 @@ ALTER TABLE phil_directory_listing ADD COLUMN hidden BOOLEAN DEFAULT 0 NOT NULL;
 ALTER TABLE phil_directory_listing ADD COLUMN confirmed_at DATETIME DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN refusal_reason CLOB DEFAULT NULL;
 ALTER TABLE phil_directory_listing_dimension ADD COLUMN refused_at DATETIME DEFAULT NULL;
-CREATE TABLE phil_directory_claim (id BLOB NOT NULL, listing_id BLOB NOT NULL, claimant VARCHAR(255) NOT NULL, status VARCHAR(16) NOT NULL, proof CLOB DEFAULT NULL, reason CLOB DEFAULT NULL, asked_at DATETIME NOT NULL, decided_at DATETIME DEFAULT NULL, PRIMARY KEY (id));
-CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant);
+CREATE TABLE phil_directory_claim (id BLOB NOT NULL, listing_id BLOB NOT NULL, claimant VARCHAR(255) NOT NULL, status VARCHAR(16) NOT NULL, waiting BOOLEAN DEFAULT NULL, proof CLOB DEFAULT NULL, reason CLOB DEFAULT NULL, asked_at DATETIME NOT NULL, decided_at DATETIME DEFAULT NULL, PRIMARY KEY (id));
+CREATE UNIQUE INDEX phil_directory_claim_person ON phil_directory_claim (listing_id, claimant, waiting);
 CREATE INDEX phil_directory_claim_claimant ON phil_directory_claim (claimant);
 CREATE INDEX phil_directory_claim_waiting ON phil_directory_claim (status, asked_at);
+CREATE INDEX phil_directory_claim_decided ON phil_directory_claim (decided_at);
 ```
 
 Les fiches existantes sont ouvertes, gardent qui les trouve, et ce que le site montre ne change pas. Seule une fiche

@@ -52,7 +52,7 @@ phil_directory:
     claim_title: "Demander la fiche « %name% »"
     claim_how: "Un administrateur lit votre demande, puis y répond ici."
     claim_proof: Ce qui montre que cette fiche est la vôtre
-    claim_proof_help: "Votre rôle, une page du site officiel qui vous nomme, une adresse pour vous joindre. Ce texte est effacé dès qu'un administrateur a répondu."
+    claim_proof_help: "Votre rôle, une page du site officiel qui vous nomme, une adresse pour vous joindre. Ce texte est effacé %count% mois après la réponse."
     claim_send: Envoyer la demande
     claim_waits: "Votre demande du %date% attend un administrateur."
     claim_withdraw: Retirer ma demande
@@ -64,11 +64,19 @@ phil_directory:
     claim_by: "Demandée par %user%, le %date%."
     claim_role: Cette personne devient
     claim_role_editor: Rédactrice de la fiche
-    claim_role_owner: Propriétaire de la fiche, l'auteur actuel restant rédacteur
+    claim_role_owner: Propriétaire de la fiche
+    claim_former_author: "Si elle devient propriétaire, l'auteur actuel, %author%"
+    claim_former_author_editor: Reste comme rédacteur de la fiche
+    claim_former_author_removed: N'a plus accès à la fiche
+    claim_former_author_missing: "Choisissez ce que devient l'auteur actuel."
     claim_accept: Accepter
     claim_reason: Motif d'un refus, que la personne lira
     claim_refuse: Refuser
     claim_editors_full: "Cette fiche a déjà autant de rédacteurs qu'elle peut en avoir. Retirez-en un avant d'accepter."
+    claims_answered: Demandes répondues
+    claims_answered_help: "Ce qui appuie une demande et le motif d'un refus restent ici %count% mois après la réponse, le temps de régler un désaccord."
+    claim_answer_accepted: "Acceptée le %date%."
+    claim_answer_refused: "Refusée le %date%."
     claim_decided: "Un autre administrateur a déjà répondu à cette demande."
     nearby: Par distance
     nearby_title: "%genre% par distance"

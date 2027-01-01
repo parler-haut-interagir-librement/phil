@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Override;
@@ -33,7 +34,7 @@ final readonly class DoctrineClaimRepository implements ClaimRepository
     #[Override]
     public function of(ListingId $listing, string $claimant): ?ListingClaim
     {
-        return $this->entityManager->getRepository(ListingClaim::class)->findOneBy(['listing' => $listing, 'claimant' => $claimant]);
+        return $this->entityManager->getRepository(ListingClaim::class)->findOneBy(['listing' => $listing, 'claimant' => $claimant], ['id' => 'DESC']);
     }
 
     #[Override]
@@ -55,6 +56,43 @@ final readonly class DoctrineClaimRepository implements ClaimRepository
             ->getResult();
 
         return $claims;
+    }
+
+    #[Override]
+    public function answered(string $genre, DateTimeImmutable $after, int $limit): array
+    {
+        /** @var list<ListingClaim> $claims */
+        $claims = $this->entityManager->createQueryBuilder()
+            ->select('claim')
+            ->from(ListingClaim::class, 'claim')
+            ->join(Listing::class, 'listing', Join::ON, 'listing.id = claim.listing')
+            ->where('claim.decidedAt > :after')
+            ->andWhere('listing.genre = :genre')
+            ->orderBy('claim.decidedAt', 'DESC')
+            ->addOrderBy('claim.id', 'DESC')
+            ->setParameter('after', $after, 'datetime_utc_immutable')
+            ->setParameter('genre', $genre)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $claims;
+    }
+
+    #[Override]
+    public function forgetAnswered(DateTimeImmutable $until): int
+    {
+        $changed = $this->entityManager->createQueryBuilder()
+            ->update(ListingClaim::class, 'claim')
+            ->set('claim.proof', 'NULL')
+            ->set('claim.reason', 'NULL')
+            ->where('claim.decidedAt <= :until')
+            ->andWhere('claim.proof IS NOT NULL')
+            ->setParameter('until', $until, 'datetime_utc_immutable')
+            ->getQuery()
+            ->execute();
+
+        return \is_int($changed) ? $changed : 0;
     }
 
     #[Override]

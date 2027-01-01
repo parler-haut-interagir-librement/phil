@@ -12,6 +12,7 @@ phil_directory:
     publish_every_change: false
     page_size: 50
     waiting_claims: 3
+    claim_proof_months: 6
     sitemap_locale: '%kernel.default_locale%'
     allow_localhost: false
     words:
@@ -35,6 +36,7 @@ phil_directory:
 | `publish_every_change` | `false` | Publish the change of an author or an editor at once instead of keeping it as a draft for an administrator. |
 | `page_size` | `50` | How many listings a page of a genre lists, from 1 to 500. |
 | `waiting_claims` | `3` | How many claims of a person wait for an administrator at once ([Answers, reports and claims](claims-and-reports.md#claims)). |
+| `claim_proof_months` | `6` | How many months the proof of a claim and the reason of a refusal stay after the answer, from 1 to 120; `phil:directory:purge-claims` then deletes them ([What a claim keeps](claims-and-reports.md#what-a-claim-keeps)). |
 | `sitemap_locale` | `%kernel.default_locale%` | The locale whose published listings the sitemap lists. |
 | `allow_localhost` | `false` | Whether the pages of the sitemap may be on `localhost` or under `.localhost`, which `phil/sitemap` refuses otherwise: `true` under `when@dev` and `when@test` only. |
 | `words` | English | The words of the addresses: `podcasts/new`, `podcasts/{id}/edit`. A French site writes `ajouter`, `modifier`. |

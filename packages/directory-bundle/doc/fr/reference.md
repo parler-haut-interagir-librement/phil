@@ -7,7 +7,7 @@
 | `Domain\Model\Listing` | entité Doctrine | La racine : genre, auteur, rédacteurs, qui la trouve (`HasIndexingConsent`), si elle est fermée ou cachée, quand elle a été rédigée et confirmée pour la dernière fois |
 | `Domain\Model\ListingDimension` | entité Doctrine | Une version, une étape et une locale d'une fiche |
 | `Domain\Model\ListingClaim` | entité Doctrine | La demande d'une personne sur une fiche : sa preuve, où elle en est, la réponse |
-| `Domain\Enum\ClaimStatus`, `ClaimRole` | énumérations | Où en est une demande ; ce qu'une demande acceptée fait de la personne |
+| `Domain\Enum\ClaimStatus`, `ClaimRole`, `FormerAuthor` | énumérations | Où en est une demande ; ce qu'une demande acceptée fait de la personne, et de l'auteur précédent |
 | `Domain\Repository\ClaimRepository` | interface | Les demandes sur les fiches |
 | `Domain\ValueObject\ClaimId`, `Words` | `final readonly class` | L'UUID d'une demande ; ce qu'une personne écrit à une autre, de 1 à 2000 caractères |
 | `Domain\ValueObject\ListingId` | `final readonly class` | L'UUID d'une fiche |
@@ -32,6 +32,7 @@
 | `Application\UserErasure` | interface | Efface l'identifiant d'un utilisateur des fiches et de leurs versions |
 | `Application\RelatedLookup` | interface | Les fiches d'un genre dont les lignes actives nomment une fiche sous une relation |
 | `Application\Capability\*Pipeline` | association de données, fusion, normalisation | Les six capacités dans content-bundle |
+| `Infrastructure\Console\PurgeClaimsCommand` | commande | `phil:directory:purge-claims` : efface les preuves des demandes répondues depuis assez longtemps |
 | `Infrastructure\Doctrine\BinaryKeysListener` | écouteur | `genre`, `author`, `import_key`, `claimant` et `edited_by` en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM après l'écouteur de mappage de content-bundle ([installation.md](installation.md#collation-des-clés)) |
 | `Infrastructure\Doctrine\*CapabilityMapping` | association de capacité | Les colonnes des six capacités |
 | `Infrastructure\Doctrine\DoctrineUserErasure` | `final readonly class` | `UserErasure` sur l'ORM Doctrine |

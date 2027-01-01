@@ -34,7 +34,11 @@ propre table : voir
 - `reports` d'un genre : une personne connectée signale qu'une fiche n'est plus à jour, avec `phil/moderation-bundle`, dont
   les modérateurs la cachent et la rétablissent sans toucher au choix de son auteur.
 - `claims` d'un genre : une personne connectée dit qu'une fiche est la sienne et ce qui le prouve ; un administrateur en
-  fait une rédactrice ou la propriétaire, ou refuse avec un motif. La preuve est effacée dès qu'il y a une réponse.
+  fait une rédactrice ou la propriétaire, ou refuse avec un motif. Avant de donner la fiche à une propriétaire,
+  l'administrateur dit si son auteur reste rédacteur ou n'y a plus accès.
+- `claim_proof_months`, 6 par défaut : combien de mois la preuve d'une demande et le motif d'un refus restent après la
+  réponse, pour que les administrateurs règlent un désaccord. La commande `phil:directory:purge-claims`, à lancer chaque
+  nuit, les efface ensuite ; la réponse et sa date restent.
 - `contacts` d'un genre : une fiche a plusieurs cartes de contact, une par personne ou par rôle, dans l'ordre que choisit
   son auteur, chacune réservée tant qu'elle n'est pas rendue publique. `phil/privacy-bundle` exporte une carte à sa
   personne et l'efface de toutes les versions.
@@ -73,7 +77,7 @@ propre table : voir
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
-- Exige `psr/clock`, `psr/event-dispatcher` et `symfony/workflow`.
+- Exige `psr/clock`, `psr/event-dispatcher`, `symfony/console` et `symfony/workflow`.
 - L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand, si elle est cachée, quand
   elle a été confirmée, pourquoi une version a été refusée, et les demandes de la personne. Son effacement supprime les
   demandes.

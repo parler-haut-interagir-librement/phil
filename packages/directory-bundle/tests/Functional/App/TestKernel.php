@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Functional\App;
 
 use Override;
+use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\DirectoryBundle\Application\Event\ClaimDecided;
 use Phil\DirectoryBundle\Application\Event\DraftRefused;
 use Phil\DirectoryBundle\Application\Event\ListingClaimed;
@@ -105,6 +106,7 @@ final class TestKernel extends Kernel
         // The pages of the sitemap, which no sitemap bundle asks for here.
         $services->alias('test.directory_urls', DirectoryUrlProvider::class)->public();
         $services->alias('test.directory_privacy', DirectoryPrivacy::class)->public();
+        $services->alias('test.content_roots', ContentRootRepository::class)->public();
         $container->extension('phil_content', ['locales' => ['fr' => []]]);
         $container->extension('phil_directory', [
             // The pages of the sitemap are on http://localhost, which they may be in tests only.

@@ -14,16 +14,18 @@ use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Domain\ValueObject\Words;
 
 /**
- * A person says that a listing is theirs, and what proves it; an administrator decides. A person has one claim on a
- * listing at most: asking again after a refusal opens the same one.
+ * A person says that a listing is theirs, and what proves it; an administrator decides. A person has one claim that
+ * waits on a listing at most; asking again after an answer makes another, and the former keeps its proof.
  *
- * The proof is kept as long as the claim waits, and no longer: once decided, it has served.
+ * The proof and the reason stay for a while after the answer, to settle a disagreement:
+ * `ClaimRepository::forgetAnswered()` then deletes them, and the answer and its date remain.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_directory_claim')]
-#[ORM\UniqueConstraint(name: 'phil_directory_claim_person', columns: ['listing_id', 'claimant'])]
+#[ORM\UniqueConstraint(name: 'phil_directory_claim_person', columns: ['listing_id', 'claimant', 'waiting'])]
 #[ORM\Index(name: 'phil_directory_claim_claimant', columns: ['claimant'])]
 #[ORM\Index(name: 'phil_directory_claim_waiting', columns: ['status', 'asked_at'])]
+#[ORM\Index(name: 'phil_directory_claim_decided', columns: ['decided_at'])]
 final class ListingClaim
 {
     #[ORM\Id]
@@ -32,6 +34,10 @@ final class ListingClaim
 
     #[ORM\Column(name: 'status', length: 16, enumType: ClaimStatus::class)]
     private ClaimStatus $status = ClaimStatus::Pending;
+
+    /** Empty rather than false once decided: a unique index lets any number of empty values through. */
+    #[ORM\Column(name: 'waiting', nullable: true)]
+    private ?bool $waiting = true;
 
     #[ORM\Column(name: 'proof', type: 'text', nullable: true)]
     private ?string $proof;
@@ -84,7 +90,7 @@ final class ListingClaim
     }
 
     /**
-     * What proves the claim, while it waits.
+     * What proves the claim, until it is forgotten.
      */
     public function proof(): ?string
     {
@@ -92,7 +98,7 @@ final class ListingClaim
     }
 
     /**
-     * Why it was refused, for the person who asked.
+     * Why it was refused, for the person who asked, until it is forgotten.
      */
     public function reason(): ?string
     {
@@ -107,22 +113,6 @@ final class ListingClaim
     public function decidedAt(): ?DateTimeImmutable
     {
         return $this->decidedAt;
-    }
-
-    /**
-     * Asks again, once the last answer is known.
-     */
-    public function askAgain(Words $proof, DateTimeImmutable $now): void
-    {
-        if ($this->isPending()) {
-            throw ListingRefused::because('This claim already waits for an administrator.');
-        }
-
-        $this->status = ClaimStatus::Pending;
-        $this->proof = $proof->text;
-        $this->reason = null;
-        $this->askedAt = $this->utc($now);
-        $this->decidedAt = null;
     }
 
     public function accept(DateTimeImmutable $now): void
@@ -143,7 +133,7 @@ final class ListingClaim
 
         $this->status = $status;
         $this->reason = $reason;
-        $this->proof = null;
+        $this->waiting = null;
         $this->decidedAt = $this->utc($now);
     }
 

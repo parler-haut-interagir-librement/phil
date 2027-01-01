@@ -21,6 +21,7 @@ use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Domain\ValueObject\Words;
+use Phil\DirectoryBundle\Infrastructure\Console\PurgeClaimsCommand;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineClaimRepository;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
@@ -31,9 +32,12 @@ use Phil\DirectoryBundle\Tests\Fixture\HeardEvents;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 #[CoversClass(ClaimController::class)]
 #[CoversClass(Claims::class)]
@@ -43,6 +47,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(ClaimDecisionType::class)]
 #[CoversClass(WordsType::class)]
 #[CoversClass(DirectoryPrivacy::class)]
+#[CoversClass(PurgeClaimsCommand::class)]
 #[CoversClass(DoctrineUserErasure::class)]
 final class ClaimTest extends DirectoryTestCase
 {
@@ -103,20 +108,167 @@ final class ClaimTest extends DirectoryTestCase
         self::assertResponseIsSuccessful();
     }
 
-    public function testAnAdministratorMakesThePersonTheOwner(): void
+    /**
+     * @param list<string> $editors
+     */
+    #[TestWith(['editor', ['ada']])]
+    #[TestWith(['removed', []])]
+    public function testAnAdministratorMakesThePersonTheOwnerAndSaysWhatBecomesOfTheAuthor(string $former, array $editors): void
     {
         $listing = $this->published('ada', 'zebre');
         $this->claims()->ask($listing, 'fr', 'La preuve', new Actor('grace'));
         $this->signIn('admin', 'ROLE_ADMIN');
         $crawler = $this->client->request('GET', '/balados/demandes');
         $form = $crawler->selectButton('Accepter')->form();
+        self::assertSelectorNotExists('input[name$="[former_author]"][checked]', 'Nothing is chosen for the administrator.');
+        self::assertSelectorNotExists('input[name$="[former_author]"][required]', 'The browser lets a refusal go.');
+        self::assertSelectorTextContains('.phil-directory-claim', "Si elle devient propriétaire, l'auteur actuel, ada");
         $form->setValues([$form->getName().'[role]' => 'owner']);
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(["Choisissez ce que devient l'auteur actuel."], $this->texts('form ul li'));
+        self::assertTrue($this->claims()->of($listing, new Actor('grace'))?->isPending());
+        $form = $this->client->getCrawler()->selectButton('Accepter')->form();
+        $form->setValues([$form->getName().'[former_author]' => $former]);
 
         $this->client->submit($form);
         self::assertResponseRedirects('/balados/demandes');
 
         $this->manager->clear();
-        self::assertSame(['grace', ['ada']], [$this->directory->listing($listing)->author(), $this->directory->listing($listing)->editors()]);
+        self::assertSame(['grace', $editors], [$this->directory->listing($listing)->author(), $this->directory->listing($listing)->editors()]);
+    }
+
+    public function testAListingWithoutAnAuthorAsksNothingAboutThem(): void
+    {
+        $listing = $this->published('ada', 'zebre');
+        $this->directory->eraseUser('ada');
+        $this->claims()->ask($listing, 'fr', 'La preuve', new Actor('grace'));
+        $this->signIn('admin', 'ROLE_ADMIN');
+        $crawler = $this->client->request('GET', '/balados/demandes');
+        self::assertSelectorNotExists('input[name$="[former_author]"]');
+        $form = $crawler->selectButton('Accepter')->form();
+        $form->setValues([$form->getName().'[role]' => 'owner']);
+
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/balados/demandes');
+        self::assertSame('grace', $this->directory->listing($listing)->author());
+    }
+
+    public function testTheProofIsReadByTheAdministratorsUntilItsPeriodEnds(): void
+    {
+        $clock = new MockClock('2027-02-27 12:00 UTC');
+        $claims = $this->claimsAt($clock);
+        $admin = new Actor('admin', admin: true);
+        $zebre = $this->published('ada', 'zebre');
+        $abeille = $this->published('ada', 'abeille');
+        $claims->ask($zebre, 'fr', 'Ma <b>preuve</b>', new Actor('grace'));
+        $claims->ask($abeille, 'fr', 'Une autre', new Actor('grace'));
+        $claims->refuse($claims->waiting('podcast')[0]->id(), 'Aucune trace.', $admin);
+
+        $clock->modify('+1 day');
+        $claims->accept($claims->waiting('podcast')[0]->id(), ClaimRole::Editor, $admin);
+        self::assertSame(['Une autre', 'Ma <b>preuve</b>'], $this->proofs($claims->answered('podcast')), 'The latest first.');
+        self::assertSame([], $claims->answered('larp'));
+
+        // Six months before 29, 30 and 31 August is no day of February: nothing goes early.
+        $clock->modify('2027-08-27 11:59:59 UTC');
+        self::assertSame(0, $claims->forgetAnswered());
+        self::assertCount(2, $claims->answered('podcast'));
+        $clock->modify('2027-08-27 12:00 UTC');
+        self::assertSame(['Une autre'], $this->proofs($claims->answered('podcast')), 'Not shown any longer, purged or not.');
+        self::assertSame(1, $claims->forgetAnswered());
+        self::assertSame(0, $claims->forgetAnswered());
+
+        $this->manager->clear();
+        $claim = $claims->of($zebre, new Actor('grace'));
+        self::assertSame([ClaimStatus::Refused, '2027-02-27', null, null], [$claim?->status(), $claim?->decidedAt()?->format('Y-m-d'), $claim?->proof(), $claim?->reason()]);
+        self::assertSame('Une autre', $claims->of($abeille, new Actor('grace'))?->proof());
+
+        $this->signIn('grace');
+        $this->client->request('GET', '/balados/'.$zebre->resourceId.'/demander');
+        self::assertSelectorTextSame('.phil-directory-refusal', 'Demande refusée le 2027-02-27');
+    }
+
+    public function testAProofIsNotForgottenEarlyAtTheEndOfAMonth(): void
+    {
+        $clock = new MockClock('2027-03-01 12:00 UTC');
+        $claims = $this->claimsAt($clock);
+        $claims->ask($this->published('ada', 'zebre'), 'fr', 'La preuve', new Actor('grace'));
+        $claims->refuse($claims->waiting('podcast')[0]->id(), 'Non.', new Actor('admin', admin: true));
+
+        $clock->modify('2027-08-31 23:00 UTC');
+        self::assertSame(0, $claims->forgetAnswered());
+        $clock->modify('2027-09-01 12:00 UTC');
+        self::assertSame(1, $claims->forgetAnswered());
+    }
+
+    public function testTheCommandForgetsTheProofsAndLeavesTheClaimsThatWait(): void
+    {
+        $zebre = $this->published('ada', 'zebre');
+        $claims = $this->claimsAt(new MockClock('2020-01-01'));
+        $claims->ask($zebre, 'fr', 'La vieille preuve', new Actor('grace'));
+        $claims->refuse($claims->waiting('podcast')[0]->id(), 'Non.', new Actor('admin', admin: true));
+        $claims->ask($zebre, 'fr', 'Elle attend depuis longtemps', new Actor('eve'));
+        self::assertInstanceOf(KernelInterface::class, self::$kernel);
+        $command = new CommandTester(new Application(self::$kernel)->find('phil:directory:purge-claims'));
+
+        self::assertSame(0, $command->execute([]));
+
+        self::assertStringContainsString('1 claim proofs deleted.', $command->getDisplay());
+        $this->manager->clear();
+        self::assertNull($this->claims()->of($zebre, new Actor('grace'))?->proof());
+        self::assertSame('Elle attend depuis longtemps', $this->claims()->of($zebre, new Actor('eve'))?->proof());
+    }
+
+    public function testAskingAgainKeepsTheFormerClaimAndItsProof(): void
+    {
+        $listing = $this->published('ada', 'zebre');
+        $clock = new MockClock('2027-01-01 12:00 UTC');
+        $claims = $this->claimsAt($clock);
+
+        foreach ([1, 2] as $number) {
+            $claims->ask($listing, 'fr', 'Preuve '.$number, new Actor('grace'));
+            $claims->refuse($claims->waiting('podcast')[0]->id(), 'Non '.$number, new Actor('admin', admin: true));
+            $clock->modify('+1 day');
+        }
+
+        $claims->ask($listing, 'fr', 'Preuve 3', new Actor('grace'));
+        self::assertSame('Preuve 3', $claims->of($listing, new Actor('grace'))?->proof());
+        self::assertSame(['Preuve 2', 'Preuve 1'], $this->proofs($claims->answered('podcast')));
+
+        $claims->withdraw($listing, new Actor('grace'));
+        self::assertSame('Non 2', $claims->of($listing, new Actor('grace'))?->reason(), 'Only the claim that waited is taken back.');
+        self::assertSame(2, $this->directory->eraseUser('grace'));
+        self::assertSame([], $claims->answered('podcast'));
+    }
+
+    public function testThePageOfTheClaimsShowsThoseAnswered(): void
+    {
+        $listing = $this->published('ada', 'zebre');
+        $admin = new Actor('admin', admin: true);
+        $this->signIn('admin', 'ROLE_ADMIN');
+        $this->client->request('GET', '/balados/demandes');
+        self::assertSelectorNotExists('.phil-directory-claims-answered');
+
+        foreach (['grace', 'eve'] as $user) {
+            $this->claims()->ask($listing, 'fr', 'Ma <b>preuve</b>', new Actor($user));
+        }
+
+        $this->claims()->refuse($this->claims()->waiting('podcast')[0]->id(), 'Aucune trace.', $admin);
+        $this->claims()->accept($this->claims()->waiting('podcast')[0]->id(), ClaimRole::Editor, $admin);
+        $this->client->request('GET', '/balados/demandes');
+
+        self::assertSelectorTextSame('.phil-directory-claims-answered h2', 'Demandes répondues');
+        self::assertSelectorTextContains('.phil-directory-claims-answered', '6 mois');
+        self::assertSelectorCount(2, '.phil-directory-claims-answered li');
+        $page = implode(' ', $this->texts('.phil-directory-claims-answered li'));
+        self::assertStringContainsString('Ma <b>preuve</b>', $page);
+        self::assertStringContainsString('Demandée par grace', $page);
+        self::assertStringContainsString('Refusée le ', $page);
+        self::assertStringContainsString('Aucune trace.', $page);
+        self::assertStringContainsString('Acceptée le ', $page);
     }
 
     public function testARefusalGivesItsReasonAndThePersonAsksAgain(): void
@@ -136,18 +288,19 @@ final class ClaimTest extends DirectoryTestCase
 
         $this->manager->clear();
         $claim = $this->claims()->of($listing, new Actor('grace'));
-        self::assertSame([ClaimStatus::Refused, 'Aucune trace de vous.', null], [$claim?->status(), $claim?->reason(), $claim?->proof()], 'The proof goes once it has served.');
+        self::assertSame([ClaimStatus::Refused, 'Aucune trace de vous.', 'La preuve'], [$claim?->status(), $claim?->reason(), $claim?->proof()]);
         self::assertSame([], $this->directory->listing($listing)->editors());
 
         $this->signIn('grace');
         $this->client->request('GET', '/balados/'.$listing->resourceId.'/demander');
         self::assertSelectorTextContains('.phil-directory-refusal', 'Aucune trace de vous.');
+        self::assertSelectorTextContains('#claim_proof_help', 'effacé 6 mois après la réponse');
         $this->client->submitForm('Envoyer la demande', ['claim[proof]' => 'Voici une page.']);
         $this->client->followRedirect();
         self::assertSelectorNotExists('.phil-directory-refusal');
         $this->client->submitForm('Retirer ma demande');
         self::assertResponseRedirects();
-        self::assertNull($this->claims()->of($listing, new Actor('grace')));
+        self::assertFalse($this->claims()->of($listing, new Actor('grace'))?->isPending(), 'The refusal stays.');
     }
 
     public function testAClaimIsRefusedToWhoMayNotAsk(): void
@@ -305,21 +458,11 @@ final class ClaimTest extends DirectoryTestCase
         self::assertIsArray($claims);
         self::assertSame(['refused', 'pending'], array_column($claims, 'status'), 'The oldest first.');
         self::assertIsArray($claims[0]);
-        self::assertSame(['listing' => $listing->resourceId, 'status' => 'refused', 'askedAt' => $asked, 'decidedAt' => $claim->decidedAt()?->format('c'), 'proof' => null, 'reason' => 'Non.'], $claims[0]);
+        self::assertSame(['listing' => $listing->resourceId, 'status' => 'refused', 'askedAt' => $asked, 'decidedAt' => $claim->decidedAt()?->format('c'), 'proof' => 'Ma preuve', 'reason' => 'Non.'], $claims[0]);
 
         $privacy->erase(DataSubject::fromString('grace'));
         self::assertSame(['Grace'], $this->manager->getConnection()->fetchFirstColumn('SELECT claimant FROM phil_directory_claim'));
         self::assertSame(1, $this->directory->eraseUser('Grace'));
-    }
-
-    public function testAClaimIsAskedAgainOnceAnsweredOnly(): void
-    {
-        $listing = $this->published('ada', 'zebre');
-        $this->claims()->ask($listing, 'fr', 'Une preuve', new Actor('grace'));
-        $claim = $this->claims()->waiting('podcast')[0];
-
-        $this->expectException(ListingRefused::class);
-        $claim->askAgain(Words::of('Encore'), $claim->askedAt());
     }
 
     public function testEachClaimOfThePageHasItsOwnForm(): void
@@ -360,7 +503,7 @@ final class ClaimTest extends DirectoryTestCase
         $roots->expects(self::once())->method('lock')->willReturnCallback(function (): void {
             $this->manager->getConnection()->executeStatement("UPDATE phil_directory_claim SET status = 'refused'");
         });
-        $claims = new Claims($this->directory, new DoctrineClaimRepository($this->manager), $roots, new DoctrineContentTransaction($this->manager), new MockClock(), new EventDispatcher(), 3);
+        $claims = new Claims($this->directory, new DoctrineClaimRepository($this->manager), $roots, new DoctrineContentTransaction($this->manager), new MockClock(), new EventDispatcher(), 3, 6);
 
         try {
             $claims->accept($claim->id(), ClaimRole::Editor, new Actor('admin', admin: true));
@@ -406,11 +549,27 @@ final class ClaimTest extends DirectoryTestCase
             new MockClock(),
             new EventDispatcher(),
             3,
+            6,
         );
 
         $this->expectException(ListingRefused::class);
         $this->expectExceptionMessageIsOrContains('This person claimed the listing in the meantime.');
         $claims->ask($listing, 'fr', 'Une autre', new Actor('grace'));
+    }
+
+    private function claimsAt(MockClock $clock): Claims
+    {
+        return new Claims($this->directory, new DoctrineClaimRepository($this->manager), $this->get('test.content_roots', ContentRootRepository::class), new DoctrineContentTransaction($this->manager), $clock, new EventDispatcher(), 3, 6);
+    }
+
+    /**
+     * @param list<ListingClaim> $claims
+     *
+     * @return list<string|null>
+     */
+    private function proofs(array $claims): array
+    {
+        return array_map(static fn (ListingClaim $claim): ?string => $claim->proof(), $claims);
     }
 
     private function claims(): Claims

@@ -53,7 +53,7 @@ not listed. An application overrides them in `templates/bundles/PhilDirectoryBun
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions`, `refusal`, `publish` and `refuse` (forms) |
 | `claim` | `genre`, `id`, `title`, `claim` (`ListingClaim`, or `null`), `obstacle` (`writes`, `waits`, `too_many` or `null`), `form`, `withdraw` |
-| `claims` | `genre`, `claims` (each with `claim`, `id`, `title` and `form`), `errors` |
+| `claims` | `genre`, `claims` (each with `claim`, `id`, `title` and `form`), `errors`, `answered` (each with `claim`, `id` and `title`), `proof_months` |
 | `nearby` | `genre`, `form`, `listings` (`NearbyListing`), `cut`, `max`, `city`, `radius`, `within`, `reach` |
 
 ## Translations

@@ -51,11 +51,20 @@ it yet. They say what shows that the listing is theirs; an administrator answers
 `podcasts/claims`, which shows the 50 oldest that wait:
 
 - **accepted, as an editor**: the person changes the listing from then on;
-- **accepted, as the owner**: the person becomes its author, and the author before them stays an editor;
-- **refused**, with a reason the person reads on the page of their claim. They may ask again.
+- **accepted, as the owner**: the person becomes its author. The administrator says what becomes of the author before
+  them, an editor of the listing or someone without access to it any longer; nothing is chosen beforehand, and the
+  answer is refused until it is said;
+- **refused**, with a reason the person reads on the page of their claim. They may ask again, which makes another claim.
 
-Nothing is decided without an administrator. A person has one claim on a listing at most, which they may withdraw while
-it waits, and `waiting_claims` claims waiting at once. A listing that is not online, or that the moderation hid, is not
+```php
+$claims->accept($claim->id(), ClaimRole::Owner, $admin, FormerAuthor::Removed);
+```
+
+Below, the same page shows the 50 claims answered last, with their proof, for as long as it is kept: what an
+administrator needs to settle a disagreement.
+
+Nothing is decided without an administrator. A person has one claim that waits on a listing at most, which they may
+withdraw, and `waiting_claims` claims waiting at once. A listing that is not online, or that the moderation hid, is not
 found.
 
 The bundle sends no message. Three events say what happened once it is written, with identifiers only:
@@ -68,6 +77,14 @@ The bundle sends no message. Three events say what happened once it is written, 
 
 ### What a claim keeps
 
-The table `phil_directory_claim` keeps who asked, for which listing, the proof, the dates and the answer. The proof is
-deleted as soon as the claim is answered, and the whole claim when it is withdrawn. A claim that was answered stays until
-the account is erased. The export and the erasure of `phil/privacy-bundle`, and `Directory::eraseUser()`, cover them.
+The table `phil_directory_claim` keeps who asked, for which listing, the proof, the dates and the answer. The proof and
+the reason of a refusal stay `claim_proof_months` months after the answer, six by default. The pages then stop showing
+the proof, and this command, run every night by cron, deletes both; who asked, for which listing, when, the answer and
+its date remain:
+
+```sh
+bin/console phil:directory:purge-claims
+```
+
+**Without this command, the proofs are never deleted.** A claim withdrawn while it waits is deleted at once. What remains
+of an answered claim stays until the account is erased. The export and the erasure of `phil/privacy-bundle`, and `Directory::eraseUser()`, cover them.
