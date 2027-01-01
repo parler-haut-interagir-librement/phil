@@ -19,6 +19,7 @@ use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingClaim;
 use Phil\DirectoryBundle\Domain\Repository\ClaimRepository;
 use Phil\DirectoryBundle\Domain\ValueObject\ClaimId;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Domain\ValueObject\Words;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineClaimRepository;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
@@ -26,12 +27,12 @@ use Phil\DirectoryBundle\Infrastructure\Form\ClaimDecisionType;
 use Phil\DirectoryBundle\Infrastructure\Form\WordsType;
 use Phil\DirectoryBundle\Infrastructure\Http\ClaimController;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
+use Phil\DirectoryBundle\Tests\Fixture\HeardEvents;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(ClaimController::class)]
@@ -339,20 +340,12 @@ final class ClaimTest extends DirectoryTestCase
 
     public function testTheApplicationHearsOfTheClaims(): void
     {
-        $heard = [];
-        $events = $this->get('event_dispatcher', TraceableEventDispatcher::class);
-        $events->addListener(ListingClaimed::class, static function (ListingClaimed $event) use (&$heard): void {
-            $heard[] = [$event->claim->toString(), $event->listing->toString()];
-        });
-        $events->addListener(ClaimDecided::class, static function (ClaimDecided $event) use (&$heard): void {
-            $heard[] = [$event->claim->toString(), $event->listing->toString(), $event->status];
-        });
         $listing = $this->published('ada', 'zebre');
         $this->claims()->ask($listing, 'fr', 'Une preuve', new Actor('grace'));
         $claim = $this->claims()->waiting('podcast')[0]->id();
         $this->claims()->accept($claim, ClaimRole::Editor, new Actor('admin', admin: true));
 
-        self::assertSame([[$claim->toString(), $listing->resourceId], [$claim->toString(), $listing->resourceId, ClaimStatus::Accepted]], $heard);
+        self::assertEquals([new ListingClaimed($claim, ListingId::fromString($listing->resourceId)), new ClaimDecided($claim, ListingId::fromString($listing->resourceId), ClaimStatus::Accepted)], $this->get(HeardEvents::class, HeardEvents::class)->events);
     }
 
     /**

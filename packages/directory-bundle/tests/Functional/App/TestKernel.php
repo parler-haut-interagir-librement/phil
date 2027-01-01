@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Functional\App;
 
 use Override;
+use Phil\DirectoryBundle\Application\Event\ClaimDecided;
+use Phil\DirectoryBundle\Application\Event\DraftRefused;
+use Phil\DirectoryBundle\Application\Event\ListingClaimed;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\Tests\Fixture\CityGeocoder;
+use Phil\DirectoryBundle\Tests\Fixture\HeardEvents;
 use Phil\Geo\Geocoding\Geocoder;
 use Psr\Log\NullLogger;
 use Symfony\Bridge\Twig\Extension\SecurityExtension;
@@ -92,6 +96,11 @@ final class TestKernel extends Kernel
             ->tag('twig.extension');
 
         $services->set(Geocoder::class, CityGeocoder::class);
+        $heard = $services->set(HeardEvents::class)->public();
+
+        foreach ([ClaimDecided::class, DraftRefused::class, ListingClaimed::class] as $event) {
+            $heard->tag('kernel.event_listener', ['event' => $event]);
+        }
 
         // The pages of the sitemap, which no sitemap bundle asks for here.
         $services->alias('test.directory_urls', DirectoryUrlProvider::class)->public();

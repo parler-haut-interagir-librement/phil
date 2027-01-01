@@ -13,9 +13,9 @@ use Phil\DirectoryBundle\Domain\Model\ListingDimension;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
+use Phil\DirectoryBundle\Tests\Fixture\HeardEvents;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher;
 
 /**
  * What an administrator answers to a draft, and what its author answers to time.
@@ -36,10 +36,6 @@ final class RefusalTest extends DirectoryTestCase
         $this->signIn('ada');
         $this->client->request('GET', $base.'/historique');
         self::assertSelectorNotExists('form[name="refuse"]');
-        $refused = [];
-        $this->get('event_dispatcher', TraceableEventDispatcher::class)->addListener(DraftRefused::class, static function (DraftRefused $event) use (&$refused): void {
-            $refused[] = [$event->listing->resourceId, $event->locale];
-        });
         $this->client->request('POST', $base.'/refuser', ['refuse' => ['reason' => 'Non.']]);
         self::assertResponseStatusCodeSame(403);
 
@@ -51,7 +47,7 @@ final class RefusalTest extends DirectoryTestCase
         self::assertSame(['Écrivez quelques mots.'], $this->texts('form[name="refuse"] ul li'));
         $this->client->submitForm('Refuser cette version', ['refuse[reason]' => 'Sans majuscules, <em>merci</em>.']);
         self::assertResponseRedirects($base.'/historique');
-        self::assertSame([[$listing->resourceId, 'fr']], $refused);
+        self::assertEquals([new DraftRefused($listing, 'fr')], $this->get(HeardEvents::class, HeardEvents::class)->events);
 
         $this->signIn('ada');
 
