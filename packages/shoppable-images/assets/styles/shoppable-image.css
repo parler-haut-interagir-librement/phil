@@ -52,11 +52,12 @@
     white-space: nowrap;
 }
 
-/* Never larger than the window, at a high zoom included: the browser scrolls what a popover cannot show. */
+/* Never larger than the window, at a high zoom included: the browser scrolls what a popover cannot show. In svh, which
+ * stays put while the bars of a phone's browser come and go. */
 .shoppable-image__card {
     box-sizing: border-box;
     max-inline-size: min(20rem, calc(100vw - 16px));
-    max-block-size: calc(100dvh - 16px);
+    max-block-size: calc(100svh - 16px);
 }
 
 /* A browser without popovers would show every card over the image: the list says the same. */

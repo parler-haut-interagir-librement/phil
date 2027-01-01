@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36ce864bdfc8dd676d6c5d9aaf924fac352bfd4fa06e54f8f4cf854b4f6964f7 -->
+<!-- phil-dev source-sha256=4c88c5a153911816515059be51be8d2ef8f438132f0d877f028050961f7afada -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/reporting-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.6-alpha.
+
+### Corrigé
+
+- La feuille de style lisait cinq tailles que `phil/ux-css` ne déclare pas, et ignorait donc l'échelle du site. Elle lit
+  celles qui sont déclarées : `--phil-space-lg`, `--phil-space-md`, `--phil-space-xs`, `--phil-radius-md` et
+  `--phil-text-sm`.
 
 ## 0.4.5-alpha - 2026-12-26
 

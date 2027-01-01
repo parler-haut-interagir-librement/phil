@@ -30,6 +30,11 @@ remove it: phil/privacy-bundle refuses two modules of one name.
 - The option `privacy.account_kind`, `user` by default, for an application whose data subjects are bare identifiers, and
   the port `MemberMentions`, which both stores implement.
 
+### Fixed
+
+- The mentions take the brand colour of PHIL UX, `--phil-color-brand-on-quiet`: the stylesheet read a token it does not
+  declare, and kept a dark text in a dark page.
+
 ## 0.3.2-alpha - 2026-12-29
 
 ### Changed

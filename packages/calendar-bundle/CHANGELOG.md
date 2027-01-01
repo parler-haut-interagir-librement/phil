@@ -33,6 +33,10 @@ The next version is 0.6.0-alpha.
   centred them in bars of 44.
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
   command named several at once, which `ux:install` refuses.
+- The month, the week and the day keep their layout under a Content-Security-Policy without `unsafe-inline`: the places of
+  their items were inline styles, which the browser refused. They are data attributes the stylesheet reads;
+  `TimeGrid::elapsed()` writes those of the hours. An application that copied `_month` or `_time` takes the new ones.
+- In the week and the shared day, a long title or label no longer moves its row out of line with the columns.
 
 ## 0.5.0-alpha - 2026-12-29
 

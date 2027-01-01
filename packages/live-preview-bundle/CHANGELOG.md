@@ -15,6 +15,11 @@ The next version is 0.1.1-alpha.
 - Refuses `phil/accessibility-check` before 0.1.4-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 
+### Fixed
+
+- The browser suite runs without a setting: it has Turbo in an npm lock file of its own, and `PHIL_TURBO_JS` only names
+  another build to try.
+
 ## 0.1.0-alpha - 2026-12-29
 
 ### Added

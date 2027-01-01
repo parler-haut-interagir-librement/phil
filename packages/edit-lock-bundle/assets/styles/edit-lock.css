@@ -7,7 +7,7 @@
     --pel-text: var(--phil-color-text, CanvasText);
     --pel-muted: var(--phil-color-text-muted, color-mix(in srgb, CanvasText 60%, Canvas));
     --pel-border: var(--phil-color-border, color-mix(in srgb, CanvasText 18%, Canvas));
-    --pel-accent: var(--phil-color-accent, var(--phil-color-brand-on-quiet, #1f6f78));
+    --pel-accent: var(--phil-color-brand-on-quiet, #1f6f78);
     --pel-focus: var(--phil-color-focus, #3b82c4);
     --pel-radius: var(--phil-radius-md, 6px);
 }

@@ -4,6 +4,9 @@
  *
  * --phil-calendar-event and --phil-calendar-almanac colour the items by source; --phil-calendar-hour-height is the
  * height of an hour in the week and the day.
+ *
+ * The grids read the places of their items from data attributes: no inline style, so a Content Security Policy without
+ * 'unsafe-inline' shows them.
  */
 @layer phil.components {
     .phil-calendar {
@@ -161,7 +164,7 @@
 
     .phil-calendar__week {
         /* The days span every row and give none its height: room for their numbers in the first, for "more" in the last. */
-        grid-template-rows: 2rem repeat(var(--phil-calendar-lanes), auto) minmax(1.75rem, 1fr);
+        grid-template-rows: 2rem auto minmax(1.75rem, 1fr);
         min-height: 7rem;
         row-gap: 2px;
         border-bottom: 1px solid var(--phil-calendar-line);
@@ -182,6 +185,34 @@
 
     .phil-calendar__day:nth-child(7) {
         border-inline-end: 0;
+    }
+
+    .phil-calendar__day:nth-child(1) {
+        grid-column: 1;
+    }
+
+    .phil-calendar__day:nth-child(2) {
+        grid-column: 2;
+    }
+
+    .phil-calendar__day:nth-child(3) {
+        grid-column: 3;
+    }
+
+    .phil-calendar__day:nth-child(4) {
+        grid-column: 4;
+    }
+
+    .phil-calendar__day:nth-child(5) {
+        grid-column: 5;
+    }
+
+    .phil-calendar__day:nth-child(6) {
+        grid-column: 6;
+    }
+
+    .phil-calendar__day:nth-child(7) {
+        grid-column: 7;
     }
 
     .phil-calendar__day.is-outside {
@@ -226,15 +257,76 @@
         cursor: pointer;
     }
 
+    /* Each bar goes to the first row free over its days, in the order of the page: the lane the grid laid it in. */
+    .phil-calendar__bars {
+        display: grid;
+        grid-row: 2;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-auto-flow: row dense;
+        gap: 2px 0;
+        align-content: start;
+    }
+
     .phil-calendar__bar {
+        --phil-calendar-column: 1;
+        --phil-calendar-span: 1;
         position: relative;
+        grid-column: var(--phil-calendar-column) / span var(--phil-calendar-span);
         min-width: 0;
         padding-inline: 2px;
     }
 
+    .phil-calendar__bar[data-column="2"] {
+        --phil-calendar-column: 2;
+    }
+
+    .phil-calendar__bar[data-column="3"] {
+        --phil-calendar-column: 3;
+    }
+
+    .phil-calendar__bar[data-column="4"] {
+        --phil-calendar-column: 4;
+    }
+
+    .phil-calendar__bar[data-column="5"] {
+        --phil-calendar-column: 5;
+    }
+
+    .phil-calendar__bar[data-column="6"] {
+        --phil-calendar-column: 6;
+    }
+
+    .phil-calendar__bar[data-column="7"] {
+        --phil-calendar-column: 7;
+    }
+
+    .phil-calendar__bar[data-span="2"] {
+        --phil-calendar-span: 2;
+    }
+
+    .phil-calendar__bar[data-span="3"] {
+        --phil-calendar-span: 3;
+    }
+
+    .phil-calendar__bar[data-span="4"] {
+        --phil-calendar-span: 4;
+    }
+
+    .phil-calendar__bar[data-span="5"] {
+        --phil-calendar-span: 5;
+    }
+
+    .phil-calendar__bar[data-span="6"] {
+        --phil-calendar-span: 6;
+    }
+
+    .phil-calendar__bar[data-span="7"] {
+        --phil-calendar-span: 7;
+    }
+
     /* The week and the day */
     .phil-calendar__timegrid {
-        --phil-calendar-grid: 4rem repeat(var(--phil-calendar-columns), minmax(6rem, 1fr));
         overflow-x: auto;
         border: 1px solid var(--phil-calendar-line);
         border-radius: var(--phil-radius-md, 0.5rem);
@@ -244,8 +336,17 @@
     .phil-calendar__all-day,
     .phil-calendar__hours {
         display: grid;
-        grid-template-columns: var(--phil-calendar-grid);
+        grid-template-columns: 4rem;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(6rem, 1fr);
         min-width: max-content;
+    }
+
+    /* Each of the three rows sizes its own columns: a long title or label must not widen those of its row alone. */
+    .phil-calendar__column-head,
+    .phil-calendar__all-day-column,
+    .phil-calendar__all-day > .phil-calendar__bars > .phil-calendar__bar {
+        contain: inline-size;
     }
 
     .phil-calendar__time-head {
@@ -281,14 +382,25 @@
     }
 
     .phil-calendar__all-day {
-        grid-template-rows: repeat(var(--phil-calendar-lanes), auto);
-        gap: 2px 0;
         padding-block: var(--phil-space-2xs, 0.25rem);
         border-bottom: 1px solid var(--phil-calendar-line);
     }
 
-    .phil-calendar__all-day > .phil-calendar__corner {
-        grid-row: 1 / -1;
+    .phil-calendar__all-day > .phil-calendar__bars {
+        grid-row: auto;
+        grid-column: auto;
+        grid-template-columns: repeat(7, minmax(6rem, 1fr));
+    }
+
+    .phil-calendar__all-day > .phil-calendar__bars[data-days="1"] {
+        grid-template-columns: minmax(6rem, 1fr);
+    }
+
+    .phil-calendar__all-day-column {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
     }
 
     .phil-calendar__corner {
@@ -297,13 +409,9 @@
         font-size: var(--phil-text-xs, 0.75rem);
     }
 
-    .phil-calendar__hours {
-        height: calc(var(--phil-calendar-hours) * var(--phil-calendar-hour-height));
-    }
-
     .phil-calendar__rail {
         display: grid;
-        grid-template-rows: repeat(var(--phil-calendar-hours), 1fr);
+        grid-auto-rows: var(--phil-calendar-hour-height);
     }
 
     .phil-calendar__hour {
@@ -328,10 +436,487 @@
         background-color: var(--phil-calendar-today);
     }
 
+    /* From `data-start` to `data-end`, in hours and minutes from the top of the column; in lane `data-lane` of `data-lanes`. */
     .phil-calendar__block {
+        --phil-calendar-start-hour: 0;
+        --phil-calendar-start-tens: 0;
+        --phil-calendar-start-units: 0;
+        --phil-calendar-end-hour: 0;
+        --phil-calendar-end-tens: 0;
+        --phil-calendar-end-units: 0;
+        --phil-calendar-lane-tens: 0;
+        --phil-calendar-lane-units: 0;
+        --phil-calendar-lanes-tens: 0;
+        --phil-calendar-lanes-units: 1;
+        --phil-calendar-start: calc(
+            var(--phil-calendar-start-hour) +
+            (var(--phil-calendar-start-tens) * 10 + var(--phil-calendar-start-units)) /
+            60
+        );
+        --phil-calendar-end: calc(
+            var(--phil-calendar-end-hour) +
+            (var(--phil-calendar-end-tens) * 10 + var(--phil-calendar-end-units)) /
+            60
+        );
+        --phil-calendar-width: calc(100% / (var(--phil-calendar-lanes-tens) * 10 + var(--phil-calendar-lanes-units)));
         position: absolute;
+        top: calc(var(--phil-calendar-start) * var(--phil-calendar-hour-height));
+        left: calc(
+            (var(--phil-calendar-lane-tens) * 10 + var(--phil-calendar-lane-units)) *
+            var(--phil-calendar-width)
+        );
+        width: var(--phil-calendar-width);
+        height: calc((var(--phil-calendar-end) - var(--phil-calendar-start)) * var(--phil-calendar-hour-height));
         min-height: 1.5rem;
         padding: 1px;
+    }
+
+    .phil-calendar__block[data-start^="01"] {
+        --phil-calendar-start-hour: 1;
+    }
+
+    .phil-calendar__block[data-start^="02"] {
+        --phil-calendar-start-hour: 2;
+    }
+
+    .phil-calendar__block[data-start^="03"] {
+        --phil-calendar-start-hour: 3;
+    }
+
+    .phil-calendar__block[data-start^="04"] {
+        --phil-calendar-start-hour: 4;
+    }
+
+    .phil-calendar__block[data-start^="05"] {
+        --phil-calendar-start-hour: 5;
+    }
+
+    .phil-calendar__block[data-start^="06"] {
+        --phil-calendar-start-hour: 6;
+    }
+
+    .phil-calendar__block[data-start^="07"] {
+        --phil-calendar-start-hour: 7;
+    }
+
+    .phil-calendar__block[data-start^="08"] {
+        --phil-calendar-start-hour: 8;
+    }
+
+    .phil-calendar__block[data-start^="09"] {
+        --phil-calendar-start-hour: 9;
+    }
+
+    .phil-calendar__block[data-start^="10"] {
+        --phil-calendar-start-hour: 10;
+    }
+
+    .phil-calendar__block[data-start^="11"] {
+        --phil-calendar-start-hour: 11;
+    }
+
+    .phil-calendar__block[data-start^="12"] {
+        --phil-calendar-start-hour: 12;
+    }
+
+    .phil-calendar__block[data-start^="13"] {
+        --phil-calendar-start-hour: 13;
+    }
+
+    .phil-calendar__block[data-start^="14"] {
+        --phil-calendar-start-hour: 14;
+    }
+
+    .phil-calendar__block[data-start^="15"] {
+        --phil-calendar-start-hour: 15;
+    }
+
+    .phil-calendar__block[data-start^="16"] {
+        --phil-calendar-start-hour: 16;
+    }
+
+    .phil-calendar__block[data-start^="17"] {
+        --phil-calendar-start-hour: 17;
+    }
+
+    .phil-calendar__block[data-start^="18"] {
+        --phil-calendar-start-hour: 18;
+    }
+
+    .phil-calendar__block[data-start^="19"] {
+        --phil-calendar-start-hour: 19;
+    }
+
+    .phil-calendar__block[data-start^="20"] {
+        --phil-calendar-start-hour: 20;
+    }
+
+    .phil-calendar__block[data-start^="21"] {
+        --phil-calendar-start-hour: 21;
+    }
+
+    .phil-calendar__block[data-start^="22"] {
+        --phil-calendar-start-hour: 22;
+    }
+
+    .phil-calendar__block[data-start^="23"] {
+        --phil-calendar-start-hour: 23;
+    }
+
+    .phil-calendar__block[data-start^="24"] {
+        --phil-calendar-start-hour: 24;
+    }
+
+    .phil-calendar__block[data-start*=":1"] {
+        --phil-calendar-start-tens: 1;
+    }
+
+    .phil-calendar__block[data-start*=":2"] {
+        --phil-calendar-start-tens: 2;
+    }
+
+    .phil-calendar__block[data-start*=":3"] {
+        --phil-calendar-start-tens: 3;
+    }
+
+    .phil-calendar__block[data-start*=":4"] {
+        --phil-calendar-start-tens: 4;
+    }
+
+    .phil-calendar__block[data-start*=":5"] {
+        --phil-calendar-start-tens: 5;
+    }
+
+    .phil-calendar__block[data-start$="1"] {
+        --phil-calendar-start-units: 1;
+    }
+
+    .phil-calendar__block[data-start$="2"] {
+        --phil-calendar-start-units: 2;
+    }
+
+    .phil-calendar__block[data-start$="3"] {
+        --phil-calendar-start-units: 3;
+    }
+
+    .phil-calendar__block[data-start$="4"] {
+        --phil-calendar-start-units: 4;
+    }
+
+    .phil-calendar__block[data-start$="5"] {
+        --phil-calendar-start-units: 5;
+    }
+
+    .phil-calendar__block[data-start$="6"] {
+        --phil-calendar-start-units: 6;
+    }
+
+    .phil-calendar__block[data-start$="7"] {
+        --phil-calendar-start-units: 7;
+    }
+
+    .phil-calendar__block[data-start$="8"] {
+        --phil-calendar-start-units: 8;
+    }
+
+    .phil-calendar__block[data-start$="9"] {
+        --phil-calendar-start-units: 9;
+    }
+
+    .phil-calendar__block[data-end^="01"] {
+        --phil-calendar-end-hour: 1;
+    }
+
+    .phil-calendar__block[data-end^="02"] {
+        --phil-calendar-end-hour: 2;
+    }
+
+    .phil-calendar__block[data-end^="03"] {
+        --phil-calendar-end-hour: 3;
+    }
+
+    .phil-calendar__block[data-end^="04"] {
+        --phil-calendar-end-hour: 4;
+    }
+
+    .phil-calendar__block[data-end^="05"] {
+        --phil-calendar-end-hour: 5;
+    }
+
+    .phil-calendar__block[data-end^="06"] {
+        --phil-calendar-end-hour: 6;
+    }
+
+    .phil-calendar__block[data-end^="07"] {
+        --phil-calendar-end-hour: 7;
+    }
+
+    .phil-calendar__block[data-end^="08"] {
+        --phil-calendar-end-hour: 8;
+    }
+
+    .phil-calendar__block[data-end^="09"] {
+        --phil-calendar-end-hour: 9;
+    }
+
+    .phil-calendar__block[data-end^="10"] {
+        --phil-calendar-end-hour: 10;
+    }
+
+    .phil-calendar__block[data-end^="11"] {
+        --phil-calendar-end-hour: 11;
+    }
+
+    .phil-calendar__block[data-end^="12"] {
+        --phil-calendar-end-hour: 12;
+    }
+
+    .phil-calendar__block[data-end^="13"] {
+        --phil-calendar-end-hour: 13;
+    }
+
+    .phil-calendar__block[data-end^="14"] {
+        --phil-calendar-end-hour: 14;
+    }
+
+    .phil-calendar__block[data-end^="15"] {
+        --phil-calendar-end-hour: 15;
+    }
+
+    .phil-calendar__block[data-end^="16"] {
+        --phil-calendar-end-hour: 16;
+    }
+
+    .phil-calendar__block[data-end^="17"] {
+        --phil-calendar-end-hour: 17;
+    }
+
+    .phil-calendar__block[data-end^="18"] {
+        --phil-calendar-end-hour: 18;
+    }
+
+    .phil-calendar__block[data-end^="19"] {
+        --phil-calendar-end-hour: 19;
+    }
+
+    .phil-calendar__block[data-end^="20"] {
+        --phil-calendar-end-hour: 20;
+    }
+
+    .phil-calendar__block[data-end^="21"] {
+        --phil-calendar-end-hour: 21;
+    }
+
+    .phil-calendar__block[data-end^="22"] {
+        --phil-calendar-end-hour: 22;
+    }
+
+    .phil-calendar__block[data-end^="23"] {
+        --phil-calendar-end-hour: 23;
+    }
+
+    .phil-calendar__block[data-end^="24"] {
+        --phil-calendar-end-hour: 24;
+    }
+
+    .phil-calendar__block[data-end*=":1"] {
+        --phil-calendar-end-tens: 1;
+    }
+
+    .phil-calendar__block[data-end*=":2"] {
+        --phil-calendar-end-tens: 2;
+    }
+
+    .phil-calendar__block[data-end*=":3"] {
+        --phil-calendar-end-tens: 3;
+    }
+
+    .phil-calendar__block[data-end*=":4"] {
+        --phil-calendar-end-tens: 4;
+    }
+
+    .phil-calendar__block[data-end*=":5"] {
+        --phil-calendar-end-tens: 5;
+    }
+
+    .phil-calendar__block[data-end$="1"] {
+        --phil-calendar-end-units: 1;
+    }
+
+    .phil-calendar__block[data-end$="2"] {
+        --phil-calendar-end-units: 2;
+    }
+
+    .phil-calendar__block[data-end$="3"] {
+        --phil-calendar-end-units: 3;
+    }
+
+    .phil-calendar__block[data-end$="4"] {
+        --phil-calendar-end-units: 4;
+    }
+
+    .phil-calendar__block[data-end$="5"] {
+        --phil-calendar-end-units: 5;
+    }
+
+    .phil-calendar__block[data-end$="6"] {
+        --phil-calendar-end-units: 6;
+    }
+
+    .phil-calendar__block[data-end$="7"] {
+        --phil-calendar-end-units: 7;
+    }
+
+    .phil-calendar__block[data-end$="8"] {
+        --phil-calendar-end-units: 8;
+    }
+
+    .phil-calendar__block[data-end$="9"] {
+        --phil-calendar-end-units: 9;
+    }
+
+    .phil-calendar__block[data-lane^="1"] {
+        --phil-calendar-lane-tens: 1;
+    }
+
+    .phil-calendar__block[data-lane^="2"] {
+        --phil-calendar-lane-tens: 2;
+    }
+
+    .phil-calendar__block[data-lane^="3"] {
+        --phil-calendar-lane-tens: 3;
+    }
+
+    .phil-calendar__block[data-lane^="4"] {
+        --phil-calendar-lane-tens: 4;
+    }
+
+    .phil-calendar__block[data-lane^="5"] {
+        --phil-calendar-lane-tens: 5;
+    }
+
+    .phil-calendar__block[data-lane^="6"] {
+        --phil-calendar-lane-tens: 6;
+    }
+
+    .phil-calendar__block[data-lane^="7"] {
+        --phil-calendar-lane-tens: 7;
+    }
+
+    .phil-calendar__block[data-lane^="8"] {
+        --phil-calendar-lane-tens: 8;
+    }
+
+    .phil-calendar__block[data-lane^="9"] {
+        --phil-calendar-lane-tens: 9;
+    }
+
+    .phil-calendar__block[data-lane$="1"] {
+        --phil-calendar-lane-units: 1;
+    }
+
+    .phil-calendar__block[data-lane$="2"] {
+        --phil-calendar-lane-units: 2;
+    }
+
+    .phil-calendar__block[data-lane$="3"] {
+        --phil-calendar-lane-units: 3;
+    }
+
+    .phil-calendar__block[data-lane$="4"] {
+        --phil-calendar-lane-units: 4;
+    }
+
+    .phil-calendar__block[data-lane$="5"] {
+        --phil-calendar-lane-units: 5;
+    }
+
+    .phil-calendar__block[data-lane$="6"] {
+        --phil-calendar-lane-units: 6;
+    }
+
+    .phil-calendar__block[data-lane$="7"] {
+        --phil-calendar-lane-units: 7;
+    }
+
+    .phil-calendar__block[data-lane$="8"] {
+        --phil-calendar-lane-units: 8;
+    }
+
+    .phil-calendar__block[data-lane$="9"] {
+        --phil-calendar-lane-units: 9;
+    }
+
+    .phil-calendar__block[data-lanes^="1"] {
+        --phil-calendar-lanes-tens: 1;
+    }
+
+    .phil-calendar__block[data-lanes^="2"] {
+        --phil-calendar-lanes-tens: 2;
+    }
+
+    .phil-calendar__block[data-lanes^="3"] {
+        --phil-calendar-lanes-tens: 3;
+    }
+
+    .phil-calendar__block[data-lanes^="4"] {
+        --phil-calendar-lanes-tens: 4;
+    }
+
+    .phil-calendar__block[data-lanes^="5"] {
+        --phil-calendar-lanes-tens: 5;
+    }
+
+    .phil-calendar__block[data-lanes^="6"] {
+        --phil-calendar-lanes-tens: 6;
+    }
+
+    .phil-calendar__block[data-lanes^="7"] {
+        --phil-calendar-lanes-tens: 7;
+    }
+
+    .phil-calendar__block[data-lanes^="8"] {
+        --phil-calendar-lanes-tens: 8;
+    }
+
+    .phil-calendar__block[data-lanes^="9"] {
+        --phil-calendar-lanes-tens: 9;
+    }
+
+    .phil-calendar__block[data-lanes$="0"] {
+        --phil-calendar-lanes-units: 0;
+    }
+
+    .phil-calendar__block[data-lanes$="2"] {
+        --phil-calendar-lanes-units: 2;
+    }
+
+    .phil-calendar__block[data-lanes$="3"] {
+        --phil-calendar-lanes-units: 3;
+    }
+
+    .phil-calendar__block[data-lanes$="4"] {
+        --phil-calendar-lanes-units: 4;
+    }
+
+    .phil-calendar__block[data-lanes$="5"] {
+        --phil-calendar-lanes-units: 5;
+    }
+
+    .phil-calendar__block[data-lanes$="6"] {
+        --phil-calendar-lanes-units: 6;
+    }
+
+    .phil-calendar__block[data-lanes$="7"] {
+        --phil-calendar-lanes-units: 7;
+    }
+
+    .phil-calendar__block[data-lanes$="8"] {
+        --phil-calendar-lanes-units: 8;
+    }
+
+    .phil-calendar__block[data-lanes$="9"] {
+        --phil-calendar-lanes-units: 9;
     }
 
     .phil-calendar__block > .phil-calendar__popover > .phil-calendar__item {

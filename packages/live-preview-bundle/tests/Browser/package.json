@@ -1,0 +1,9 @@
+{
+    "name": "@phil/live-preview-bundle-browser-tests",
+    "private": true,
+    "description": "The Turbo of the page the browser tests of the bundle open: for these tests alone, outside what the bundle publishes.",
+    "license": "MIT",
+    "devDependencies": {
+        "@hotwired/turbo": "8.0.23"
+    }
+}

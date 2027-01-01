@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eeda4b1927553460d055108dbd496db0137c4cc65ac6acd1608f36e9331be3f1 -->
+<!-- phil-dev source-sha256=d64e8b722090168f9f6b556a4412e2532ac2d2279ea228df7546445b5205a295 -->
 # Tests
 
 ## Les tests du paquet
@@ -16,13 +16,16 @@ node --import ./tests/js/register.mjs --test tests/js
 | `tests/js` | Ce que le panneau envoie, comment il lit les réponses, pourquoi un aperçu est vide, et le chemin de l'aperçu au formulaire. |
 | `tests/Browser` | Le panneau dans Chrome, avec Turbo lui-même : la page remplacée sur place, les clics, les scripts qui ne s'exécutent pas, la fenêtre, un cadre que le navigateur refuse, une session qui se termine, et axe-core en clair, en sombre et en couleurs forcées. |
 
-La suite du navigateur demande un chromedriver, les paquets npm de la suite du navigateur de `phil/ux-kit-bundle`, et
-une version de Turbo 8.0.13 ou plus récente sous forme de module, comme celle qu'AssetMapper télécharge dans
-`assets/vendor/@hotwired/turbo/`. Elle est ignorée sans eux :
+La suite du navigateur demande un chromedriver, les paquets npm de la suite du navigateur de `phil/ux-kit-bundle`, et le
+Turbo de son propre fichier de verrouillage. Elle est ignorée sans eux :
 
 ```sh
-PHIL_TURBO_JS=assets/vendor/@hotwired/turbo/turbo.index.js vendor/bin/phpunit --no-configuration tests/Browser
+npm ci --ignore-scripts --prefix tests/Browser
+vendor/bin/phpunit --no-configuration tests/Browser
 ```
+
+`PHIL_TURBO_JS` nomme une autre version à essayer, 8.0.13 ou plus récente, sous forme de module : celle qu'AssetMapper
+télécharge dans `assets/vendor/@hotwired/turbo/`, par exemple.
 
 La suite passe avec Turbo 8.0.23 dans Chrome. L'aperçu, les clics, la fenêtre et les cadres refusés ont été essayés une
 fois dans Firefox 162, sans suite. Safari n'est pas encore essayé. Aucun test n'a besoin d'un serveur

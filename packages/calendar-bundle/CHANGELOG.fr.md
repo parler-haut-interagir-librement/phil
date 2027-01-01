@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b248e108c6463eccaf03d4429623e7f57af722b46a57f84ae2f77dc1bd6bded6 -->
+<!-- phil-dev source-sha256=b830503b041c11edcd6e72c8bfa8aeef0e2eb0a5eae1759f7630b4fac3120e99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,12 @@ La prochaine version est la 0.6.0-alpha.
   boutons de PHIL UX les centraient dans des barres de 44.
 - La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
   commande en nommait plusieurs, ce que `ux:install` refuse.
+- Le mois, la semaine et le jour gardent leur mise en page sous une Content-Security-Policy sans `unsafe-inline` : les
+  places de leurs éléments étaient des styles en ligne, que le navigateur refusait. Ce sont des attributs de données que
+  lit la feuille de style ; `TimeGrid::elapsed()` écrit ceux des heures. Une application qui a copié `_month` ou `_time`
+  reprend les nouveaux.
+- Dans la semaine et le jour partagé, un long titre ou un long libellé ne décale plus sa rangée par rapport aux
+  colonnes.
 
 ## 0.5.0-alpha - 2026-12-29
 

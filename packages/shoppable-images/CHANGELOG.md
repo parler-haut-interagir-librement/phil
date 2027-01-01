@@ -6,6 +6,15 @@ All notable changes to `phil/shoppable-images` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- On a phone, a card keeps its height while the bars of the browser come and go: it is measured in `svh`, as the panels of
+  `phil/ux-css` are, no longer in `dvh`.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

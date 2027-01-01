@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=401229e0edcc6e8952b3ec9f633a738d8efb2e4bf1693a237afe5902325e5259 -->
+<!-- phil-dev source-sha256=0eddff97c5ad5f68a6d447f4f2deba3de9cc43a28ae0b414cd53b61c3ffcc00a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -37,8 +37,9 @@ trouve le contrôleur et la feuille de style là où le bundle les associe ; l'a
 bundle est installé seul, FrameworkBundle n'étant qu'un prérequis de développement, la suite est sautée.
 
 La suite de navigateur, sous `tests/Browser`, dessine le calendrier dans Chrome avec la feuille de style de PHIL UX, sans
-script : aucun événement ne recouvre le numéro d'un jour, et `auto` montre le mois ou la liste selon la largeur. Elle
-demande un chromedriver de la version de Chrome, et est sautée sans lui.
+script et sous une politique qui refuse les styles en ligne : chaque événement est à ses jours et à ses heures, aucun ne
+recouvre le numéro d'un jour, et `auto` montre le mois ou la liste selon la largeur. Elle demande un chromedriver de la
+version de Chrome, et est sautée sans lui.
 
 La suite d'intégration exécute les tables et les requêtes du calendrier d'un membre — choix, secret et leurs moments en
 UTC, participations, propositions, effacement — sur MySQL et PostgreSQL, à partir de l'URL de chaque serveur :

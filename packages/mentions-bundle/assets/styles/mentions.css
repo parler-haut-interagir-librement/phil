@@ -7,7 +7,7 @@
     --pmn-muted: var(--phil-color-text-muted, color-mix(in srgb, CanvasText 60%, Canvas));
     --pmn-border: var(--phil-color-border, color-mix(in srgb, CanvasText 18%, Canvas));
     --pmn-surface: var(--phil-color-surface, Canvas);
-    --pmn-accent: var(--phil-color-accent, #1f6f78);
+    --pmn-accent: var(--phil-color-brand-on-quiet, #1f6f78);
     --pmn-tint: color-mix(in srgb, var(--pmn-accent) 12%, transparent);
     --pmn-radius: var(--phil-radius-md, 6px);
 }

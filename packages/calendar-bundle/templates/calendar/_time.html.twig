@@ -1,10 +1,11 @@
 {#
  # A week or a day by the hour: a header per column — its day, and its resource when the day is shared —, the whole
- # days on top, then the hours, each time placed at its height, side by side where times overlap.
+ # days on top, then the hours, each time placed at its height, side by side where times overlap. The
+ # places are data attributes the stylesheet reads, not inline styles, for a strict content security policy.
  #}
 {%- set today = this.todayDate|date('Y-m-d', false) -%}
 {%- set columns = grid.columns -%}
-<div class="phil-calendar__timegrid" style="--phil-calendar-columns: {{ columns|length }}; --phil-calendar-hours: {{ grid.hours|length }}">
+<div class="phil-calendar__timegrid">
     <div class="phil-calendar__time-head">
         <div class="phil-calendar__corner"></div>
         {%- for column in columns %}
@@ -18,21 +19,28 @@
         </div>
         {%- endfor %}
     </div>
-    <div class="phil-calendar__all-day" style="--phil-calendar-lanes: {{ max(grid.allDay|map(b => b.lane)|reduce((a, b) => max(a, b), -1) + 1, 1) }}">
+    <div class="phil-calendar__all-day">
         <div class="phil-calendar__corner">{{ 'calendar.all_day'|trans({}, 'phil_calendar') }}</div>
-        {%- for bar in grid.allDay %}
-        <div class="phil-calendar__bar" style="grid-column: {{ bar.column + 2 }} / span {{ bar.span }}; grid-row: {{ bar.lane + 1 }}">
-            {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'all', continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
-        </div>
-        {%- endfor %}
+        {%- if grid.resources %}
         {%- for column in columns %}
         {%- set columnIndex = loop.index %}
-        {%- for item in column.allDay %}
-        <div class="phil-calendar__bar" style="grid-column: {{ columnIndex + 1 }}; grid-row: {{ loop.index }}">
-            {{- include('@PhilCalendar/calendar/_item.html.twig', {item: item, key: 'all-' ~ columnIndex}) -}}
+        <div class="phil-calendar__all-day-column">
+            {%- for item in column.allDay %}
+            <div class="phil-calendar__bar">
+                {{- include('@PhilCalendar/calendar/_item.html.twig', {item: item, key: 'all-' ~ columnIndex}) -}}
+            </div>
+            {%- endfor %}
         </div>
         {%- endfor %}
-        {%- endfor %}
+        {%- else %}
+        <div class="phil-calendar__bars" data-days="{{ columns|length }}">
+            {%- for bar in grid.allDay %}
+            <div class="phil-calendar__bar" data-column="{{ bar.column + 1 }}" data-span="{{ bar.span }}">
+                {{- include('@PhilCalendar/calendar/_item.html.twig', {item: bar.item, key: 'all', continues_before: bar.continuesBefore, continues_after: bar.continuesAfter}) -}}
+            </div>
+            {%- endfor %}
+        </div>
+        {%- endif %}
     </div>
     <div class="phil-calendar__hours">
         <div class="phil-calendar__rail">
@@ -45,7 +53,8 @@
         <div class="phil-calendar__column{% if column.day|date('Y-m-d', false) == today %} is-today{% endif %}">
             {%- for block in column.blocks %}
             <div class="phil-calendar__block{% if block.height == 0 %} is-instant{% endif %}"
-                 style="top: {{ block.top }}%; height: {{ block.height }}%; left: {{ block.lane / block.lanes * 100 }}%; width: {{ 100 / block.lanes }}%">
+                 data-start="{{ grid.elapsed(block.top) }}" data-end="{{ grid.elapsed(block.top + block.height) }}"
+                 data-lane="{{ '%02d'|format(min(block.lane, 98)) }}" data-lanes="{{ '%02d'|format(min(block.lanes, 99)) }}">
                 {{- include('@PhilCalendar/calendar/_item.html.twig', {item: block.item, key: 'c' ~ columnIndex, continues_before: block.continuesBefore, continues_after: block.continuesAfter}) -}}
             </div>
             {%- endfor %}

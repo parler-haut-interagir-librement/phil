@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5520374e00f771c793cffc0b80c6c03555196c3f44b7b83e266bba1d4bd1459d -->
+<!-- phil-dev source-sha256=7db3e23974e76d96877ea9045aa90cb6fd5d9765ddf0769e2a6e2184a13aa166 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/shoppable-images` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Sur un téléphone, une carte garde sa hauteur quand les barres du navigateur vont et viennent : elle est mesurée en
+  `svh`, comme les panneaux de `phil/ux-css`, et non plus en `dvh`.
 
 ## 0.1.0-alpha - 2026-12-26
 

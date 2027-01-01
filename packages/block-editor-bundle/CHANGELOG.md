@@ -6,6 +6,17 @@ All notable changes to `phil/block-editor-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- The stylesheet read seven tokens `phil/ux-css` does not declare, and so kept its light fallbacks in a dark page and
+  ignored the colours of the site. It reads the declared ones: `--phil-color-surface-raised`,
+  `--phil-color-brand-on-quiet`, `--phil-color-brand-fill-quiet`, `--phil-color-info-fill-loud`, and
+  `--phil-color-danger-on-quiet` with its `success` and `warning` siblings.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Added

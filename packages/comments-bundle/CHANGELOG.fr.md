@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eba97ed598a1f803d82963cb0a66b604f6a741b431294c80a9851cb78b5f7c4b -->
+<!-- phil-dev source-sha256=453479aa2387f47541b8d1e7104fad99736b51d5ef40358f0cb5182f573166dd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,13 @@ et le numéro du texte aux commentaires, ainsi que la table `phil_record_version
   l'application ajoute `edit()`, `formerTexts()`, `by()` et `reassign()`, et supprime les anciens textes dans
   `remove()` ; un `ThreadRepository` ajoute `by()` et `reassign()`.
 - Requiert `phil/doctrine-behaviours`, dont les versions portent les anciens textes.
+
+### Corrigé
+
+- La feuille de style lisait trois jetons que `phil/ux-css` ne déclare pas : elle gardait ses propres couleurs,
+  quelles que soient celles du site. Elle lit ceux qui sont déclarés : `--phil-color-brand-fill-loud` pour l'accent,
+  `--phil-color-warning-fill-quiet` pour le texte commenté et `--phil-color-warning-border-quiet` pour celui du fil
+  ouvert.
 
 ## 0.4.1-alpha - 2026-12-26
 

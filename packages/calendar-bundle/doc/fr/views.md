@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2cbd9cfad39da7171b71a2d9f3b44307d6daeb111b1ecca993ace439bf62a9f -->
+<!-- phil-dev source-sha256=d4e40fc05312cf242d052d835fac3edb81e57bcd40d59b0e9624e6ffd1e0e72c -->
 # Vues
 
 Les vues du calendrier sont mises en page en PHP, sous `Application\View`, pour qu'un gabarit ne fasse que les dessiner :
@@ -60,6 +60,7 @@ jour (par jour et par ressource lorsque les jours sont partagés), avec ses él�
 `TimedBlock` : `top` et `height` en pourcentage des heures montrées, `lane` sur `lanes` parmi les éléments qu'il
 chevauche, `continuesBefore` et `continuesAfter`. Sans ressources, les journées entières sont des `Bar` sur la semaine,
 `allDay`. Une heure hors des heures montrées est ramenée à leur bord ; un instant (une pleine lune) n'a pas de hauteur.
+`elapsed($percent)` change un `top` ou un `height` en heures et minutes depuis le haut de la grille, `HH:MM`.
 
 ```php
 $grid = TimeGrid::of($period, $items, Resources::hosts(['shop:7' => 'La boutique', 'club:2' => 'Le club'], 'Autres'));
@@ -190,6 +191,11 @@ pas chargé, dans la couche `phil.components` : les styles d'une application l'e
 d'écran, `phil-calendar__hidden`, n'a besoin d'aucun utilitaire d'une autre feuille de style. `--phil-calendar-event` et
 `--phil-calendar-almanac` colorent les éléments selon leur source, `--phil-calendar-hour-height` fixe la hauteur d'une
 heure.
+
+Aucune vue n'écrit de style en ligne : une Content-Security-Policy sans `unsafe-inline` les montre toutes. La feuille de
+style place un élément d'après ses attributs de données : `data-column` et `data-span` pour les jours d'une barre,
+`data-start` et `data-end` pour les heures d'un bloc, `data-lane` et `data-lanes` pour sa place à côté de ceux qu'il
+chevauche, jusqu'à 99 à la fois.
 
 ### Mots
 

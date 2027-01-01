@@ -35,8 +35,9 @@ controller and the stylesheet where the bundle maps them; the other kernel boots
 FrameworkBundle is a development requirement, the suite is skipped.
 
 The browser suite, under `tests/Browser`, draws the calendar in Chrome beside the stylesheet of PHIL UX, without a
-script: no event covers the number of a day, and `auto` shows the month or the list by the width. It needs a chromedriver
-of the version of Chrome, and is skipped without one.
+script and under a policy that refuses inline styles: each event is at its days and its hours, none covers the number of a
+day, and `auto` shows the month or the list by the width. It needs a chromedriver of the version of Chrome, and is
+skipped without one.
 
 The integration suite runs the tables and queries of a member's calendar — choices, secret and their moments in UTC,
 attendances, proposals, erasure — on MySQL and PostgreSQL, from the URL of each server:

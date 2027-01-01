@@ -10,7 +10,7 @@
     .phil-reporting-dashboard {
         display: flex;
         flex-direction: column;
-        gap: var(--phil-space-l, 1.5rem);
+        gap: var(--phil-space-lg, 1.5rem);
     }
 
     .phil-reporting-dashboard__header {
@@ -18,7 +18,7 @@
         flex-wrap: wrap;
         align-items: end;
         justify-content: space-between;
-        gap: var(--phil-space-m, 1rem);
+        gap: var(--phil-space-md, 1rem);
     }
 
     .phil-reporting-dashboard__range {
@@ -28,13 +28,13 @@
     .phil-reporting-dashboard__periods {
         display: flex;
         align-items: center;
-        gap: var(--phil-space-s, 0.5rem);
+        gap: var(--phil-space-xs, 0.5rem);
     }
 
     .phil-reporting-dashboard__widgets {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-        gap: var(--phil-space-m, 1rem);
+        gap: var(--phil-space-md, 1rem);
     }
 
     .phil-reporting-chart {
@@ -44,16 +44,16 @@
 
     .phil-reporting-metric,
     .phil-reporting-chart {
-        padding: var(--phil-space-m, 1rem);
+        padding: var(--phil-space-md, 1rem);
         border: 1px solid var(--phil-color-border, #dde1e4);
-        border-radius: var(--phil-radius-m, 0.5rem);
+        border-radius: var(--phil-radius-md, 0.5rem);
         background: var(--phil-color-surface-raised, #fff);
     }
 
     .phil-reporting-metric__title,
     .phil-reporting-chart__title {
-        margin: 0 0 var(--phil-space-s, 0.5rem);
-        font-size: var(--phil-text-s, 0.875rem);
+        margin: 0 0 var(--phil-space-xs, 0.5rem);
+        font-size: var(--phil-text-sm, 0.875rem);
         font-weight: 600;
         color: var(--phil-color-text-muted, #5b656d);
     }
@@ -67,7 +67,7 @@
 
     .phil-reporting-metric__change {
         margin: var(--phil-space-xs, 0.25rem) 0 0;
-        font-size: var(--phil-text-s, 0.875rem);
+        font-size: var(--phil-text-sm, 0.875rem);
     }
 
     .phil-reporting-metric__change[data-direction="up"] {
@@ -95,7 +95,7 @@
     .phil-reporting-table td,
     .phil-reporting-bars th,
     .phil-reporting-bars td {
-        padding: var(--phil-space-xs, 0.25rem) var(--phil-space-s, 0.5rem);
+        padding: var(--phil-space-xs, 0.25rem) var(--phil-space-xs, 0.5rem);
         border-bottom: 1px solid var(--phil-color-border, #dde1e4);
         text-align: start;
     }
@@ -120,7 +120,7 @@
     .phil-reporting-bars td {
         display: flex;
         align-items: center;
-        gap: var(--phil-space-s, 0.5rem);
+        gap: var(--phil-space-xs, 0.5rem);
     }
 
     .phil-reporting-bars__bar {

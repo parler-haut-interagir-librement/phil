@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fbe3a02c9e3cc2d69b17159f213efa829ff9fcce4a6bce3a78393c3861a299b -->
+<!-- phil-dev source-sha256=4bc300acf71a872dc50f2d6e1afb612872dbd2e56612a1cb125d87de636c8b20 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.1-alpha.
 
 - Refuse `phil/accessibility-check` avant la 0.1.4-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- La suite du navigateur s'exécute sans réglage : elle a Turbo dans son propre fichier de verrouillage npm, et
+  `PHIL_TURBO_JS` ne sert plus qu'à nommer une autre version à essayer.
 
 ## 0.1.0-alpha - 2026-12-29
 

@@ -56,7 +56,8 @@ the items times the weeks.
 day — per day and resource when the days are shared —, with its whole-day items and its `TimedBlock`s: `top` and
 `height` in percent of the hours shown, `lane` of `lanes` among the items it overlaps, `continuesBefore` and
 `continuesAfter`. Without resources, the whole days are `Bar`s across the week, `allDay`. A time outside the hours shown
-is pinned to their edge; an instant — a full moon — has no height.
+is pinned to their edge; an instant — a full moon — has no height. `elapsed($percent)` turns a `top` or a `height` into
+hours and minutes from the top of the grid, `HH:MM`.
 
 ```php
 $grid = TimeGrid::of($period, $items, Resources::hosts(['shop:7' => 'La boutique', 'club:2' => 'Le club'], 'Autres'));
@@ -178,6 +179,10 @@ Dates are written in the calendar's time zone, whatever Twig's: the templates fo
 loaded, in the `phil.components` layer: an application's styles win. Its text for screen readers alone,
 `phil-calendar__hidden`, needs no utility of another stylesheet. `--phil-calendar-event` and
 `--phil-calendar-almanac` colour the items by source, `--phil-calendar-hour-height` sets the height of an hour.
+
+No view writes an inline style: a Content-Security-Policy without `unsafe-inline` shows them all. The stylesheet places an
+item from its data attributes: `data-column` and `data-span` for the days of a bar, `data-start` and `data-end` for the
+hours of a block, `data-lane` and `data-lanes` for its place beside those it overlaps, up to 99 at a time.
 
 ### Words
 
