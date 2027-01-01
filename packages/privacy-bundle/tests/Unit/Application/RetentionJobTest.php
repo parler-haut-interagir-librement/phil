@@ -8,6 +8,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use Monolog\LogRecord;
 use Phil\PrivacyBundle\Application\Contract\RetentionPurger;
+use Phil\PrivacyBundle\Application\Exception\LockLost;
 use Phil\PrivacyBundle\Application\Exception\MisconfiguredPrivacy;
 use Phil\PrivacyBundle\Application\Lock\HeldLock;
 use Phil\PrivacyBundle\Application\RetentionJob;
@@ -161,6 +162,28 @@ final class RetentionJobTest extends TestCase
             'The retention run lost its lock and stopped before its next rule.',
         ], array_column($log->getRecords(), 'message'));
         self::assertSame('R-1', $log->getRecords()[0]->context['rule']);
+    }
+
+    public function testAScheduleRunUnderALostLockStopsBeforeItsNextPurgeOrder(): void
+    {
+        $clock = new MockClock('2026-03-31T00:00:00Z');
+        $locks = new LockFactory(new ExpiringLockStore($clock));
+        $lock = $locks->createLock('work', 60.0, false);
+        self::assertTrue($lock->acquire());
+        $first = new InterruptingModule('trash', static function () use ($clock, $locks): void {
+            $clock->sleep(61);
+            self::assertTrue($locks->createLock('work', 60.0, false)->acquire());
+        });
+        $second = new InterruptingModule('logs', static function (): void {
+        });
+
+        try {
+            $this->retentionRun([$first, $second], withLogs: true)->run($clock->now(), new HeldLock($lock));
+            self::fail('A lost lock must stop the run.');
+        } catch (LockLost) {
+            self::assertSame(1, $first->calls);
+            self::assertSame(0, $second->calls);
+        }
     }
 
     public function testARuleThatFailsLeavesTheTraceOfThoseBeforeItAndItsOwnName(): void

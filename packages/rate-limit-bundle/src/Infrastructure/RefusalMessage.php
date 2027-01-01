@@ -21,9 +21,9 @@ final readonly class RefusalMessage
     public static function of(?TranslatorInterface $translator, string $message, int $seconds): string
     {
         if ($translator instanceof TranslatorInterface) {
-            return $translator->trans($message, ['%seconds%' => (string) $seconds, '%count%' => $seconds], self::DOMAIN);
+            return $translator->trans($message, ['%seconds%' => $seconds, '%count%' => $seconds], self::DOMAIN);
         }
 
-        return strtr($message, 1 === $seconds ? ['%seconds% seconds' => '1 second'] : ['%seconds%' => (string) $seconds]);
+        return 1 === $seconds ? str_replace('%seconds% seconds', '1 second', $message) : str_replace('%seconds%', (string) $seconds, $message);
     }
 }

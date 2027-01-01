@@ -30,10 +30,15 @@ return [
             'UnwrapArrayMap' => [
                 'ignoreSourceCodeByRegex' => ['.*array_map\\(strval\\(\\.\\.\\.\\), array_keys\\(\\$(this->)?scopes\\)\\).*'],
             ],
-            // Only whether a rule is broken matters, not how many: two broken rules fail as one does.
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['.*\\$brokenCount \\+= null === \\$problem \\? 0 : 1;.*'],
+                'ignoreSourceCodeByRegex' => [
+                    // Only whether a rule is broken matters, not how many: two broken rules fail as one does.
+                    '.*\\$brokenCount \\+= null === \\$problem \\? 0 : 1;.*',
+                    // A draw of 0 or 1 among a billion is not one a test meets.
+                    '.*random_int\\(1, self::FIRST\\).*',
+                ],
             ],
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*random_int\\(1, self::FIRST\\).*']],
             // `array_keys($named)` keeps the scope whatever the value stored.
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$named\\[\\$scope\\] = true;.*'],

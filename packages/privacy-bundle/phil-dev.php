@@ -190,6 +190,8 @@ return [
                     // The lock of an account deletion released by its destructor as well: each stage releases it in its
                     // `finally` before the lock object goes out of scope, so no test sees the difference.
                     '.*createLock\\(\'phil_privacy\.account_deletion\.\'.*, self::LOCK_TTL, false\\);',
+                    // The same for a retention run: its `finally` releases the lock, or leaves it to the run that took it.
+                    '.*createLock\\(self::LOCK, self::LOCK_TTL, false\\);',
                     '\\$builder->setParameter\\(self::MAILED_LINKS, true === \\(\\$guest\\[\'enabled\'\\] \\?\\? false\\).*',
                 ],
             ],
