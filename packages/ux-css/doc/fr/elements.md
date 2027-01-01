@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8955e70598a18a7960bf159f655f5e5887ea2d4a54f81add1d7609cf403b44c -->
+<!-- phil-dev source-sha256=0b8e4551b12f24f18fc01c0445d1440e8fd734db9f4c44f81389a459ba28959b -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -113,7 +113,7 @@ de plusieurs rangées d'en-têtes.
 
 | Éléments | Ce qu'ils reçoivent |
 |---|---|
-| `dialog` | Toute la largeur, au plus `--phil-panel-md` ou `--phil-dialog-size`, au plus la hauteur de l'écran, défilant à l'intérieur ; modal ou non |
+| `dialog` | Toute la largeur, au plus `--phil-panel-md` ou `--phil-dialog-size`, au plus la hauteur de l'écran quand les barres du navigateur d'un téléphone sont affichées, en `svh`, défilant à l'intérieur ; modal ou non |
 | `dialog > footer` | Ses actions au bout de la ligne |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Tient la page immobile derrière une fenêtre modale |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=309867d497c66f01e8f7ba2405e8f3370105fc86ebc39053f2d9a67cd3fbd6ed -->
+<!-- phil-dev source-sha256=4b238e07c7d25afd2672ea66ac99621df9d76e63b7219b4ee401837098b5cdb5 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -109,7 +109,9 @@ séparés par un filet. Un `isCardLink` couvre toute la carte et y déplace l'an
 ## Panneaux latéraux
 
 `isSheet`, sur un `dialog` : un panneau contre un bord, le côté de fin par défaut, `isStart`, `isTop` ou `isBottom`
-sinon, qui glisse là où le navigateur sait animer la couche supérieure. `--phil-dialog-size` est sa largeur.
+sinon, qui glisse là où le navigateur sait animer la couche supérieure. `--phil-dialog-size` est sa largeur. De côté, il est
+haut comme l'écran et suit les barres du navigateur d'un téléphone, en `dvh` ; en haut ou en bas, sa hauteur ne bouge
+jamais avec elles, en `svh`.
 
 ## Interrupteurs
 

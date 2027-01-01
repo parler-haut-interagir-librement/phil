@@ -233,6 +233,22 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    /**
+     * In dvh, a height follows the bars of a phone's browser and jumps while the page scrolls: only the sheet of a side,
+     * which fills the screen, asks for it.
+     */
+    public function testOnlyASheetAsHighAsTheScreenFollowsTheBarsOfThePhone(): void
+    {
+        $following = [];
+
+        foreach ($this->files() as $file) {
+            preg_match_all('/^\s*(\S[^\n{}]*) \{[^{}]*\ddvh/m', $this->read($file), $rules);
+            $following = [...$following, ...$rules[1]];
+        }
+
+        self::assertSame(['dialog.isSheet'], $following);
+    }
+
     public function testThePageAndItsPartsAreLightOnPaper(): void
     {
         self::assertMatchesRegularExpression('/@media print \{\s+:where\(:root, \[data-theme\]\) \{\s+color-scheme: light;/', $this->read('layers/base.css'));

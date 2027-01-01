@@ -104,7 +104,9 @@ marks the tab, and the bar scrolls when it does not fit. The keyboard is the con
 ## Sheets
 
 `isSheet`, on a `dialog`: a panel against an edge, the end side by default, `isStart`, `isTop` or `isBottom` otherwise,
-sliding in where the browser can animate the top layer. `--phil-dialog-size` is its width.
+sliding in where the browser can animate the top layer. `--phil-dialog-size` is its width. On a side, it is as high as
+the screen and follows the bars of a phone's browser, in `dvh`; at the top or at the foot, its height never moves with
+them, in `svh`.
 
 ## Switches
 
