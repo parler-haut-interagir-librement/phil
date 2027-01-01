@@ -205,6 +205,26 @@ final class NotificationsBundleTest extends WebTestCase
     }
 
     /**
+     * The bell and the page may show the same notification together: each list has identifiers of its own.
+     */
+    public function testEachButtonIsDescribedByTheTitleOfItsNotification(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $item = new RenderedNotification(new Notification('n1', 'comment.replied', '42', null, new DateTimeImmutable('2026-11-08 10:00 UTC')), 'Ada replied', '');
+        $context = ['notifications' => [$item], 'token' => 't'];
+        $crawler = new Crawler($twig->render('@PhilNotifications/_list.html.twig', $context).$twig->render('@PhilNotifications/_list.html.twig', $context));
+        $described = $crawler->filter('.phil-notifications-item button')->each(static fn (Crawler $button): string => (string) $button->attr('aria-describedby'));
+
+        self::assertCount(4, $described);
+        self::assertCount(2, array_unique($described));
+
+        foreach ($described as $id) {
+            self::assertSame('Ada replied', $crawler->filter('#'.$id)->text());
+        }
+    }
+
+    /**
      * Twig takes the string "0" for false: a body such as a count that fell to zero was hidden.
      */
     #[TestWith(['0', true])]
