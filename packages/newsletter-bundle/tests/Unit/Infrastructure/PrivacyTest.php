@@ -61,6 +61,8 @@ final class PrivacyTest extends TestCase
             'subscribed_at' => '2026-11-13T10:00:00+00:00',
             'confirmed_at' => '2026-11-13T10:00:00+00:00',
             'paused_until' => null,
+            'last_action_at' => '2026-11-13T10:00:00+00:00',
+            'asked_to_stay_at' => null,
             'lists' => [
                 ['list' => 'gone', 'status' => 'unsubscribed', 'since' => '2026-11-13T10:00:00+00:00'],
                 ['list' => 'The news', 'status' => 'active', 'since' => '2026-11-13T10:00:00+00:00'],

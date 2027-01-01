@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24ce27aa3799150b1cd49b74fbdac00be57e0968f06e8d689977f1a7ebdc65d4 -->
+<!-- phil-dev source-sha256=d0c463a29c55652709121cb2e9197f32502e23e1ce7f57e0e52341e11fbd64ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -43,12 +43,18 @@ La prochaine version est la 0.11.0-alpha.
 - `retention.ended` supprime un abonnement ce temps après que la personne a quitté la liste, et oublie son adresse quand
   elle n'en a pas d'autre ; éteint par défaut. La preuve du consentement et les adresses supprimées restent. Voir
   [Les listes et les abonnés](doc/fr/subscriptions.md#les-listes-et-les-abonnés).
+- `inactivity` demande à toute personne qui n'a rien fait depuis longtemps, douze mois par défaut, si elle veut rester,
+  une seule fois, puis met fin aux abonnements de celles qui n'ont pas répondu 30 jours après le départ du message ;
+  éteint par défaut. Un clic n'est pas une action. `Subscriptions::recordAction()` en garde une que le bundle ne voit
+  pas. La table des abonnés gagne deux colonnes et un index : voir
+  [Les abonnés silencieux](doc/fr/subscriptions.md#les-abonnés-silencieux) et
+  [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
 
 ### Modifié
 
-- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()`, `removeUnconfirmed()`, `ended()`
-  et `removeEnded()`, et l'énum
-  `ConsentSource` gagne le cas `Expiry`.
+- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()`, `removeUnconfirmed()`, `ended()`,
+  `removeEnded()`, `recordAction()`, `inactive()`, `markAskedToStay()`, `unanswered()` et `claimUnanswered()`. L'énum
+  `ConsentSource` gagne les cas `Expiry`, `Renewal` et `Inactivity`, et `LinkPurpose` le cas `Stay`.
 - **Rupture** pour un dépôt à vous : `DeliveryRepository` déclare `purge()`, et `EngagementRepository`
   `purgeRecipientClicks()`.
 - **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le

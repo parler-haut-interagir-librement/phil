@@ -55,6 +55,46 @@ other subscription: their address, the messages sent to them and their clicks. W
 under a keyed hash: [the proof of the consent](#the-proof-of-consent) with its withdrawal, and the suppression of an
 address that bounced or complained. An automation undone later than that no longer finds the person.
 
+## Subscribers who go silent
+
+An address nobody reads any more ends up as a spam trap. The bundle can ask, once, whoever has done nothing for a long
+time, then stop:
+
+```yaml
+phil_newsletter:
+    inactivity:
+        ask_after: '18 months'
+        stop_after: '30 days'
+```
+
+It is off by default. Turned on, the schedule `newsletter`, or the command `phil:newsletter:purge`, queues the message
+"Do you want to stay?" for each subscriber who may receive and has an active list. The message names their lists, holds
+a link to a page with a button, and says when everything stops without an answer. That delay runs from the moment the
+message left: nobody is unsubscribed without it. Each list then ends with a proof whose provenance is `inactivity`, an
+`AudienceChanged` event, and `retention.ended` if you set it.
+
+What counts as an action is what the person does themselves: confirming, joining or leaving a list, pausing, coming
+back, saving their preferences or answering the message. Saying they stay is an express consent, kept as proof for each
+list under the provenance `renewal`.
+
+What does not count: **a click**, since most people read without leaving a trace and the clicks would measure the
+tracking of your campaigns; opening a page without using its button, since mail scanners do it; what an automation does;
+a subscription asked for and not confirmed, since anyone can type an address. When the application sees something the
+bundle does not, such as a reply, it says so:
+
+```php
+$subscriptions->recordAction($subscriberId);
+```
+
+The message goes out with the sender profile of the person's first list, in its window and at its pace, so that turning
+it on with an old list spreads the messages over days. One that could not leave within 30 days is queued again. For the
+subscribers kept before version 0.11, whose last action is not known, the date of their latest subscription stands for
+it.
+
+A site writes its own message in a template with the key `stay_subscribed`, rendered in the sandbox with `list_name`,
+the lists separated by commas, `stay_url`, `stop_on`, a date such as `2027-02-01`, `preferences_url`, `unsubscribe_url`,
+`site` and `sender`.
+
 ## The identifier of the application
 
 `externalId` ties a subscriber to a person of the application: their access and erasure requests, the triggers of the
@@ -136,6 +176,7 @@ store when it handles it.
 | Subscription | A form with the address, a CSRF token and a hidden field robots fill in, under [the limits of the form](#the-limits-of-the-form). It gives the same answer whatever became of the address, so that nobody learns from it who is subscribed. Above the button, the text of the consent says who asks for it, for what, and how to withdraw it. |
 | Confirmation | A button that confirms; following the link alone confirms nothing, since mail scanners follow links. |
 | Unsubscription | A choice between the list of the message and every list, and an optional reason. |
+| Staying | The lists an inactive subscriber has, and a button that says they stay; opening the page alone answers nothing. See [Subscribers who go silent](#subscribers-who-go-silent). |
 | Preference center | The site's lists to tick, a pause of one, four or twelve weeks, coming back, leaving everything. |
 
 The pages are Twig templates under `@PhilNewsletter/pages/`, extending `@PhilNewsletter/pages/layout.html.twig`;
@@ -152,7 +193,7 @@ in the table `phil_newsletter_consent`:
 |---|---|
 | What | `requested` while a double opt-in waits, `given` or `withdrawn` |
 | List | Its name at that time, since version 0.11 |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, or `expiry` for a request nobody confirmed |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, `expiry` for a request nobody confirmed, `renewal` when an inactive subscriber stays, or `inactivity` when they did not answer |
 | Text | What the page showed, in the visitor's language, with the identity of the sender |
 | Reason | Why the consent is implied, where no text was shown |
 | Version | The `consent.form_version` of the time |

@@ -42,6 +42,7 @@ bundle runs on long-lived workers.
 | The check before sending: SPF, DKIM and DMARC of the sender profile, and its recent complaints; a run is held when one fails | Implemented and tested |
 | The sender identified in every message, name, mailing address and contact; nothing leaves without them | Implemented and tested |
 | The proof of consent: provenance, text, version of the form and date, kept for the time of the prescription | Implemented and tested |
+| What expires: unconfirmed and ended subscriptions, messages and clicks per person; an inactive subscriber asked once to stay | Implemented and tested |
 | A ramp of the pace after a pause, an automatic resumption, tests of a part of the audience before the rest | Not part of the bundle: the application builds them on the send runs |
 | Click tracking in a total by default or per recipient, machines left out | Implemented and tested |
 | Bounces from an IMAP mailbox and `phil/bounce-parser`, VERP, provider webhooks through RemoteEvent, suppression | Implemented and tested |

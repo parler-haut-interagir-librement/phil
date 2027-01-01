@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\NewsletterBundle\Application\Inactivity;
 use Phil\NewsletterBundle\Domain\Enum\CampaignStatus;
 use Phil\NewsletterBundle\Domain\Enum\ClickTracking;
 use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
@@ -823,6 +824,78 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertTrue($subscribers->removeEnded($older, $before));
         self::assertNull($subscribers->membership('older', 'l1'));
         self::assertSame(['newer'], $ids(10));
+    }
+
+    public function testWhoDidNothingSinceAMomentAndMayReceiveIsInactive(): void
+    {
+        $n = $this->newsletter;
+        $now = $n->clock->now();
+        $before = $now->modify('-18 months');
+        $queued = $now->modify('-30 days');
+        $old = $before->modify('-1 second');
+        $save = static function (string $id, ?DateTimeImmutable $acted, SubscriberStatus $status = SubscriberStatus::Active, MembershipStatus $membership = MembershipStatus::Active, ?DateTimeImmutable $since = null, ?DateTimeImmutable $pausedUntil = null) use ($n, $old): void {
+            $n->subscribers->save(Subscriber::restore($id, Site::default(), $id.'@example.com', null, $status, $old, $old, $pausedUntil, 0));
+            $n->subscribers->saveMembership(new Membership($id, 'l1', $membership, $since ?? $old));
+
+            if ($acted instanceof DateTimeImmutable) {
+                $n->subscribers->recordAction($id, $acted);
+            }
+        };
+
+        $save('a-silent', $old);
+        $save('b-limit', $before);
+        $save('c-before-this-version', null);
+        $save('d-subscribed-since', null, since: $before);
+        $save('e-pause-over', $old, SubscriberStatus::Paused, pausedUntil: $now);
+        $save('f-paused', $old, SubscriberStatus::Paused, pausedUntil: $now->modify('+1 second'));
+        $save('g-bounced', $old, SubscriberStatus::Bounced);
+        $save('h-without-list', $old, membership: MembershipStatus::Pending);
+        $save('i-asked', $old);
+        $n->subscribers->markAskedToStay('i-asked', $now);
+        $save('j-queued', $old);
+        $n->deliveries->create(Inactivity::delivery('j-queued', $queued));
+        $save('k-queued-long-ago', $old);
+        $n->deliveries->create(Inactivity::delivery('k-queued-long-ago', $queued->modify('-1 second')));
+        $save('l-campaign', $old);
+        $n->deliveries->create(new Delivery('d1', 'l-campaign', 'c1', null, $now));
+        $save('m-other-list-since', null);
+        $n->subscribers->saveMembership(new Membership('m-other-list-since', 'l2', MembershipStatus::Unsubscribed, $now));
+
+        self::assertSame(['a-silent', 'c-before-this-version', 'e-pause-over', 'k-queued-long-ago', 'l-campaign', 'm-other-list-since'], $n->subscribers->inactive($before, $now, $queued, 20));
+        self::assertSame(['a-silent'], $n->subscribers->inactive($before, $now, $queued, 0), 'One at least.');
+        self::assertSame(['a-silent', 'c-before-this-version'], $n->subscribers->inactive($before, $now, $queued, 2));
+    }
+
+    public function testAnAnswerAndTheEndOfASilenceExcludeEachOther(): void
+    {
+        $subscribers = $this->newsletter->subscribers;
+        $now = $this->newsletter->clock->now();
+
+        foreach (['first' => SubscriberStatus::Active, 'second' => SubscriberStatus::Paused, 'gone' => SubscriberStatus::Unsubscribed, 'later' => SubscriberStatus::Active] as $id => $status) {
+            $subscribers->save(Subscriber::restore($id, Site::default(), $id.'@example.com', null, $status, $now, $now, $now, 0));
+            $subscribers->markAskedToStay($id, match ($id) {
+                'first' => $now->modify('-1 hour'),
+                'later' => $now,
+                default => $now->modify('-1 second'),
+            });
+        }
+
+        self::assertSame(['first', 'second'], $subscribers->unanswered($now, 10));
+        self::assertSame(['first'], $subscribers->unanswered($now, 0), 'One at least.');
+        self::assertFalse($subscribers->claimUnanswered('later', $now));
+        self::assertTrue($subscribers->claimUnanswered('first', $now));
+        self::assertFalse($subscribers->claimUnanswered('first', $now), 'Taken already.');
+
+        $subscribers->recordAction('second', $now);
+        self::assertFalse($subscribers->claimUnanswered('second', $now), 'Answered.');
+        $second = $subscribers->get('second');
+        self::assertInstanceOf(Subscriber::class, $second);
+        self::assertSame([$now->getTimestamp(), null], [$second->actedAt?->getTimestamp(), $second->stayAskedAt]);
+
+        $subscribers->save($second);
+        $subscribers->markAskedToStay('second', $now);
+        $subscribers->save($second);
+        self::assertSame($now->getTimestamp(), $subscribers->get('second')?->stayAskedAt?->getTimestamp(), 'Another change does not write over it.');
     }
 
     public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void

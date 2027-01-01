@@ -1,0 +1,20 @@
+{% extends '@PhilNewsletter/pages/layout.html.twig' %}
+
+{% block body %}
+    {% if done is defined %}
+        <h1>{{ 'stay.done'|trans({}, 'phil_newsletter') }}</h1>
+    {% elseif ended is defined %}
+        <h1>{{ 'stay.ended'|trans({}, 'phil_newsletter') }}</h1>
+        <p>{{ 'stay.ended.text'|trans({}, 'phil_newsletter') }}</p>
+    {% else %}
+        <h1>{{ 'stay.title'|trans({}, 'phil_newsletter') }}</h1>
+        {% if changed is defined %}
+            <p role="alert">{{ 'stay.changed'|trans({}, 'phil_newsletter') }}</p>
+        {% endif %}
+        <form method="post">
+            <p id="phil-newsletter-consent">{{ consent }}</p>
+            <input type="hidden" name="consent" value="{{ fingerprint }}">
+            <button type="submit" aria-describedby="phil-newsletter-consent">{{ 'stay.button'|trans({}, 'phil_newsletter') }}</button>
+        </form>
+    {% endif %}
+{% endblock %}

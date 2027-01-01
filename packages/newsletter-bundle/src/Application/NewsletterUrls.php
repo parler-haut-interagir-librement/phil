@@ -23,6 +23,8 @@ final readonly class NewsletterUrls
 
     public const string CLICK = 'phil_newsletter_click';
 
+    public const string STAY = 'phil_newsletter_stay';
+
     /**
      * @param array<string, string> $baseUrls each site's base address, `https://example.com`, by site key
      */

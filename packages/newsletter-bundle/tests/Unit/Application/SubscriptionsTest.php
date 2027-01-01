@@ -465,10 +465,12 @@ final class SubscriptionsTest extends TestCase
     {
         $n = $this->newsletter;
         $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
         $ada = $this->subscriber('ada@example.com');
         $n->deliveries->create(new Delivery('d1', $ada->id, null, 't', $n->clock->now()));
         $n->clock->sleep(60);
         $n->subscriptions->leave($ada->id);
+
         $left = $n->clock->now();
 
         self::assertSame(0, $n->subscriptions->deleteEnded($left, 10), 'At the very second of the limit, it stays.');
@@ -516,6 +518,7 @@ final class SubscriptionsTest extends TestCase
     {
         $n = $this->newsletter;
         $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
         $ada = $this->subscriber('ada@example.com');
         $n->subscriptions->leave($ada->id);
         // What a new subscription has written so far, a moment before it saves the membership.
@@ -531,6 +534,7 @@ final class SubscriptionsTest extends TestCase
     {
         $n = $this->newsletter;
         $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
         $ada = $this->subscriber('ada@example.com');
         $n->subscriptions->leave($ada->id);
         $ada->complained();

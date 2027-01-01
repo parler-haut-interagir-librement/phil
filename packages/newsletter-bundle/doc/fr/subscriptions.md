@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fc20bf0929b8e6e845156bfabfd4bf27543dadbd339e91506753778d245938f -->
+<!-- phil-dev source-sha256=27087cd6e5fc57c0719a6cf8046aaa6862b5c8bc5a037717302f37a081fa384b -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -57,6 +57,46 @@ départ de la liste, et oublient la personne quand elle n'a plus d'autre abonnem
 reçus et ses clics. Ce qui doit y survivre est gardé à part, sous une empreinte à clé :
 [la preuve du consentement](#la-preuve-du-consentement) avec son retrait, et la suppression d'une adresse qui a rebondi
 ou s'est plainte. Une automatisation annulée plus tard que cela ne retrouve plus la personne.
+
+## Les abonnés silencieux
+
+Une adresse que personne ne lit plus finit en piège à pourriels. Le bundle peut demander, une seule fois, à toute
+personne qui n'a rien fait depuis longtemps si elle reste, puis arrêter :
+
+```yaml
+phil_newsletter:
+    inactivity:
+        ask_after: '18 months'
+        stop_after: '30 days'
+```
+
+C'est éteint par défaut. Une fois allumé, la planification `newsletter`, ou la commande `phil:newsletter:purge`, met en
+file le message « Voulez-vous rester ? » pour chaque abonné qui peut recevoir et qui a une liste active. Le message
+nomme ses listes, porte un lien vers une page avec un bouton, et dit quand tout s'arrête sans réponse. Ce délai part du
+moment où le message est parti : personne n'est désabonné sans lui. Chaque liste prend alors fin avec une preuve de
+provenance `inactivity`, un événement `AudienceChanged`, et `retention.ended` si vous le réglez.
+
+Une action, c'est ce que la personne fait elle-même : confirmer, rejoindre ou quitter une liste, faire une pause,
+revenir, enregistrer ses préférences ou répondre au message. Dire qu'elle reste est un consentement exprès, gardé comme
+preuve pour chaque liste sous la provenance `renewal`.
+
+Ce qui ne compte pas : **un clic**, parce que la plupart des gens lisent sans laisser de trace et que les clics
+mesureraient le suivi de vos campagnes ; ouvrir une page sans se servir de son bouton, parce que les analyseurs de
+courriel le font ; ce que fait une automatisation ; une inscription demandée et jamais confirmée, parce que n'importe
+qui peut taper une adresse. Quand l'application voit ce que le bundle ne voit pas, une réponse par exemple, elle le dit :
+
+```php
+$subscriptions->recordAction($subscriberId);
+```
+
+Le message part avec le profil d'expéditeur de la première liste de la personne, dans sa fenêtre et à sa cadence :
+l'allumer sur une vieille liste étale donc les messages sur des jours. Celui qui n'a pas pu partir en 30 jours est remis
+en file. Pour les abonnés gardés avant la version 0.11, dont la dernière action n'est pas connue, la date de leur
+dernier abonnement en tient lieu.
+
+Un site écrit son propre message dans un gabarit de clé `stay_subscribed`, rendu dans le bac à sable avec `list_name`,
+les listes séparées par des virgules, `stay_url`, `stop_on`, une date comme `2027-02-01`, `preferences_url`,
+`unsubscribe_url`, `site` et `sender`.
 
 ## L'identifiant de l'application
 
@@ -143,6 +183,7 @@ stockage quand il le gère.
 | Abonnement | Un formulaire avec l'adresse, un jeton CSRF et un champ caché que les robots remplissent, sous [les limites du formulaire](#les-limites-du-formulaire). Il donne la même réponse quoi qu'il soit advenu de l'adresse, pour que personne n'y apprenne qui est abonné. Au-dessus du bouton, le texte du consentement dit qui le demande, pour quoi et comment le retirer. |
 | Confirmation | Un bouton qui confirme ; suivre le lien seul ne confirme rien, puisque les analyseurs de courriel suivent les liens. |
 | Désinscription | Un choix entre la liste du message et toutes les listes, et une raison facultative. |
+| Rester | Les listes d'un abonné inactif, et un bouton qui dit qu'il reste ; ouvrir la page seulement ne répond rien. Voir [Les abonnés silencieux](#les-abonnés-silencieux). |
 | Centre de préférences | Les listes du site à cocher, une pause d'une, de quatre ou de douze semaines, le retour, le départ de tout. |
 
 Les pages sont des gabarits Twig sous `@PhilNewsletter/pages/`, qui étendent `@PhilNewsletter/pages/layout.html.twig` ;
@@ -160,7 +201,7 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 |---|---|
 | Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
 | Liste | Son nom à ce moment, depuis la version 0.11 |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, ou `expiry` pour une demande que personne n'a confirmée |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, `expiry` pour une demande que personne n'a confirmée, `renewal` quand un abonné inactif reste, ou `inactivity` quand il n'a pas répondu |
 | Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
 | Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
 | Version | Le `consent.form_version` du moment |

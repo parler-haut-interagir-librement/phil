@@ -11,7 +11,7 @@ use SensitiveParameter;
 use SodiumException;
 
 /**
- * The links of the newsletter's messages and pages — confirm, unsubscribe, preferences, click —, signed so that nobody
+ * The links of the newsletter's messages and pages — confirm, unsubscribe, preferences, click, stay —, signed so that nobody
  * can make one for another subscriber: the fields, separated by `|`, then an HMAC-SHA256 of them under the
  * application's key, cut to 128 bits, both in URL-safe base64.
  *

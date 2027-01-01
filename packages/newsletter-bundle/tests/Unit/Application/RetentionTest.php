@@ -71,6 +71,7 @@ final class RetentionTest extends TestCase
     {
         $n = $this->newsletter;
         $n->subscriptions->subscribe($n->list('news', false), 'ada@example.com', Newsletter::consent());
+
         $ada = $n->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $n->subscriptions->leave($ada->id);

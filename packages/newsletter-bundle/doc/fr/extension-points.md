@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cfe6e53866ebf112fd64cdcf7ba53c90212bcefd24553510b8b676e7433ec36 -->
+<!-- phil-dev source-sha256=d2df012f512a23e4e0c0ebd2a975bbc403bb7a6238d5dda8b365f15548703507 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -25,7 +25,7 @@ Les dépôts sont aussi des services, par leurs interfaces sous `Phil\Newsletter
 `EngagementRepository`, `SuppressionRepository`, `SendRunRepository` et `ConsentRepository`. Un `SendRunRepository` ajoute à un compte dans le
 stockage, ne l'écrase jamais, et ne change l'état d'une exécution qu'à partir de l'état dans lequel il a été lu, pour que
 les *workers* d'une même exécution ne se fassent rien perdre les uns aux autres. De même, `messageAccepted()`,
-`saveSuppressed()` et `saveRefused()` de `SubscriberRepository`, et `DeliveryRepository::save()`, n'écrivent que ce dont
+`saveSuppressed()`, `saveRefused()`, `recordAction()` et `markAskedToStay()` de `SubscriberRepository`, et `DeliveryRepository::save()`, n'écrivent que ce dont
 il s'agit, et n'insèrent jamais une ligne : la personne a pu partir, ou être oubliée, pendant l'attente du serveur de
 courriel.
 
@@ -45,9 +45,10 @@ courriel.
 | Gabarit | Ce que c'est |
 |---|---|
 | `@PhilNewsletter/pages/layout.html.twig` | La page que les pages publiques étendent |
-| `@PhilNewsletter/pages/*.html.twig` | Les pages d'abonnement, de confirmation, de désinscription, de préférences et de page manquante |
+| `@PhilNewsletter/pages/*.html.twig` | Les pages d'abonnement, de confirmation, de désinscription, de maintien, de préférences et de page manquante |
 | `@PhilNewsletter/email/layout.html.twig` | La mise en page de la maison des campagnes |
 | `@PhilNewsletter/email/confirmation.html.twig` | La confirmation d'une double confirmation, blocs `subject` et `html` |
+| `@PhilNewsletter/email/stay.html.twig` | Le message qui demande à un abonné inactif s'il reste, blocs `subject` et `html` |
 | `@PhilNewsletter/editor/markdown.html.twig` | L'éditeur Markdown |
 
 Remplacez-les sous `templates/bundles/PhilNewsletterBundle/`. Les textes sont dans le domaine `phil_newsletter`.

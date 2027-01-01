@@ -133,8 +133,11 @@ phil_newsletter_subscriber
   confirmed_at bigint(-) null
   paused_until bigint(-) null
   soft_bounces integer(-) not null
+  acted_at bigint(-) null
+  stay_asked_at bigint(-) null
   primary id
   index phil_newsletter_subscriber_i0 (external_id)
+  index phil_newsletter_subscriber_i1 (stay_asked_at)
   index phil_newsletter_subscriber_u0 (site,email_key) unique
 phil_newsletter_suppression
   site string(64) not null

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Override;
+use Phil\NewsletterBundle\Application\Inactivity;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
@@ -20,7 +21,7 @@ use Phil\NewsletterBundle\Domain\ValueObject\Site;
  */
 final readonly class DbalSubscriberRepository implements SubscriberRepository
 {
-    private const string COLUMNS = 'id, site, email, external_id, status, created_at, confirmed_at, paused_until, soft_bounces';
+    private const string COLUMNS = 'id, site, email, external_id, status, created_at, confirmed_at, paused_until, soft_bounces, acted_at, stay_asked_at';
 
     private const string UNCONFIRMED = 'status IN (?, ?) AND changed_at < ? AND (confirmation_sent_at IS NULL OR confirmation_sent_at < ?)';
 
@@ -242,6 +243,62 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
         );
     }
 
+    #[Override]
+    public function recordAction(string $id, DateTimeImmutable $at): void
+    {
+        $this->connection->update(NewsletterSchema::SUBSCRIBERS, ['acted_at' => $at->getTimestamp(), 'stay_asked_at' => null], ['id' => $id]);
+    }
+
+    #[Override]
+    public function inactive(DateTimeImmutable $before, DateTimeImmutable $now, DateTimeImmutable $queuedBefore, int $limit): array
+    {
+        $active = 'SELECT 1 FROM '.NewsletterSchema::MEMBERSHIPS.' m WHERE m.subscriber_id = s.id AND m.status = :active';
+        $query = $this->connection->createQueryBuilder()
+            ->select('s.id')
+            ->from(NewsletterSchema::SUBSCRIBERS, 's')
+            ->where('s.stay_asked_at IS NULL')
+            ->andWhere('s.status = :active OR (s.status = :paused AND s.paused_until <= :now)')
+            ->andWhere(\sprintf('s.acted_at < :before OR (s.acted_at IS NULL AND COALESCE(s.confirmed_at, s.created_at) < :before AND NOT EXISTS (%s AND m.changed_at >= :before))', $active))
+            ->andWhere(\sprintf('EXISTS (%s)', $active))
+            ->andWhere(\sprintf('NOT EXISTS (SELECT 1 FROM %s d WHERE d.subscriber_id = s.id AND d.template = :template AND d.campaign_id IS NULL AND d.created_at >= :queued)', NewsletterSchema::DELIVERIES))
+            ->orderBy('s.id')
+            ->setMaxResults(max(1, $limit))
+            ->setParameter('active', SubscriberStatus::Active->value)
+            ->setParameter('paused', SubscriberStatus::Paused->value)
+            ->setParameter('now', $now->getTimestamp(), ParameterType::INTEGER)
+            ->setParameter('before', $before->getTimestamp(), ParameterType::INTEGER)
+            ->setParameter('template', Inactivity::TEMPLATE)
+            ->setParameter('queued', $queuedBefore->getTimestamp(), ParameterType::INTEGER);
+
+        return array_map(Sql::string(...), $query->executeQuery()->fetchFirstColumn());
+    }
+
+    #[Override]
+    public function markAskedToStay(string $id, DateTimeImmutable $at): void
+    {
+        $this->connection->update(NewsletterSchema::SUBSCRIBERS, ['stay_asked_at' => $at->getTimestamp()], ['id' => $id]);
+    }
+
+    #[Override]
+    public function unanswered(DateTimeImmutable $before, int $limit): array
+    {
+        return array_map(Sql::string(...), $this->connection->fetchFirstColumn(
+            \sprintf('SELECT id FROM %s WHERE stay_asked_at < ? AND status IN (?, ?) ORDER BY stay_asked_at, id LIMIT %d', NewsletterSchema::SUBSCRIBERS, max(1, $limit)),
+            [$before->getTimestamp(), SubscriberStatus::Active->value, SubscriberStatus::Paused->value],
+            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING],
+        ));
+    }
+
+    #[Override]
+    public function claimUnanswered(string $id, DateTimeImmutable $before): bool
+    {
+        return 0 < $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET stay_asked_at = NULL WHERE id = ? AND stay_asked_at < ?', NewsletterSchema::SUBSCRIBERS),
+            [$id, $before->getTimestamp()],
+            [ParameterType::STRING, ParameterType::INTEGER],
+        );
+    }
+
     /**
      * @param list<string> $parameters
      */
@@ -267,6 +324,8 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
             Sql::nullableInstant($row['confirmed_at']),
             Sql::nullableInstant($row['paused_until']),
             Sql::integer($row['soft_bounces']),
+            Sql::nullableInstant($row['acted_at']),
+            Sql::nullableInstant($row['stay_asked_at']),
         );
     }
 

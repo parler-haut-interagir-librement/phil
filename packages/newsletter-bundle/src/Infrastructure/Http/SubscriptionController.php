@@ -33,8 +33,8 @@ use Twig\Environment;
 
 /**
  * The public pages of the newsletter: the subscription form, the confirmation of a double opt-in, the unsubscription —
- * one click from the mail client's button, RFC 8058 —, and the preference center, where a subscriber chooses their
- * lists, pauses, comes back or leaves.
+ * one click from the mail client's button, RFC 8058 —, the page where an inactive subscriber says they stay, and the
+ * preference center, where a subscriber chooses their lists, pauses, comes back or leaves.
  *
  * A page reached by a link of a message reads its signed token; a link that is not the newsletter's, or expired, gets a
  * `404`. Following a link never changes anything by itself — mail scanners follow links — : a `POST` from the page, or
@@ -157,6 +157,37 @@ final readonly class SubscriptionController
         return $this->page('confirm', ['token' => $token, 'done' => true]);
     }
 
+    public function stay(Request $request, string $token): Response
+    {
+        try {
+            $subscriberId = $this->links->verify($token, LinkPurpose::Stay)->subject;
+            $subscriber = $this->subscriptions->subscriber($subscriberId);
+        } catch (LinkRefused|NotFound) {
+            return $this->page('missing', [], 404);
+        }
+
+        $lists = $subscriber->isSuppressed() ? [] : $this->subscriptions->activeLists($subscriberId);
+
+        if ([] === $lists) {
+            return $this->page('stay', ['ended' => true]);
+        }
+
+        $consent = $this->text('stay.consent', ['%list%' => implode(', ', array_map(static fn (MailingList $list): string => $list->name, $lists))]);
+        $shown = ['consent' => $consent, 'fingerprint' => $this->fingerprint($consent)];
+
+        if (!$request->isMethod('POST')) {
+            return $this->page('stay', $shown);
+        }
+
+        if (!$this->hasShown($consent, $request)) {
+            return $this->page('stay', [...$shown, 'changed' => true], 422);
+        }
+
+        $this->subscriptions->stay($subscriberId, new ConsentEvidence(ConsentSource::Renewal, $consent, $this->formVersion));
+
+        return $this->page('stay', ['done' => true]);
+    }
+
     public function unsubscribe(Request $request, string $token): Response
     {
         try {
@@ -272,6 +303,9 @@ final readonly class SubscriptionController
         foreach ($leave as $listId) {
             $this->subscriptions->leave($subscriber->id, $listId, source: ConsentSource::Preferences);
         }
+
+        // Saved without a change, the choice still says the person is there.
+        $this->subscriptions->recordAction($subscriber->id);
 
         return true;
     }

@@ -48,6 +48,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * An external id names who may read and erase what is kept of an address: an address typed by a member proves nothing of
  * it, so the subscriber takes the id once the application verified the address, or the person confirmed it.
  *
+ * What the person does themselves, whatever the page, is kept as their last action, by which `Inactivity` knows who has
+ * been silent for long.
+ *
  * What the person agreed to is kept as proof before the subscription changes, so that no list ever receives an address
  * whose consent was not recorded.
  */
@@ -140,6 +143,7 @@ final readonly class Subscriptions
         $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
         $this->subscribers->save($subscriber);
         $this->subscribers->saveMembership($membership);
+        $this->subscribers->recordAction($subscriber->id, $now);
 
         if ($created) {
             $this->announce(AudienceEventType::Subscribed, $subscriber, $list->id, $now);
@@ -178,6 +182,7 @@ final readonly class Subscriptions
         $this->prove($subscriber, $listId, ConsentAct::Given, $consent, $now);
         $this->subscribers->save($subscriber);
         $this->subscribers->saveMembership($membership);
+        $this->subscribers->recordAction($subscriberId, $now);
         $this->announce(AudienceEventType::Confirmed, $subscriber, $listId, $now);
 
         return true;
@@ -214,6 +219,11 @@ final readonly class Subscriptions
         $membership->activate($now);
         $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
         $this->subscribers->saveMembership($membership);
+
+        if (ConsentSource::Automation !== $consent->source) {
+            $this->subscribers->recordAction($subscriberId, $now);
+        }
+
         $this->announce(AudienceEventType::Confirmed, $subscriber, $list->id, $now);
 
         return true;
@@ -276,6 +286,10 @@ final readonly class Subscriptions
             return false;
         }
 
+        if (!\in_array($source, [ConsentSource::Automation, ConsentSource::Inactivity], true)) {
+            $this->subscribers->recordAction($subscriberId, $now);
+        }
+
         if ($reason instanceof UnsubscribeReason) {
             $this->engagement->countUnsubscribeReason($subscriber->site, $listId, $reason, $now);
         }
@@ -291,6 +305,7 @@ final readonly class Subscriptions
         $now = $this->clock->now();
         $subscriber->pause($until, $now);
         $this->subscribers->save($subscriber);
+        $this->subscribers->recordAction($subscriberId, $now);
         $this->announce(AudienceEventType::Paused, $subscriber, null, $now);
     }
 
@@ -302,9 +317,65 @@ final readonly class Subscriptions
             return;
         }
 
+        $now = $this->clock->now();
         $subscriber->resume();
         $this->subscribers->save($subscriber);
-        $this->announce(AudienceEventType::Resumed, $subscriber, null, $this->clock->now());
+        $this->subscribers->recordAction($subscriberId, $now);
+        $this->announce(AudienceEventType::Resumed, $subscriber, null, $now);
+    }
+
+    /**
+     * Keeps that the person did something the bundle does not see: they answered a message, or used the application. It
+     * also answers the message that asks an inactive subscriber to stay.
+     */
+    public function recordAction(string $subscriberId): void
+    {
+        $this->subscribers->recordAction($subscriberId, $this->clock->now());
+    }
+
+    /**
+     * An inactive subscriber says they want to stay on the lists they have: an express consent, kept as proof for each.
+     *
+     * @return bool `false` when they have no list left, or may not receive
+     *
+     * @throws InvalidNewsletterValue when the evidence holds neither a text nor a reason
+     */
+    public function stay(string $subscriberId, ConsentEvidence $consent): bool
+    {
+        $this->requireProof($consent);
+        $subscriber = $this->subscriber($subscriberId);
+        $lists = $subscriber->isSuppressed() ? [] : $this->activeLists($subscriberId);
+
+        if ([] === $lists) {
+            return false;
+        }
+
+        $now = $this->clock->now();
+        $this->subscribers->recordAction($subscriberId, $now);
+
+        foreach ($lists as $list) {
+            $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
+        }
+
+        return true;
+    }
+
+    /**
+     * @return list<MailingList> the lists the subscriber is active on
+     */
+    public function activeLists(string $subscriberId): array
+    {
+        $lists = [];
+
+        foreach ($this->subscribers->memberships($subscriberId) as $membership) {
+            $list = $membership->isActive() ? $this->lists->get($membership->listId) : null;
+
+            if ($list instanceof MailingList) {
+                $lists[] = $list;
+            }
+        }
+
+        return $lists;
     }
 
     /**
