@@ -189,6 +189,13 @@ final class EmbedBundleTest extends KernelTestCase
         self::assertStringContainsString('<script type="module" src="http://localhost/_embed/phil-embed.js" crossorigin="anonymous"></script>', $code);
     }
 
+    public function testThePlainLinkOfTheDocumentationIsEscapedOnceForItsReader(): void
+    {
+        $link = new Crawler((string) $this->get('/codes')->getContent())->filter('#link')->text();
+
+        self::assertSame('<a href="http://localhost/embed/calendar/7">Our &quot;calendar&quot; &lt;live&gt;</a>', $link);
+    }
+
     public function testTheTokenCommand(): void
     {
         $tester = new CommandTester(new Application(self::bootKernel())->find('phil:embed:token'));

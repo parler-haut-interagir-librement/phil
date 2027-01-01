@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.8-alpha.
 
+### Changed
+
+- The documentation shows the plain link to offer beside the code, for a forum that removes `<phil-embed>`.
+
 ### Fixed
 
 - `<phil-embed>` shows its link again when it is taken out of the page and put back, or copied as Turbo does: when the

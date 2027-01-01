@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cad968bb67968e8898f42a0850090643f16270f33c3078a01411a8891d2d5a6e -->
+<!-- phil-dev source-sha256=cd208f1ac87756911c47c7ae3a52472b0ff43b12edb64c7b0cac5bc4866a7699 -->
 # Intégration
 
 ## Déclarer une intégration
@@ -69,6 +69,13 @@ un lecteur sans le cadre, le titre — celui du cadre et celui du lien —, et f
 jeton est émis pour cette origine : une origine que l'intégration n'autorise pas, un thème qui lui manque ou un repli qui
 n'est pas une adresse sont refusés. `phil:embed:token <embed> <origin> [--theme] [--subject]` en émet un depuis la
 console.
+
+Un forum ou un éditeur qui retire les éléments qu'il ne connaît pas peut retirer le lien avec `<phil-embed>`. Offrez le
+lien simple à côté du code ; il ne porte aucun jeton :
+
+```twig
+<pre>{% apply escape %}<a href="{{ url('calendar_show', {id: event.id}) }}">{{ title }}</a>{% endapply %}</pre>
+```
 
 ## L'élément
 

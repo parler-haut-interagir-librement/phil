@@ -66,6 +66,13 @@ without the frame goes to, the title — the frame's and the link's —, and opt
 token is issued for that origin: an origin the embed does not allow, a theme it lacks, or a fallback that is no
 address is refused. `phil:embed:token <embed> <origin> [--theme] [--subject]` issues one from the console.
 
+A forum or an editor that removes the elements it does not know may remove the link with `<phil-embed>`. Offer the plain
+link beside the code; it carries no token:
+
+```twig
+<pre>{% apply escape %}<a href="{{ url('calendar_show', {id: event.id}) }}">{{ title }}</a>{% endapply %}</pre>
+```
+
 ## The element
 
 `<phil-embed>` is the one piece of the bundle that runs on other sites, where Stimulus is not: a custom element, in the

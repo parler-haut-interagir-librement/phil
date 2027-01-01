@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=385a4fa3c49d90804a18c9c81023d2c89a66d024a21de8afa1ce2e237a212409 -->
+<!-- phil-dev source-sha256=071b9f9475a5e15d27537f728d5791a4c922b0a1c43839480dd76252ea26f121 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.8-alpha.
+
+### Modifié
+
+- La documentation montre le lien simple à offrir à côté du code, pour un forum qui retire `<phil-embed>`.
 
 ### Corrigé
 

@@ -2,5 +2,7 @@
 <html lang="en">
 <body>
 <pre id="calendar">{{ phil_embed_code('calendar', 'https://partner.example', 'calendar', {id: 7}, 'https://site.example/calendar/7', 'Our calendar', 'dark', 'calendar/7') }}</pre>
+{% set title = 'Our "calendar" <live>' %}
+<pre id="link">{% apply escape %}<a href="{{ url('calendar', {id: 7}) }}">{{ title }}</a>{% endapply %}</pre>
 </body>
 </html>
