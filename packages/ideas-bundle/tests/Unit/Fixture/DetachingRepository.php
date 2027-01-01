@@ -224,6 +224,22 @@ final class DetachingRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function updatesBy(string $author, int $limit, ?string $after = null): array
+    {
+        $this->calls[] = __FUNCTION__;
+
+        return $this->many($this->inner->updatesBy($author, $limit, $after));
+    }
+
+    #[Override]
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array
+    {
+        $this->calls[] = __FUNCTION__;
+
+        return $this->many($this->inner->consultationsBy($member, $limit, $after));
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         $this->calls[] = __FUNCTION__;

@@ -143,6 +143,20 @@ interface IdeaRepositoryInterface
     public function supportsAfter(string $member, int $limit, ?string $after = null): array;
 
     /**
+     * The changes of status and the responses of an author, by identifier, from the one after `$after`.
+     *
+     * @return list<IdeaUpdate>
+     */
+    public function updatesBy(string $author, int $limit, ?string $after = null): array;
+
+    /**
+     * The consultations a member opened or closed, by identifier, from the one after `$after`.
+     *
+     * @return list<Consultation>
+     */
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array;
+
+    /**
      * @param list<Support> $supports
      */
     public function removeSupports(array $supports): void;

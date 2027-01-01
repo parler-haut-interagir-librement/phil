@@ -378,6 +378,38 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function updatesBy(string $author, int $limit, ?string $after = null): array
+    {
+        /** @var list<IdeaUpdate> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('u')
+            ->from(IdeaUpdate::class, 'u')
+            ->where('u.author = :member AND LENGTH(u.author) = LENGTH(:member)')
+            ->andWhere('u.id > :after')
+            ->setParameter('member', $author)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('u.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array
+    {
+        /** @var list<Consultation> */
+        return $this->consultations()
+            ->where('(c.openedBy = :member AND LENGTH(c.openedBy) = LENGTH(:member)) OR (c.closedBy = :member AND LENGTH(c.closedBy) = LENGTH(:member))')
+            ->andWhere('c.id > :after')
+            ->setParameter('member', $member)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('c.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         foreach ($supports as $support) {

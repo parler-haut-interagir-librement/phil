@@ -428,6 +428,31 @@ abstract class RepositoryContract extends TestCase
         self::assertSame([self::I3], $ids($this->store()->ideasBy('ana', 2, self::I1)));
     }
 
+    public function testWhatAModeratorWrote(): void
+    {
+        $at = $this->at('2026-12-03 12:00');
+        $third = '01JKE00000000000000000000C';
+        $this->store()->saveUpdate(new IdeaUpdate($third, self::I1, 'mod', null, null, 'Latest.', $at));
+        $this->store()->saveUpdate(new IdeaUpdate(self::U1, self::I2, 'mod', IdeaStatus::Open, IdeaStatus::Planned, null, $at));
+        $this->store()->saveUpdate(new IdeaUpdate(self::U2, self::I1, 'lead', null, null, 'Later.', $at));
+
+        foreach ([self::C3 => 'mod', self::C1 => 'lead', self::C2 => 'lead'] as $id => $openedBy) {
+            $this->store()->saveConsultation(new Consultation($id, 'product', 'poll-'.$id, 'Which first?', [self::I1, self::I2], ConsultationBallot::Single, $openedBy, $at));
+        }
+
+        $this->store()->closeConsultation(self::C1, new ConsultationResult(0, []), 'mod', $this->at('2026-12-04 12:00'));
+        $this->refresh();
+
+        $ids = static fn (array $rows): array => array_map(static fn (IdeaUpdate|Consultation $row): string => $row->id(), $rows);
+        self::assertSame([self::U1, $third], $ids($this->store()->updatesBy('mod', 2)));
+        self::assertSame([self::U1], $ids($this->store()->updatesBy('mod', 1)));
+        self::assertSame([$third], $ids($this->store()->updatesBy('mod', 2, self::U1)));
+        self::assertSame([self::C1, self::C3], $ids($this->store()->consultationsBy('mod', 2)));
+        self::assertSame([self::C1], $ids($this->store()->consultationsBy('mod', 1)));
+        self::assertSame([self::C3], $ids($this->store()->consultationsBy('mod', 2, self::C1)));
+        self::assertSame([[], []], [$this->store()->updatesBy('bob', 2), $this->store()->consultationsBy('bob', 2)]);
+    }
+
     public function testTheHistoryOfAnIdea(): void
     {
         $this->store()->saveUpdate(new IdeaUpdate(self::U2, self::I1, 'mod', null, null, 'Later.', $this->at('2026-12-03 12:00')));

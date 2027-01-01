@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4123349ba7bfe0c594cf58a2dc73be1de4b296751dfc7aac85df02c564d1ebfe -->
+<!-- phil-dev source-sha256=005446c59acfec01a41e051c63c1a87e23eea615cb45fbb7a1798b0fbfdd83ee -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
@@ -172,9 +172,10 @@ Sans répartiteur d'événements dans le conteneur, les services tournent de la 
 idées ; ses idées, les mises à jour et réponses qu'il a écrites et les consultations qu'il a ouvertes ou fermées vont
 au remplaçant, `deleted-member` par défaut. Elle rend le nombre de valeurs qui ont changé de mains.
 
-`IdeasMaintenance::export('member-9')` donne les idées que le membre a écrites et celles qu'il appuie.
+`IdeasMaintenance::export('member-9')` donne les idées que le membre a écrites, celles qu'il appuie, et les changements
+de statut et réponses qu'il a écrits comme modérateur, chacun avec l'identifiant de son idée. Elle donne aussi les
+consultations qu'il a ouvertes ou fermées, avec la question.
 
 Avec phil/privacy-bundle installé, `IdeasPrivacy` fait les deux pour le module `ideas` d'une demande d'accès ou
 d'effacement, la personne concernée étant le membre, et rapporte les appuis retirés et les auteurs donnés au remplaçant.
-L'export laisse de côté les mises à jour et les réponses écrites pour l'équipe d'un tableau. Une personne qui ne peut
-pas être un membre, une adresse courriel par exemple, n'a rien ici.
+Une personne qui ne peut pas être un membre, une adresse courriel par exemple, n'a rien ici.

@@ -13,7 +13,7 @@ Every public type of the package, with its role. The services marked public can 
 | `Application\Merges` | Public. Merges a duplicate into the idea it repeats. |
 | `Application\IdeaPages` | Public. The lists of a board and its roadmap. |
 | `Application\Consultations` | Public, when consultations are on. Opens, closes and closes when due the consultations. |
-| `Application\IdeasMaintenance` | Public. Hot keys, forgetting an erased member. |
+| `Application\IdeasMaintenance` | Public. Hot keys, the export of a member, forgetting an erased member. |
 | `Application\IdeaBox` | Internal. What the services share: lookups, rights, counts, threshold, Hot keys. |
 | `Infrastructure\Console\MaintainCommand` | The command `phil:ideas:maintain`, with symfony/console. |
 

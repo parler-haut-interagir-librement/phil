@@ -163,9 +163,10 @@ Without an event dispatcher in the container, the services run the same and disp
 their ideas again; their ideas, the updates and responses they wrote and the consultations they opened or closed go to
 the stand-in, `deleted-member` by default. It returns how many values changed hands.
 
-`IdeasMaintenance::export('member-9')` gives the ideas the member wrote and the ideas they support.
+`IdeasMaintenance::export('member-9')` gives the ideas the member wrote, the ideas they support, and the changes of
+status and responses they wrote as a moderator, each with the identifier of its idea. It also gives the consultations
+they opened or closed, with the question.
 
 With phil/privacy-bundle installed, `IdeasPrivacy` does both for the module `ideas` of an access or erasure request, the
-data subject being the member, and reports the supports deleted and the authors handed to the stand-in. The export
-leaves out the updates and the responses they wrote for the team of a board. A subject that cannot be a member, such as
-an email address, has nothing here.
+data subject being the member, and reports the supports deleted and the authors handed to the stand-in. A subject
+that cannot be a member, such as an email address, has nothing here.

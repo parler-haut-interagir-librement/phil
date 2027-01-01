@@ -233,6 +233,24 @@ final class InMemoryIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function updatesBy(string $author, int $limit, ?string $after = null): array
+    {
+        $updates = array_filter($this->updates, static fn (IdeaUpdate $update): bool => $update->author() === $author && $update->id() > ($after ?? ''));
+        usort($updates, static fn (IdeaUpdate $a, IdeaUpdate $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($updates, 0, $limit);
+    }
+
+    #[Override]
+    public function consultationsBy(string $member, int $limit, ?string $after = null): array
+    {
+        $consultations = array_filter($this->consultations, static fn (Consultation $consultation): bool => \in_array($member, [$consultation->openedBy(), $consultation->closedBy()], true) && $consultation->id() > ($after ?? ''));
+        usort($consultations, static fn (Consultation $a, Consultation $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($consultations, 0, $limit);
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         foreach ($supports as $support) {

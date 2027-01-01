@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a046a0a9cdc21aa882ba1a749c211a91b0baefde84129b2abcd63e04a3bfa37b -->
+<!-- phil-dev source-sha256=1f894af4b41bce1ab1db7f6a996a704176b00893cfb6dbec32fad3f614b0f191 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,8 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
-- **Rupture** : `IdeaRepositoryInterface` gagne `change()` : un magasin à vous l'implémente.
+- **Rupture** : `IdeaRepositoryInterface` gagne `change()`, `updatesBy()` et `consultationsBy()` : un magasin à vous
+  les implémente.
 - Les dépendances de développement prennent `phil/poll-bundle` 0.6, sa dernière version de sécurité, et aucune
   antérieure.
 - Refuse `phil/poll-bundle` avant la 0.6, sa dernière version de sécurité, quand il est installé.
@@ -27,6 +28,9 @@ La prochaine version est la 0.5.0-alpha.
 - Le bouton d'appui dit son compte dans son nom accessible, avant ce qu'il fait : la commande vocale ne le trouvait pas
   par le texte montré, et un lecteur d'écran ne disait jamais le compte. Une copie de `support.html.twig` dans
   l'application reprend le changement.
+- L'export d'un membre donne les changements de statut et les réponses qu'il a écrits comme modérateur, sous `updates`,
+  les consultations qu'il a ouvertes ou fermées, avec la question, sous `consultations`, et l'identifiant de chaque idée
+  écrite ou appuyée.
 
 ## 0.4.0-alpha - 2026-12-29
 

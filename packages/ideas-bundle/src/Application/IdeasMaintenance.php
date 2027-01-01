@@ -60,9 +60,10 @@ final readonly class IdeasMaintenance
     }
 
     /**
-     * What the ideas hold about a member, for an access request: the ideas they wrote and the ideas they support.
+     * What the ideas hold about a member, for an access request: the ideas they wrote, the ideas they support, and, as a
+     * moderator, the changes of status and responses they wrote and the consultations they opened or closed.
      *
-     * @return array{ideas: list<array<string, mixed>>, supports: list<array<string, mixed>>}
+     * @return array{ideas: list<array<string, mixed>>, supports: list<array<string, mixed>>, updates: list<array<string, mixed>>, consultations: list<array<string, mixed>>}
      */
     public function export(string $member): array
     {
@@ -70,12 +71,15 @@ final readonly class IdeasMaintenance
         $repository = $this->box->repository;
         $ideas = [];
         $supports = [];
+        $updates = [];
+        $consultations = [];
         $after = null;
 
         while ([] !== $page = $repository->ideasBy($member, self::MAX_BATCH, $after)) {
             foreach ($page as $idea) {
                 $after = $idea->id();
                 $ideas[] = [
+                    'id' => $after,
                     'board' => $idea->board(),
                     'title' => $idea->title(),
                     'body' => $idea->body(),
@@ -93,6 +97,7 @@ final readonly class IdeasMaintenance
                 $after = $support->ideaId();
                 $supports[] = [
                     'board' => $support->board(),
+                    'idea_id' => $after,
                     'idea' => $repository->find($after)?->title(),
                     'active' => $support->isActive(),
                     'created_at' => $support->createdAt()->format(\DATE_ATOM),
@@ -100,7 +105,42 @@ final readonly class IdeasMaintenance
             }
         }
 
-        return ['ideas' => $ideas, 'supports' => $supports];
+        $after = null;
+
+        while ([] !== $page = $repository->updatesBy($member, self::MAX_BATCH, $after)) {
+            foreach ($page as $update) {
+                $after = $update->id();
+                $updates[] = [
+                    'id' => $after,
+                    'idea_id' => $update->ideaId(),
+                    'idea' => $repository->find($update->ideaId())?->title(),
+                    'from' => $update->from()?->value,
+                    'to' => $update->to()?->value,
+                    'text' => $update->text(),
+                    'created_at' => $update->createdAt()->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        $after = null;
+
+        while ([] !== $page = $repository->consultationsBy($member, self::MAX_BATCH, $after)) {
+            foreach ($page as $consultation) {
+                $after = $consultation->id();
+                $consultations[] = [
+                    'id' => $after,
+                    'board' => $consultation->board(),
+                    'question' => $consultation->question(),
+                    'opened' => $consultation->openedBy() === $member,
+                    'closed' => $consultation->closedBy() === $member,
+                    'opened_at' => $consultation->openedAt()->format(\DATE_ATOM),
+                    'closes_at' => $consultation->closesAt()?->format(\DATE_ATOM),
+                    'closed_at' => $consultation->closedAt()?->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        return ['ideas' => $ideas, 'supports' => $supports, 'updates' => $updates, 'consultations' => $consultations];
     }
 
     /**

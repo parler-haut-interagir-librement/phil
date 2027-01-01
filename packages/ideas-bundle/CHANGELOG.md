@@ -12,7 +12,8 @@ The next version is 0.5.0-alpha.
 
 ### Changed
 
-- **Break**: `IdeaRepositoryInterface` gains `change()`: a store of your own implements it.
+- **Break**: `IdeaRepositoryInterface` gains `change()`, `updatesBy()` and `consultationsBy()`: a store of your own
+  implements them.
 - The development requirements take `phil/poll-bundle` 0.6, its latest security release, and no earlier one.
 - Refuses `phil/poll-bundle` before 0.6, its latest security release, when installed.
 
@@ -25,6 +26,9 @@ The next version is 0.5.0-alpha.
 - The support button says its count in its accessible name, before what it does: voice control did not find it by the
   text it shows, and a screen reader never said the count. A copy of `support.html.twig` in the application takes the
   change.
+- The export of a member gives the changes of status and the responses they wrote as a moderator, under `updates`, the
+  consultations they opened or closed, with the question, under `consultations`, and the identifier of each idea,
+  written or supported.
 
 ## 0.4.0-alpha - 2026-12-29
 

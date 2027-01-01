@@ -20,10 +20,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
  * The ideas' part of an access or erasure request, the data subject being the member. The export gives the ideas they
- * wrote and those they support. The erasure: their supports are deleted and the counts
- * read again; their ideas, status changes, responses and consultations stay on the board, given to the stand-in. A
- * subject that cannot be a member — an email address, an empty string — has nothing here. Run twice, it reports the
- * same.
+ * wrote, those they support, and their status changes, responses and consultations as a moderator. The erasure: their
+ * supports are deleted and the counts read again; the rest stays on the board, given to the stand-in. A subject that
+ * cannot be a member — an email address, an empty string — has nothing here. Run twice, it reports the same.
  */
 final readonly class IdeasPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
