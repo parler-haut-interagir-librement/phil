@@ -67,7 +67,7 @@
     "conflict": {
         "phil/backup-bundle": "<0.3",
         "phil/markup": "<0.6",
-        "phil/terms-bundle": "<0.7",
+        "phil/terms-bundle": "<0.7.1",
         "symfony/cache": "<8.2.2"
     },
     "suggest": {

@@ -93,7 +93,7 @@ final class PhilTermsBundle extends AbstractBundle
                     ->info('Sends a signed-in member who has a version to accept to the acceptance page; an API is answered 403.')
                     ->canBeDisabled()
                     ->children()
-                        ->arrayNode('exempt_routes')->info("Routes the gate lets through, on top of the bundle's own and of the sign-in of phil/identity-provider-bundle.")->scalarPrototype()->cannotBeEmpty()->end()->end()
+                        ->arrayNode('exempt_routes')->info("Routes the gate lets through, on top of the bundle's own, those of the sign-in of phil/identity-provider-bundle and the pages of phil/privacy-bundle.")->scalarPrototype()->cannotBeEmpty()->end()->end()
                         ->arrayNode('exempt_paths')->info('Prefixes of paths the gate lets through.')->scalarPrototype()->cannotBeEmpty()->end()->defaultValue(['/_wdt', '/_profiler', '/_error'])->end()
                         ->arrayNode('api_paths')->info('Prefixes of the paths answered with a problem in JSON rather than sent to the page.')->scalarPrototype()->cannotBeEmpty()->end()->end()
                         ->scalarNode('problem_type')->info('The "type" URI of the problem an API is answered with.')->defaultValue('about:blank')->cannotBeEmpty()->end()

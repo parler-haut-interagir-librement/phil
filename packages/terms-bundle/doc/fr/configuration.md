@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=105c60d26e3adcb72c75221d6260a93a9594d5c031cfc9a6943bf46f4b17c590 -->
+<!-- phil-dev source-sha256=114435791b088d99c5ff5e8c0c6d219abe9310fa760a59acc913a534363a6446 -->
 # Configuration
 
 Chaque option de `phil_terms`, avec sa valeur par défaut :
@@ -49,7 +49,8 @@ phil_terms:
     # Sends a signed-in member who has a version to accept to the acceptance page.
     gate:
         enabled: true
-        exempt_routes: []            # on top of phil_terms_* and the sign-in of phil/identity-provider-bundle
+        exempt_routes: []            # on top of phil_terms_*, the sign-in of phil/identity-provider-bundle and the
+                                     # pages of phil/privacy-bundle
         exempt_paths: ['/_wdt', '/_profiler', '/_error']
         api_paths: []                # answered 403 with a problem in JSON, such as /api/
         problem_type: about:blank    # the "type" URI of that problem
@@ -103,7 +104,7 @@ l'identifiant stable du membre : aucune adresse n'est ainsi conservée avec une 
 
 ```php
 final readonly class MemberId implements MemberResolver
-{
+    {
     public function __construct(private Security $security) {}
 
     public function current(): ?string
@@ -111,6 +112,6 @@ final readonly class MemberId implements MemberResolver
         $user = $this->security->getUser();
 
         return $user instanceof Member ? (string) $user->id : null;
-    }
+}
 }
 ```

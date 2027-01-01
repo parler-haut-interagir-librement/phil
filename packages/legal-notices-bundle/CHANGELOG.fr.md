@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4152b4e5e85fdd9e5903e8f4086dcfa41370ff96dc3baf16ed010524d4089b72 -->
+<!-- phil-dev source-sha256=1785c6184090db6fffcf0617128db97320fbc88690eadefe5c4a71719cdd2ef7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,6 +45,11 @@ conteneur ne se construit plus. Si votre application remplace `document.html.twi
 - Le HTML d'un corps est gardé dans le cache système jusqu'au prochain `cache:clear` : il était converti et purifié à
   chaque page montrée, plus de 50 ms pour 50 Kio. Exige `symfony/cache-contracts` ; refuse `symfony/cache` avant
   la 8.2.2, dont les versions de sécurité corrigent les avis sur les versions antérieures.
+
+### Sécurité
+
+- Refuse `phil/terms-bundle` avant la 0.7.1-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.5-alpha - 2026-12-29
 

@@ -47,6 +47,7 @@ use Phil\TermsBundle\Infrastructure\Notifications\NotificationsNotifier;
 use Phil\TermsBundle\Infrastructure\Notifications\OutstandingAudience;
 use Phil\TermsBundle\Infrastructure\Privacy\AcceptancesPrivacy;
 use Phil\TermsBundle\Infrastructure\Scheduler\TermsSchedule;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Phil\TermsBundle\Infrastructure\Security\TokenMemberResolver;
 use Phil\TermsBundle\Infrastructure\Text\PolicyTextRenderer;
 use Phil\TermsBundle\Infrastructure\Twig\KitComponents;
@@ -297,8 +298,9 @@ final class TermsServices
             new Reference('router'),
             $config['pages']['layout'],
         ]);
+        $container->register(Impersonation::class, Impersonation::class)->setArguments([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(AcceptanceController::class, AcceptanceController::class)
-            ->setArguments([new Reference(Pages::class), new Reference(AcceptanceChecker::class), new Reference(Terms::class), new Reference(MemberResolver::class), new Reference(PolicyTexts::class), $clock, $config['default_locale']])
+            ->setArguments([new Reference(Pages::class), new Reference(AcceptanceChecker::class), new Reference(Terms::class), new Reference(MemberResolver::class), new Reference(PolicyTexts::class), $clock, $config['default_locale'], new Reference(Impersonation::class)])
             ->setPublic(true)
             ->addTag('controller.service_arguments');
         $container->register(PolicyController::class, PolicyController::class)
@@ -321,6 +323,7 @@ final class TermsServices
                     $gate['api_paths'],
                     $gate['problem_type'],
                     new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    new Reference(Impersonation::class),
                 ])
                 ->addTag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => AcceptanceGate::PRIORITY]);
         }

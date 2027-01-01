@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79e57f4052a58a73ac289bd7ba0105074a2de205e72dc7de85a445776bf3bdcc -->
+<!-- phil-dev source-sha256=b4169819cc0c4966708b4164a432048f53471ae86556c42e2b9568e5af183583 -->
 # Acceptation
 
 ## Ce qu'un membre doit accepter
@@ -31,7 +31,14 @@ Une requête est celle d'une API quand son chemin se trouve sous l'un des `gate.
 que son premier type acceptable est JSON. La réponse porte `Vary: Accept`, pour qu'un cache garde les deux formes à
 part. Un visiteur, une sous-requête, les routes du bundle lui-même (`phil_terms_*`), les `gate.exempt_routes` et les
 chemins sous `gate.exempt_paths` passent : les ressources statiques de la page et une vérification de santé y ont leur
-place. La déconnexion du pare-feu passe sans réglage, car le pare-feu répond avant la porte.
+place. Les pages de `phil/privacy-bundle` passent aussi, sans réglage (`AcceptanceGate::PRIVACY_ROUTES`) : qui refuse
+une nouvelle version peut encore emporter ses données et demander leur effacement. Si votre site supprime un compte par
+une page à lui, inscrivez sa route dans `gate.exempt_routes`. La déconnexion du pare-feu passe sans réglage, car le
+pare-feu répond avant la porte.
+
+Un administrateur qui agit à la place d'un membre, avec le `switch_user` du pare-feu, passe aussi, et la page
+d'acceptation lui est refusée : une acceptation engage la personne qui la donne. Votre code qui appelle
+`Terms::accept()` vérifie la même chose.
 
 Chaque requête lit une fois les versions de chaque politique, puis pose au stockage une question par politique requise,
 sur l'index du membre, de la politique et de la version.
@@ -63,9 +70,11 @@ Il en va de même pour un autre paquet de deuxième facteur, dont le défi et le
 `phil_terms_accept` affiche le texte de chaque version à accepter, chacune avec sa propre case à cocher, jamais cochée
 d'avance, et un lien permanent vers la version. Le formulaire n'est accepté que si chaque case est cochée pour la
 version affichée : une version publiée entre-temps est affichée de nouveau, avec un `422`, plutôt que considérée comme
-acceptée. Chaque acceptation est conservée avec le canal `form`, puis le membre retourne à `target` — un chemin du site
-seulement, `/` pour tout le reste. Un visiteur est refusé. Le formulaire porte un jeton CSRF d'identifiant
-`phil_terms` ; un formulaire sans jeton valide est refusé avec un `400`.
+acceptée. Les textes le sont aussi quand la langue du site a changé depuis l'affichage de la page, pour que la preuve
+nomme le texte qui a été lu : une copie d'`accept.html.twig` garde le champ caché `locale`. Chaque acceptation est
+conservée avec le canal `form`, puis le membre retourne à `target` — un chemin du site seulement, `/` pour tout le
+reste. Un visiteur est refusé. Le formulaire porte un jeton CSRF d'identifiant `phil_terms` ; un formulaire sans jeton
+valide est refusé avec un `400`.
 
 ## Le formulaire d'inscription
 

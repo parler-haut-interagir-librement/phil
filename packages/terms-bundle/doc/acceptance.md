@@ -28,8 +28,13 @@ acceptance is older than its days. `AcceptanceChecker::pending()` gives those ve
 A request is an API's when its path is under one of `gate.api_paths`, its format is JSON, or its first acceptable type
 is JSON. The answer carries `Vary: Accept`, so that a cache keeps the two forms apart. A visitor, a sub-request, the
 bundle's own routes (`phil_terms_*`), `gate.exempt_routes` and the paths under `gate.exempt_paths` pass: the assets of
-the page and a health check belong there. The logout of the firewall passes without a setting, since the firewall
-answers before the gate.
+the page and a health check belong there. So do, without a setting, the pages of `phil/privacy-bundle`
+(`AcceptanceGate::PRIVACY_ROUTES`): whoever refuses a new version can still take their data away and ask for their
+erasure. If your site deletes an account by a page of its own, list its route in `gate.exempt_routes`. The logout of the
+firewall passes without a setting, since the firewall answers before the gate.
+
+An administrator who acts as a member, with the `switch_user` of the firewall, passes too, and the acceptance page is
+denied to them: an acceptance binds the person who gives it. Code of yours that calls `Terms::accept()` checks the same.
 
 Each request reads the versions of each policy once, then asks the store one question per required policy, on the
 index of the member, the policy and the version.
@@ -57,11 +62,13 @@ The same goes for another package of second factor, whose challenge and code are
 
 ## The acceptance page
 
-`phil_terms_accept` shows the text of each version to accept, each with its own checkbox, never ticked in advance, and
-a permanent link to the version. The form is taken only when every box is ticked for the version shown: a version
-published meanwhile is shown again, with a `422`, rather than taken as accepted. Each acceptance is kept with the
-channel `form`, then the member goes back to `target` — a path of the site only, `/` for anything else. A visitor is
-denied. The form carries a CSRF token of id `phil_terms`; a form without a valid one is refused with a `400`.
+`phil_terms_accept` shows the text of each version to accept, each with its own checkbox, never ticked in advance, and a
+permanent link to the version. The form is taken only when every box is ticked for the version shown: a version
+published meanwhile is shown again, with a `422`, rather than taken as accepted. So are the texts when the language of
+the site changed since the page was shown, so that the proof names the text that was read: a copy of `accept.html.twig`
+keeps the hidden field `locale`. Each acceptance is kept with the channel `form`, then the member goes back to `target`
+— a path of the site only, `/` for anything else. A visitor is denied. The form carries a CSRF token of id `phil_terms`;
+a form without a valid one is refused with a `400`.
 
 ## The signup form
 

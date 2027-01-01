@@ -42,6 +42,11 @@ the link that replaces the sections of today under an old policy.
   page shown, more than 50 ms for 50 KiB. Requires `symfony/cache-contracts`; refuses `symfony/cache` before 8.2.2,
   whose security releases fix the advisories on the earlier versions.
 
+### Security
+
+- Refuses `phil/terms-bundle` before 0.7.1-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.2.5-alpha - 2026-12-29
 
 ### Security

@@ -7,6 +7,7 @@ namespace Phil\TermsBundle\Infrastructure\Http;
 use Phil\TermsBundle\Application\AcceptanceChecker;
 use Phil\TermsBundle\Application\Contract\MemberResolver;
 use Phil\TermsBundle\Domain\ValueObject\PolicyVersion;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -21,8 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * acceptance page, with the address to come back to when it can be asked for again; an API is answered `403` with an
  * RFC 9457 problem as `application/problem+json`, which lists the versions to accept.
  *
- * A visitor, a sub-request, the bundle's own routes, those of a sign-in under way, the exempt routes and the paths
- * under an exempt prefix pass. A request is an API's when its path is under an API prefix, its format is JSON, or its
+ * A visitor, an administrator who acts as the member, a sub-request, the bundle's own routes, those of a sign-in under
+ * way, the pages of phil/privacy-bundle, the exempt routes and the paths under an exempt prefix pass. A request is an API's when its path is under an API prefix, its format is JSON, or its
  * first acceptable type is JSON.
  */
 final readonly class AcceptanceGate
@@ -47,6 +48,24 @@ final readonly class AcceptanceGate
         'phil_identity_provider_oidc_end_session',
     ];
 
+    /**
+     * The routes of phil/privacy-bundle, by their exact names: whoever refuses the terms still chooses their cookies,
+     * takes their data away and asks for their erasure.
+     */
+    public const array PRIVACY_ROUTES = [
+        'phil_privacy_consent',
+        'phil_privacy_consent_decide',
+        'phil_privacy_cookies',
+        'phil_privacy_preferences',
+        'phil_privacy_email_tracking',
+        'phil_privacy_export',
+        'phil_privacy_erasure',
+        'phil_privacy_erasure_cancel',
+        'phil_privacy_erasure_progress',
+        'phil_privacy_guest_request',
+        'phil_privacy_guest_confirm',
+    ];
+
     public const string TITLE = 'Terms to accept';
 
     public const string DETAIL = 'A version of the terms awaits your acceptance.';
@@ -66,6 +85,7 @@ final readonly class AcceptanceGate
         private array $apiPaths = [],
         private string $problemType = 'about:blank',
         private ?TranslatorInterface $translator = null,
+        private Impersonation $impersonation = new Impersonation(),
     ) {
     }
 
@@ -73,7 +93,7 @@ final readonly class AcceptanceGate
     {
         $request = $event->getRequest();
 
-        if (!$event->isMainRequest() || $this->isExempt($request)) {
+        if (!$event->isMainRequest() || $this->isExempt($request) || $this->impersonation->isActive()) {
             return;
         }
 
@@ -95,7 +115,7 @@ final readonly class AcceptanceGate
     {
         $route = $request->attributes->get('_route');
 
-        if (\is_string($route) && (str_starts_with($route, self::ROUTE_PREFIX) || \in_array($route, [...self::SIGN_IN_ROUTES, ...$this->exemptRoutes], true))) {
+        if (\is_string($route) && (str_starts_with($route, self::ROUTE_PREFIX) || \in_array($route, [...self::SIGN_IN_ROUTES, ...self::PRIVACY_ROUTES, ...$this->exemptRoutes], true))) {
             return true;
         }
 

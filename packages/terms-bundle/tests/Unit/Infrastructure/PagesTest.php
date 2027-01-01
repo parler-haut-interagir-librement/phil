@@ -12,12 +12,15 @@ use Phil\TermsBundle\Domain\ValueObject\PolicyVersion;
 use Phil\TermsBundle\Infrastructure\Http\AcceptanceController;
 use Phil\TermsBundle\Infrastructure\Http\Pages;
 use Phil\TermsBundle\Infrastructure\Http\PolicyController;
+use Phil\TermsBundle\Infrastructure\Security\Impersonation;
 use Phil\TermsBundle\Infrastructure\Text\PolicyTextRenderer;
 use Phil\TermsBundle\PhilTermsBundle;
 use Phil\TermsBundle\Tests\Unit\Fixture\FixedMember;
+use Phil\TermsBundle\Tests\Unit\Fixture\Impersonated;
 use Phil\TermsBundle\Tests\Unit\Fixture\Kit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -81,6 +84,57 @@ final class PagesTest extends TestCase
         $this->acceptance($kit)->accept($request);
 
         self::assertSame([['fr', hash('sha256', '<p>Conditions</p>')], ['en', hash('sha256', '<p>Privacy</p>')]], array_map(static fn (Acceptance $acceptance): array => [$acceptance->locale, $acceptance->textSha256], $kit->acceptances->acceptances));
+    }
+
+    /**
+     * The language may change between the page and its form: another tab, another `Accept-Language`.
+     */
+    public function testTheTextsAreShownAgainInTheLanguageTheSiteChangedTo(): void
+    {
+        $kit = new Kit();
+        $kit->terms->publish('terms', ['en' => 'Terms', 'fr' => 'Conditions']);
+        $kit->terms->publish('privacy', ['en' => 'Privacy']);
+
+        $shown = Request::create('/accept');
+        $shown->setLocale('fr');
+        self::assertStringContainsString('<input type="hidden" name="locale" value="fr">', (string) $this->acceptance($kit)->accept($shown)->getContent());
+
+        $changed = $this->acceptance($kit)->accept($kit->post('/accept', ['locale' => 'fr', 'accept' => ['terms' => '1', 'privacy' => '1']]));
+        $html = (string) $changed->getContent();
+        self::assertSame(422, $changed->getStatusCode());
+        self::assertSame([], $kit->acceptances->acceptances);
+        self::assertStringContainsString('<strong>The language of the page has changed: read the texts again before you accept them.</strong>', $html);
+        self::assertStringNotContainsString('Tick the box of each version', $html);
+        self::assertStringContainsString('<p>Terms</p>', $html);
+        self::assertStringContainsString('<input type="hidden" name="locale" value="en">', $html);
+
+        $accepted = $this->acceptance($kit)->accept($kit->post('/accept', ['locale' => 'en', 'accept' => ['terms' => '1', 'privacy' => '1']]));
+        self::assertSame(303, $accepted->getStatusCode());
+        self::assertSame('en', $kit->acceptances->ofMember('42')[0]->locale);
+    }
+
+    public function testALanguageThatShowsTheSameTextsChangesNothing(): void
+    {
+        $kit = new Kit();
+        $kit->terms->publish('terms', ['en' => 'Terms', 'fr' => 'Conditions']);
+
+        self::assertSame(303, $this->acceptance($kit)->accept($kit->post('/accept', ['locale' => 'de', 'accept' => ['terms' => '1']]))->getStatusCode());
+    }
+
+    #[TestWith(['GET'])]
+    #[TestWith(['POST'])]
+    public function testNobodyAcceptsInThePlaceOfAMember(string $method): void
+    {
+        $kit = $this->kit();
+        $request = 'GET' === $method ? Request::create('/accept') : $kit->post('/accept', ['accept' => ['terms' => '1', 'privacy' => '2']]);
+
+        try {
+            $this->acceptance($kit, impersonation: Impersonated::active())->accept($request);
+            self::fail('An administrator accepts as the member.');
+        } catch (AccessDeniedException $accessDeniedException) {
+            self::assertSame('Nobody accepts the terms in the place of a member.', $accessDeniedException->getMessage());
+            self::assertSame([], $kit->acceptances->acceptances);
+        }
     }
 
     /**
@@ -338,9 +392,9 @@ final class PagesTest extends TestCase
         return $kit;
     }
 
-    private function acceptance(Kit $kit, ?string $member = '42'): AcceptanceController
+    private function acceptance(Kit $kit, ?string $member = '42', Impersonation $impersonation = new Impersonation()): AcceptanceController
     {
-        return new AcceptanceController($kit->pages(), $kit->checker, $kit->terms, new FixedMember($member), $kit->texts, $kit->clock, 'en');
+        return new AcceptanceController($kit->pages(), $kit->checker, $kit->terms, new FixedMember($member), $kit->texts, $kit->clock, 'en', $impersonation);
     }
 
     private function policies(Kit $kit): PolicyController
