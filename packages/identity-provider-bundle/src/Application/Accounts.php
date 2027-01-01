@@ -200,10 +200,14 @@ final readonly class Accounts
     }
 
     /**
+     * Journals `AccountRenamed`, without the name, when it is another one.
+     *
      * @throws Refused when the name is longer than 100 characters, or holds a control character or a line break
      */
     public function rename(Account $account, ?string $displayName): void
     {
+        $former = $account->displayName();
+
         try {
             $account->rename($displayName);
         } catch (InvalidValue) {
@@ -211,6 +215,10 @@ final readonly class Accounts
         }
 
         $this->accounts->save($account);
+
+        if ($account->displayName() !== $former) {
+            $this->journal->record(IdentityEventType::AccountRenamed, $account->id());
+        }
     }
 
     /**

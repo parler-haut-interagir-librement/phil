@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52dbcef9a90b6169cd6b260218d9729c701f339965a99b9dbee72decd23bdcc8 -->
+<!-- phil-dev source-sha256=b0e98845d365ccf04a36da819de60eaeaa93289a78d110f3f1edbaf8356f9f2c -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -423,3 +423,17 @@ courriels.
 `/account` montre le nom, l'adresse et si elle est vérifiée, l'adresse qui attend son lien s'il y en a une, les
 formulaires qui les changent ainsi que le mot de passe, et des liens vers les pages des modules activés. Changer l'adresse ou le mot de passe exige une preuve récente de
 la méthode la plus forte du compte : voir [Réauthentification](step-up.md).
+
+Un nom qui en devient un autre journalise `identity.account.renamed` et distribue son `IdentityEvent`, qui ne porte jamais
+le nom. Une application qui en garde une copie, dans un index de recherche ou dans un autre site, lit le nouveau dans le
+compte :
+
+```php
+#[AsEventListener]
+public function onIdentityEvent(IdentityEvent $event): void
+{
+    if (IdentityEventType::AccountRenamed === $event->type && null !== $event->accountId) {
+        $this->members->rename($event->accountId, $this->accounts->get($event->accountId)?->displayName());
+    }
+}
+```

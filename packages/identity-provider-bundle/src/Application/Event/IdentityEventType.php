@@ -16,6 +16,7 @@ enum IdentityEventType: string
     case EmailVerified = 'identity.account.email_verified';
     case EmailChangeRequested = 'identity.account.email_change_requested';
     case EmailChanged = 'identity.account.email_changed';
+    case AccountRenamed = 'identity.account.renamed';
     case AccountErased = 'identity.account.erased';
     case AccountStateChanged = 'identity.account.state_changed';
     case UnprovenMethodsRemoved = 'identity.account.unproven_methods_removed';
@@ -66,7 +67,7 @@ enum IdentityEventType: string
             self::PasskeyAdded, self::PasskeyRemoved, self::TotpEnabled, self::TotpDisabled, self::PhoneVerified,
             self::PhoneRemoved, self::IdentityLinked, self::IdentityUnlinked => ActivityKind::Device,
             self::AccountRegistered, self::RegistrationForKnownEmail, self::EmailChangeRequested, self::EmailChanged,
-            self::AccountStateChanged, self::AddressSet, self::AddressRemoved, self::LinksRevoked, self::PasswordChanged,
+            self::AccountRenamed, self::AccountStateChanged, self::AddressSet, self::AddressRemoved, self::LinksRevoked, self::PasswordChanged,
             self::PasswordResetRequested, self::PasswordReset, self::RecoveryCodesGenerated, self::ConsentGranted,
             self::ConsentWithdrawn, self::UnprovenMethodsRemoved => ActivityKind::Change,
             self::EmailVerified, self::AddressVerified, self::AccountErased, self::TokensIssued, self::TokenRevoked,

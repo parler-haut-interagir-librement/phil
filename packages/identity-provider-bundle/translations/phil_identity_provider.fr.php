@@ -147,6 +147,7 @@ return [
     'activity.identity.account.registration_for_known_email' => 'Inscription tentée avec votre adresse',
     'activity.identity.account.email_change_requested' => 'Changement d’adresse demandé',
     'activity.identity.account.email_changed' => 'Adresse changée',
+    'activity.identity.account.renamed' => 'Nom changé',
     'activity.identity.account.state_changed' => 'État du compte changé',
     'activity.identity.account.unproven_methods_removed' => 'Moyens de connexion ajoutés avant la vérification de l’adresse retirés',
     'activity.identity.address.set' => 'Adresse ajoutée',

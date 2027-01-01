@@ -271,6 +271,26 @@ final class AccountsTest extends TestCase
         $accounts->rename($account, str_repeat('n', 101));
     }
 
+    public function testANewNameIsToldWithoutTheNameAndTheSameOneIsNot(): void
+    {
+        $services = new Services();
+        $account = $services->account();
+        $renamed = [IdentityEventType::AccountRenamed->value, $account->id(), []];
+        $services->accounts()->rename($account, 'Ada L.');
+        self::assertSame($renamed, $services->audit->last());
+
+        $services->accounts()->rename($account, ' Ada L. ');
+        $services->accounts()->rename($account, null);
+        $services->accounts()->rename($account, '');
+
+        try {
+            $services->accounts()->rename($account, str_repeat('n', 101));
+            self::fail('A name too long was kept.');
+        } catch (Refused) {
+            self::assertCount(2, array_keys($services->audit->actions(), IdentityEventType::AccountRenamed->value, true));
+        }
+    }
+
     public function testThePassword(): void
     {
         $services = new Services();

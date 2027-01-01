@@ -147,6 +147,7 @@ return [
     'activity.identity.account.registration_for_known_email' => 'Registration attempted with your address',
     'activity.identity.account.email_change_requested' => 'Change of address asked',
     'activity.identity.account.email_changed' => 'Address changed',
+    'activity.identity.account.renamed' => 'Name changed',
     'activity.identity.account.state_changed' => 'Account state changed',
     'activity.identity.account.unproven_methods_removed' => 'Sign-in methods added before the address was verified removed',
     'activity.identity.address.set' => 'Address added',
