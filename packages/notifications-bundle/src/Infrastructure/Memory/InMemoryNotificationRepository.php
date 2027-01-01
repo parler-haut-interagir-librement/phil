@@ -94,6 +94,19 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     }
 
     #[Override]
+    public function delete(string $recipient, string $id): bool
+    {
+        if (!$this->find($recipient, $id) instanceof Notification) {
+            return false;
+        }
+
+        unset($this->notifications[$id]);
+        $this->digested = array_diff($this->digested, [$id]);
+
+        return true;
+    }
+
+    #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
         $pending = $this->awaitingOf($recipient, $since, $types);

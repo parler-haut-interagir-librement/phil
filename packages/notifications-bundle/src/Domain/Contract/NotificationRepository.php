@@ -51,6 +51,13 @@ interface NotificationRepository
     public function archive(string $recipient, string $id): bool;
 
     /**
+     * Deletes a notification for good, whatever its state: no centre nor digest shows it again.
+     *
+     * @return bool whether the notification was there
+     */
+    public function delete(string $recipient, string $id): bool;
+
+    /**
      * The unread notifications of a recipient the digest has not sent yet, changed since a moment, oldest first.
      *
      * @param positive-int  $limit

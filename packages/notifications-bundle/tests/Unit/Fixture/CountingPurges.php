@@ -72,6 +72,12 @@ final class CountingPurges implements NotificationRepository
     }
 
     #[Override]
+    public function delete(string $recipient, string $id): bool
+    {
+        return $this->inner->delete($recipient, $id);
+    }
+
+    #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
         $undigested = $this->inner->undigested($recipient, $since, $limit, $types);

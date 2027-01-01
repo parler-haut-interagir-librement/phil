@@ -15,6 +15,8 @@ The next version is 0.10.0-alpha.
 - `DeliveryGuard`: a service of the application or of a bundle says whether a queued notification still holds when it is
   delivered. A refused one ends as `DeliveryStatus::Withdrawn`, with nothing kept nor sent; a `match` over the statuses
   needs that case.
+- `NotificationRepository::delete()` removes one notification of a recipient for good and returns whether it was there:
+  for an application whose centre lets its members throw a notification away. A store of the application's adds it.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86c76fdff8b939976c044e447772c8c58d073991b382ab64dbb3139cdc14feff -->
+<!-- phil-dev source-sha256=b2be9dc62f8258ff24ceefadf88c518b657b397dc35f867a89147d4bf982e1b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.10.0-alpha.
 - `DeliveryGuard` : un service de l'application ou d'un bundle dit si une notification en file tient encore à sa
   livraison. Une notification refusée finit en `DeliveryStatus::Withdrawn`, sans que rien soit gardé ni envoyé ; un
   `match` sur les statuts doit prévoir ce cas.
+- `NotificationRepository::delete()` retire pour de bon une notification d'un destinataire et dit si elle était là : pour
+  une application dont le centre laisse ses membres jeter une notification. Un stockage de l'application l'ajoute.
 
 ### Sécurité
 
