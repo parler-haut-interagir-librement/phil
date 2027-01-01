@@ -1,14 +1,14 @@
-<!-- phil-dev source-sha256=71f97ac6481ddcfbe3ac61a58d862b8361a70f20c279cf52fa679a2d75ca1127 -->
+<!-- phil-dev source-sha256=f6f3d56b52d62651c08fe1913c8942f49ce75e252a45d7f3adc36eba6e233282 -->
 # Twig
 
 | Fonction | Donne |
 |---|---|
-| `menu(name)` | Le `Menu`, construit, décoré et marqué pour la requête |
+| `menu(name)` | Le `Menu`, construit, décoré et marqué pour la page |
 | `menu_breadcrumb(name)` | Les éléments du sommet jusqu'à l'élément courant |
 | `menu_breadcrumb_schema(name)` | Le fil d'Ariane sous forme de `BreadcrumbList` de schema.org |
 
-Un menu est construit et décoré une seule fois par requête et par nom : une page qui affiche la liste, le fil d'Ariane
-et son JSON-LD exécute le constructeur et chaque décorateur une seule fois.
+Un menu est construit et décoré une seule fois par page et par nom, fragments rendus en ligne compris : une page qui
+affiche la liste, le fil d'Ariane et son JSON-LD exécute le constructeur et chaque décorateur une seule fois.
 
 ## Les gabarits
 

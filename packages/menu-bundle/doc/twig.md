@@ -2,12 +2,12 @@
 
 | Function | Gives |
 |---|---|
-| `menu(name)` | The `Menu`, built, decorated and marked for the request |
+| `menu(name)` | The `Menu`, built, decorated and marked for the page |
 | `menu_breadcrumb(name)` | The items from the top to the current one |
 | `menu_breadcrumb_schema(name)` | The breadcrumb as a schema.org `BreadcrumbList` |
 
-A menu is built and decorated once per request and name: a page that shows the list, the breadcrumb and its JSON-LD
-runs the builder and each decorator once.
+A menu is built and decorated once per page and name, its fragments rendered inline included: a page
+that shows the list, the breadcrumb and its JSON-LD runs the builder and each decorator once.
 
 ## The templates
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a2faa415dbc85f387ef476cd1f1fd29c10649b9d2f78907f35e79496fb6f7d0 -->
+<!-- phil-dev source-sha256=fabf0a422e3925869cc5514227f966fd1b4850203490b65f5c0bbbef454281be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le
 - La clé d'un élément et le nom d'un attribut n'acceptent plus un saut de ligne à la fin.
 - Parmi plusieurs éléments de la route du visiteur, seuls ceux qui ont le plus de paramètres sont courants ; le fil
   d'Ariane mène à eux.
+- Un menu lu dans un fragment marque la page où est le visiteur, et ne laisse plus son fil d'Ariane à toute la page :
+  Twig lit la requête principale.
 
 ## 0.1.5-alpha - 2026-12-22
 
