@@ -44,7 +44,7 @@ punycode is checked and shown in its script.
 
 Two addresses that differ only by the case of the part before the @ are different addresses: RFC 5321 leaves the
 choice to the receiving server. An application that wants one account per mailbox whatever the case compares a key of
-its own.
+its own: `EmailAddresses::normalize()` of phil/email-address-bundle gives one.
 
 ## Reasons
 

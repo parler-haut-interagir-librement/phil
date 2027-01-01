@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52378395675e41a12d35ad50cc2fb14c19c5a0fcae727c97214b7c5e4adf7d47 -->
+<!-- phil-dev source-sha256=fb2defac77d760e5bc69b96c76f5a590b343a7dae9e51b0dbaf82257a4008177 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/email-address-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- `CacheBounceHistoryRepository` compte les rebonds temporaires jusqu'à la fin de la fenêtre : le cache les oubliait à
+  sa dernière seconde, et jusqu'à trois jours trop tôt avec une fenêtre de 31 jours ou plus.
+- Sans JavaScript, la suggestion ou l'avertissement d'`EmailAddressType` paraît aussi sur un champ qui a un texte
+  d'aide, devant lui : il était omis.
 
 ## 0.2.0-alpha - 2026-12-26
 

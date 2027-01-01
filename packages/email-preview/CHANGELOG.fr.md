@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=331c43ee956e7dc0fda13df2d07660d578c930c0f8e028b60e6aaf951c81b732 -->
+<!-- phil-dev source-sha256=b20e2614689ba0481120f7469f79b2aa3a43c7e65dc08c16c3fd82ca67045106 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.1.7-alpha.
   qui ne se lisent pas comme des mots, et `[recipient]` remplace chaque valeur du destinataire dans ce que cite une
   règle, celles de l'application comprises. Un rapport gardé dans un journal contenait l'adresse de la personne, ou le
   lien qui la désabonne.
+
+### Modifié
+
+- `text-part` signale un lien dont l'adresse est relative, comme `/compte` : il ne mène nulle part depuis un courriel,
+  et la partie en texte brut l'omettait sans un mot.
 
 ### Corrigé
 

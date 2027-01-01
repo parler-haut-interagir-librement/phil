@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6790ebddd12739a7d0caacc5d9231cf1caaf6793edf7d6d8b5fa26150914a189 -->
+<!-- phil-dev source-sha256=7fe305de09a41570eb8351f5332f9b5eea578a2998f3a9f19b60ad79469e8bef -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -89,8 +89,11 @@ document tel quel : les composants écrivent déjà leurs styles en ligne.
 navigateur : paragraphes et titres séparés par une ligne vide, un saut de ligne conservé, un lien suivi de son adresse
 entre crochets, un élément de liste précédé d'un tiret ou de son numéro, les cellules d'une table de données séparées
 par `|`, celles d'une table de mise en page — `role="presentation"` — chacune sur sa ligne, une image par son texte
-de remplacement, un filet par `----`. L'en-tête, les styles, les scripts et chaque élément marqué `hidden` ou
-`data-text="skip"` sont omis. Un gabarit écrit la sienne dans `text`.
+de remplacement, un filet par `----`, un bloc `pre` tel quel, lignes vides comprises. L'en-tête, les styles, les
+scripts et chaque élément marqué `hidden` ou `data-text="skip"` sont omis. Un gabarit écrit la sienne dans `text`.
+
+Écrivez l'adresse complète d'un lien : une adresse relative ne mène nulle part depuis un courriel, et seuls ses mots
+sont gardés.
 
 ## Les images intégrées
 
@@ -153,3 +156,9 @@ fournisseur, partagé par tous les paquets qui envoient par lui — fait lever a
 `RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger renvoie le courriel dès que le
 limiteur le permet, quelle que soit sa stratégie de nouvelle tentative. Il en va ainsi que Mailer joigne le transport
 sur-le-champ ou par son propre *handler* de `SendEmailMessage`, laissé sans acheminement.
+
+### Envoyer après le commit
+
+Envoyez le message une fois terminée la transaction qui écrit la commande. Un worker plus rapide ne trouve rien, l'écrit
+au journal au niveau `notice` et n'envoie rien. Employez le transport Doctrine sur la même connexion, ou envoyez le
+message après le commit. La référence va au journal : donnez un identifiant, jamais une adresse.

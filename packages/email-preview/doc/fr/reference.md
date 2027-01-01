@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=910eda7bd5e926de9e68975c24312df65ac17be4b96990a626eb6b6f0e1b88b3 -->
+<!-- phil-dev source-sha256=1a029e1f268b83c66e48823715543913855f2722177c1ae585f09e947e95e11c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -27,7 +27,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Phil\EmailPreview\Contract\Rule` | Une vérification d'un courriel : `name()` et `check()`, qui produit ses constats. |
 | `Phil\EmailPreview\Rule\DefaultRules` | `all()` : les six règles ci-dessous, dans l'ordre du rapport. |
-| `Phil\EmailPreview\Rule\TextPart` | `text-part` : une partie en texte brut qui donne chaque adresse `http:`, `https:` et `mailto:` du HTML ; une adresse `mailto:` est cherchée sans son schéma. |
+| `Phil\EmailPreview\Rule\TextPart` | `text-part` : une partie en texte brut qui donne chaque adresse `http:`, `https:` et `mailto:` du HTML ; une adresse `mailto:` est cherchée sans son schéma. Aucun lien n'a une adresse relative. |
 | `Phil\EmailPreview\Rule\OneClickUnsubscribe` | `one-click-unsubscribe` : sur un envoi en masse, `List-Unsubscribe` avec une adresse `https:` entre chevrons, et `List-Unsubscribe-Post` égal à `POST_VALUE`, `List-Unsubscribe=One-Click`. |
 | `Phil\EmailPreview\Rule\TrackingPixel` | `tracking-pixel` : aucune image distante d'un pixel ou moins dans les deux sens, par ses attributs `width` et `height` ou son style, et aucune adresse d'image distante qui contient un jeton du destinataire, tel quel ou avec n'importe lequel de ses caractères encodé en `%XX`. Les images `cid:` et `data:` ne sont pas distantes. |
 | `Phil\EmailPreview\Rule\NoStyleElement` | `no-style-element` : aucun élément `<style>` ; un seul constat donne leur nombre. |

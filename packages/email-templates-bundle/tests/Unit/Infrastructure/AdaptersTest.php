@@ -34,6 +34,7 @@ use Phil\EmailTemplatesBundle\Infrastructure\Twig\NoStyleInliner;
 use Phil\EmailTemplatesBundle\Infrastructure\Twig\TwigLayout;
 use Phil\EmailTemplatesBundle\Infrastructure\Yaml\YamlDefaultTemplates;
 use Phil\EmailTemplatesBundle\Tests\Fixtures\AuditRows;
+use Phil\EmailTemplatesBundle\Tests\Fixtures\RecordingLogger;
 use Phil\EmailTemplatesBundle\Tests\Fixtures\Stage;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
@@ -250,14 +251,19 @@ final class AdaptersTest extends TestCase
                 return 'gone' === $reference ? null : new Delivery([new Address('ada@example.com')], ['name' => 'Ada'], 'fr', [], 'other');
             }
         };
-        $handler = new SendTemplatedEmailHandler($resolver, new EmailComposer($stage->renderer), $mailer);
+        $logger = new RecordingLogger();
+        $handler = new SendTemplatedEmailHandler($resolver, new EmailComposer($stage->renderer), $mailer, $logger);
         $message = new SendTemplatedEmail('welcome', 'r-1', 'main');
 
         self::assertSame(['welcome', 'r-1', 'main'], [$message->template, $message->reference, $message->site]);
         $handler($message);
+        self::assertSame([], $logger->entries);
         $handler(new SendTemplatedEmail('welcome', 'gone'));
+        self::assertSame([['notice', 'The email "{template}" is not sent: the application has nothing to send for {reference}.', ['template' => 'welcome', 'reference' => 'gone']]], $logger->entries);
 
-        self::assertSame(['welcome:r-1', 'welcome:gone'], $resolver->asked);
+        new SendTemplatedEmailHandler($resolver, new EmailComposer($stage->renderer), $mailer)(new SendTemplatedEmail('welcome', 'gone'));
+
+        self::assertSame(['welcome:r-1', 'welcome:gone', 'welcome:gone'], $resolver->asked);
         self::assertCount(1, $mailer->sent);
         $email = $mailer->sent[0];
         self::assertInstanceOf(Email::class, $email);

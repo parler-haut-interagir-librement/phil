@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd27858d1bd8b0a4bfa83d91da686517dc70b564287a47647435b5c10435af0e -->
+<!-- phil-dev source-sha256=f6ff5c057b850269c2ad05bb3c7144d15d4da99fe70a271558b8a0dc30bdf1f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/email-address` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- La documentation dit de relancer une importation qui échoue pendant l'écriture.
 
 ## 0.1.2-alpha - 2026-12-26
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EmailAddressBundle\Tests\Unit\Infrastructure;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\EmailAddressBundle\Infrastructure\InMemory\InMemoryBounceHistoryRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -64,6 +65,30 @@ final class InMemoryBounceHistoryRepositoryTest extends TestCase
         $history->forgetSoftBounces('ada');
         self::assertSame(1, $history->recordSoftBounce('ada', 'n5', $now, $now->modify('-2 days')));
         self::assertSame(2, $history->recordSoftBounce('grace', 'n6', $now, $now->modify('-2 days')));
+    }
+
+    public function testASoftBounceCountsToTheLastSecondOfTheWindow(): void
+    {
+        $clock = new MockClock('2026-11-20 10:00:00');
+        $history = new InMemoryBounceHistoryRepository($clock);
+
+        $history->recordSoftBounce('ada', 'n1', $clock->now(), $clock->now()->sub(new DateInterval('P1D')));
+
+        $clock->modify('+1 day');
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n2', $clock->now(), $clock->now()->sub(new DateInterval('P1D'))));
+        $clock->modify('+1 day +1 second');
+        self::assertSame(1, $history->recordSoftBounce('ada', 'n3', $clock->now(), $clock->now()->sub(new DateInterval('P1D'))));
+    }
+
+    public function testAWindowOfThirtyOneDaysLastsThroughFebruary(): void
+    {
+        $clock = new MockClock('2027-02-10 10:00:00');
+        $history = new InMemoryBounceHistoryRepository($clock);
+        $window = new DateInterval('P31D');
+
+        $history->recordSoftBounce('ada', 'n1', $clock->now(), $clock->now()->sub($window));
+        $clock->modify('2027-03-12 10:00:00');
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n2', $clock->now(), $clock->now()->sub($window)));
     }
 
     public function testAResetForgetsEverything(): void

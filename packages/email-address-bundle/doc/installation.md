@@ -55,7 +55,7 @@ The controller ships in `assets/` with a `package.json` that StimulusBundle read
 bundle. `EmailAddressType` writes its attributes on the field when `suggestions.url` is set.
 
 The live region the controller writes in has the class `phil-email-address-hint`; style it as the site's other hints.
-Without JavaScript, the same suggestion or warning is the field's help text once the form is submitted.
+Without JavaScript, the same suggestion or warning comes before the field's help text once the form is submitted.
 
 ## The bounce inputs
 

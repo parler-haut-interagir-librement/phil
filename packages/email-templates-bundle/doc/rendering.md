@@ -84,8 +84,11 @@ already write their styles inline.
 `HtmlToText` writes the plain-text part from the whole document, read by the HTML5 parser of PHP as a browser reads it:
 paragraphs and headings separated by a blank line, a line break kept, a link followed by its address in brackets, a list
 item by a dash or its number, the cells of a data table separated by `|`, those of a layout table — `role="presentation"`
-— on lines of their own, an image by its alternative text, a rule by `----`. The head, the styles, the scripts and every
-element marked `hidden` or `data-text="skip"` are left out. A template writes its own in `text`.
+— on lines of their own, an image by its alternative text, a rule by `----`, a `pre` block
+as written, its blank lines included. The head, the styles, the scripts and every element marked `hidden` or
+`data-text="skip"` are left out. A template writes its own in `text`.
+
+Write the whole address of a link: a relative one leads nowhere from an email, and only its words are kept.
 
 ## Embedded images
 
@@ -145,3 +148,9 @@ limiter — the `rate_limiter` of a Mailer transport, the ceiling of the provide
 sends through it — makes the handler throw a `RecoverableMessageHandlingException` whose delay is the limiter's:
 Messenger sends the email again once the limiter allows it, whatever its retry strategy. This holds whether Mailer
 reaches the transport at once or through its own handler of `SendEmailMessage`, left unrouted.
+
+### Sending after the commit
+
+Dispatch the message once the transaction that writes the order is over. A worker that is faster finds nothing, writes
+it in the log at the level `notice` and sends nothing. Use the Doctrine transport on the same connection, or dispatch
+after the commit. The reference goes into the log: give an identifier, never an address.

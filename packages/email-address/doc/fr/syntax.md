@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5df8cd3f52a94f779b9fe80aecd963e1141728482cca420e339a9a24677454b -->
+<!-- phil-dev source-sha256=6a2c2cae3f9ec3e816e42c28847cd9b440a37c88499a57327d38d6a2ed48095e -->
 # Syntaxe
 
 `EmailAddress::parse(string $input, SyntaxPolicy $policy = new SyntaxPolicy())` retourne une `EmailAddress` ou lève
@@ -45,7 +45,7 @@ Un domaine écrit en punycode est vérifié et affiché dans son écriture.
 
 Deux adresses qui ne diffèrent que par la casse de la partie avant le @ sont des adresses différentes : la RFC 5321
 laisse le choix au serveur qui reçoit. Une application qui veut un seul compte par boîte de courriel, quelle que soit
-la casse, compare une clé à elle.
+la casse, compare une clé à elle : `EmailAddresses::normalize()` de phil/email-address-bundle en donne une.
 
 ## Raisons
 

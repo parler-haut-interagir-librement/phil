@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eed248be965fa117b3dc8c47b69b7000130f5d960912392580f4edc2ece57688 -->
+<!-- phil-dev source-sha256=b33c4c4dd3d317a7816cac9ea8979f137d3127b725a2b43d4ba6569d0fd5ee63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,13 @@ La prochaine version est la 0.4.2-alpha.
   ne passent plus tous les deux sur MySQL.
 - Un `Email` qui contient déjà les images d'un gabarit rendu auparavant est refusé par `EmailComposer`, avec
   `RenderingFailed`, au lieu d'être envoyé avec les images des deux.
+- Une cellule de tableau marquée `hidden` ou `data-text="skip"` est omise de la partie en texte brut, comme tout autre
+  élément : son texte ressortait.
+- La partie en texte brut garde les lignes vides d'un bloc `pre`, et le retrait de sa première ligne au début d'un
+  courriel : plusieurs lignes vides n'en faisaient plus qu'une.
+- Un courriel demandé par `SendTemplatedEmail`, pour lequel le `DeliveryResolver` ne trouve rien, laisse une entrée de
+  niveau `notice` au journal, avec son gabarit et sa référence : il était abandonné sans un mot, même quand le worker
+  était seulement plus rapide que la transaction.
 
 ## 0.4.1-alpha - 2026-12-29
 

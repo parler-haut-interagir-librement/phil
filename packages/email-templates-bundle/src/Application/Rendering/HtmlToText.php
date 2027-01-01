@@ -29,6 +29,9 @@ final class HtmlToText
 
     private bool $pre = false;
 
+    /** @var list<array{int, int}> the start and the end in `$out` of each preformatted block */
+    private array $verbatim = [];
+
     private function __construct()
     {
     }
@@ -43,7 +46,7 @@ final class HtmlToText
         $converter = new self();
         $converter->walk($document->body ?? $document);
 
-        return self::tidy($converter->out);
+        return $converter->tidied();
     }
 
     private function walk(Node $node): void
@@ -61,7 +64,7 @@ final class HtmlToText
     {
         $name = strtolower($element->localName);
 
-        if (\in_array($name, self::SKIPPED, true) || $element->hasAttribute('hidden') || 'skip' === $element->getAttribute('data-text')) {
+        if (\in_array($name, self::SKIPPED, true) || $this->isLeftOut($element)) {
             return;
         }
 
@@ -78,6 +81,11 @@ final class HtmlToText
             \in_array($name, self::BLOCKS, true) => $this->paragraph($element),
             default => $this->walk($element),
         };
+    }
+
+    private function isLeftOut(Element $element): bool
+    {
+        return $element->hasAttribute('hidden') || 'skip' === $element->getAttribute('data-text');
     }
 
     private function text(string $data): void
@@ -155,7 +163,7 @@ final class HtmlToText
         $first = true;
 
         foreach ($row->children as $cell) {
-            if (!\in_array(strtolower($cell->localName), ['td', 'th'], true)) {
+            if (!\in_array(strtolower($cell->localName), ['td', 'th'], true) || $this->isLeftOut($cell)) {
                 continue;
             }
 
@@ -206,10 +214,24 @@ final class HtmlToText
 
     private function preformatted(Element $element): void
     {
+        if ($this->pre) {
+            $this->paragraph($element);
+
+            return;
+        }
+
         $this->breakParagraph();
+        $start = \strlen($this->out);
         $this->pre = true;
         $this->walk($element);
         $this->pre = false;
+        $block = trim($this->withoutTrailingSpaces(substr($this->out, $start)), "\n");
+        $this->out = substr($this->out, 0, $start).$block;
+
+        if ('' !== $block) {
+            $this->verbatim[] = [$start, \strlen($this->out)];
+        }
+
         $this->breakParagraph();
     }
 
@@ -231,11 +253,25 @@ final class HtmlToText
         }
     }
 
-    private static function tidy(string $text): string
+    /**
+     * Runs of blank lines become one, outside the preformatted blocks.
+     */
+    private function tidied(): string
     {
-        $lines = array_map(static fn (string $line): string => rtrim($line, " \t"), explode("\n", $text));
-        $joined = preg_replace("/\n{3,}/", "\n\n", implode("\n", $lines)) ?? '';
+        $text = '';
+        $from = 0;
 
-        return trim($joined, "\n ")."\n";
+        foreach ([...$this->verbatim, [\strlen($this->out), \strlen($this->out)]] as [$start, $end]) {
+            $between = preg_replace("/\n{3,}/", "\n\n", $this->withoutTrailingSpaces(substr($this->out, $from, $start - $from))) ?? '';
+            $text .= ('' === $text ? ltrim($between, "\n ") : $between).substr($this->out, $start, $end - $start);
+            $from = $end;
+        }
+
+        return rtrim($text, "\n ")."\n";
+    }
+
+    private function withoutTrailingSpaces(string $text): string
+    {
+        return implode("\n", array_map(static fn (string $line): string => rtrim($line, " \t"), explode("\n", $text)));
     }
 }

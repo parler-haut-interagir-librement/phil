@@ -22,6 +22,9 @@ use Symfony\Component\Lock\LockFactory;
  */
 final readonly class CacheBounceHistoryRepository implements BounceHistoryRepository
 {
+    /** Four days: a window in months lasts up to three days more from one month to the next. */
+    private const int MARGIN = 345_600;
+
     public function __construct(
         private CacheItemPoolInterface $pool,
         private ?LockFactory $locks = null,
@@ -65,7 +68,9 @@ final readonly class CacheBounceHistoryRepository implements BounceHistoryReposi
             // The versions before 0.2 kept a list of times: they count until they leave the window.
             $times = array_filter(\is_array($stored) ? $stored : [], static fn (mixed $time): bool => \is_int($time) && $time >= $start);
             $times[hash('xxh128', $key)] = $at->getTimestamp();
-            $this->pool->save($item->set($times)->expiresAt($at->add($at->diff($since, true))));
+            // The filter above decides the window: the item outlives it.
+            $end = 2 * $at->getTimestamp() - $start + self::MARGIN;
+            $this->pool->save($item->set($times)->expiresAt(new DateTimeImmutable('@'.$end)));
 
             return \count($times);
         });

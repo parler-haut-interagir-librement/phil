@@ -23,6 +23,13 @@ The next version is 0.4.2-alpha.
   earlier in the request: two saves at once over the same revision no longer both pass on MySQL.
 - An `Email` that already holds the images of a template rendered before is refused by `EmailComposer`, with
   `RenderingFailed`, instead of being sent with the images of both.
+- A table cell marked `hidden` or `data-text="skip"` is left out of the plain-text part, as any other element: its text
+  came out.
+- The plain-text part keeps the blank lines of a `pre` block, and the indent of its first line at the start of an email:
+  several blank lines became one.
+- An email that `SendTemplatedEmail` asks for and the `DeliveryResolver` finds nothing for leaves a `notice` in the log,
+  with its template and its reference: it was dropped without a word, even when the worker was only faster than the
+  transaction.
 
 ## 0.4.1-alpha - 2026-12-29
 

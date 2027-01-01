@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0b133d0e361b7c8fc09e790220469aac4802a8dc1991a4ad1ccf3b99d8e09e8 -->
+<!-- phil-dev source-sha256=a20f559ccc3695e03c6cf875d57fdbdff309672268c828449953d445c55fec33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/field-layout-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Les identifiants des onglets, des astuces et des avertissements ne rencontrent plus ceux des champs : un onglet qui
+  portait le nom d'un champ prenait son identifiant, et un clic sur l'étiquette ne menait plus au champ. Ils s'écrivent
+  maintenant `<formulaire>-tab-<nom>`, `<champ>-tip` et `<champ>-warning`. Une feuille de style, un script ou un lien
+  qui nomme les anciens identifiants change avec eux ; les attributs de données restent.
+- `phil:field-layout:lint` avertit quand un champ porte le nom de l'aide ou d'une erreur d'un autre, comme `title_help`.
 
 ## 0.1.2-alpha - 2026-12-22
 

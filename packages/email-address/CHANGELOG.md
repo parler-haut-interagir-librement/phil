@@ -6,6 +6,14 @@ All notable changes to `phil/email-address` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- The documentation says to run an import again when it fails while writing.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

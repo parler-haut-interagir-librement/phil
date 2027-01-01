@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32174095f18bb17fd7a48c05b39884f807b0b57f9a51a42a2b3559c43a47f794 -->
+<!-- phil-dev source-sha256=9913ca68d615e59e5ac39afac1ff42f614aef1e6ccd3a2654f88ee6b4887e1a9 -->
 # Gabarits
 
 Avec TwigBundle, le bundle ajoute son thème de formulaire, `@PhilFieldLayout/form/theme.html.twig`, à
@@ -11,14 +11,14 @@ comme tout formulaire.
 <form data-controller="phil--field-layout-bundle--lock phil--form-logic--logic"
       data-phil--form-logic--logic-steps-value="[…]">
     <div id="course">
-        <fieldset id="course_general" data-field-layout-tab="general">
+        <fieldset id="course-tab-general" data-field-layout-tab="general">
             <legend>General</legend>
             <div data-field-layout-row>
                 <div data-field-layout-handle="title" data-form-logic-field="title" data-field-layout-width="4"
                      data-field-layout-state="editable">
                     <label for="course_title">Course title</label>
-                    <input id="course_title" name="course[title]" aria-describedby="course_title_tip">
-                    <p id="course_title_tip" data-field-layout-tip>Shown in the catalogue.</p>
+                    <input id="course_title" name="course[title]" aria-describedby="course_title-tip">
+                    <p id="course_title-tip" data-field-layout-tip>Shown in the catalogue.</p>
                 </div>
             </div>
         </fieldset>
@@ -28,7 +28,7 @@ comme tout formulaire.
 
 | Élément | Ce qu'il porte |
 |---|---|
-| `fieldset[data-field-layout-tab]` | Un onglet, son libellé comme légende, son id celui du formulaire suivi du nom de l'onglet. |
+| `fieldset[data-field-layout-tab]` | Un onglet, son libellé comme légende, son id celui du formulaire, `-tab-`, puis le nom de l'onglet. |
 | `[data-field-layout-row]` | Une rangée de quarts. |
 | `[data-field-layout-handle]` | Un placement : sa poignée, sa largeur en quarts (`data-field-layout-width`, 1 à 4), son état (`editable`, `read_only` ou `hidden`), et `hidden` s'il est caché. |
 | `[data-field-layout-tip]`, `[data-field-layout-warning]` | L'astuce et l'avertissement du placement, après son aide. |

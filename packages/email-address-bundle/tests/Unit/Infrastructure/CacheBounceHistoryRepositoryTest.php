@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Phil\EmailAddressBundle\Tests\Unit\Infrastructure;
 
 use Closure;
+use DateInterval;
 use DateTimeImmutable;
 use Phil\EmailAddressBundle\Infrastructure\Cache\CacheBounceHistoryRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\Exception\LockConflictedException;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\SharedLockInterface;
@@ -181,13 +183,50 @@ final class CacheBounceHistoryRepositoryTest extends TestCase
         self::assertSame(3, new CacheBounceHistoryRepository($pool)->recordSoftBounce('ada', 'notice', $now, $now->modify('-1 day')));
     }
 
+    public function testASoftBounceCountsToTheLastSecondOfTheWindow(): void
+    {
+        $clock = new MockClock('2026-11-20 10:00:00');
+        $history = new CacheBounceHistoryRepository(new ArrayAdapter(clock: $clock));
+
+        $history->recordSoftBounce('ada', 'n1', $clock->now(), $clock->now()->sub(new DateInterval('P1D')));
+
+        $clock->modify('+1 day');
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n2', $clock->now(), $clock->now()->sub(new DateInterval('P1D'))));
+        $clock->modify('+1 day +1 second');
+        self::assertSame(1, $history->recordSoftBounce('ada', 'n3', $clock->now(), $clock->now()->sub(new DateInterval('P1D'))));
+    }
+
+    public function testAWindowOfThirtyOneDaysLastsThroughFebruary(): void
+    {
+        $clock = new MockClock('2027-02-10 10:00:00');
+        $history = new CacheBounceHistoryRepository(new ArrayAdapter(clock: $clock));
+        $window = new DateInterval('P31D');
+
+        $history->recordSoftBounce('ada', 'n1', $clock->now(), $clock->now()->sub($window));
+        $clock->modify('2027-03-12 10:00:00');
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n2', $clock->now(), $clock->now()->sub($window)));
+    }
+
+    public function testTheSoftBouncesLeaveThePoolFourDaysAfterTheWindow(): void
+    {
+        $clock = new MockClock('2026-11-20 10:00:00');
+        $pool = new ArrayAdapter(clock: $clock);
+        new CacheBounceHistoryRepository($pool)->recordSoftBounce('ada', 'n1', $clock->now(), $clock->now()->modify('-1 day'));
+        $key = 'phil_email_address.soft.'.hash('xxh128', 'ada');
+
+        $clock->modify('+5 days -1 second');
+        self::assertTrue($pool->getItem($key)->isHit());
+        $clock->modify('+1 second');
+        self::assertFalse($pool->getItem($key)->isHit());
+    }
+
     public function testTheSoftBouncesExpireWithTheWindow(): void
     {
         $pool = new ArrayAdapter();
         $history = new CacheBounceHistoryRepository($pool);
         $now = new DateTimeImmutable();
 
-        $history->recordSoftBounce('ada', 'n8', $now->modify('-31 days'), $now->modify('-61 days'));
+        $history->recordSoftBounce('ada', 'n8', $now->modify('-35 days'), $now->modify('-65 days'));
 
         self::assertFalse($pool->getItem('phil_email_address.soft.'.hash('xxh128', 'ada'))->isHit());
         self::assertSame(1, $history->recordSoftBounce('ada', 'n9', $now, $now->modify('-1 day')));

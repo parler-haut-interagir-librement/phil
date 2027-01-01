@@ -40,9 +40,23 @@ final class TextPartTest extends RuleTestCase
 
     public function testOtherSchemesFragmentsAndEmptyAddressesAreNotRead(): void
     {
-        $html = '<a href="tel:+15551234">call</a><a href="#top">top</a><a href="mailto:">x</a><a href="">y</a><a>z</a><a href="/relative">r</a><a href="ftp://a.test/">f</a>';
+        $html = '<a href="tel:+15551234">call</a><a href="#top">top</a><a href="mailto:">x</a><a href="">y</a><a>z</a><a href="ftp://a.test/">f</a>';
 
         self::assertSame([], self::findings(new TextPart(), $html, 'Text'));
+    }
+
+    public function testARelativeAddressIsAnErrorOnce(): void
+    {
+        $html = '<a href="/account">a</a><a href=" /account ">again</a><a href="page.html">p</a><a href="//a.test/x">x</a><a href="?a=1:2">q</a><a href="/go?to=https://b.test/">g</a>';
+
+        self::assertSame([
+            '[error] text-part: A link has a relative address, which leads nowhere from an email. (/account)',
+            '[error] text-part: A link has a relative address, which leads nowhere from an email. (page.html)',
+            '[error] text-part: A link has a relative address, which leads nowhere from an email. (//a.test/x)',
+            '[error] text-part: A link has a relative address, which leads nowhere from an email. (?…)',
+            '[error] text-part: A link has a relative address, which leads nowhere from an email. (/go?…)',
+        ], self::findings(new TextPart(), $html, '/account page.html'));
+        self::assertSame([], self::findings(new TextPart(), '<a href="Web+App-1.x:go">a</a>', 'Text'));
     }
 
     public function testAnAddressIsTrimmedBeforeItIsLookedFor(): void

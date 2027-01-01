@@ -52,11 +52,25 @@ final class FieldLayoutBundleTest extends KernelTestCase
         self::assertSame(['notes'], $crawler->filter('fieldset[data-field-layout-tab="notes"] [data-field-layout-handle]')->each(static fn (Crawler $cell): string => (string) $cell->attr('data-field-layout-handle')));
         self::assertSame(['4', '2', '2', '2', '4', '4'], $crawler->filter('[data-field-layout-handle]')->each(static fn (Crawler $cell): string => (string) $cell->attr('data-field-layout-width')));
         self::assertSame('Titre du cours', $crawler->filter('label[for="course_title"]')->text());
-        self::assertSame('Affiché dans le catalogue.', $crawler->filter('#course_title_tip')->text());
-        self::assertSame('course_title_tip', $crawler->filter('#course_title')->attr('aria-describedby'));
-        self::assertSame('Réservée par le bureau.', $crawler->filter('#course_room_warning')->text());
+        self::assertSame('Affiché dans le catalogue.', $crawler->filter('#course_title-tip')->text());
+        self::assertSame('course_title-tip', $crawler->filter('#course_title')->attr('aria-describedby'));
+        self::assertSame('Réservée par le bureau.', $crawler->filter('#course_room-warning')->text());
         self::assertSame('Avant taxes.', $crawler->filter('#course_price_help')->text());
         self::assertSame('course_price_help', $crawler->filter('#course_price')->attr('aria-describedby'));
+    }
+
+    public function testNoIdIsGivenTwiceWhateverTheNames(): void
+    {
+        $crawler = new Crawler($this->page($this->form([], ['layout' => 'ids', 'fields' => array_fill_keys(['price', 'price_tip', 'price_warning'], TextType::class)])));
+        $ids = $crawler->filter('[id]')->each(static fn (Crawler $element): string => (string) $element->attr('id'));
+
+        self::assertSame(array_unique($ids), $ids);
+        self::assertSame('input', $crawler->filter('#'.$crawler->filter('[data-field-layout-handle="price"] label')->attr('for'))->nodeName());
+        self::assertSame(['course-tab-price'], $crawler->filter('fieldset')->each(static fn (Crawler $tab): string => (string) $tab->attr('id')));
+
+        $described = $crawler->filter('#course_price')->attr('aria-describedby');
+        self::assertSame('course_price-tip course_price-warning', $described);
+        self::assertSame(['course_price-tip', 'course_price-warning'], array_values(array_intersect($ids, explode(' ', $described))));
     }
 
     public function testTheBrowserGetsTheStepsWithTheContextWrittenIn(): void
@@ -168,7 +182,7 @@ final class FieldLayoutBundleTest extends KernelTestCase
         $tester = new CommandTester(new Application($kernel)->find('phil:field-layout:lint'));
 
         self::assertSame(0, $tester->execute([]));
-        self::assertStringContainsString('3 layouts checked.', $tester->getDisplay());
+        self::assertStringContainsString('4 layouts checked.', $tester->getDisplay());
 
         self::assertSame(1, $tester->execute(['names' => ['course', 'missing']]));
         self::assertStringContainsString('No source gives the layout "missing".', $tester->getDisplay());
