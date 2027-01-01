@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd2a795b0c4e439761e79886eec6b39dacf99526d573f604b5285f8f89f7ecba -->
+<!-- phil-dev source-sha256=9d65dbac0438daeeee12dda2bf97b14db1d24b7d2336a0fdcb0028bb5fa32174 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/benefit-deliverables` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `ShippingExports::withdraw()` efface tout de suite le fichier d'un export, avant son expiration, quand une de ses
+  adresses a été corrigée depuis : son lien ne remet plus rien, son enregistrement reste au journal, et les autres
+  exports gardent leur fichier. Voir [Retirer un fichier](doc/fr/shipping-exports.md#retirer-un-fichier).
 
 ## 0.3.0-alpha - 2026-12-29
 

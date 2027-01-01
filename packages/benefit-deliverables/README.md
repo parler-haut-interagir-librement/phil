@@ -34,7 +34,7 @@ The CSV file is written by `phil/spreadsheet`, which keeps as text a value a spr
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [The checklist](doc/checklist.md) | Periods, benefits, entitlements, the lines, marking them done, who is still to be served. |
-| [Shipping exports](doc/shipping-exports.md) | What the file holds and never holds, the journal, the signed link, the expiry, the purge. |
+| [Shipping exports](doc/shipping-exports.md) | What the file holds and never holds, the journal, the signed link, the expiry, the withdrawal of a file, the purge. |
 | [Carriers](doc/carriers.md) | Handing a deliverable to a carrier through its API. |
 | [Extension points](doc/extension-points.md) | The ports an application implements, and when they are stable. |
 | [Testing](doc/testing.md) | The package's tests and its fuzz target. |

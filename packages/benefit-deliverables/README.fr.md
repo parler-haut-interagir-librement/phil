@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5b7394b00c90fe3d87485255c3a37c48b792351e241d62c826c2971baf5c288 -->
+<!-- phil-dev source-sha256=450a655f6367fc1d58f65dfba4c8ba68030a3202d3b2738cfb2d51bb16a74a9c -->
 # phil/benefit-deliverables
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/benefit-deliverables/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/benefit-deliverables)
@@ -36,7 +36,7 @@ exécuterait comme une formule.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [La liste de contrôle](doc/fr/checklist.md) | Les périodes, les avantages, les droits, les lignes, les marquer faites, qui reste à servir. |
-| [Exports de livraison](doc/fr/shipping-exports.md) | Ce que le fichier contient et ne contient jamais, le journal, le lien signé, l'expiration, la purge. |
+| [Exports de livraison](doc/fr/shipping-exports.md) | Ce que le fichier contient et ne contient jamais, le journal, le lien signé, l'expiration, le retrait d'un fichier, la purge. |
 | [Transporteurs](doc/fr/carriers.md) | Confier un élément à livrer à un transporteur par son API. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports qu'une application implémente, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et sa cible de fuzzing. |

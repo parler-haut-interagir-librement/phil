@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=826676b492de98d78c3d268032d5dd4106628c1499943983fad5fe0e46f8aeb7 -->
+<!-- phil-dev source-sha256=70e14c5be9d87b6e37631399381585cfddec2b9dc35d0ebacfba0e34e603872a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -19,7 +19,7 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\ExportJournal` | interface | Les enregistrements des exports de livraison |
 | `Contract\ExportFileStore` | interface | Où les fichiers d'export attendent |
 | `Contract\DeliverableShipper` | interface | Un élément à livrer confié à un transporteur par son API |
-| `Export\ShippingExports` | `final readonly class` | Écrit, remet et purge les exports de livraison |
+| `Export\ShippingExports` | `final readonly class` | Écrit, remet, retire et purge les exports de livraison |
 | `Export\ExportRecord` | `final readonly class` | La trace d'un export : qui, quand, son statut, combien de lignes, combien d'adresses incomplètes, jusqu'à quand, quand son fichier a été effacé |
 | `Export\ExportStatus` | `enum` | Où en est un export : réservé, écrit ou refusé |
 | `Export\ExportResult` | `final readonly class` | Un export tout juste écrit et le jeton de son lien |

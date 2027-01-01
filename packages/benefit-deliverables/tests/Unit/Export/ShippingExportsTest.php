@@ -14,6 +14,7 @@ use Phil\BenefitDeliverables\Exception\ExportRefused;
 use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Export\DownloadLinks;
 use Phil\BenefitDeliverables\Export\ExportCounts;
+use Phil\BenefitDeliverables\Export\ExportRecord;
 use Phil\BenefitDeliverables\Export\ExportResult;
 use Phil\BenefitDeliverables\Export\ExportStatus;
 use Phil\BenefitDeliverables\Export\ShippingExports;
@@ -353,6 +354,63 @@ final class ShippingExportsTest extends TestCase
         $this->expectException(ExportRefused::class);
 
         $exports->download($result->token, $this->at);
+    }
+
+    public function testAFileWithdrawnIsUnavailableAtOnceAndTheNextExportStays(): void
+    {
+        $exports = $this->exports();
+        $wrong = $exports->export($this->period, 'postcard', 'staff-7', $this->at);
+        $this->addresses = new InMemoryAddresses(['m-1' => Address::of('CA', ['givenName' => 'Ada', 'addressLine1' => '9 rue Neuve'])]);
+        $right = $this->exports()->export($this->period, 'postcard', 'staff-7', $this->at->modify('+1 minute'));
+        $withdrawnAt = $this->at->modify('+2 minutes');
+
+        self::assertTrue($exports->withdraw($wrong->record->id, $withdrawnAt));
+
+        self::assertSame([$right->record->id], array_keys($this->files->files));
+        self::assertEquals($wrong->record->withFileErasedAt($withdrawnAt), $this->journal->find($wrong->record->id));
+        self::assertEquals($right->record, $this->journal->find($right->record->id));
+        self::assertStringContainsString('9 rue Neuve', (string) stream_get_contents($exports->download($right->token, $withdrawnAt)));
+
+        $this->expectExceptionObject(ExportRefused::unavailable());
+        $exports->download($wrong->token, $withdrawnAt);
+    }
+
+    public function testAFileWithdrawnTwiceKeepsItsFirstMoment(): void
+    {
+        $exports = $this->exports();
+        $id = $exports->export($this->period, 'postcard', 'staff-7', $this->at)->record->id;
+
+        self::assertTrue($exports->withdraw($id, $this->at));
+        self::assertFalse($exports->withdraw($id, $this->at->modify('+1 minute')));
+
+        self::assertSame([$id], $this->files->deleted);
+        self::assertSame([$id], $this->journal->erasures);
+    }
+
+    public function testAnUnknownExportIsNotWithdrawn(): void
+    {
+        self::assertFalse($this->exports()->withdraw('0123456789abcdef0123456789abcdef', $this->at));
+        self::assertSame([], $this->files->deleted);
+        self::assertSame([], $this->journal->erasures);
+    }
+
+    public function testAnExportStillBeingWrittenIsNotWithdrawn(): void
+    {
+        $id = '0123456789abcdef0123456789abcdef';
+        $this->journal->record(new ExportRecord($id, $this->period, 'postcard', 'staff-7', $this->at, $this->at->modify('+1 hour'), 0, 0, null, ExportStatus::Reserved));
+
+        self::assertFalse($this->exports()->withdraw($id, $this->at));
+        self::assertSame([], $this->files->deleted);
+        self::assertSame([], $this->journal->erasures);
+    }
+
+    public function testAnExpiredFileIsWithdrawnBeforeThePurge(): void
+    {
+        $exports = $this->exports();
+        $id = $exports->export($this->period, 'postcard', 'staff-7', $this->at)->record->id;
+
+        self::assertTrue($exports->withdraw($id, $this->at->modify('+2 hours')));
+        self::assertSame([], $this->files->files);
     }
 
     public function testThePurgeErasesTheExpiredFilesAndKeepsTheRecords(): void
