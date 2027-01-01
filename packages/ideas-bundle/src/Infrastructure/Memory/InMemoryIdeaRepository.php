@@ -46,6 +46,18 @@ final class InMemoryIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function change(string $id, callable $change): ?Idea
+    {
+        $idea = $this->find($id);
+
+        if ($idea instanceof Idea) {
+            $change($idea);
+        }
+
+        return $idea;
+    }
+
+    #[Override]
     public function remove(Idea $idea): void
     {
         $id = $idea->id();

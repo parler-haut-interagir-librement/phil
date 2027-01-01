@@ -125,6 +125,22 @@ abstract class RepositoryContract extends TestCase
         self::assertSame(1, $this->store()->countSupports(self::I2));
     }
 
+    public function testAnIdeaIsChangedAsTheStoreHoldsIt(): void
+    {
+        $this->store()->save($this->idea(self::I1, '2026-12-01 10:00'));
+        $this->refresh();
+
+        $changed = $this->store()->change(self::I1, static function (Idea $idea): void {
+            $idea->countSupports(7);
+        });
+        $this->refresh();
+
+        self::assertSame([7, 7], [$changed?->supports(), $this->store()->find(self::I1)?->supports()]);
+        self::assertNull($this->store()->change(self::I2, static function (): void {
+            self::fail('An idea that is gone is not changed.');
+        }));
+    }
+
     public function testTheSortsOfABoard(): void
     {
         $old = $this->idea(self::I1, '2026-12-01 10:00');

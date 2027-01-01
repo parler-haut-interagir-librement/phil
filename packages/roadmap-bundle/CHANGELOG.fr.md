@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb1eb8c4e02ff461771456f602b5fabd4f5e455ebf0c72f16d449e9488ae2a62 -->
+<!-- phil-dev source-sha256=103f119ae63ad081cd87a195f6c4cddb53e7052e87636e977c0dfb51dfb62f7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 
+- Les dépendances de développement acceptent `phil/ideas-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.4.
 - Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.9.
 

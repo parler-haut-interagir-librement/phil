@@ -7,6 +7,7 @@ namespace Phil\IdeasBundle\Application;
 use Phil\IdeasBundle\Domain\Enum\IdeaStatus;
 use Phil\IdeasBundle\Domain\Event\IdeaMerged;
 use Phil\IdeasBundle\Domain\Exception\ActionNotAllowed;
+use Phil\IdeasBundle\Domain\Exception\IdeaNotFound;
 use Phil\IdeasBundle\Domain\Identifier;
 use Phil\IdeasBundle\Domain\Model\Idea;
 use Phil\IdeasBundle\Domain\Model\IdeaUpdate;
@@ -35,6 +36,7 @@ final readonly class Merges
      * Merges the duplicate into the idea, and returns the idea with its new count. A moderator.
      *
      * @throws ActionNotAllowed
+     * @throws IdeaNotFound     when one of them does not exist, or the idea was deleted meanwhile
      */
     public function merge(string $member, string $duplicateId, string $intoId): Idea
     {
@@ -63,10 +65,9 @@ final readonly class Merges
         $this->box->repository->save($duplicate);
         $this->box->repository->saveUpdate(new IdeaUpdate(new Ulid()->toBase32(), $duplicate->id(), $member, $from, IdeaStatus::Merged, null, $now));
 
-        $into->touch($now);
-        $this->box->recount($into, $now, $this->events);
+        $merged = $this->box->recount($into, $now, $this->events, active: true) ?? throw IdeaNotFound::of($intoId);
         $this->events?->dispatch(new IdeaMerged($duplicate->id(), $into->id()));
 
-        return $into;
+        return $merged;
     }
 }

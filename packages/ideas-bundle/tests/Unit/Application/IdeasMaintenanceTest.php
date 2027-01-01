@@ -63,6 +63,20 @@ final class IdeasMaintenanceTest extends TestCase
         self::assertSame(0, $world->maintenance->forgetMember('nobody'));
     }
 
+    public function testAnIdeaDeletedMeanwhileDoesNotStopTheForgetting(): void
+    {
+        $world = new World();
+        $gone = $world->idea();
+        $kept = $world->idea();
+        $world->supports->support('bob', $gone->id());
+        $world->supports->support('bob', $kept->id());
+        $world->store->beforeChange = static fn () => $world->repository->remove($gone);
+
+        $world->maintenance->forgetMember('bob');
+
+        self::assertSame(0, $world->fresh($kept)->supports());
+    }
+
     public function testTheSupportsGoByBatches(): void
     {
         $world = new World();

@@ -24,6 +24,16 @@ interface IdeaRepositoryInterface
     public function save(Idea $idea): void;
 
     /**
+     * Changes the idea as the store holds it now, no one else changing it meanwhile: the callable is given the idea read
+     * under a lock, and it is saved when the callable returns.
+     *
+     * @param callable(Idea): void $change
+     *
+     * @return ?Idea the idea changed, or null when it is gone
+     */
+    public function change(string $id, callable $change): ?Idea;
+
+    /**
      * Removes the idea with its supports and its updates.
      */
     public function remove(Idea $idea): void;

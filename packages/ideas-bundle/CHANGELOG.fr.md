@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c232c169485c74803bd9273cd4cfceb9d9f660e4c68229ef75de4716a6fbdf2 -->
+<!-- phil-dev source-sha256=3ca95b5d752acff6747ade500af0edfb2001f2824129d1bebdfed56e3356c538 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,21 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
+- **Rupture** : `IdeaRepositoryInterface` gagne `change()` : un magasin à vous l'implémente.
 - Les dépendances de développement prennent `phil/poll-bundle` 0.6, sa dernière version de sécurité, et aucune
   antérieure.
 - Refuse `phil/poll-bundle` avant la 0.6, sa dernière version de sécurité, quand il est installé.
+
+### Corrigé
+
+- Deux membres qui appuient une idée en même temps sont tous deux dans son compte, et `ResponseThresholdReached` est
+  envoyé une seule fois : les appuis sont comptés sur l'idée relue sous un verrou.
+- Appuyer une idée, retirer un appui ou fusionner dans une idée qu'une autre requête supprime entre-temps lance
+  `IdeaNotFound`, et n'annonce rien.
 
 ## 0.4.0-alpha - 2026-12-29
 

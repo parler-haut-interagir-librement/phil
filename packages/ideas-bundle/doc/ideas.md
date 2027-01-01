@@ -50,8 +50,9 @@ $supports->remaining('member-4', 'product');       // null when the board sets n
 
 A support is never against, one per member and idea — supporting twice changes nothing — and never for one's own
 idea. A done, declined or merged idea takes no more supports. The count is read again from the store after each
-change. The key of the member and the idea holds even when two requests support at once, a double click say: the
-store adds the support once, and the second request changes nothing.
+change, one change of an idea at a time. Call the service outside a transaction of your own: the count and the budget
+need to see what the other requests wrote. The key of the member and the idea holds even when two requests support at
+once, a double click say: the store adds the support once, and the second request changes nothing.
 
 A board with a budget lets a member have so many supports **active** at once. A support is active while its idea is
 considered — open, under review, planned or in progress. When an idea is done or declined, it keeps its count but its

@@ -27,6 +27,9 @@ final class DetachingRepository implements IdeaRepositoryInterface
     /** What another request writes just after a support is added, before it is counted. */
     public ?Closure $afterSaveSupport = null;
 
+    /** What another request writes just before an idea is locked. */
+    public ?Closure $beforeChange = null;
+
     /** @var list<string> */
     private array $calls = [];
 
@@ -62,6 +65,18 @@ final class DetachingRepository implements IdeaRepositoryInterface
     {
         $this->calls[] = __FUNCTION__;
         $this->inner->save(clone $idea);
+    }
+
+    #[Override]
+    public function change(string $id, callable $change): ?Idea
+    {
+        $this->calls[] = __FUNCTION__;
+
+        if ($this->beforeChange instanceof Closure) {
+            ($this->beforeChange)();
+        }
+
+        return $this->one($this->inner->change($id, $change));
     }
 
     #[Override]

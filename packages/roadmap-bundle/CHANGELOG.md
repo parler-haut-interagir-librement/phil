@@ -12,6 +12,7 @@ The next version is 0.2.1-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/ideas-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
 - The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
   as 0.9.
 

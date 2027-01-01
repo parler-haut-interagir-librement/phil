@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06efc139c4dc132f7e59d2f64d94534644eb1b4ce6d171c7b5cc649a6938fc45 -->
+<!-- phil-dev source-sha256=4123349ba7bfe0c594cf58a2dc73be1de4b296751dfc7aac85df02c564d1ebfe -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
@@ -54,8 +54,10 @@ $supports->remaining('member-4', 'product');       // null when the board sets n
 
 Un appui n'est jamais contre, il y en a un par membre et par idée — appuyer deux fois ne change rien — et jamais pour
 sa propre idée. Une idée faite, refusée ou fusionnée ne prend plus d'appuis. Le compte est relu dans le magasin après
-chaque changement. La clé du membre et de l'idée tient même quand deux requêtes appuient en même temps, un double clic
-par exemple : le magasin ajoute l'appui une fois, et la seconde requête ne change rien.
+chaque changement, un changement d'une idée à la fois. Appelez le service hors d'une transaction à vous : le compte et
+le budget ont besoin de voir ce que les autres requêtes ont écrit. La clé du membre et de l'idée tient même quand deux
+requêtes appuient en même temps, un double clic par exemple : le magasin ajoute l'appui une fois, et la seconde requête
+ne change rien.
 
 Un tableau avec un budget laisse un membre avoir tant d'appuis **actifs** à la fois. Un appui est actif tant que son
 idée est considérée — ouverte, à l'étude, prévue ou en cours. Quand une idée est faite ou refusée, elle garde son

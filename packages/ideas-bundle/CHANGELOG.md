@@ -8,12 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Changed
 
+- **Break**: `IdeaRepositoryInterface` gains `change()`: a store of your own implements it.
 - The development requirements take `phil/poll-bundle` 0.6, its latest security release, and no earlier one.
 - Refuses `phil/poll-bundle` before 0.6, its latest security release, when installed.
+
+### Fixed
+
+- Two members who support an idea at once are both in its count, and `ResponseThresholdReached` is dispatched once: the
+  supports are counted on the idea read again under a lock.
+- Supporting an idea, withdrawing a support or merging into an idea that another request deletes meanwhile throws
+  `IdeaNotFound`, and announces nothing.
 
 ## 0.4.0-alpha - 2026-12-29
 

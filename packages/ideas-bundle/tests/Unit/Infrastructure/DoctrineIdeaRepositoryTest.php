@@ -20,6 +20,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\IdeasBundle\Application\IdeaBox;
+use Phil\IdeasBundle\Application\Supports;
 use Phil\IdeasBundle\Domain\Contract\IdeaRepositoryInterface;
 use Phil\IdeasBundle\Domain\Enum\ConsultationBallot;
 use Phil\IdeasBundle\Domain\Model\Consultation;
@@ -27,8 +29,12 @@ use Phil\IdeasBundle\Domain\Model\Idea;
 use Phil\IdeasBundle\Domain\Model\IdeaUpdate;
 use Phil\IdeasBundle\Domain\Model\Support;
 use Phil\IdeasBundle\Domain\ValueObject\ConsultationResult;
+use Phil\IdeasBundle\Infrastructure\Defaults\ConfiguredBoardRules;
 use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
+use Phil\IdeasBundle\Tests\Unit\Fixture\Policy;
+use Phil\Ranking\Ranker;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(DoctrineIdeaRepository::class)]
 #[CoversClass(Idea::class)]
@@ -101,6 +107,9 @@ final class DoctrineIdeaRepositoryTest extends RepositoryContract
         self::assertSame(1, $this->store()->reassign('bob', 'ghost'));
         self::assertSame('ghost', $this->store()->find(self::I1)?->author());
 
+        $this->entityManager->persist(new Idea(self::I2, 'product', 'bob', 'Another idea kept pending', 'Text.', $this->at('2026-12-01 10:00')));
+        self::assertSame(self::I2, $this->store()->change(self::I2, static function (): void {})?->id());
+
         $this->entityManager->persist(new Support(self::I1, 'product', 'cy', $this->at('2026-12-01 11:00')));
         self::assertSame(1, $this->store()->activateSupports(self::I1, false));
 
@@ -115,6 +124,19 @@ final class DoctrineIdeaRepositoryTest extends RepositoryContract
 
         $this->entityManager->persist(new Consultation(self::C1, 'product', 'poll', 'Which?', [self::I1, self::I2], ConsultationBallot::Single, 'mod', $this->at('2026-12-01 10:00')));
         self::assertTrue($this->store()->closeConsultation(self::C1, new ConsultationResult(0, []), null, $this->at('2026-12-02 10:00')));
+    }
+
+    public function testACountChangedMeanwhileIsWritten(): void
+    {
+        $other = new DoctrineIdeaRepository(new EntityManager($this->entityManager->getConnection(), $this->entityManager->getConfiguration()));
+        $supports = static fn (IdeaRepositoryInterface $store): Supports => new Supports(new IdeaBox($store, new Policy(), new ConfiguredBoardRules(null, null, []), new Ranker()), new MockClock('2026-12-03 10:00:00 UTC'));
+        $this->store()->save($this->idea(self::I1, '2026-12-01 10:00'));
+        $supports($this->store())->support('bob', self::I1);
+
+        $supports($other)->withdraw('bob', self::I1);
+        $supports($this->store())->support('cy', self::I1);
+
+        self::assertEquals([1], $this->entityManager->getConnection()->fetchFirstColumn('SELECT supports FROM phil_ideas_idea'));
     }
 
     public function testASupportIsInsertedSoThatTheKeyLetsItThroughOnce(): void
