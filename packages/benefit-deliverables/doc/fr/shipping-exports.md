@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03bcb38f62a2901e3fb6ab4c52e81a2c3ac2fadbd71f2d6fcd658b06c221ec49 -->
+<!-- phil-dev source-sha256=989a7d3de7be0158ffa4ed2657cfe2633800a2a59a543bae4f4cdfbf1309e6d8 -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -58,8 +58,8 @@ de ses abonnements : il ne reste rien à écrire.
 
 Chaque export est consigné par `Contract\ExportJournal` sous la forme d'un `ExportRecord` : son identifiant (un UUID
 v7), la période et l'avantage, **qui l'a demandé et quand**, **combien de lignes**, combien de membres n'avaient pas
-d'adresse, combien de lignes en ont une incomplète, jusqu'à quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier,
-comme la trace de ce qui est parti chez un livreur.
+d'adresse, combien de lignes en ont une incomplète, jusqu'à quand son fichier est gardé, et quand le fichier a été
+effacé. L'enregistrement survit à son fichier, comme la trace de ce qui est parti chez un livreur.
 
 L'enregistrement est réservé avant l'écriture du fichier, sans ligne comptée, puis remplacé une fois le fichier écrit :
 une implémentation du journal remplace un enregistrement du même identifiant. Un fichier dont l'export s'est arrêté en
@@ -91,6 +91,23 @@ $stream = $exports->download($token, $now);   // the file, open for reading
   au hasard n'apprend rien.
 - Le secret fait 32 octets ou plus, gardé avec les secrets de l'application ; le changer annule tous les liens.
 
+## Retirer un fichier
+
+Un membre corrige son adresse après un export : le fichier contient encore l'ancienne, jusqu'à son expiration. Faites un
+nouvel export, puis retirez le premier :
+
+```php
+$exports->withdraw($record->id, $now);   // true: its file is erased, its link hands out nothing
+```
+
+`withdraw()` efface le fichier de cet export seulement et le note dans le journal ; l'enregistrement reste, comme les
+autres exports. Elle retourne `false` quand il n'y a aucun fichier à retirer : un export inconnu, un export dont le
+fichier est déjà effacé, un export en cours d'écriture ; retirez ce dernier une fois écrit.
+
+Le journal ne nomme aucun membre et ne peut donc pas dire quels fichiers contiennent une adresse : montrez à l'équipe
+les exports de la période encore disponibles, ou retirez-les tous quand une adresse change. Une copie déjà téléchargée,
+ou déjà envoyée au livreur, est hors de portée : prévenez la personne qui l'a, et vérifiez si l'étiquette est partie.
+
 ## La purge
 
 ```php
@@ -113,8 +130,9 @@ new ShippingExports($checklist, $addresses, $journal, $files, $links, eraseFiles
 
 ## Où les fichiers attendent
 
-`Contract\ExportFileStore` écrit, ouvre et efface les fichiers, et efface ceux écrits avant un moment. `Export\LocalExportFileStore` les garde dans un
-répertoire du serveur sous la forme `<id>.csv`, lisibles par le propriétaire seulement (`0600`), écrits dans un fichier
-temporaire, `<id>.` et des lettres et chiffres au hasard, puis renommés, de sorte qu'un lecteur ne voit jamais la moitié d'un fichier et qu'un échec n'en laisse
-aucun. Gardez le répertoire **hors de la racine Web** : un fichier est remis seulement par son lien signé. Une
-application dont les serveurs ne partagent aucun disque implémente le port sur son propre stockage privé.
+`Contract\ExportFileStore` écrit, ouvre et efface les fichiers, et efface ceux écrits avant un moment.
+`Export\LocalExportFileStore` les garde dans un répertoire du serveur sous la forme `<id>.csv`, lisibles par le
+propriétaire seulement (`0600`), écrits dans un fichier temporaire, `<id>.` et des lettres et chiffres au hasard, puis
+renommés, de sorte qu'un lecteur ne voit jamais la moitié d'un fichier et qu'un échec n'en laisse aucun. Gardez le
+répertoire **hors de la racine Web** : un fichier est remis seulement par son lien signé. Une application dont les
+serveurs ne partagent aucun disque implémente le port sur son propre stockage privé.

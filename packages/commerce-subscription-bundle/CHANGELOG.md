@@ -14,6 +14,8 @@ The next version is 0.6.1-alpha.
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 - Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- The development requirements accept `phil/benefit-deliverables` 0.4, the minor version its main branch opens, as well
+  as 0.2 and 0.3.
 
 ### Fixed
 

@@ -6,6 +6,16 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `ShippingExports::withdraw()` erases the file of one export at once, before it expires, when an address in it was
+  corrected since: its link hands out nothing, its record stays in the journal, and the other exports keep their files.
+  See [Withdrawing a file](doc/shipping-exports.md#withdrawing-a-file).
+
 ## 0.3.0-alpha - 2026-12-29
 
 ### Added

@@ -18,7 +18,7 @@ Every public type of the package, with its role.
 | `Contract\ExportJournal` | interface | The records of the shipping exports |
 | `Contract\ExportFileStore` | interface | Where the export files wait |
 | `Contract\DeliverableShipper` | interface | A deliverable handed to a carrier through its API |
-| `Export\ShippingExports` | `final readonly class` | Writes, hands out and purges the shipping exports |
+| `Export\ShippingExports` | `final readonly class` | Writes, hands out, withdraws and purges the shipping exports |
 | `Export\ExportRecord` | `final readonly class` | The trace of an export: who, when, its status, how many rows, how many incomplete addresses, until when, when its file was erased |
 | `Export\ExportStatus` | `enum` | Where an export stands: reserved, written or refused |
 | `Export\ExportResult` | `final readonly class` | An export just written and the token of its link |

@@ -44,6 +44,7 @@ use Throwable;
  *   staying as the trace. The record is reserved before the file is written, so that a file whose export stopped
  *   halfway expires all the same, and `purge()` erases as well any file older than a day, or the threshold given.
  *   An export refused while its file is written stays in the journal as `ExportStatus::Refused`.
+ * - **Withdrawn on demand**: `withdraw()` erases the file of one export at once, an address in it corrected since.
  */
 final readonly class ShippingExports
 {
@@ -147,6 +148,29 @@ final readonly class ShippingExports
         }
 
         return $this->files->open($record->id) ?? throw ExportRefused::unavailable();
+    }
+
+    /**
+     * Erases the file of the export at once, before it expires, and keeps its record: for a file that holds an address
+     * corrected since. Its link hands out nothing from then on; the other exports keep their files, and a copy already
+     * downloaded is out of reach.
+     *
+     * An export still being written is not withdrawn, its file would come after: withdraw it once written.
+     *
+     * @return bool whether a file was withdrawn; false for an export unknown, not written, or whose file is erased
+     */
+    public function withdraw(string $id, DateTimeImmutable $at): bool
+    {
+        $record = $this->journal->find($id);
+
+        if (!$record instanceof ExportRecord || ExportStatus::Written !== $record->status || $record->fileErasedAt instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        $this->files->delete($id);
+        $this->journal->fileErased($id, $at);
+
+        return true;
     }
 
     /**
