@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d60d7c0a7eefbd2da3af066fab2407969c558713344b9fa520deb5c1d8c09ad6 -->
+<!-- phil-dev source-sha256=8e67e7baf19469829e8ae9b6824207ec484c2416726b90b53fad9e0f9ce87ea7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bounce-parser` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Corrigé
 

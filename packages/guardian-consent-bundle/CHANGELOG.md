@@ -6,9 +6,7 @@ All notable changes to `phil/guardian-consent-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `handover_tried_at` to
 `phil_guardian_consent_minor`, before the new code. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).

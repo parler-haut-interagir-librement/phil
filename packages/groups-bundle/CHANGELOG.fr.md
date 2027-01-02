@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1a53ca9b515aa125352c91c186b094386baec9b0d1b1ca98a0b071fb8d02586 -->
+<!-- phil-dev source-sha256=8f873873a452d8aa6490731ce4de4c577d42cb717501376d31531789bcae6cba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/groups-bundle` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À la mise à niveau** : sur toutes les bases, PostgreSQL compris, exécutez la migration que le prochain
 `doctrine:migrations:diff` écrit, après y avoir ajouté l'instruction qui remplit `joined_at`, avant que le nouveau code

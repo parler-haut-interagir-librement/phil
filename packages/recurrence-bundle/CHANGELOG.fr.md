@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21ed9b152254622cf37fb40b119bf7228395bcd0c29dd6f0506bc4122227df29 -->
+<!-- phil-dev source-sha256=b07828db413a8b862a2fe1b2dbd538a568f5661ff822debbab204e0a16beb6ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/recurrence-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui agrandit à
 1024 caractères les colonnes de type `phil_rrule` et garde chaque ligne.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7db3e23974e76d96877ea9045aa90cb6fd5d9765ddf0769e2a6e2184a13aa166 -->
+<!-- phil-dev source-sha256=112796dee3e31d5fdd02505b7bc1397e63adeada67bfd7f1aec178473ac965da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/shoppable-images` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Corrigé
 

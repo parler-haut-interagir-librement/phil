@@ -6,9 +6,7 @@ All notable changes to `phil/doctrine-behaviours-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.5-alpha.
+## 0.3.5-alpha - 2027-01-01
 
 ### Changed
 

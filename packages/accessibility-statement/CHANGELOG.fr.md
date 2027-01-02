@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ce513870eaff92ec2690feb26f9adceb7bd09039195b1a0fe8cec31345d3509 -->
+<!-- phil-dev source-sha256=84a558636698fe679e1edbd33dd8633a1afd71d9a717551a782a84af863729fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/accessibility-statement` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2027-01-01
 
 ### Modifié
 

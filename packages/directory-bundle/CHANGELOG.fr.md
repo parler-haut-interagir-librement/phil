@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e518f3bcc0baf1e9743aeb2d0f5231b68898a2178a676bea281f9f19ed05f507 -->
+<!-- phil-dev source-sha256=6924c1190caba1a323c8e0bb66aac2dc3d303db3ae1ef17ea4bb0df345cf547a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/directory-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 Les deux tables gagnent des colonnes, et les demandes ont leur
 propre table : voir

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=867ca2de35802598acd2296881b0951687d55613ce2950d58cc792622b42b031 -->
+<!-- phil-dev source-sha256=5af6de066b3006f967ccdc54e3bacb112abc1e8d1363168d7c8818159504033a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/url` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.2-alpha.
+## 0.3.2-alpha - 2027-01-01
 
 ### Corrigé
 

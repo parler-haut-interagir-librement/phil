@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd52afaded9cfc6f546ad982ef8dc28b050932d3867f41d7964c8b6f67c1d5c5 -->
+<!-- phil-dev source-sha256=a8b36618a8cf6f11c8431a857f06d8a1dcc7b2458cce754c5c939220618e0974 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-promotions-bundle` sont consign�
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2027-01-01
 
 ### Modifié
 

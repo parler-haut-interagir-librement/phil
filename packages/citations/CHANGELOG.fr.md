@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=113453438b170142bdf9b438e9d13e0cb1809da141b53f610222602cfca80cdb -->
+<!-- phil-dev source-sha256=0a9b053c956a142f2c36e971e3821e1a412b6648404ec55f408ceaab5c231879 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/citations` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Modifié
 

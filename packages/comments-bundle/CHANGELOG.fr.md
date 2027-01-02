@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=453479aa2387f47541b8d1e7104fad99736b51d5ef40358f0cb5182f573166dd -->
+<!-- phil-dev source-sha256=a1c459a9bbf038811dab7086db7e71a2a70e73e9b86af137249270090672c393 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/comments-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute `edited_by`
 et le numéro du texte aux commentaires, ainsi que la table `phil_record_version` ; chaque ligne est gardée. Voir

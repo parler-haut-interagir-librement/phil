@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=124adf11eec52747bbcbe042849b3d19c862d892de554a2b40cd57a4a514e786 -->
+<!-- phil-dev source-sha256=0a5ce0268dbe49c41017631b3e9db8b3b72287687003a06bf1dacaa3a2a00fc8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/feed-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.8-alpha.
+## 0.1.8-alpha - 2027-01-01
 
 ### Modifié
 

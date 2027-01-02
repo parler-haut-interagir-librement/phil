@@ -6,9 +6,7 @@ All notable changes to `phil/convention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **When upgrading**: run the migration that `doctrine:migrations:diff` writes, which adds the table
 `phil_convention_refunds`. See [From 0.2 to 0.3](UPGRADE.md#from-02-to-03).

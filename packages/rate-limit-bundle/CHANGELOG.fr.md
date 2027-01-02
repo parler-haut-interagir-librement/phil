@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e13dea1d89901e91a7a0111e0d0b758cdd0def04c24e2815d1dcd0a93771e282 -->
+<!-- phil-dev source-sha256=03fbbf1eb6f0431a9413a97b36e84363f6b264527c47a8fa3163d82f17b1c7c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/rate-limit-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2027-01-01
 
 ### Corrigé
 

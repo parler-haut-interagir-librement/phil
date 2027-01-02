@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90c415c904616f7ce74d96c501b7291c445eeb4d824f71c425ac13e6cd9ddba8 -->
+<!-- phil-dev source-sha256=868747cd227b526582fd57a29ffbaa8337b35a51a65dbb61c8a388a4ecf28798 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/speakers-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Modifié
 

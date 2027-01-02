@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73376d78d2653b26450166e501a7863b717b077791946ce0fefbb3e4b4d53c96 -->
+<!-- phil-dev source-sha256=6d99714d9bbe2bc4769d89896d8d8bb88a0a7703694ae181e719c86c3edb801f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/certificates-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `certificates`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

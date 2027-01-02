@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb2defac77d760e5bc69b96c76f5a590b343a7dae9e51b0dbaf82257a4008177 -->
+<!-- phil-dev source-sha256=18ab0795978a5bc215ad11d00508d64e6001fa9d42ac79ece2b57ecd882d2731 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/email-address-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Corrigé
 

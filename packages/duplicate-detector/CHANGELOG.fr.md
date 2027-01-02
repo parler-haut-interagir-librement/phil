@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6089123e3b616233bb8c046139024fd388a1a974d440185b59ae32d5ea227650 -->
+<!-- phil-dev source-sha256=66f8b4b40bfa13988639c811c81859e5294d26ec6c724102ac35feb3e84181cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/duplicate-detector` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Sécurité
 

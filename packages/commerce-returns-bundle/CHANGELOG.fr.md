@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ef58565f06e1f2f84d5a51b3233e33e533c472b6026cad67c2eea13a96c8077 -->
+<!-- phil-dev source-sha256=fb2d5dcfc105a54d95cf31c3a93fd17d147abac3234c8b50c055896d83d55c48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-returns-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `commerce.returns`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

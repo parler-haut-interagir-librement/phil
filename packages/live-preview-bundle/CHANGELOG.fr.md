@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4bc300acf71a872dc50f2d6e1afb612872dbd2e56612a1cb125d87de636c8b20 -->
+<!-- phil-dev source-sha256=46285eab5885995f1f16c764b8a1fce8c20a5025d889d854a150a4414f4755e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/live-preview-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Sécurité
 

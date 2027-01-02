@@ -6,9 +6,7 @@ All notable changes to `phil/coupons-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which creates
 `phil_coupons_deliveries`. A campaign begun before the update, sent again, sends each of its codes once more. See [The

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ad6e9ede8848619cd86981dffc4c724db43d875d5a5e1fab0617e1dd1ca5a4c -->
+<!-- phil-dev source-sha256=cdd9659619141ec3abf14c208d4621d1a19a2c9130a25f2106170104cea623eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/almanac-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Ajouté
 

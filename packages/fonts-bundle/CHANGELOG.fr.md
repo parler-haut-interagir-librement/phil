@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=667ff5d204012d83539049dfe161523c5823f5a6b5c9d3198bab70b8333650ff -->
+<!-- phil-dev source-sha256=b3dfb36d9fcd68ca78a943b01a883816c66c252b92d07b7af0312ac303024453 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/fonts-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2027-01-01
 
 ### Modifié
 

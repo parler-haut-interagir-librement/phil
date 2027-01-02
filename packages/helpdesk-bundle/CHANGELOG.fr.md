@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05dccd7e1fa084292de7c5716f4130aa286c498f7652e773816014a1d6a61ba6 -->
+<!-- phil-dev source-sha256=30814afd171d4afb8edab8c1d2eddd1b2a464aa39ed6f5361ccf6379bfe4f5a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 Voir
 [Mettre à niveau depuis la 0.5.0](doc/fr/installation.md#mettre-à-niveau-depuis-la-050).

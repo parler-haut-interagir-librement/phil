@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27d34a9b00c2981aa01526421cc5fef2dca0b1f07fff5a221ff1d1900b526d45 -->
+<!-- phil-dev source-sha256=61cade74beb4574b50d37fc2aa90ff1fdc9adab6acc66ded1d1caf4da7fcb3de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ownership-transfer` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Sécurité
 

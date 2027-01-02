@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=068e028bb5f5744e680c8eac3bd6a6efde5f52397be3c2d16f99a6487749e38d -->
+<!-- phil-dev source-sha256=08a71c38ed082ca0dddcd18cb8c76cc5be8d1e2983b9f4e53a4e814d81a04871 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-logistics-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.1-alpha.
+## 0.7.1-alpha - 2027-01-01
 
 ### Modifié
 

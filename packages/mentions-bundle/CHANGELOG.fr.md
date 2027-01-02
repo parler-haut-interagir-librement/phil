@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efeb7238221a3464d5b55144b6bec1457fdc5aa43da9e9d59dd659e7940a9369 -->
+<!-- phil-dev source-sha256=bea3393f10302e6f282a8027f84acc5e3fe7df012a2c6e9e6c5f807fe2eef813 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `mentions`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

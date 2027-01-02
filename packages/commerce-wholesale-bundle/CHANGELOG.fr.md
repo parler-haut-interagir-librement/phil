@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6023647ee4be765712d2d673c3d0bef24825dce312590eb4dee6d8309495a1a6 -->
+<!-- phil-dev source-sha256=8c731ae40c890acaf8760b50f74d9a0e67dd03dda3f9a09188cdb5d573530c54 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-wholesale-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2027-01-01
 
 ### Modifié
 

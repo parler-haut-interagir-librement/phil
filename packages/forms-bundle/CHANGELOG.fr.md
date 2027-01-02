@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47bcd4a55a3a54ee1fc625c3d468dc60dbc907e135a67c6530c87e7850f87641 -->
+<!-- phil-dev source-sha256=3842a67d92e0b90196ed0f27f4b37a6c3d7a6dcd9d930329b0a609b34d823ac4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À faire à la mise à niveau** : exécutez `doctrine:migrations:diff`, puis la migration qu'il écrit, avec le déploiement.
 Elle ajoute `sent_key` à `phil_form_entry`, que lit toute lecture d'une entrée. Voir les

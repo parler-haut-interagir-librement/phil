@@ -6,9 +6,7 @@ All notable changes to `phil/contact-form-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **To do when upgrading**: a consent box written by hand, with `value="1"`, is refused: render it with the form. See
 [Asking for a consent](doc/page.md#asking-for-a-consent).

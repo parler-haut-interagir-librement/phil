@@ -6,9 +6,7 @@ All notable changes to `phil/directory-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 The two tables gain columns, and the claims have a
 table of their own: see

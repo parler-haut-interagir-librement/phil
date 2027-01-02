@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f827ea33749ea25a15bbef9d98b1b4aa0375cc62419d3f2e52b1f7bd153f841 -->
+<!-- phil-dev source-sha256=fdbc179c91b4c360b400755ff260679fc8b757033d70c0d26c36b1026adc7959 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2027-01-01
 
 Deux tables changent, `phil_content_route` et `phil_content_single_root`, à migrer
 avant que le nouveau code serve des requêtes ([doc/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-06)).

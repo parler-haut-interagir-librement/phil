@@ -6,9 +6,7 @@ All notable changes to `phil/forum-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `edited_by` and the
 number of the text to the threads and the replies, and the table `phil_record_version`; every row is kept. See

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce481d6e7bf430b8d3efd06a51e0d155095733ed695407a3ce182cb0b8834b4c -->
+<!-- phil-dev source-sha256=1b4e6c3cb8af031f092dd2dbaa75f1d88029cc2c4ab3a451ade6cdda2d00a078 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/menu-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2027-01-01
 
 Si votre application remplace `menu.html.twig` ou `cards.html.twig`, reprenez le nom du `<nav>` et les cartes sans lien.
 

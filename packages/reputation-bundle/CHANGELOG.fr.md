@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2581a64916d0a65fe170f05f14488471ffe2120b51504e0e5e01d5a3a48c76ce -->
+<!-- phil-dev source-sha256=b7464b359601af3b7d6406c9dc397f61926887dee31fe2dc08e6ec337a056c7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/reputation-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public du
 paquet, séparé dans son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Modifié
 

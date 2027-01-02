@@ -6,9 +6,7 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 See [Upgrading from 0.5.0](doc/installation.md#upgrading-from-050).
 

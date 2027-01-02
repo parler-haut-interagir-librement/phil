@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52f0ad338474698da9121b34fdc4efc6e6f24d3491317643da8a8fe4f205c344 -->
+<!-- phil-dev source-sha256=85fe1717c88b012492a4aa6eecccce31827ff793543419c3f37369bb35293693 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/booking-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Sécurité
 

@@ -6,9 +6,7 @@ All notable changes to `phil/account-lifecycle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 **When upgrading:** give a logger to `LifecycleRunner`, its last argument, and add `RunReport::$undelivered` to an alert
 that reads `failures`: a listener that fails is no longer there.

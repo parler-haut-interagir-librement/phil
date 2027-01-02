@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9605c32260956b6ee7b283c4569daec9f2a21ef9127c9dfbd071921d309d7cbf -->
+<!-- phil-dev source-sha256=c5d309ee2bfe045c87a75c33d8f77a7cd347b6577a7192bb404b7a58df977e8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/invoicing-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2027-01-01
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91eff9cc7e2797f9a847fcd833a35d771f0f77e0cf47666fdcbfad8850cad099 -->
+<!-- phil-dev source-sha256=a0939b639fc4b2e8fb04b74f0517319aedab13cc9acce30619ce65365136a51e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/guardian-consent-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez, avant le nouveau code, la migration que le prochain `doctrine:migrations:diff` écrit,
 qui ajoute `handover_tried_at` à `phil_guardian_consent_minor`. Voir [Mise à niveau depuis

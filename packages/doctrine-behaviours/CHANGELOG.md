@@ -6,9 +6,7 @@ All notable changes to `phil/doctrine-behaviours` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **When upgrading**: with versions in use, run the migration that the next `doctrine:migrations:diff` writes, which
 widens `created_by` and `updated_by` of `phil_record_version` to 320 characters, indexes them and keeps every row. See

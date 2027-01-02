@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1785c6184090db6fffcf0617128db97320fbc88690eadefe5c4a71719cdd2ef7 -->
+<!-- phil-dev source-sha256=06d92e4292ac745b5f04a7523cf8dae6958ff3bed3597baaf7b6f794104ad19c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/legal-notices-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 Gardez une seule écriture par locale dans la configuration, `fr_CA` ou `fr-CA` : avec les deux pour le même texte, le
 conteneur ne se construit plus. Si votre application remplace `document.html.twig` ou `history.html.twig`, reprenez le

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6307c63deb7da63b52417fb403451d5684b1cc057dceedc2907b42953a972402 -->
+<!-- phil-dev source-sha256=fc67029551ebfe320d1ff778c355041f534a9d2acbb4aad0ae079c8cbbac853b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/migration` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Ajouté
 

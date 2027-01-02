@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d65dbac0438daeeee12dda2bf97b14db1d24b7d2336a0fdcb0028bb5fa32174 -->
+<!-- phil-dev source-sha256=14a6641ffac51ea927e67482a89e76274c3801feebaebd05b8fa438e6659d13d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/benefit-deliverables` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 ### Ajouté
 

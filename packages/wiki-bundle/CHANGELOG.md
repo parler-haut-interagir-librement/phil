@@ -6,9 +6,7 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **When upgrading**: every call of `Pages::edit()` changes. See [From 0.5 to 0.6](UPGRADE.md#from-05-to-06).
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed6889c3f07146f08e100477d361e75492c0bec484957438fa474a201f6250f6 -->
+<!-- phil-dev source-sha256=70a617b735b7634636469041367b4c575697492f7cecc1dab352c22d5a068cd5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-archive` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a2b74bd90029fe7ebc9afe6833c5252d90b50051add5dd6de732fa363589623 -->
+<!-- phil-dev source-sha256=ae74239ac5afe558efbff71ca7e33d95124a0ce0af0a768bb38fea89dd06774c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/access-codes` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2027-01-01
 
 ### Corrigé
 

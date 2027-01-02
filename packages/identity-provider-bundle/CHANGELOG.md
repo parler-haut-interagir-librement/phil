@@ -6,9 +6,7 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.10.0-alpha.
+## 0.10.0-alpha - 2027-01-01
 
 **When upgrading**: with the OpenID Connect provider and its Doctrine store, run the migration that the next
 `doctrine:migrations:diff` writes, which widens two columns and keeps every row. See

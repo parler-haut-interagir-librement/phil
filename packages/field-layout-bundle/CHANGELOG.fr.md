@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d0b08487db1898db3f59eb18777f84526e01db4c341f09fc556c37bc89fcbb4 -->
+<!-- phil-dev source-sha256=670a7a0469076cbab1e40a64fac94ae0d566334b5185b47aeec843e468e19e87 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/field-layout-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2027-01-01
 
 ### Modifié
 

@@ -6,9 +6,7 @@ All notable changes to `phil/audit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **When upgrading:** if the application registered an exporter or an eraser of its own under the module name `audit`,
 remove it, or set `phil_audit.privacy: false`: phil/privacy-bundle refuses two modules of one name. Read a first export

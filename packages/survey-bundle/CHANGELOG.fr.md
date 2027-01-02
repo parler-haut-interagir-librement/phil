@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=375550afe6da73b59a6e641f083509e769dbb6c76e4ecdd9d13ab5cfd17f453b -->
+<!-- phil-dev source-sha256=cdee3211a2b5ffe5dd8d0b2e3e7481f165d0a78b82f1f603f1f3c0ab1d747f42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2027-01-01
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a1dcf4f552f0df793277ea1df2ad6e4585f90765b7131a849053f06910a4fb7 -->
+<!-- phil-dev source-sha256=b676aadb85c13f8349d2d9829203e7c1ff92df90df3862c3651cc4d6469b3c3b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/convention-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **À la mise à niveau** : lancez la migration qu'écrit `doctrine:migrations:diff`, qui ajoute la table
 `phil_convention_refunds`. Voir [De la 0.2 à la 0.3](UPGRADE.fr.md#de-la-02-à-la-03).

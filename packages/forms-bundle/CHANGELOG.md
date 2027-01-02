@@ -6,9 +6,7 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **To do when upgrading**: run `doctrine:migrations:diff`, then the migration it writes, with the deployment. It adds
 `sent_key` to `phil_form_entry`, which every reading of an entry reads. See the [upgrade notes](UPGRADE.md).

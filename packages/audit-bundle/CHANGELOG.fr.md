@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72944e80dd289601e0c97cf279ecb91476e6b9168edb91a33c2eeb98ed32c7a8 -->
+<!-- phil-dev source-sha256=5165b2f552b266d45a37e6f5e2810822f3bc289fa5643adcfbda8b0086898987 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `audit`, retirez-le, ou réglez `phil_audit.privacy: false` : phil/privacy-bundle refuse deux modules du même nom. Relisez

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cc04a4f811706444878a558125289a91bf776e42eac3ea28afec70fe7219517 -->
+<!-- phil-dev source-sha256=dd88f647e88901e6bea3ad7c27c2051513c02acaae1c903fbd33812595924a69 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-product-template-bundle` sont co
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2027-01-01
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=071b9f9475a5e15d27537f728d5791a4c922b0a1c43839480dd76252ea26f121 -->
+<!-- phil-dev source-sha256=a53acfeaaac8719de02c5808b81a210c9fd9cf7c87d8034c380685d428c7bb68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.8-alpha.
+## 0.1.8-alpha - 2027-01-01
 
 ### Modifié
 

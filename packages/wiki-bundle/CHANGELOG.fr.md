@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb7d20809b03abe1b94914ad09e152d4da0a5aab5393bbca60cd8c5f6be5bf40 -->
+<!-- phil-dev source-sha256=71c0bef7c0a31ae4e667aaf0c5deb467b1d31e2d1d60e0979395e78f1163d29c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À la mise à niveau** : chaque appel de `Pages::edit()` change. Voir [De 0.5 à 0.6](UPGRADE.fr.md#de-05-à-06).
 

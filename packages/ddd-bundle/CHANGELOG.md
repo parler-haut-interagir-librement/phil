@@ -6,9 +6,7 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.7.0-alpha.
+## 0.7.0-alpha - 2027-01-01
 
 The entities of a context need no configuration, and a file out of its context can stop the build.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3092b294b697f071800ccc909e96649cf0f8d7c7d73ffe415ed4fcf8f066771 -->
+<!-- phil-dev source-sha256=c0a84e594b981c5a37a045d6bd302d906af3be863d0fffacd2da13b9da8a38c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forum-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute `edited_by`
 et le numéro du texte aux fils et aux réponses, ainsi que la table `phil_record_version` ; chaque ligne est gardée. Voir

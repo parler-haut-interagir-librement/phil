@@ -6,9 +6,7 @@ All notable changes to `phil/groups-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **When upgrading**: on every database, PostgreSQL included, run the migration that the next `doctrine:migrations:diff`
 writes, with the statement that fills `joined_at` added to it, before the new code serves a page. See

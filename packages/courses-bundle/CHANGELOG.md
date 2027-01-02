@@ -6,9 +6,7 @@ All notable changes to `phil/courses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.11.0-alpha.
+## 0.11.0-alpha - 2027-01-01
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, or the statements of
 `CourseTables::upgrade()`, before the new code, which reads two new columns and a new table; every row is kept. Then

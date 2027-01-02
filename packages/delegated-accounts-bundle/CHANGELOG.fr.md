@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a989b257f822bc56ba75c8f3abcc90365523fcd41b7fe367d847563671b06ece -->
+<!-- phil-dev source-sha256=13198ff8f963b8779da10581a8effefe4a8309bac2c5ecdf41a026c2704e1ef4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/delegated-accounts-bundle` seront consign
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Sécurité
 

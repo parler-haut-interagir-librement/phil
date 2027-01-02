@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fce9bb9543e81d7de056a24e08a50734bcdf5d450c0aacb50f7f7ec16473bb8b -->
+<!-- phil-dev source-sha256=2b0477945c6407160e06745d4752e58ce835b5c1af0db59e7397194fef33e9b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/email-preview` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.7-alpha.
+## 0.1.7-alpha - 2027-01-01
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f4ca1ede7d4dc79acc7d91fff1a5aa7c2d8639defc4a01f05637b2133b2e12f -->
+<!-- phil-dev source-sha256=9ab6f634c500d9e3fd963a9caabf07e9f9922887fc9e1f5b5ad0ef0e76ec9a9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/matchmaking-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Sécurité
 

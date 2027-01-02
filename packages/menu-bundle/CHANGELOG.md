@@ -6,9 +6,7 @@ All notable changes to `phil/menu-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.6-alpha.
+## 0.1.6-alpha - 2027-01-01
 
 If your application overrides `menu.html.twig` or `cards.html.twig`, copy the name of the `<nav>` and the cards without
 a link.

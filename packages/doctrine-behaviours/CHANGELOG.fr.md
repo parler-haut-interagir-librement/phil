@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f319e9b467395cc597e2d915e864b9fdf835ef45c07b4c6b239517c95ad9d022 -->
+<!-- phil-dev source-sha256=33f3ea6c7beda045a5dbcf5400ff1095cdbd7e5f5299376423653ef5696b4925 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/doctrine-behaviours` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau** : si vous utilisez les versions, exécutez la migration que le prochain `doctrine:migrations:diff`
 écrit, qui élargit `created_by` et `updated_by` de `phil_record_version` à 320 caractères, les indexe et garde chaque

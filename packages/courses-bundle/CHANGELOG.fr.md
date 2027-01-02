@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab49916bc2fb04c5482254f13003188128f0f292152df6a33d5880ae8fb9e394 -->
+<!-- phil-dev source-sha256=7311243d772b0fdad01572f80d9bab12a1b6ece2d5fc1e25bdc7838a94dd8ab7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/courses-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.11.0-alpha.
+## 0.11.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, ou les instructions de
 `CourseTables::upgrade()`, avant le nouveau code, qui lit deux nouvelles colonnes et une nouvelle table ; chaque ligne

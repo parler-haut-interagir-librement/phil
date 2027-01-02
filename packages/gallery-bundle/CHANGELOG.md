@@ -6,9 +6,7 @@ All notable changes to `phil/gallery-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.1-alpha.
+## 0.3.1-alpha - 2027-01-01
 
 **When upgrading**: close the links left open by the accounts already erased, once. See [Upgrading from
 0.3.0](doc/installation.md#upgrading-from-030). There is no migration.

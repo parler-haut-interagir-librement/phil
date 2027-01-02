@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d939562b0805846c8d8617b58810762f55e7d729722405379c72105d207372fe -->
+<!-- phil-dev source-sha256=c9133b96616b8b86717ee805e8d1dd3508022d648d78c5631998d568fa538e17 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/http-cache-tags-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Ajouté
 

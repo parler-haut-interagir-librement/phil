@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2826b6cbfe71668d28f56b930bde7ac45d7e957a332dfb651fe659e14aad0aee -->
+<!-- phil-dev source-sha256=4e62041f3974bd466aa69ee240872ee5659e9e91d6ae91c913fc0f4f24ca1596 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/newsletter-archive-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.7-alpha.
+## 0.1.7-alpha - 2027-01-01
 
 ### Sécurité
 

@@ -6,9 +6,7 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 Keep one writing per locale in the configuration, `fr_CA` or `fr-CA`: with both for the same text, the container no longer
 builds. If your application overrides `document.html.twig` or `history.html.twig`, take up the `lang` of each text and

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e82f84917d3e47f1c4899525131446ed15141422ca97b7342ff2ff0340d7ff83 -->
+<!-- phil-dev source-sha256=ea682bfa4c5969a0a9f2ad0373877519b0fef0f85309276f248f5abcd31e76dd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/library-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83931da12ad7811b2e48c439dee27a892bdaffed7f8b3a32f84908a96af57cb5 -->
+<!-- phil-dev source-sha256=a07b836040b6a15d071f5cb609a7ca0d6b94b388f7890b297a568da22415a2fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/workshops-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `workshops`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

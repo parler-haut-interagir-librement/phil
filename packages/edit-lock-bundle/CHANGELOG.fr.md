@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b5a61d377fd209459cd2c9f7db4bd2ff33b697d6f71d1b81083c57339dcf187 -->
+<!-- phil-dev source-sha256=a6bce4c8a77497ebab647c06d5255e3f3fbbf0ec587edbea3d8f5e5ec9476a65 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2027-01-01
 
 ### Corrigé
 

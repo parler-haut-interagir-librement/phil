@@ -6,9 +6,7 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **To do when upgrading**: compile the assets again with the deployment. A store of your own implements two more methods,
 and with `phil/privacy-bundle` the owner of a draft changes. See the [upgrade notes](UPGRADE.md).

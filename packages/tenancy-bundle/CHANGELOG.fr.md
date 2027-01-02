@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afc773ece031304c089f6ee8545e09b2f4f1f3e733a895b45588297d6590147f -->
+<!-- phil-dev source-sha256=cfbb25c4d3dea22218b78d12990a7412bcbf2e074d722748025fb14e6ed600c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 ### Ajouté
 

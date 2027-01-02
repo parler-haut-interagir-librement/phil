@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3d49d57d46f5e456dafb124ad8665ab7f583c7858a0d2f6bb123eea05300b48 -->
+<!-- phil-dev source-sha256=7e1080a477f5cf314bae7299ce9570ad93f7c3c3711a5df960dd610795e7b70f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/release-notes` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Modifié
 

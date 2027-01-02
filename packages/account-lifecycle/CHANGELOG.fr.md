@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f65814c3cd2e09728530fff84ab051eabec471cc297ce2ec542ad23700d4c914 -->
+<!-- phil-dev source-sha256=3ad5fd7a82084f2caf97de4f4e413a695ce41a0e4f6575e12bb267392a2f757b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/account-lifecycle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 **À la mise à niveau :** donnez un journal à `LifecycleRunner`, son dernier argument, et ajoutez
 `RunReport::$undelivered` à une alerte qui lit `failures` : un écouteur en panne n'y est plus.

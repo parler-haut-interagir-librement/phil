@@ -6,9 +6,7 @@ All notable changes to `phil/recurrence-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.4-alpha.
+## 0.2.4-alpha - 2027-01-01
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which widens the columns of type
 `phil_rrule` to 1024 characters and keeps every row.

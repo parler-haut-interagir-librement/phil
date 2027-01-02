@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d73b29b228b3a73c7c68b3d10cebfcf96b5dcd9287cd251c2eb06a781ea85336 -->
+<!-- phil-dev source-sha256=eaf150f5907539bf186829a261608bc8b6ddc59237e6a9eee4b7a1a8b631fda7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `waitlist`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

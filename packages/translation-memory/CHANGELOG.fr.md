@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8364032739d06a83dade20cddbb2132250236317d78e0bb4ab6b71ccfa1d37f9 -->
+<!-- phil-dev source-sha256=8bc8347a6b06220d834353625630be79b1a063bd7ea4089998f7f3b8c2e549ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/translation-memory` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 ### Ajouté
 

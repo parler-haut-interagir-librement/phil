@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=938ebb23dfafb590b0ad7e86c145a80051107c3e514f01eca958db05dec22525 -->
+<!-- phil-dev source-sha256=fe9c7a62d2ac06536e374cddbb13b1ced56c38bfdd49020480f5e3fd461efeaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/webmention-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 

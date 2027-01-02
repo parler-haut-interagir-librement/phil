@@ -6,9 +6,7 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.9.0-alpha.
+## 0.9.0-alpha - 2027-01-01
 
 ### Added
 

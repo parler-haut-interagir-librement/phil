@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5659166660c3423e16d9fc9f6f8c61d7334be78ed2a4c3d74b86a35186537961 -->
+<!-- phil-dev source-sha256=86fa543902886442334dae9ac6fae7905f55e698897fd929435da34dfbc024da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/rules-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Modifié
 

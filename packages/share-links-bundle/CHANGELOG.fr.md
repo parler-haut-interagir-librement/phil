@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=391adec0d2cc43860fbbac6208b1c7d68949ce22fa2339ceecc55c9a350fbb8b -->
+<!-- phil-dev source-sha256=5dddcacacd3510c4469d15f2a3d52ad1ec6e688393358e07bbed2a9143e8eded -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/share-links-bundle` sont consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Sécurité
 

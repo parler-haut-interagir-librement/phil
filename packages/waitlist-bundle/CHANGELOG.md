@@ -6,9 +6,7 @@ All notable changes to `phil/waitlist-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **When upgrading:** if the application registered an exporter or an eraser of its own under the module name `waitlist`,
 remove it: phil/privacy-bundle refuses two modules of one name.

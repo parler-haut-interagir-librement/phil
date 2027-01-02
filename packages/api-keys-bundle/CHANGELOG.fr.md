@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b86f376516e45ad3ba4b07ba86ace481a37c8ddf3a1341d676cd8bfdd24e8bd7 -->
+<!-- phil-dev source-sha256=c3773fc56d7dd2877cc87ef8ca1a8d37786fc4ae21d99d47c5aded2a17d253e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `api_keys`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

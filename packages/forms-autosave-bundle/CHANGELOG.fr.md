@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b54ab797a50f533e08d7b935575a50c1fc3803875806ab06ce58c49ef416a8db -->
+<!-- phil-dev source-sha256=2b186592029f796f3b0f255a7a39d2fd0321be2ef5154b44ff98ee2e5e0d2af3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-autosave-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À faire à la mise à niveau** : compilez de nouveau les ressources avec le déploiement. Un stockage de votre cru
 implémente deux méthodes de plus, et avec `phil/privacy-bundle` le propriétaire d'un brouillon change. Voir les

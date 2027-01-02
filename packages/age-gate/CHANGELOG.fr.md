@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=568be0a827350d0aba087e28b337ef398dcbda1a0f0047886f506942be109895 -->
+<!-- phil-dev source-sha256=e5946ad7f37de3b23655e9761508d08ade601bbf00ff3d3a251f4c26f7b61269 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/age-gate` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Corrigé
 

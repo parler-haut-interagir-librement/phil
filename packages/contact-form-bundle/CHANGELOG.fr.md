@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64d5559b3326a3e2a391f75ff499a9f45fa0614c3055df9332c103063b2f4181 -->
+<!-- phil-dev source-sha256=837f6d68321c85f11dfff9f1cb69f6299739f9a1ee62d20028ea96a990d56972 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/contact-form-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2027-01-01
 
 **À faire à la mise à niveau** : une case de consentement écrite à la main, avec `value="1"`, est refusée : rendez-la
 avec le formulaire. Voir [Demander un consentement](doc/fr/page.md#demander-un-consentement).

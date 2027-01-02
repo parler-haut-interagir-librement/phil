@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf6a33f15d75033b75f5e73cc31277507a4669da209ae7cdfa125558a7f1d57c -->
+<!-- phil-dev source-sha256=0e8b7ac2539b3b1b571f52c20caea0fee7e656da4a0c436603b5e9eadf99378e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/open-data` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Sécurité
 

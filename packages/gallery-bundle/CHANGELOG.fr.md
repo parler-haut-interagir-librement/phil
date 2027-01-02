@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3df65d37b08b4900799b136d8fb9d8b168adeb71532f2109c70df14ba31487be -->
+<!-- phil-dev source-sha256=9331210c078cccc3e10ebb4ddac606df552df4ecd3b7cb5b83713081af4efad4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2027-01-01
 
 **À la mise à niveau** : fermez une fois les liens laissés ouverts par les comptes déjà effacés. Voir [Mise à niveau
 depuis 0.3.0](doc/fr/installation.md#mise-à-niveau-depuis-030). Il n'y a aucune migration.

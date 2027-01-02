@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f744dc5f2a672ca347d31116b8a775094f49bea06d5a1c2b2899fca501b0470a -->
+<!-- phil-dev source-sha256=e571fc0c293cba3f3dcf369dcab13cf9c73936088020fe3ddd46b041d3c4ed7a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reservation-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `reservations`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

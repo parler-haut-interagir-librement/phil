@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90a859b2b037b579ef4bacd627f5d3d177b99493149a4768c5b67040126df29e -->
+<!-- phil-dev source-sha256=c556181e973cee88bf00a1e8ca7f0adfe21eb701d49b4aa534327d36f6f6b00b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/identity-provider-bundle` seront consign�
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.10.0-alpha.
+## 0.10.0-alpha - 2027-01-01
 
 **À la mise à niveau** : avec le fournisseur OpenID Connect et son stockage Doctrine, exécutez la migration que le
 prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde chaque ligne. Voir

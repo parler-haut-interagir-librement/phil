@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbaab93bb454f4c163d7c2ef23903e6ca9d99692888856aab99314639d18d848 -->
+<!-- phil-dev source-sha256=930d6697e680969535273936ee33c610b695006d0f189a161a66d5d52579ec8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/share-links` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Sécurité
 

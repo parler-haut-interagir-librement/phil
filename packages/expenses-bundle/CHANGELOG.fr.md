@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dea8d37cb8d8bb683bd0cbba8721cebdc3b103f71c18ad218e9270d195503d7 -->
+<!-- phil-dev source-sha256=ae126ab1e1360392317d94119db6848e6a4eed0b64acfdac2a807e423364684a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/expenses-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Modifié
 
